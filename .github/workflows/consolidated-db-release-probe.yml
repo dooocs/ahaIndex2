@@ -1,0 +1,62 @@
+name: Consolidated Supabase release probe
+on:
+  push:
+    branches: [codex/aliyun-consolidated-db-probe]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ vars.CONSOLIDATED_SUPABASE_URL }}
+      SUPABASE_BUILD_KEY: ${{ secrets.CONSOLIDATED_SUPABASE_SERVICE_ROLE_KEY }}
+      PUBLIC_COMMUNITY_ENABLED: ${{ vars.PUBLIC_COMMUNITY_ENABLED }}
+      PUBLIC_COMMUNITY_SUPABASE_URL: ${{ vars.CONSOLIDATED_SUPABASE_URL }}
+      PUBLIC_COMMUNITY_SUPABASE_KEY: ${{ vars.CONSOLIDATED_SUPABASE_ANON_KEY }}
+      PUBLIC_COMMUNITY_TURNSTILE_KEY: ${{ vars.PUBLIC_COMMUNITY_TURNSTILE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify target requests from GitHub hosted runner
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const { SUPABASE_URL:url, SUPABASE_BUILD_KEY:build, PUBLIC_COMMUNITY_SUPABASE_KEY:anon } = process.env;
+          assert.equal(url, 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net');
+          for (const key of [build, anon]) assert.ok(typeof key === 'string' && key.length > 30);
+          for (const [label, path, key] of [
+            ['history', '/rest/v1/daily_archives?select=snapshot_date&limit=1', build],
+            ['project', '/rest/v1/project_heatmap_data?select=snapshot_date&limit=1', build],
+            ['public Auth', '/auth/v1/settings', anon],
+          ]) {
+            const response = await fetch(url + path, {
+              headers: { apikey:key, Authorization:'Bearer ' + key, Origin:'https://www.amazingindex.com' },
+              signal: AbortSignal.timeout(15000), redirect:'error',
+            });
+            console.log(label + ' HTTP ' + response.status);
+            assert.equal(response.status, 200, label + ' unavailable on GitHub runner');
+            if (label !== 'public Auth') assert.ok((await response.json()).length > 0);
+            else assert.ok(typeof (await response.json()).external?.email === 'boolean');
+          }
+          JS
+      - run: npm ci
+      - name: Full production build, export and verification into runner-local directory
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/consolidated-build"
+          MODE=full CLEANUP=none SKIP_CDN=1 DEPLOY_TARGET="local:$RUNNER_TEMP/consolidated-build" bash scripts/run-deploy.sh
+      - name: Verify generated target origin and no server key in browser files
+        shell: bash
+        run: |
+          test -f dist/index.html
+          grep -Fq 'name="aha-supabase-tracking-origin" content="https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net"' dist/index.html
+          if grep -rIlqF "$SUPABASE_BUILD_KEY" dist export; then exit 1; fi
+      - name: Report current public permissions
+        if: always()
+        continue-on-error: true
+        run: npm run verify:community:service
