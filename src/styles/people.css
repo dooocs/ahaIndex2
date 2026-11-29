@@ -148,9 +148,9 @@
 
 .pd-reason {
   padding: clamp(13px, 1.6vw, 23px);
-  font-family: var(--fs);
-  font-size: clamp(16px, 1.42vw, 22px);
-  font-weight: 700;
+  font-family: var(--fd);
+  font-size: clamp(14px, 1.3vw, 16px);
+  font-weight: 500;
   line-height: 1.5;
   text-shadow: 0 1px 4px #000b;
 }
