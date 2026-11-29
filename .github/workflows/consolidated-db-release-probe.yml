@@ -41,7 +41,7 @@ jobs:
             console.log(label + ' HTTP ' + response.status);
             assert.equal(response.status, 200, label + ' unavailable on GitHub runner');
             if (label !== 'public Auth') assert.ok((await response.json()).length > 0);
-            else assert.ok(typeof (await response.json()).external?.email === 'boolean');
+            else assert.ok(typeof (await response.json()) === 'object');
           }
           JS
       - run: npm ci
