@@ -1,11 +1,14 @@
 import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { CONSOLIDATED_ORIGIN } from '../src/lib/consolidated-supabase.ts';
 
 // Minimal DOM / IntersectionObserver fakes, installed before tracking.ts loads.
 const listeners = {};
 let observerCallback;
 let cards = [];
 const fetchCalls = [];
+const publicKey = 'sb_publishable_tracking_fixture';
+let trackingKey = publicKey;
 
 function makeCard(itemId) {
   return { dataset: { itemId, snapshotDate: '2026-10-13', trackImpression: 'true' } };
@@ -15,7 +18,11 @@ globalThis.document = {
   visibilityState: 'visible',
   cookie: '',
   addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
-  querySelector() { return null; },
+  querySelector(selector) {
+    if (selector === 'meta[name="aha-supabase-tracking-origin"]') return { content: CONSOLIDATED_ORIGIN };
+    if (selector === 'meta[name="aha-supabase-tracking-key"]' && trackingKey) return { content: trackingKey };
+    return null;
+  },
   querySelectorAll() { return cards; },
 };
 globalThis.window = globalThis;
@@ -26,7 +33,10 @@ globalThis.IntersectionObserver = class {
   unobserve(el) { this.observed.delete(el); }
   disconnect() { this.observed.clear(); }
 };
-globalThis.fetch = (url, opts) => { fetchCalls.push(JSON.parse(opts.body)); return Promise.resolve(); };
+globalThis.fetch = (url, opts) => {
+  fetchCalls.push({ ...JSON.parse(opts.body), url, headers: opts.headers });
+  return Promise.resolve();
+};
 if (!globalThis.crypto?.randomUUID) globalThis.crypto = { randomUUID: () => 'uid-test' };
 
 mock.timers.enable({ apis: ['setTimeout'] });
@@ -40,6 +50,7 @@ const impressions = () => fetchCalls.filter((c) => c.event_type === 'impression'
 let n = 0;
 beforeEach(() => {
   fetchCalls.length = 0;
+  trackingKey = publicKey;
   document.visibilityState = 'visible';
   cards = [makeCard(`item-${++n}`)];
   fire('astro:page-load');
@@ -51,6 +62,16 @@ test('records an impression after 5s of continuous visibility', () => {
   assert.deepEqual(impressions(), []);
   mock.timers.tick(1);
   assert.deepEqual(impressions(), [cards[0].dataset.itemId]);
+  assert.equal(fetchCalls[0].url, CONSOLIDATED_ORIGIN + '/rest/v1/user_events');
+  assert.equal(fetchCalls[0].headers.apikey, publicKey);
+  assert.equal(fetchCalls[0].headers.Authorization, undefined);
+});
+
+test('an unconfigured tracking destination sends no events', () => {
+  trackingKey = '';
+  intersect(cards[0], true);
+  mock.timers.tick(5000);
+  assert.deepEqual(fetchCalls, []);
 });
 
 test('leaving the viewport before 5s cancels the impression', () => {

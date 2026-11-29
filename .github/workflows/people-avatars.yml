@@ -36,11 +36,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      AHA_DB_TARGET: ${{ vars.AHA_DB_TARGET }}
+      SUPABASE_URL: ${{ (vars.AHA_DB_TARGET == 'consolidated' && vars.CONSOLIDATED_SUPABASE_URL) || (vars.AHA_DB_TARGET != 'consolidated' && (secrets.SUPABASE_URL)) }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ (vars.AHA_DB_TARGET == 'consolidated' && secrets.CONSOLIDATED_SUPABASE_SERVICE_ROLE_KEY) || (vars.AHA_DB_TARGET != 'consolidated' && (secrets.SUPABASE_SERVICE_ROLE_KEY)) }}
       OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
       OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
     steps:
+      - name: Verify selected database configuration
+        shell: bash
+        run: |
+          if [[ -n "$AHA_DB_TARGET" ]]; then
+            [[ "$AHA_DB_TARGET" == consolidated ]]
+            [[ "$SUPABASE_URL" == "https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net" ]]
+            [[ "$SUPABASE_SERVICE_ROLE_KEY" == eyJ* || "$SUPABASE_SERVICE_ROLE_KEY" == sb_secret_* ]]
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4

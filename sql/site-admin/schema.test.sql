@@ -27,7 +27,7 @@ begin
   select * into strict p from public.persons where status = 'published' order by slug limit 1;
   old_draft := p.draft;
   object_path := p.slug || '/' || gen_random_uuid()::text || '.jpg';
-  avatar := 'https://spb-x6r06737x2zdpg3x.supabase.opentrust.net/storage/v1/object/public/people-portraits/' || object_path;
+  avatar := 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net/storage/v1/object/public/people-portraits/' || object_path;
   photo := jsonb_build_object('slug', p.slug, 'expected_avatar', coalesce(p.avatar_url, ''), 'object_path', object_path, 'avatar_url', avatar);
   perform public.people_photo_api('save', owner_id, photo);
   if not exists (select 1 from public.persons where id = p.id and avatar_url = avatar and avatar_is_manual
