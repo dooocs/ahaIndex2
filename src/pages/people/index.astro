@@ -35,23 +35,20 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     <ol class="pd-grid">
       {cards.map((c, index) => (
         <li>
-          <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`}>
+          <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
             <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
               <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
             </span>
-            <span class="pd-copy">
-              <span class="pd-name">{c.name}</span>
-              <span class="pd-reason">{c.reason}</span>
-            </span>
+            <span class="pd-reason">{c.reason}</span>
           </a>
           <button type="button" class="portrait-entry" data-portrait-edit data-slug={c.slug} data-name={c.name} data-avatar={c.avatar || ''} hidden>{c.avatar ? '更换照片' : '添加照片'}</button>
         </li>
       ))}
     </ol>
   )}
-  {cards.some((c) => c.credit) && (
+  {cards.some((c) => c.credit || c.reasonSource) && (
     <details class="pd-credits">
-      <summary>肖像来源与署名</summary>
+      <summary>肖像与引文来源</summary>
       <ul>
         {cards.map((c) => c.credit && (
           <li data-portrait-credit={c.slug} data-photo-url={c.cover}>
@@ -59,6 +56,9 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
             {c.credit.license && c.credit.licenseUrl && <>{' · '}<a href={c.credit.licenseUrl}>{c.credit.license}</a></>}
             {' · 裁切展示'}
           </li>
+        ))}
+        {cards.map((c) => c.reasonSource && (
+          <li>引文{' · '}<a href={c.reasonSource.url}>{c.reasonSource.title}</a></li>
         ))}
       </ul>
     </details>

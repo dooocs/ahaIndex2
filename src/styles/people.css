@@ -146,9 +146,14 @@
   .pd-card:hover .pd-photo img { transform: scale(1.035); }
 }
 
-.pd-copy { display: grid; gap: 7px; padding: clamp(13px, 1.6vw, 23px); text-shadow: 0 1px 4px #000b; }
-.pd-name { font-family: var(--fs); font-size: clamp(20px, 2.05vw, 30px); font-weight: 900; line-height: 1.24; }
-.pd-reason { font-family: var(--fd); font-size: clamp(13px, 1.12vw, 16px); line-height: 1.6; color: #fff8ee; }
+.pd-reason {
+  padding: clamp(13px, 1.6vw, 23px);
+  font-family: var(--fs);
+  font-size: clamp(16px, 1.42vw, 22px);
+  font-weight: 700;
+  line-height: 1.5;
+  text-shadow: 0 1px 4px #000b;
+}
 
 .pd-credits { margin-top: 14px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
 .pd-credits:not(:has(li:not([hidden]))) { display: none; }
@@ -474,8 +479,6 @@
   .pd-title { font-size: 24px; }
   .pd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .pd-card { min-height: 246px; }
-  .pd-copy { gap: 5px; }
-  .pd-name { font-size: 19px; }
 }
 
 @media (max-width: 768px) {

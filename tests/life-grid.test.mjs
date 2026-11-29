@@ -146,9 +146,10 @@ test('directory cards use an editorial portrait and reason, with precedence for 
   assert.equal(directoryCards(people).length, 2);
   for (const card of [lei, musk]) {
     assert.ok(card.cover);
-    assert.match(card.reason, /^[^。！？\n]+。$/);
     assert.equal(card.credit.src, card.cover);
   }
+  assert.match(lei.reason, /^[^。！？\n]+。$/);
+  assert.equal(musk.reason, '悲观没有意义。我宁愿乐观一点，哪怕最后看错，也不愿悲观地看对。');
   const avatar = 'https://www.amazingindex.com/media/people/new.jpg';
   const [replacement] = directoryCards([{ ...people[0], avatar }]);
   assert.equal(replacement.cover, avatar);
@@ -159,4 +160,8 @@ test('directory cards use an editorial portrait and reason, with precedence for 
   assert.equal(credited.credit.src, avatarFromWeibo);
   assert.match(credited.credit.credit, /雷军微博头像/);
   assert.equal(credited.credit.license, undefined);
+
+  const [lisa] = directoryCards([{ slug: 'lisa-su', name: '苏姿丰', rank: 4, avatar: null }]);
+  assert.equal(lisa.reason, 'AI 无法决定哪些问题值得解决。');
+  assert.equal(lisa.reasonSource.url, 'https://news.mit.edu/2026/commencement-address-lisa-su-0528');
 });
