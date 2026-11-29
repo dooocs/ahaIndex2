@@ -4,7 +4,7 @@
 // 一次性重排），随发布快照同步过来。没有排位的人（多数是动态里的 X 博主）
 // 不上首页，但个人页照旧。
 import type { SnapshotRow } from './people-snapshots.ts';
-import { directoryEditorial } from './people-editorial.ts';
+import { directoryEditorial, type ReasonSource } from './people-editorial.ts';
 import { leiJunPortraitCredit, type PortraitCredit } from './people-portrait-credits.ts';
 
 export const FEATURED_LIMIT = 100;
@@ -12,9 +12,16 @@ export const FEATURED_LIMIT = 100;
 export interface FeaturedCard {
   slug: string;
   rank: number;
-  /** 卡片上的大名：有中文名用中文名。 */
+  /** 人物显示名，有中文名时优先使用。 */
   name: string;
   avatar: string | null;
+}
+
+interface DirectoryCard extends FeaturedCard {
+  cover: string;
+  reason: string;
+  reasonSource?: ReasonSource;
+  credit: PortraitCredit | null;
 }
 
 /** 有排位、并且确实有页面的人 → 首页卡片，按排位排好，最多 100 张。 */
@@ -35,7 +42,7 @@ export function featuredCards(
     }));
 }
 
-export function directoryCards(featured: FeaturedCard[]): (FeaturedCard & { cover: string; reason: string; credit: PortraitCredit | null })[] {
+export function directoryCards(featured: FeaturedCard[]): DirectoryCard[] {
   return featured.flatMap((person) => {
     const editorial = directoryEditorial[person.slug];
     if (!editorial) return [];
@@ -45,6 +52,7 @@ export function directoryCards(featured: FeaturedCard[]): (FeaturedCard & { cove
       ...person,
       cover,
       reason: editorial.reason,
+      reasonSource: editorial.reasonSource,
       credit: person.slug === 'lei-jun' ? leiJunPortraitCredit(cover) : credit,
     }];
   });

@@ -1,7 +1,13 @@
 import { LEI_JUN_PORTRAIT } from './people-portrait-credits.ts';
 
+export interface ReasonSource {
+  title: string;
+  url: string;
+}
+
 interface DirectoryEditorial {
   reason: string;
+  reasonSource?: ReasonSource;
   portrait: typeof LEI_JUN_PORTRAIT;
 }
 
@@ -12,7 +18,7 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
     portrait: LEI_JUN_PORTRAIT,
   },
   'elon-musk': {
-    reason: '他把许多人觉得不可能的事做成了，也让人追问改变世界的野心会带来什么代价。',
+    reason: '悲观没有意义。我宁愿乐观一点，哪怕最后看错，也不愿悲观地看对。',
     portrait: {
       src: '/people/portraits/elon-musk.jpg',
       credit: 'Duncan.Hull',
@@ -32,7 +38,11 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
     },
   },
   'lisa-su': {
-    reason: '她把一家公司的翻盘，拆成了每一代芯片都要比上一代做得更好。',
+    reason: 'AI 无法决定哪些问题值得解决。',
+    reasonSource: {
+      title: '苏姿丰的 MIT 毕业演讲（2026）',
+      url: 'https://news.mit.edu/2026/commencement-address-lisa-su-0528',
+    },
     portrait: {
       src: '/people/portraits/lisa-su.jpg',
       credit: 'Andrew Lih (Fuzheado)',
