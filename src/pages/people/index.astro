@@ -56,7 +56,8 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
         {cards.map((c) => c.credit && (
           <li data-portrait-credit={c.slug} data-photo-url={c.cover}>
             {c.name}{' · '}<a href={c.credit.source}>{c.credit.credit}</a>
-            {' · '}<a href={c.credit.licenseUrl}>{c.credit.license}</a>{' · 裁切展示'}
+            {c.credit.license && c.credit.licenseUrl && <>{' · '}<a href={c.credit.licenseUrl}>{c.credit.license}</a></>}
+            {' · 裁切展示'}
           </li>
         ))}
       </ul>
