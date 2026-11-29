@@ -1,28 +1,23 @@
 ---
-// 人物: the people 蜗牛 chose to follow closely, at most 100 (persons.featured_rank
-// in the Aliyun database, src/lib/people-home.ts), five to a row in rank
-// order. Each card: initial or photo, name, what they do, and up to three
-// tags (what others call them, then their fields). Everyone else — mostly
-// the X accounts in 动态 — keeps a person page, reached from the feed, but
-// is not listed here. Rebuilt with the hourly feed deploy.
+// 人物首页按排位展示已有肖像和入选理由的人。随动态发布任务重建。
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
-import { FEATURED_LIMIT } from '../../lib/people-home';
+import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
 import { PEOPLE_PATH } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/people.css';
 import PhotoManager from '../../components/people/PhotoManager.astro';
 
 const { people, grids, featured } = await getPeople();
+const cards = directoryCards(featured);
 const others = people.length + grids.length - featured.length;
 
 const pageTitle = siteTitle('人物 · 以人为镜');
 const metaIntro = '以人为镜，可以明得失。';
-const pageDesc = featured.length > 0
-  ? `${metaIntro}现在收录：${featured.slice(0, 5).map((c) => c.name).join('、')}${featured.length > 5 ? ` 等 ${featured.length} 人` : ''}。`
+const pageDesc = cards.length > 0
+  ? `${metaIntro}现在收录：${cards.slice(0, 5).map((c) => c.name).join('、')}${cards.length > 5 ? ` 等 ${cards.length} 人` : ''}。`
   : metaIntro;
 const canonical = `${SITE_URL}${PEOPLE_PATH}`;
-const no = (rank: number) => String(rank).padStart(2, '0');
 ---
 
 <TabLayout tab="people" showScore={false} mainClass="people-page people-home" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
@@ -31,29 +26,41 @@ const no = (rank: number) => String(rank).padStart(2, '0');
       <div class="people-k">人物 / People</div>
       <h1 class="pd-title">以人为镜，可以明得失</h1>
     </div>
-    <div class="pd-count"><b>{featured.length}</b><span>/ {FEATURED_LIMIT} 人</span></div>
+    <div class="pd-count"><b>{cards.length}</b><span>/ {FEATURED_LIMIT} 人</span></div>
   </header>
 
-  {featured.length === 0 ? (
+  {cards.length === 0 ? (
     <p class="people-empty">名单还在整理，很快上线。</p>
   ) : (
     <ol class="pd-grid">
-      {featured.map((c) => (
+      {cards.map((c, index) => (
         <li>
           <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`}>
-            <span class="pd-no">{no(c.rank)}</span>
             <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
-              {c.avatar ? <img src={c.avatar} alt="" width="64" height="64" loading="lazy" decoding="async" /> : <span>{c.initial}</span>}
+              <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
             </span>
-            <span class="pd-name">{c.name}</span>
-            {c.alt && <span class="pd-alt">{c.alt}</span>}
-            {c.role && <span class="pd-role">{c.role}</span>}
-            {c.tags.length > 0 && <span class="pd-tags">{c.tags.map((t) => <span>{t}</span>)}</span>}
+            <span class="pd-copy">
+              <span class="pd-name">{c.name}</span>
+              <span class="pd-reason">{c.reason}</span>
+            </span>
           </a>
           <button type="button" class="portrait-entry" data-portrait-edit data-slug={c.slug} data-name={c.name} data-avatar={c.avatar || ''} hidden>{c.avatar ? '更换照片' : '添加照片'}</button>
         </li>
       ))}
     </ol>
+  )}
+  {cards.some((c) => c.credit) && (
+    <details class="pd-credits">
+      <summary>肖像来源与署名</summary>
+      <ul>
+        {cards.map((c) => c.credit && (
+          <li data-portrait-credit={c.slug} data-photo-url={c.cover}>
+            {c.name}{' · '}<a href={c.credit.source}>{c.credit.credit}</a>
+            {' · '}<a href={c.credit.licenseUrl}>{c.credit.license}</a>{' · 裁切展示'}
+          </li>
+        ))}
+      </ul>
+    </details>
   )}
 
   {others > 0 && (

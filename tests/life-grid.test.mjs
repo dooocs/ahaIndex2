@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildLifeGrid, duration, endOf, isLifeGrid, lifeGridProblems, splitPeopleSnapshots } from '../src/lib/life-grid.ts';
-import { featuredCards } from '../src/lib/people-home.ts';
+import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { peopleFromRows } from '../src/lib/people.ts';
 
@@ -121,18 +121,36 @@ test('header facts and dates', () => {
   assert.equal(duration('2010-04-06', null, '2010-12-01'), '0年+');
 });
 
-test('directory: featured people with a page, by rank, labels before fields', () => {
+test('directory: featured people with a page, by rank', () => {
   const sam = structuredClone(classic.find((s) => s.slug === 'sam-altman'));
   sam.payload.person.featured_rank = 2;
   const cards = featuredCards([sam, leiJun, ...classic.filter((s) => s.slug !== 'sam-altman')], () => true);
   assert.deepEqual(cards.map((c) => [c.rank, c.slug]), [[1, 'lei-jun'], [2, 'sam-altman']]);
   assert.deepEqual(cards[0], {
-    slug: 'lei-jun', rank: 1, name: '雷军', alt: 'Lei Jun', role: '小米集团创始人 · 董事长兼 CEO',
-    initial: '雷', avatar: null, tags: ['雷布斯', '中关村劳模', '手机'],
+    slug: 'lei-jun', rank: 1, name: '雷军', avatar: null,
   });
   // No page (e.g. dropped by validation) → not listed.
   assert.deepEqual(featuredCards([sam, leiJun], (slug) => slug !== 'lei-jun').map((c) => c.slug), ['sam-altman']);
   // At most 100.
   const many = Array.from({ length: 120 }, (_, i) => ({ slug: `p${i}`, payload: { person: { slug: `p${i}`, name: `P ${i}`, featured_rank: i + 1 } } }));
   assert.equal(featuredCards(many, () => true).length, 100);
+});
+
+test('directory cards use an editorial portrait and reason, with precedence for owner uploads', () => {
+  const people = [
+    { slug: 'lei-jun', name: '雷军', rank: 1, avatar: null },
+    { slug: 'elon-musk', name: '马斯克', rank: 2, avatar: null },
+    { slug: 'without-editorial', name: '人物', rank: 3, avatar: null },
+  ];
+  const [lei, musk] = directoryCards(people);
+  assert.equal(directoryCards(people).length, 2);
+  for (const card of [lei, musk]) {
+    assert.ok(card.cover);
+    assert.match(card.reason, /^[^。！？\n]+。$/);
+    assert.equal(card.credit.src, card.cover);
+  }
+  const avatar = 'https://www.amazingindex.com/media/people/new.jpg';
+  const [replacement] = directoryCards([{ ...people[0], avatar }]);
+  assert.equal(replacement.cover, avatar);
+  assert.equal(replacement.credit, null);
 });
