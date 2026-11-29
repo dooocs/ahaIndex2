@@ -24,6 +24,7 @@ function init() {
   const sliders = ['zoom', 'x', 'y'].map(key => $<HTMLInputElement>(`[data-portrait-${key}]`));
   const entries = [...document.querySelectorAll<HTMLButtonElement>('[data-portrait-edit]')];
   const slots = [...document.querySelectorAll<HTMLElement>('[data-person-photo]')];
+  const credits = [...document.querySelectorAll<HTMLElement>('[data-portrait-credit]')];
   const controller = new AbortController();
   let uploadController: AbortController | undefined;
   let bitmap: ImageBitmap | null = null;
@@ -64,7 +65,13 @@ function init() {
     if (!url || !validPortraitUrl(url, config!.url)) return;
     slots.filter(slot => slot.dataset.personPhoto === slug).forEach(slot => {
       const image = new Image(); image.alt = ''; image.decoding = 'async';
-      image.onload = () => { if (!disposed) slot.replaceChildren(image); };
+      image.onload = () => {
+        if (disposed) return;
+        slot.replaceChildren(image);
+        for (const credit of credits) {
+          if (credit.dataset.portraitCredit === slug) credit.hidden = credit.dataset.photoUrl !== url;
+        }
+      };
       image.src = url;
     });
   }
