@@ -12,7 +12,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { PEOPLE_PATH } from '../../lib/people';
-import { LEI_JUN_PORTRAIT } from '../../lib/people-portrait-credits';
+import { leiJunPortraitCredit } from '../../lib/people-portrait-credits';
 import SourceCard from './SourceCard.astro';
 import { VALENCES, dotDate } from '../../lib/life-grid';
 import { SITE_URL, siteTitle } from '../../lib/site';
@@ -28,6 +28,7 @@ const g = grids.find((x) => x.slug === slug)!;
 const pages = new Set([...people.map((p) => p.slug), ...grids.map((x) => x.slug)]);
 
 const display = g.nameZh ?? g.name;
+const portraitCredit = g.slug === 'lei-jun' ? leiJunPortraitCredit(g.avatarUrl) : null;
 const hasAltName = Boolean(g.nameZh && g.nameZh !== g.name);
 const L = g.lanes;
 const D = g.dimensions.length;
@@ -56,10 +57,11 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}/${g.slug}`;
         {g.lifeText && <span class="lg-life">{g.lifeText}</span>}
         {g.role && <span>{g.role}</span>}
       </div>
-      {g.slug === 'lei-jun' && g.avatarUrl === LEI_JUN_PORTRAIT.src && (
-        <p class="portrait-credit" data-portrait-credit={g.slug} data-photo-url={g.avatarUrl}>
-          <a href={LEI_JUN_PORTRAIT.source}>{LEI_JUN_PORTRAIT.credit}</a>
-          {' · '}<a href={LEI_JUN_PORTRAIT.licenseUrl}>{LEI_JUN_PORTRAIT.license}</a>{' · 已裁剪'}
+      {portraitCredit && (
+        <p class="portrait-credit" data-portrait-credit={g.slug} data-photo-url={portraitCredit.src}>
+          <a href={portraitCredit.source}>{portraitCredit.credit}</a>
+          {portraitCredit.license && portraitCredit.licenseUrl && <>{' · '}<a href={portraitCredit.licenseUrl}>{portraitCredit.license}</a></>}
+          {' · 已裁剪'}
         </p>
       )}
     </div>

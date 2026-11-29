@@ -5,6 +5,7 @@
 // 不上首页，但个人页照旧。
 import type { SnapshotRow } from './people-snapshots.ts';
 import { directoryEditorial } from './people-editorial.ts';
+import { leiJunPortraitCredit, type PortraitCredit } from './people-portrait-credits.ts';
 
 export const FEATURED_LIMIT = 100;
 
@@ -34,16 +35,17 @@ export function featuredCards(
     }));
 }
 
-export function directoryCards(featured: FeaturedCard[]) {
+export function directoryCards(featured: FeaturedCard[]): (FeaturedCard & { cover: string; reason: string; credit: PortraitCredit | null })[] {
   return featured.flatMap((person) => {
     const editorial = directoryEditorial[person.slug];
     if (!editorial) return [];
     const cover = person.avatar || editorial.portrait.src;
+    const credit = cover === editorial.portrait.src ? editorial.portrait : null;
     return [{
       ...person,
       cover,
       reason: editorial.reason,
-      credit: cover === editorial.portrait.src ? editorial.portrait : null,
+      credit: person.slug === 'lei-jun' ? leiJunPortraitCredit(cover) : credit,
     }];
   });
 }
