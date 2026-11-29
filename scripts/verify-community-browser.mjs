@@ -115,6 +115,13 @@ try {
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
    const paths = ['/','/feed','/people','/meet','/dream','/race','/dark-room'];
+   const tabBounds = async () => {
+     await page.evaluate(async () => { await document.fonts.ready; });
+     return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
+       const {x,y,width} = link.getBoundingClientRect();
+       return {href:link.getAttribute('href'),x,y,width};
+     }));
+   };
    for (const width of [1365,375,320]) {
      await page.setViewportSize({width,height:812});
      const visible = await nav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
@@ -129,6 +136,15 @@ try {
        });
      });
      assert.ok(fits,`Site navigation overflow at ${width}px`);
+
+     const dailyBounds = await tabBounds();
+     for (const path of ['/feed','/']) {
+       await nav.locator(`a[href="${path}"]`).click();
+       await page.waitForURL(url=>(url.pathname.replace(/\/$/,'') || '/')===path);
+       const selected = nav.locator(`a[href="${path}"][aria-current="page"]`);
+       assert.equal(await selected.evaluate(link=>getComputedStyle(link).fontWeight),'700');
+       assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
+     }
    }
    for (const path of ['/feed','/people','/meet']) {
      await nav.locator(`a[href="${path}"]`).click();

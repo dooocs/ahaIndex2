@@ -15,12 +15,16 @@ const tabs = visibleShelves(Boolean(community));
 
 <nav class="site-nav" aria-label="站点导航">
   {tabs.map((t) => (
-    <a href={t.tabHref} class="site-nav-link" aria-current={t.id === active ? 'page' : undefined} data-astro-reload>{t.tab}{t.beta && <sup class="nav-beta">beta</sup>}</a>
+    <a href={t.tabHref} class="site-nav-link" aria-current={t.id === active ? 'page' : undefined} data-astro-reload>
+      <span class="site-nav-label" aria-hidden="true">{t.tab}{t.beta && <sup class="nav-beta">beta</sup>}</span>
+      <span class="site-nav-label site-nav-label--visible">{t.tab}{t.beta && <sup class="nav-beta">beta</sup>}</span>
+    </a>
   ))}
 </nav>
 <script src="../scripts/community-nav.ts"></script>
 <style>
   .site-nav {
+    --site-nav-selected-weight: 700;
     grid-area: nav;
     display: flex;
     flex-wrap: wrap;
@@ -30,9 +34,9 @@ const tabs = visibleShelves(Boolean(community));
   }
 
   .site-nav-link {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 3px;
     min-height: 44px;
     color: var(--ink);
     text-decoration: none;
@@ -44,7 +48,24 @@ const tabs = visibleShelves(Boolean(community));
 
   .site-nav-link[aria-current="page"] {
     box-shadow: inset 0 -2px var(--masthead-accent);
-    font-weight: 700;
+    font-weight: var(--site-nav-selected-weight);
+  }
+
+  .site-nav-label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* The bold copy fixes the width at the current font size, including any beta label. */
+  .site-nav-label[aria-hidden="true"] {
+    visibility: hidden;
+    font-weight: var(--site-nav-selected-weight);
+  }
+
+  .site-nav-label--visible {
+    position: absolute;
+    inset: 0;
   }
 
   .nav-beta {
@@ -60,7 +81,7 @@ const tabs = visibleShelves(Boolean(community));
       column-gap: 4px;
     }
 
-    .site-nav-link { justify-content: center; }
+    .site-nav-label--visible { justify-content: center; }
   }
 
   @media (max-width: 360px) {
