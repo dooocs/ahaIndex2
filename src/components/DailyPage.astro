@@ -3,7 +3,7 @@ import TabLayout from '../layouts/TabLayout.astro';
 import BriefingCard from './BriefingCard.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME, SITE_SLOGAN } from '../lib/site';
+import { SITE_NAME, HOME_SLOGAN } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
@@ -46,7 +46,7 @@ const isHome = sidebarMode === 'intro';
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
       <span class="home-intro-name">{SITE_NAME}</span>
-      <span class="home-intro-slogan">{SITE_SLOGAN}</span>
+      <span class="home-intro-slogan">{HOME_SLOGAN}</span>
       <span class="home-intro-more" aria-hidden="true">关于本站 →</span>
     </a>
   )}
