@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { communityConfig } from '../src/lib/community-model.ts';
 import { communityFunctionFetch } from '../src/lib/community-transport.ts';
+import { communityProjectTarget } from './community-project-target.mjs';
+import { CONSOLIDATED_PROJECT_REF } from '../src/lib/consolidated-supabase.ts';
+import { leiJunPortraits } from '../src/lib/people-portrait-credits.ts';
 
 export async function verifyCommunityService(env, fetcher = fetch) {
   const config = communityConfig({
@@ -11,8 +14,10 @@ export async function verifyCommunityService(env, fetcher = fetch) {
   });
   if (!config) return { enabled: false, checked: false };
   const serviceFetch = communityFunctionFetch(config,fetcher);
-  if (env.SUPABASE_URL && new URL(env.SUPABASE_URL).origin === config.url) {
-    throw new Error('Community must use a separate project from the news database.');
+  const sharedOrigin = env.SUPABASE_URL && new URL(env.SUPABASE_URL).origin === config.url;
+  if (sharedOrigin) {
+    // Shared origins are allowed only for the approved consolidated instance.
+    communityProjectTarget(env.SUPABASE_URL, CONSOLIDATED_PROJECT_REF);
   }
 
   async function request(path, body) {
@@ -74,6 +79,16 @@ export async function verifyCommunityService(env, fetcher = fetch) {
   assert.ok(Array.isArray(publicPhotos.data?.photos), 'Invalid public photo response');
   const privatePreview = await request('/functions/v1/meet-public-photos', { action: 'list', posts: [], own: true });
   assert.equal(privatePreview.response.status, 400, 'Public signing must not accept private preview requests');
+  if (sharedOrigin) {
+    for (const portrait of leiJunPortraits) {
+      const photo = await fetcher(portrait.src, {
+        method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(15000),
+      });
+      assert.equal(photo.status, 200, 'Migrated public portrait is unavailable');
+      assert.match(photo.headers.get('content-type') || '', /^image\/jpeg(?:;|$)/i,
+        'Migrated public portrait is not a JPEG');
+    }
+  }
   return { enabled: true, checked: true, publicFeed: 'ready', anonymousPrivacy: 'denied' };
 }
 

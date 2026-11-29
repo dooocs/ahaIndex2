@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import { trackingSupabase } from '../lib/consolidated-supabase';
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/archive.css';
@@ -39,6 +40,10 @@ const {
   noindex = false,
   analytics = true,
 } = Astro.props;
+const supabaseTracking = analytics ? trackingSupabase(
+  import.meta.env.PUBLIC_COMMUNITY_SUPABASE_URL,
+  import.meta.env.PUBLIC_COMMUNITY_SUPABASE_KEY,
+) : null;
 
 // Social cards follow the page's own title/description unless a page overrides them.
 const ogTitle = ogTitleProp ?? title;
@@ -51,6 +56,8 @@ const ogUrl = ogUrlProp ?? canonicalUrl;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {supabaseTracking && <meta name="aha-supabase-tracking-origin" content={supabaseTracking.origin} />}
+    {supabaseTracking && <meta name="aha-supabase-tracking-key" content={supabaseTracking.key} />}
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}

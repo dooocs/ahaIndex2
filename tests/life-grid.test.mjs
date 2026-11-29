@@ -155,7 +155,7 @@ test('directory cards use an editorial portrait and reason, with precedence for 
   assert.equal(replacement.cover, avatar);
   assert.equal(replacement.credit, null);
 
-  const avatarFromWeibo = 'https://spb-x6r06737x2zdpg3x.supabase.opentrust.net/storage/v1/object/public/people-portraits/lei-jun/db5f0937-0f44-4723-a412-d1de2483f082.jpg';
+  const avatarFromWeibo = 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net/storage/v1/object/public/people-portraits/lei-jun/db5f0937-0f44-4723-a412-d1de2483f082.jpg';
   const [credited] = directoryCards([{ ...people[0], avatar: avatarFromWeibo }]);
   assert.equal(credited.credit.src, avatarFromWeibo);
   assert.match(credited.credit.credit, /雷军微博头像/);

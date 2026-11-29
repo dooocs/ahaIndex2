@@ -1,5 +1,4 @@
-const SUPABASE_URL = 'https://wyhpcfjtmtitorinkevj.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5aHBjZmp0bXRpdG9yaW5rZXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2ODQ5MzAsImV4cCI6MjA4ODI2MDkzMH0.wjhLn9RUriD5GWRm7yho-Ke6RpsvhJWseKaQUsIrJOw';
+import { trackingSupabase } from '../lib/consolidated-supabase.ts';
 
 const UID_KEY = 'aha_briefing_uid';
 
@@ -124,13 +123,18 @@ function trackEvent(
 ) {
   const userId = getUserId();
   if (!userId || !itemId || !snapshotDate) return;
-  fetch(`${SUPABASE_URL}/rest/v1/user_events`, {
+  const tracking = trackingSupabase(
+    document.querySelector<HTMLMetaElement>('meta[name="aha-supabase-tracking-origin"]')?.content,
+    document.querySelector<HTMLMetaElement>('meta[name="aha-supabase-tracking-key"]')?.content,
+  );
+  if (!tracking) return;
+  fetch(`${tracking.origin}/rest/v1/user_events`, {
     method: 'POST',
     keepalive: true,
     headers: {
       'Content-Type': 'application/json',
-      'apikey': SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      'apikey': tracking.key,
+      ...(!tracking.key.startsWith('sb_publishable_') ? { Authorization: 'Bearer ' + tracking.key } : {}),
       'Prefer': 'return=minimal',
     },
     body: JSON.stringify({ item_id: itemId, snapshot_date: snapshotDate, event_type: eventType, user_id: userId }),

@@ -67,7 +67,7 @@ begin
   v_path := p_payload->>'object_path';
   v_url := p_payload->>'avatar_url';
   if v_path is null or v_path !~ ('^' || p.slug || '/[0-9a-f-]{36}\.jpg$')
-    or v_url is distinct from ('https://spb-x6r06737x2zdpg3x.supabase.opentrust.net/storage/v1/object/public/people-portraits/' || v_path) then
+    or v_url is distinct from ('https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net/storage/v1/object/public/people-portraits/' || v_path) then
     raise exception 'invalid_request' using errcode = '22023';
   end if;
   -- This narrowly scoped system edit changes only photo fields; editorial
