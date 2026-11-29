@@ -48,6 +48,7 @@ function backend(options = {}) {
         assert.equal(body.p_payload.avatar_url, project + '/storage/v1/object/public/people-portraits/' + body.p_payload.object_path);
         if (options.saveConflict) return json({ message: 'photo_conflict', code: 'P0001' }, 400);
         if (options.unknownCommit) throw new Error('connection lost after commit');
+        if (options.saveGatewayError) return json({ message: 'Bad Gateway' }, 502);
         return json({ avatar_url: body.p_payload.avatar_url });
       }
     }
@@ -130,7 +131,7 @@ test('an edit conflict is detected before upload or cleaned up after an atomic s
   }
 });
 test('upload failure never changes the person and an uncertain commit never deletes a possibly published photo', async () => {
-  for (const options of [{ uploadFailure: true }, { unknownCommit: true }]) {
+  for (const options of [{ uploadFailure: true }, { unknownCommit: true }, { saveGatewayError: true }]) {
     const mock = backend(options);
     assert.equal((await handlePeoplePhotos(request(photo()), env, mock.fetcher)).status, 503);
     assert.equal(mock.calls.some(x => x.init.method === 'DELETE'), false);

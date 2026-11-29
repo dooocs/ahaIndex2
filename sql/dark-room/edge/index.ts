@@ -252,11 +252,13 @@ export async function handlePeoplePhotos(request: Request, env: (name: string) =
     if (!upload.ok) return reply({ error: 'service_unavailable' }, 503);
     const saved = await rpc('save', owner.id, { ...payload, object_path: objectPath, avatar_url: avatarUrl });
     if (!saved.ok) {
-      // Only clean up a definitely rejected transaction. On a network timeout
-      // the commit outcome is unknown, so retain the object to avoid a broken URL.
-      await fetcher(`${url}/storage/v1/object/people-portraits`, { method: 'DELETE', signal: AbortSignal.timeout(10000),
-        headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [objectPath] }),
-      }).catch(() => {});
+      // A gateway error or timeout can arrive after the database commits.
+      // Clean up only when the API definitively rejected the save.
+      if ([400, 401, 403, 404, 409].includes(saved.status)) {
+        await fetcher(`${url}/storage/v1/object/people-portraits`, { method: 'DELETE', signal: AbortSignal.timeout(10000),
+          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [objectPath] }),
+        }).catch(() => {});
+      }
       return rpcError(saved);
     }
     return reply(await saved.json());
