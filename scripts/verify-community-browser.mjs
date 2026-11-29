@@ -105,11 +105,43 @@ try {
      assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
      await page.getByRole('heading',{name:'向上研究所 · 每天向上一点',exact:true}).waitFor();
      assert.ok(await page.locator('#article-list a.article').count(),'Homepage must contain real news articles');
-     // 相亲贴 is hidden from the tab bar; its pages are reached by direct URL.
      await page.goto(origin+'/meet');
      await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
      assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
    }
+
+   await page.goto(origin+'/');
+   const masthead = page.locator('.masthead--home');
+   const more = masthead.locator('.home-nav-menu summary');
+   const dropdown = masthead.locator('.home-nav-dropdown');
+   for (const width of [1365,375,320]) {
+     await page.setViewportSize({width,height:812});
+     const primary = await masthead.locator('.home-nav-primary a:visible').allTextContents();
+     if (width > 650) {
+       assert.deepEqual(primary.slice(0,3),['AI 日报','动态','人物']);
+       assert.ok(!primary.includes('相亲贴') && !primary.includes('小黑屋'));
+     } else {
+       assert.deepEqual(primary,['AI 日报']);
+     }
+     assert.equal(await masthead.getByRole('link',{name:'AI 日报',exact:true}).getAttribute('aria-current'),'page');
+     assert.equal(await dropdown.isVisible(),false);
+     await more.click();
+     await dropdown.getByRole('group',{name:'社区',exact:true}).getByRole('link',{name:'相亲贴',exact:true}).waitFor();
+     await dropdown.getByRole('group',{name:'互动作品',exact:true}).getByRole('link',{name:'小黑屋',exact:true}).waitFor();
+     assert.equal(await dropdown.getByRole('group',{name:'阅读',exact:true}).isVisible(),width <= 650);
+     assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
+     const fits = await dropdown.evaluate((el) => {
+       const { left, right } = el.getBoundingClientRect();
+       return left >= 0 && right <= document.documentElement.clientWidth;
+     });
+     assert.ok(fits,`Homepage menu overflow at ${width}px`);
+     await page.keyboard.press('Escape');
+     assert.equal(await dropdown.isVisible(),false);
+     assert.equal(await more.evaluate(el=>el===document.activeElement),true);
+   }
+   await page.setViewportSize({width:1365,height:900});
+   await page.goto(origin+'/meet');
+   await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }
  await page.screenshot({path:screenshot('feed-desktop'),fullPage:true});
  assert.equal(await page.getByRole('button',{name:'筛选',exact:true}).count(),0);
