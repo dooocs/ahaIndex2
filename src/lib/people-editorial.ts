@@ -8,7 +8,7 @@ interface DirectoryEditorial {
 // 入选理由和目录用的授权肖像。站主上传的照片优先使用。
 export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | undefined>> = {
   'lei-jun': {
-    reason: '他把对产品的较真变成普通人买得起的好技术，让长期主义有了具体的样子。',
+    reason: '优秀的企业赚取利润，伟大的企业赢得人心。',
     portrait: LEI_JUN_PORTRAIT,
   },
   'elon-musk': {
@@ -22,7 +22,7 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
     },
   },
   'jensen-huang': {
-    reason: '他在需求出现之前押注加速计算，把一个需要多年才兑现的判断做成了基础设施。',
+    reason: '真正让人走远的，是在一次次挫折和痛苦中磨出来的韧性。',
     portrait: {
       src: '/people/portraits/jensen-huang.jpg',
       credit: 'Anders Eidesvik',
