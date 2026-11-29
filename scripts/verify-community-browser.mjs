@@ -51,6 +51,7 @@ try {
      return ok({access_token:token,refresh_token:'test-refresh-token',expires_in:3600,token_type:'bearer',user});
    }
    if (url.pathname.endsWith('/user')) return ok(user);
+   if (url.pathname.endsWith('/functions/v1/meet-api/people-photos') && body?.action === 'list') return ok({photos:[]});
    if (url.pathname.endsWith('/logout')) return route.fulfill({status:204});
    if (url.pathname.endsWith('/functions/v1/meet-photos')) return ok({photos:[]});
    if (url.pathname.endsWith('/rpc/meet_post_count')) return ok(published.length);
@@ -111,36 +112,31 @@ try {
    }
 
    await page.goto(origin+'/');
-   const masthead = page.locator('.masthead--home');
-   const more = masthead.locator('.home-nav-menu summary');
-   const dropdown = masthead.locator('.home-nav-dropdown');
+   const masthead = page.locator('.masthead');
+   const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
+   const paths = ['/','/feed','/people','/meet','/dream','/race','/dark-room'];
    for (const width of [1365,375,320]) {
      await page.setViewportSize({width,height:812});
-     const primary = await masthead.locator('.home-nav-primary a:visible').allTextContents();
-     if (width > 650) {
-       assert.deepEqual(primary.slice(0,3),['AI 日报','动态','人物']);
-       assert.ok(!primary.includes('相亲贴') && !primary.includes('小黑屋'));
-     } else {
-       assert.deepEqual(primary,['AI 日报']);
-     }
-     assert.equal(await masthead.getByRole('link',{name:'AI 日报',exact:true}).getAttribute('aria-current'),'page');
-     assert.equal(await dropdown.isVisible(),false);
-     await more.click();
-     await dropdown.getByRole('group',{name:'社区',exact:true}).getByRole('link',{name:'相亲贴',exact:true}).waitFor();
-     await dropdown.getByRole('group',{name:'互动作品',exact:true}).getByRole('link',{name:'小黑屋',exact:true}).waitFor();
-     assert.equal(await dropdown.getByRole('group',{name:'阅读',exact:true}).isVisible(),width <= 650);
+     const visible = await nav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+     assert.deepEqual(visible.filter(href=>paths.includes(href)),paths);
+     assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
+     assert.equal(await masthead.locator('details').count(),0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
-     const fits = await dropdown.evaluate((el) => {
-       const { left, right } = el.getBoundingClientRect();
-       return left >= 0 && right <= document.documentElement.clientWidth;
+     const fits = await nav.getByRole('link').evaluateAll(links => {
+       return links.every(link=>{
+         const {left,right} = link.getBoundingClientRect();
+         return left >= 0 && right <= document.documentElement.clientWidth && link.scrollWidth <= link.clientWidth;
+       });
      });
-     assert.ok(fits,`Homepage menu overflow at ${width}px`);
-     await page.keyboard.press('Escape');
-     assert.equal(await dropdown.isVisible(),false);
-     assert.equal(await more.evaluate(el=>el===document.activeElement),true);
+     assert.ok(fits,`Site navigation overflow at ${width}px`);
+   }
+   for (const path of ['/feed','/people','/meet']) {
+     await nav.locator(`a[href="${path}"]`).click();
+     await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
+     assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
+     await nav.getByRole('link',{name:'小黑屋',exact:true}).waitFor();
    }
    await page.setViewportSize({width:1365,height:900});
-   await page.goto(origin+'/meet');
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }
  await page.screenshot({path:screenshot('feed-desktop'),fullPage:true});

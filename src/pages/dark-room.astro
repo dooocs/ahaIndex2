@@ -36,14 +36,11 @@ const canonical = `${SITE_URL}/dark-room`;
     --dark-room-bg: #272823; --dark-room-ink: #eee; --dark-room-muted: #aaa;
   }
   :global(body:has(.dark-room-page)::before) { display: none; }
-  :global(body:has(.dark-room-page) .masthead),
-  :global(body:has(.dark-room-page) .masthead .nav-bar) {
+  :global(body:has(.dark-room-page) .masthead) {
     background: var(--dark-room-bg); box-shadow: none;
+    --masthead-muted: var(--dark-room-muted);
   }
-  :global(body:has(.dark-room-page) .masthead .logo-text) { color: var(--dark-room-ink); }
-  :global(body:has(.dark-room-page) .masthead-tagline),
-  :global(body:has(.dark-room-page) .masthead-subtitle),
-  :global(body:has(.dark-room-page) .masthead-vol) { color: var(--dark-room-muted); }
+  :global(body:has(.dark-room-page[data-theme="dark"]) .masthead) { --masthead-accent: #f18570; }
   :global(body:has(.dark-room-page[data-theme="dark"]) .masthead .logo-icon path:last-child) { fill: #eee; }
   .dark-room-page { margin: 0; padding: 0; }
   .dark-room-cloud { position: fixed; top: calc(var(--game-top, 180px) + 8px); right: var(--game-controls-right, 32px); max-width: calc(100vw - 32px); z-index: 16; display: flex; align-items: center; gap: 12px; color: var(--dark-room-muted); font: 12px/1.6 system-ui, sans-serif; }
@@ -67,7 +64,11 @@ const canonical = `${SITE_URL}/dark-room`;
   dialog :global(.dark-room-dialog-close) { flex-shrink: 0; width: auto; min-width: 100px; min-height: 48px; margin: 0; padding: 8px 14px; text-align: center; white-space: nowrap; font-size: 18px; font-weight: 600; background: color-mix(in srgb, var(--dark-room-ink) 8%, var(--dark-room-bg)); border-color: var(--dark-room-muted); }
   dialog :global(.dark-room-dialog-close:focus-visible) { outline: 2px solid var(--dark-room-ink); outline-offset: 3px; }
   #dark-room-save-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 768px) { .dark-room-cloud { left: 16px; gap: 8px; } #dark-room-save-status { flex: 1; } }
+  @media (max-width: 768px) {
+    :global(body:has(.dark-room-page) .masthead-inner) { padding-inline: 16px; }
+    .dark-room-cloud { left: 16px; gap: 8px; }
+    #dark-room-save-status { flex: 1; }
+  }
   iframe { position: fixed; top: var(--game-top, 180px); left: 0; width: 100%; height: calc(100dvh - var(--game-top, 180px)); border: 0; background: var(--dark-room-bg); }
   noscript { position: relative; z-index: 11; display: block; padding: 200px 24px 48px; text-align: center; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -109,17 +110,17 @@ const canonical = `${SITE_URL}/dark-room`;
       frame.style.setProperty('--game-top', `${bottom + 40}px`);
       // Share the masthead's actual edges with the isolated game document.
       // Keep the original scrollable stage on narrow windows.
-      const nav = head.querySelector('.nav-tab');
+      const brand = head.querySelector('.logo');
       const root = frame.contentDocument?.documentElement;
       if (root) {
-        root.toggleAttribute('data-site-edges', innerWidth >= 992 && Boolean(nav && account));
-        if (nav && account) {
+        root.toggleAttribute('data-site-edges', innerWidth >= 992 && Boolean(brand && account));
+        if (brand && account) {
           const bounds = frame.getBoundingClientRect();
           // Update both coordinate spaces together. Waiting for the iframe's
           // next animation frame briefly leaves the narrative at its old width.
           const wrapper = frame.contentDocument?.getElementById('wrapper');
           if (wrapper) root.style.setProperty('--game-wrapper-left', `${wrapper.getBoundingClientRect().left}px`);
-          root.style.setProperty('--site-nav-left', `${nav.getBoundingClientRect().left - bounds.left}px`);
+          root.style.setProperty('--site-nav-left', `${brand.getBoundingClientRect().left - bounds.left}px`);
           root.style.setProperty('--site-inventory-right', `${bounds.right - account.getBoundingClientRect().right}px`);
         }
       }

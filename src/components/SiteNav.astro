@@ -13,24 +13,57 @@ const active = Astro.props.tab ?? sectionForPath(Astro.url.pathname);
 const tabs = visibleShelves(Boolean(community));
 ---
 
-<nav class="nav-bar" aria-label="站点导航">
-  <div class="nav-inner">
-    <div class="nav-tabs">
-      {tabs.map((t) => (
-        <a href={t.tabHref} class={`nav-tab ${t.id === active ? 'active' : ''}`} data-astro-reload>{t.tab}{t.beta && <sup class="nav-beta">beta</sup>}</a>
-      ))}
-    </div>
-    {community && <a href="/login" class="community-nav" data-community-account data-astro-reload>邮箱登录</a>}
-  </div>
+<nav class="site-nav" aria-label="站点导航">
+  {tabs.map((t) => (
+    <a href={t.tabHref} class="site-nav-link" aria-current={t.id === active ? 'page' : undefined} data-astro-reload>{t.tab}{t.beta && <sup class="nav-beta">beta</sup>}</a>
+  ))}
 </nav>
 <script src="../scripts/community-nav.ts"></script>
 <style>
-  .nav-beta { font-size: 8px; letter-spacing: 0.08em; margin-left: 3px; color: var(--muted); text-transform: lowercase; vertical-align: super; }
-  .community-nav { font-family: var(--fd); font-size: 12px; color: var(--ink); text-decoration: none; flex-shrink: 0; letter-spacing: 0; }
-  @media(max-width: 768px) {
-    .nav-inner:has(.community-nav) { padding: 0 16px; flex-direction: row; align-items: center; height: 44px; gap: 8px; }
-    .nav-inner:has(.community-nav) .nav-tabs { width: auto; flex: 1; min-width: 0; }
-    .nav-inner:has(.community-nav) .nav-tab { padding-left: 12px; padding-right: 12px; letter-spacing: 0; }
-    .nav-inner:has(.community-nav) .nav-tab:first-child { padding-left: 0; }
+  .site-nav {
+    grid-area: nav;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(12px, 1.65vw, 24px);
+    min-width: 0;
+    font: 400 13px/1.4 var(--fd);
+  }
+
+  .site-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav-link:hover,
+  .site-nav-link[aria-current="page"] { color: var(--masthead-accent); }
+
+  .site-nav-link[aria-current="page"] {
+    box-shadow: inset 0 -2px var(--masthead-accent);
+    font-weight: 700;
+  }
+
+  .nav-beta {
+    transform: translateY(-3px);
+    color: var(--masthead-muted);
+    font-size: 8px;
+  }
+
+  @media (max-width: 520px) {
+    .site-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 4px;
+    }
+
+    .site-nav-link { justify-content: center; }
+  }
+
+  @media (max-width: 360px) {
+    .site-nav { column-gap: 0; font-size: 12px; }
   }
 </style>

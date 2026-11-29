@@ -136,9 +136,16 @@ onPage('[data-history-list]', async (root) => {
     // The masthead and score card describe the listed stories, as the static page did.
     const score = (items.reduce((sum, item) => sum + (item.aha_index || 0), 0) / items.length * 100).toFixed(1);
     document.querySelectorAll<HTMLElement>('[data-sidebar] [data-score-number], .masthead .score-trigger').forEach((el) => { el.textContent = score; });
-    const [y, m, d] = items[0].snapshot_date.split('-');
-    const vol = document.querySelector<HTMLElement>('.masthead-vol');
-    if (vol && y && m && d) vol.innerHTML = ` VOL. ${esc(y)}.${esc(m)}<br> ${esc(y)}.${esc(m)}.${esc(d)} `;
+    const editionDate = items[0].snapshot_date;
+    const [y, m, d] = editionDate.split('-');
+    const vol = document.querySelector<HTMLTimeElement>('.masthead-vol');
+    if (vol && y && m && d) {
+      const year = document.createElement('span');
+      year.className = 'sr-only';
+      year.textContent = `${y}.`;
+      vol.dateTime = editionDate;
+      vol.replaceChildren(year, `${m}.${d}`);
+    }
   }
   announceRendered();
 });

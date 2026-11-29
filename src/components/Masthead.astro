@@ -1,8 +1,8 @@
 ---
 import type { ProcessedItem } from '../lib/types';
-import HomeSiteNav from './HomeSiteNav.astro';
 import SiteNav from './SiteNav.astro';
-import { SITE_SLOGAN, type SectionId } from '../lib/site';
+import { community } from '../lib/community-config';
+import type { SectionId } from '../lib/site';
 
 interface Props {
   items?: ProcessedItem[];
@@ -14,7 +14,6 @@ interface Props {
 }
 
 const { items = [], showScore = true, tab, overlay = false } = Astro.props;
-const home = Astro.url.pathname === '/';
 
 const displayDate = items.length > 0 && items[0].snapshot_date
   ? new Date(items[0].snapshot_date + 'T00:00:00')
@@ -31,7 +30,7 @@ const ahaScore = items.length > 0
   : '0.0';
 ---
 
-<header class:list={["masthead", { "masthead--overlay": overlay, "masthead--home": home }]}>
+<header class:list={["masthead", { "masthead--overlay": overlay }]}>
   <div class="masthead-inner">
     <div class="masthead-logo">
       <a href="/" class="logo" style="text-decoration: none;" data-astro-reload>
@@ -43,97 +42,12 @@ const ahaScore = items.length > 0
       </a>
     </div>
 
-    {home ? (
-      <HomeSiteNav>
-        <Fragment slot="date">
-          <time class="masthead-vol" datetime={editionDate}><span class="sr-only">{year}.</span>{shortDate}</time>
-        </Fragment>
-        <Fragment slot="edition">
-          <span>本期 <time datetime={editionDate}>{shortDate}</time></span>
-          {showScore && <span>推荐指数 <span class="score-trigger">{ahaScore}</span></span>}
-        </Fragment>
-      </HomeSiteNav>
-    ) : (
-      <>
-        <div class="masthead-title">
-          <span class="masthead-tagline">AMAZINGINDEX.COM</span>
-          <span class="masthead-subtitle">{SITE_SLOGAN}</span>
-        </div>
+    <SiteNav tab={tab} />
 
-        <div class="masthead-meta">
-          {showScore && <div class="aha-score-mobile">
-            <span class="score-trigger">{ahaScore}</span>
-          </div>}
-          <div class="masthead-vol">
-            VOL. {year}.{month}<br/>
-            {year}.{month}.{day}
-          </div>
-        </div>
-      </>
-    )}
+    <div class="masthead-meta">
+      {showScore && <span class="aha-score-mobile" title="推荐指数"><span class="sr-only">推荐指数 </span><span class="score-trigger">{ahaScore}</span></span>}
+      <time class="masthead-vol" datetime={editionDate}><span class="sr-only">{year}.</span>{shortDate}</time>
+      {community && <a href="/login" class="masthead-account" data-community-account data-astro-reload>邮箱登录</a>}
+    </div>
   </div>
-  {!home && <SiteNav tab={tab} />}
 </header>
-
-<style>
-  .masthead--home {
-    position: relative;
-    z-index: 10;
-    box-shadow: inset 0 -1px 0 var(--border);
-    --masthead-accent: #a33124;
-    --masthead-muted: #61574f;
-  }
-
-  .masthead--home .masthead-inner {
-    display: flex;
-    align-items: stretch;
-    height: auto;
-    min-height: 64px;
-    padding-block: 0;
-    gap: clamp(16px, 3vw, 34px);
-    overflow: visible;
-  }
-
-  .masthead--home .masthead-logo { flex: none; }
-
-  .masthead--home .logo-icon {
-    width: 29px;
-    height: auto;
-    margin-inline-end: 7px;
-    top: 0;
-  }
-
-  .masthead--home .logo-text {
-    font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: .025em;
-    white-space: nowrap;
-  }
-
-  .masthead--home .logo-text span {
-    color: var(--masthead-accent);
-    font-weight: inherit;
-  }
-
-  .masthead--home .masthead-vol {
-    color: var(--masthead-muted);
-    font: 400 11px/1.1 var(--fm);
-    letter-spacing: normal;
-  }
-
-  .masthead--home .score-trigger { color: inherit; font: inherit; }
-
-  @media (max-width: 768px) {
-    .masthead--home .masthead-inner { padding-inline: 14px; }
-  }
-
-  @media (max-width: 650px) {
-    .masthead--home .masthead-inner { gap: 14px; }
-  }
-
-  @media (max-width: 520px) {
-    .masthead--home .logo-text { font-size: 17px; }
-    .masthead--home .logo-icon { width: 24px; margin-inline-end: 5px; }
-  }
-</style>

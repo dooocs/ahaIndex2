@@ -11,7 +11,7 @@ let slots = [];
 let offline = false;
 const errors = [];
 const calls = [];
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
 let page;
 try {
@@ -186,13 +186,13 @@ try {
     await page.clock.runFor(100);
     await page.waitForFunction(() => {
       const frame = document.querySelector('iframe'), doc = frame.contentDocument;
-      const nav = document.querySelector('.nav-tab').getBoundingClientRect();
+      const brand = document.querySelector('.masthead .logo').getBoundingClientRect();
       const settings = document.querySelector('#dark-room-settings-host summary').getBoundingClientRect();
-      return Math.abs(doc.getElementById('notifications').getBoundingClientRect().left + frame.getBoundingClientRect().left - nav.left) < 1 && Math.abs(doc.getElementById('village').getBoundingClientRect().right + frame.getBoundingClientRect().left - settings.right) < 1;
+      return Math.abs(doc.getElementById('notifications').getBoundingClientRect().left + frame.getBoundingClientRect().left - brand.left) < 1 && Math.abs(doc.getElementById('village').getBoundingClientRect().right + frame.getBoundingClientRect().left - settings.right) < 1;
     });
     const edges = await page.evaluate(() => {
       const frame = document.querySelector('iframe'), doc = frame.contentDocument;
-      const nav = document.querySelector('.nav-tab').getBoundingClientRect();
+      const brand = document.querySelector('.masthead .logo').getBoundingClientRect();
       const settings = document.querySelector('#dark-room-settings-host summary').getBoundingClientRect();
       const notifications = doc.getElementById('notifications').getBoundingClientRect();
       const inventory = doc.getElementById('stores').getBoundingClientRect();
@@ -202,7 +202,7 @@ try {
       doc.documentElement.removeAttribute('data-site-edges');
       const original = doc.getElementById('gatherButton').getBoundingClientRect();
       doc.documentElement.setAttribute('data-site-edges', '');
-      return { left: notifications.left + frame.getBoundingClientRect().left - nav.left, inventoryRight: inventory.right + frame.getBoundingClientRect().left - settings.right, villageRight: village.right + frame.getBoundingClientRect().left - settings.right, unchanged: action.left === original.left && action.width === original.width, clear: !workers || workers.right < village.left, stacked: inventory.top > village.bottom };
+      return { left: notifications.left + frame.getBoundingClientRect().left - brand.left, inventoryRight: inventory.right + frame.getBoundingClientRect().left - settings.right, villageRight: village.right + frame.getBoundingClientRect().left - settings.right, unchanged: action.left === original.left && action.width === original.width, clear: !workers || workers.right < village.left, stacked: inventory.top > village.bottom };
     });
     assert(Math.abs(edges.left) < 1 && Math.abs(edges.inventoryRight) < 1 && Math.abs(edges.villageRight) < 1, `game columns align with navigation and settings at ${width}px: ${JSON.stringify(edges)}`);
     assert(edges.unchanged && edges.clear && edges.stacked, `middle stays in place and village remains above inventory at ${width}px`);
