@@ -81,4 +81,14 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
       licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
     },
   },
+  'liu-zhenyun': {
+    reason: '他写尽了人和人之间的家常话，也写出了遇到一个说得着的人有多难得。',
+    portrait: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/5/5d/%E5%88%98%E9%9C%87%E4%BA%91_20251005_153826.jpg',
+      credit: 'Auongkinghe',
+      source: 'https://commons.wikimedia.org/wiki/File:%E5%88%98%E9%9C%87%E4%BA%91_20251005_153826.jpg',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    },
+  },
 };
