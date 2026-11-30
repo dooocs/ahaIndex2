@@ -1,7 +1,7 @@
 // Site-wide brand copy. Change names here, not in individual pages.
 export const SITE_NAME = '向上研究所';
 export const SITE_SLOGAN = '遇见最好的自己';
-export const SITE_INTRO = '这辈子的终极命题，就是不断学习、不断努力，知道遇见最好的自己';
+export const SITE_INTRO = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
 export const SITE_DESCRIPTION = SITE_INTRO;
 
 // The daily AI briefing keeps its original name as a column of the site.
