@@ -1,6 +1,6 @@
 import { BLOG_REQUEST_LIMIT, blogId, blogMediaIds, blogMediaSize, blogMediaType,
   normalizeBlogVersion, type BlogVersion } from '../../src/lib/blog-content.ts';
-import { blogOss } from './oss.ts';
+import { blogStorage } from './storage.ts';
 
 type Env = (name: string) => string | undefined;
 type Authorize = (request: Request, env: Env, fetcher: typeof fetch) => Promise<
@@ -30,16 +30,11 @@ async function readBody(request: Request) {
 }
 
 const secondsForRead = 24 * 60 * 60;
-type Oss = Awaited<ReturnType<typeof blogOss>>;
+type BlogStorage = ReturnType<typeof blogStorage>;
 
-async function signedMedia(oss: () => Promise<Oss>, post: string, version: BlogVersion | null, isPublic: boolean) {
+async function signedMedia(storage: BlogStorage, post: string, version: BlogVersion | null, isPublic: boolean) {
   const ids = version ? blogMediaIds(version.doc) : [];
-  if (!ids.length) return [];
-  const storage = await oss();
-  return Promise.all(ids.map(async id => ({
-    id, kind: blogMediaType(id)?.startsWith('video/') ? 'video' : 'image',
-    url: await storage.url('GET', post, id, isPublic ? secondsForRead : 2 * 60 * 60),
-  })));
+  return ids.length ? storage.reads(post, ids, isPublic ? secondsForRead : 2 * 60 * 60) : [];
 }
 
 export async function handleBlog(request: Request, env: Env, authorize: Authorize, fetcher = fetch) {
@@ -56,9 +51,10 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
 
-  const url = env('SUPABASE_LOCAL_URL') || env('SUPABASE_URL');
+  const publicUrl = env('SUPABASE_URL');
+  const url = env('SUPABASE_LOCAL_URL') || publicUrl;
   const key = env('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) return reply({ error: 'service_unavailable' }, 503);
+  if (!url || !publicUrl || !key) return reply({ error: 'service_unavailable' }, 503);
   const rpc = async (p_action: string, params = {}) => {
     const response = await fetcher(url + '/rest/v1/rpc/blog_api', {
       method: 'POST', signal: AbortSignal.timeout(10000),
@@ -68,8 +64,7 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
     if (!response.ok) throw new Error('service_unavailable');
     return response.json();
   };
-  let storage: Promise<Oss> | undefined;
-  const oss = () => (storage ??= blogOss(env));
+  const storage = blogStorage(url, publicUrl, key, fetcher);
 
   try {
     const input = await readBody(request);
@@ -79,7 +74,7 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
       if (typeof input.id !== 'string' || !blogId.test(input.id)) throw new Error('invalid_request');
       const post = await rpc('read', { p_id: input.id });
       if (!post) return reply({ error: 'not_found' }, 404);
-      return reply({ ...post, media: await signedMedia(oss, input.id, post.published, true) });
+      return reply({ ...post, media: await signedMedia(storage, input.id, post.published, true) });
     }
 
     const owner = await authorize(request, env, fetcher);
@@ -91,13 +86,13 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
     const params = { p_id: id, p_actor: owner.id };
     if (action === 'edit') {
       const post = await rpc('edit', params);
-      return reply(post ? { ...post, media: await signedMedia(oss, id, post.draft ?? post.published, false) } : null);
+      return reply(post ? { ...post, media: await signedMedia(storage, id, post.draft ?? post.published, false) } : null);
     }
     if (action === 'upload') {
       const type = typeof input.media === 'string' ? blogMediaType(input.media) : null;
       if (!type || !Number.isSafeInteger(input.size) || input.size <= 0) throw new Error('invalid_request');
       if (input.size > blogMediaSize(type)) throw new Error('media_too_large');
-      return reply(await (await oss()).upload(id, input.media, type, input.size));
+      return reply(await storage.upload(id, input.media));
     }
     if (action !== 'save' && action !== 'publish') throw new Error('invalid_request');
     if (!Number.isInteger(input.revision) || input.revision < 0 || input.revision >= 2147483647) {
@@ -106,17 +101,8 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
     const version = normalizeBlogVersion(input.version, action === 'publish');
     const ids = blogMediaIds(version.doc);
     if (ids.length) {
-      const store = await oss();
       for (let i = 0; i < ids.length; i += 8) {
-        const present = await Promise.all(ids.slice(i, i + 8).map(async media => {
-          const response = await fetcher(await store.url('HEAD', id, media, 60), {
-            method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(10000),
-          });
-          if (response.status >= 500) throw new Error('media_unavailable');
-          const size = Number(response.headers.get('content-length'));
-          const type = blogMediaType(media)!;
-          return response.ok && response.headers.get('content-type') === type && size > 0 && size <= blogMediaSize(type);
-        }));
+        const present = await Promise.all(ids.slice(i, i + 8).map(media => storage.present(id, media)));
         if (!present.every(Boolean)) return reply({ error: 'missing_media' }, 422);
       }
     }

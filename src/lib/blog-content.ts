@@ -1,3 +1,4 @@
+export const BLOG_MEDIA_BUCKET = 'blog-media';
 export const BLOG_IMAGE_LIMIT = 10 * 1024 * 1024;
 export const BLOG_VIDEO_LIMIT = 50 * 1024 * 1024;
 export const BLOG_MEDIA_LIMIT = 32;

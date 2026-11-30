@@ -1,3 +1,4 @@
+import { BLOG_MEDIA_BUCKET } from './blog-content';
 import { community } from './community-config';
 import { communityClient } from './community-client';
 import { CONSOLIDATED_ORIGIN } from './consolidated-supabase';
@@ -29,19 +30,23 @@ export async function blogRequest(body: Record<string, unknown>, signal: AbortSi
 
 export async function uploadBlogMedia(id: string, media: string, file: Blob, signal: AbortSignal) {
   const grant = await blogRequest({ action: 'upload', id, media, size: file.size }, signal, true);
+  if (grant.exists === true) return;
   const upload = new URL(grant.url);
-  if (upload.protocol !== 'https:' || upload.port || upload.username || upload.password ||
-    !/^[a-z0-9-]+\.oss-cn-[a-z0-9-]+\.aliyuncs\.com$/.test(upload.hostname) || upload.pathname !== '/') {
+  if (!blogConfig || upload.origin !== blogConfig.url || upload.username || upload.password ||
+    upload.pathname !== `/storage/v1/object/upload/sign/${BLOG_MEDIA_BUCKET}/${id}/${media}` ||
+    !upload.searchParams.get('token')) {
     throw new Error('media_unavailable');
   }
   const form = new FormData();
-  for (const [key, value] of Object.entries<string>(grant.fields)) form.append(key, value);
-  form.append('file', file, media);
+  form.append('cacheControl', '3600');
+  form.append('', file, media);
   const response = await fetch(upload, {
-    method: 'POST', body: form, redirect: 'error', credentials: 'omit',
+    method: 'PUT', body: form, redirect: 'error', credentials: 'omit',
+    headers: { apikey: blogConfig.key, Authorization: 'Bearer ' + blogConfig.key, 'x-upsert': 'false' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(180000)]),
   });
-  // The same file and object ID are reused after a lost response; the function
-  // checks object metadata before it accepts the post's media references.
-  if (!response.ok && response.status !== 409) throw new Error('upload_failed');
+  // A retry can meet an existing immutable object. Save checks its metadata.
+  if (response.ok || response.status === 409) return;
+  const error = await response.json().catch(() => null);
+  if (String(error?.statusCode) !== '409') throw new Error('upload_failed');
 }
