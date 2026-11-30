@@ -15,7 +15,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'feed' | 'people' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'feed' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The same list drives the tab bar (SiteNav) and the
@@ -54,6 +54,10 @@ export const SHELVES: Shelf[] = [
   {
     id: 'people', href: '/people', name: '人物', desc: '以人为镜：他们做成了什么，在风口浪尖上怎么选择',
     tab: '人物', tabHref: '/people', paths: ['/people'],
+  },
+  {
+    id: 'blog', href: '/blog', name: '博客', desc: '随笔与项目记录',
+    tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
     id: 'meet', href: '/meet', name: '相亲贴', desc: '别等遇见。去找，找一个喜欢的人',

@@ -1,0 +1,119 @@
+export const BLOG_MEDIA_BUCKET = 'blog-media';
+export const BLOG_IMAGE_LIMIT = 10 * 1024 * 1024;
+export const BLOG_VIDEO_LIMIT = 50 * 1024 * 1024;
+export const BLOG_MEDIA_LIMIT = 32;
+export const BLOG_REQUEST_LIMIT = 512 * 1024;
+export const blogId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+export const blogMediaTypes = {
+  jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif',
+  mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
+} as const;
+
+export function blogMediaType(id: string) {
+  const [uuid, extension, extra] = id.split('.');
+  return extra === undefined && blogId.test(uuid) && Object.hasOwn(blogMediaTypes, extension)
+    ? blogMediaTypes[extension as keyof typeof blogMediaTypes] : null;
+}
+
+export function blogMediaSize(type: string) {
+  return type.startsWith('video/') ? BLOG_VIDEO_LIMIT : BLOG_IMAGE_LIMIT;
+}
+
+type BlogMark = { type: string; attrs?: { href: string } };
+export type BlogNode = {
+  type: string;
+  attrs?: Record<string, string | number>;
+  text?: string;
+  marks?: BlogMark[];
+  content?: BlogNode[];
+};
+export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode };
+const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
+  'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text', 'blogMedia']);
+const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline']);
+
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_request');
+  return value as Record<string, unknown>;
+}
+
+function string(value: unknown, limit: number) {
+  if (typeof value !== 'string' || value.length > limit) throw new Error('invalid_request');
+  return value;
+}
+
+function cleanMark(value: unknown): BlogMark {
+  const mark = object(value);
+  const type = string(mark.type, 20);
+  if (inlineMarks.has(type)) return { type };
+  if (type !== 'link') throw new Error('invalid_request');
+  const href = string(object(mark.attrs).href, 2048);
+  if (!['https:', 'http:', 'mailto:'].includes(new URL(href, 'https://www.amazingindex.com').protocol)) {
+    throw new Error('invalid_request');
+  }
+  return { type, attrs: { href } };
+}
+
+export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVersion {
+  const source = object(value);
+  const title = string(source.title, 160).trim();
+  const summary = string(source.summary, 500).trim();
+  if (publish && !title) throw new Error('invalid_request');
+  if (!Array.isArray(source.tags) || source.tags.length > 12) throw new Error('invalid_request');
+  const tags = [...new Set(source.tags.map(tag => string(tag, 24).trim()).filter(Boolean))];
+
+  let count = 0;
+  function cleanNode(value: unknown, depth: number): BlogNode {
+    if (++count > 10000 || depth > 32) throw new Error('invalid_request');
+    const input = object(value);
+    const type = string(input.type, 20);
+    if (!nodes.has(type) || (type === 'doc') !== (depth === 0)) throw new Error('invalid_request');
+    const node: BlogNode = { type };
+    if (type === 'text') {
+      node.text = string(input.text, BLOG_REQUEST_LIMIT);
+      if (Array.isArray(input.marks)) node.marks = input.marks.map(cleanMark);
+      return node;
+    }
+    if (type === 'blogMedia') {
+      const data = object(input.attrs);
+      const mediaId = string(data.mediaId, 42);
+      if (!blogMediaType(mediaId) || typeof data.width !== 'number' || !Number.isFinite(data.width)) {
+        throw new Error('invalid_request');
+      }
+      node.attrs = { mediaId, width: Math.round(Math.min(100, Math.max(20, data.width))), alt: string(data.alt ?? '', 255) };
+      return node;
+    }
+    if (type === 'heading') node.attrs = { level: object(input.attrs).level === 3 ? 3 : 2 };
+    if (type === 'orderedList') {
+      const start = object(input.attrs ?? {}).start;
+      if (typeof start === 'number' && Number.isSafeInteger(start) && start > 0) node.attrs = { start };
+    }
+    if (type === 'codeBlock' && input.attrs) {
+      const language = object(input.attrs).language;
+      if (typeof language === 'string' && /^[a-z0-9+-]{1,30}$/i.test(language)) node.attrs = { language };
+    }
+    if (Array.isArray(input.content)) node.content = input.content.map(child => cleanNode(child, depth + 1));
+    return node;
+  }
+
+  const doc = cleanNode(source.doc, 0);
+  const media = blogMediaIds(doc);
+  if (media.length > BLOG_MEDIA_LIMIT) throw new Error('too_many_media');
+  if (publish && !media.length && !hasText(doc)) throw new Error('invalid_request');
+  return { title, summary, tags, doc };
+}
+
+function hasText(node: BlogNode): boolean {
+  return Boolean(node.text?.trim() || node.content?.some(hasText));
+}
+
+export function blogMediaIds(doc: BlogNode): string[] {
+  const ids = new Set<string>();
+  function visit(node: BlogNode) {
+    if (node.type === 'blogMedia' && typeof node.attrs?.mediaId === 'string') ids.add(node.attrs.mediaId);
+    node.content?.forEach(visit);
+  }
+  visit(doc);
+  return [...ids];
+}

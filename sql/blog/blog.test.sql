@@ -1,0 +1,58 @@
+-- Test against the configured site_owner, rolling back all writes.
+begin;
+do $$
+begin
+  if has_table_privilege('anon', 'public.blog_posts', 'select')
+    or has_table_privilege('authenticated', 'public.blog_posts', 'select,insert,update')
+    or has_function_privilege('anon', 'public.blog_api(text,uuid,uuid,integer,jsonb)', 'execute')
+    or has_function_privilege('authenticated', 'public.blog_api(text,uuid,uuid,integer,jsonb)', 'execute') then
+    raise exception 'A browser role can access the internal blog tables or dispatcher';
+  end if;
+end $$;
+
+set local role service_role;
+do $$
+declare
+  owner_id uuid;
+  id uuid := gen_random_uuid();
+  version jsonb := '{"title":"Published title","summary":"","tags":["AI"],"doc":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Article body"}]}]}}';
+  edited jsonb := jsonb_set(version, '{title}', '"Private edit"');
+  saved jsonb;
+  first_published_at timestamptz;
+begin
+  select user_id into strict owner_id from public.site_owner;
+  begin
+    perform public.blog_api('save', id, gen_random_uuid(), 0, version);
+    raise exception 'Another account can save';
+  exception when insufficient_privilege then null; end;
+  saved := public.blog_api('save', id, owner_id, 0, version);
+  if saved->'draft' is distinct from version or (saved->>'revision')::int <> 1 then raise exception 'Draft was not saved'; end if;
+  if public.blog_api('read', id) is not null or exists (
+    select 1 from jsonb_array_elements(public.blog_api('list')) as post where post->>'id' = id::text
+  ) then raise exception 'Draft is public'; end if;
+
+  if (public.blog_api('save', id, owner_id, 0, edited)->>'error') is distinct from 'revision_conflict' then
+    raise exception 'Stale writer was accepted';
+  end if;
+  if public.blog_api('save', id, owner_id, 0, version) is distinct from saved then
+    raise exception 'Retry created a different version';
+  end if;
+  saved := public.blog_api('publish', id, owner_id, 1, version);
+  first_published_at := (saved->>'published_at')::timestamptz;
+  if (public.blog_api('read', id)->'published') is distinct from version or first_published_at is null then
+    raise exception 'Published article is missing';
+  end if;
+  if not exists (
+    select 1 from jsonb_array_elements(public.blog_api('list')) as post
+    where post->>'id' = id::text and post->'published'->>'title' = 'Published title'
+      and not (post->'published' ? 'doc') and not (post ? 'draft')
+  ) then raise exception 'Blog list is missing the public summary'; end if;
+  perform public.blog_api('save', id, owner_id, 2, edited);
+  if (public.blog_api('read', id)->'published') is distinct from version then raise exception 'Draft replaced public content'; end if;
+  saved := public.blog_api('publish', id, owner_id, 3, edited);
+  if (public.blog_api('read', id)->'published') is distinct from edited or
+    (saved->>'published_at')::timestamptz is distinct from first_published_at then
+    raise exception 'Republishing changed first publication date or did not update the article';
+  end if;
+end $$;
+rollback;

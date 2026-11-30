@@ -114,7 +114,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/feed','/people','/meet','/dream','/race','/dark-room'];
+   const paths = ['/','/feed','/people','/blog','/meet','/dream','/race','/dark-room'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
