@@ -1,13 +1,12 @@
 // Build-time data access for Astro pages: memoized wrappers around the shared
-// queries (queries.ts). Only the homepage, edition, article, project and
+// queries (queries.ts). Only the homepage, edition, article and
 // /feed pages read the database at build time; everything else is published
 // by the export.
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
-import { pickLatestRelatedData } from './project-heatmap';
 import { getFeedPosts } from './feed.ts';
-import type { DailyArchive, ProjectEntry, ProjectHeatmapRow, TimelineEntry } from './types';
+import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
 
@@ -94,73 +93,4 @@ export const getPreviousPublished = (date: string) => memo(`previousPublished:${
     cursor = prev;
   }
   return null;
-});
-
-// ─── Projects ───────────────────────────────────────
-
-export const getProjectHeatmapData = () => memo<ProjectHeatmapRow[]>('phmData', () => q.getProjectHeatmapData(db()));
-
-export function buildProjects(rows: ProjectHeatmapRow[]): ProjectEntry[] {
-  const grouped = new Map<string, ProjectHeatmapRow[]>();
-  for (const row of rows) {
-    const list = grouped.get(row.subject_id);
-    if (list) list.push(row);
-    else grouped.set(row.subject_id, [row]);
-  }
-
-  const projects: ProjectEntry[] = [];
-  for (const [subjectId, subjectRows] of grouped) {
-    subjectRows.sort((a, b) => a.snapshot_date.localeCompare(b.snapshot_date));
-    const first = subjectRows[0];
-    const related_data = pickLatestRelatedData(subjectRows);
-    const scored = subjectRows.filter((r) => r.score_100 !== null && r.score_100 !== undefined);
-    const timeline: TimelineEntry[] = scored.map((r) => ({
-      date: r.snapshot_date,
-      aha: r.score_100!,
-      role: r.role || undefined,
-      source_name: r.source_name || undefined,
-    }));
-    const scores = scored.map((r) => r.score_100!);
-    let delta = '';
-    if (scores.length >= 2) {
-      const diff = scores[scores.length - 1] - scores[scores.length - 2];
-      delta = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)}`;
-    }
-    projects.push({
-      subject_id: subjectId,
-      slug: first.subject_slug,
-      display_name: first.subject_name,
-      type: first.subject_type,
-      tags: first.tags || [],
-      summary: first.summary,
-      first_seen_at: first.first_seen_at,
-      last_seen_at: first.last_seen_at,
-      mention_count: first.mention_count || 0,
-      track_id: first.track_id,
-      track_name: first.track_name,
-      track_group: first.track_group,
-      aha_current: scores.length > 0 ? scores[scores.length - 1] : 0,
-      aha_peak: scores.length > 0 ? Math.max(...scores) : 0,
-      delta,
-      appearances: subjectRows.length,
-      rank: 0,
-      timeline,
-      related: related_data?.related || [],
-      competitors: related_data?.competitors || [],
-    });
-  }
-
-  projects.sort((a, b) => b.aha_current - a.aha_current);
-  projects.forEach((p, i) => { p.rank = i + 1; });
-  return projects;
-}
-
-export const getProjects = () => memo<ProjectEntry[]>('projects', async () => buildProjects(await getProjectHeatmapData()));
-
-export const getProjectDates = () => memo<string[]>('projectDates', async () => {
-  const dates = new Set<string>();
-  for (const r of await getProjectHeatmapData()) {
-    if (r.score_100 !== null && r.score_100 !== undefined) dates.add(r.snapshot_date);
-  }
-  return [...dates].sort();
 });

@@ -24,7 +24,7 @@ time from `proc_feed_posts`, which Octopus writes every hour (original X
 posts of the bloggers it follows, translated to Chinese). Daily and full runs
 rebuild it like any other page. In between, **Feed Deploy**
 (`feed-deploy.yml`) runs `scripts/run-deploy.sh` with `MODE=feed`: a
-`BUILD_MODE=feed` build renders no editions, articles or project pages, and
+`BUILD_MODE=feed` build renders no editions or articles, and
 the deploy uploads only `feed/index.html`, the 人物 pages under `people/`
 (they show the feed's post counts and recent posts), their bare-URL copies
 and any `_astro` file not yet on OSS, then refreshes the URLs that changed. It is triggered by
@@ -84,15 +84,14 @@ a restored edition without a rebuild.
 
 ### When to run a full build
 
-A daily build leaves older edition pages, older articles and project pages as
+A daily build leaves older edition and article pages as
 they were last built. Run **Full Build & Deploy** after:
 
 - changing a template or component that older editions or articles use;
 - changing the shape of `data/*.json` (bump `DATA_VERSION` in
   `src/lib/site-export.ts`; pages show a load error until rebuilt);
 - the pipeline revising or removing items of past editions (their records,
-  pages and sitemap entries are only recomputed by a full build);
-- wanting project pages refreshed.
+  pages and sitemap entries are only recomputed by a full build).
 
 Pages built before this build system keep working: every link on them still
 resolves (checked by rehearsing the first run on a bucket deployed by the
@@ -109,7 +108,7 @@ full build if a daily run displaced it.
 
 ### Where each page comes from
 
-- **Astro (SSG):** `/`, `/daily/<date>`, `/article/<pid>`, project pages,
+- **Astro (SSG):** `/`, `/daily/<date>`, `/article/<pid>`,
   static pages.
 - **Export-rendered archive:** `/daily` and every `/daily/<YYYY-MM>` are
   written by the export on every run, daily and full, from the shell
@@ -198,26 +197,6 @@ the same daily run again, which must upload nothing. It is not a visual
 preview: pages under `__test__/` load `/_astro/` and `/data/` from the site
 root.
 
-## Heatmap pagination
-
-`project_heatmap_data` is read in ascending UUID primary-key order, in pages of
-500 rows. The next request uses `id > last_id`, never a growing offset. No extra
-index or database migration is required. All historical dates are retained.
-Each page logs its cursor, row count, duration and attempt. The completion line
-reports the total rows, pages, maximum successful page time and total time.
-
-A database timeout reduces the page size down to a minimum of 100. Transport,
-rate-limit and server errors also get bounded retries with backoff. A page has
-at most four application attempts. Only a successful page advances the cursor;
-duplicate, missing or non-increasing IDs fail the build. Exhausted retries fail
-the build instead of returning partial data. Each request has a 20-second client
-deadline in addition to the database's own timeout.
-
-Build after the pipeline finishes. Keyset pagination is not a cross-request
-database snapshot: concurrent inserts or updates can change the dataset during
-the read. When auditing row counts, use a stable pipeline window. A future
-versioned build snapshot can address this separately without truncating history.
-
 ## Verification and release
 
 `npm test` runs before every deploy. After the export,
@@ -233,19 +212,8 @@ Any failed upload stops the deploy before the indexes change; the next run
 retries, since it compares against the bucket again.
 
 A full run can list (`dry-run`, the default) or delete objects under
-`_astro/ article/ daily/ data/ people/ projects/ subjects/` that no deploy writes any
+`_astro/ article/ daily/ data/ people/ subjects/` that no deploy writes any
 more. Deletion refuses to remove more than 30% of them. Objects outside those
 prefixes (for example `og/`) are never touched.
 
-For a production data audit, compare the heatmap completion count and generated
-project count against `count(*)` and `count(distinct subject_id)` from
-`project_heatmap_data`, and inspect the full historical date range. Aim for page
-times below 5 seconds under the current 15-second database timeout. After release,
-verify the live homepage and RSS dates, an old project history page, and the next
-scheduled pipeline's deployment result.
-
-On a case-insensitive local filesystem, existing project slugs that differ only
-by case can overwrite each other's output paths. The 2026-10-07 audit found three
-such pairs: ComfyUI, crewAI and OpenSquilla. Check the rendered route list as well
-as file counts; release builds run on case-sensitive Linux in GitHub Actions.
-This pagination change does not rename or merge those existing project URLs.
+The project heatmap is retired. Daily and full releases remove the old OSS object named `projects` and all objects under `projects/`, then refresh the CDN.
