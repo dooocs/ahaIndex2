@@ -4,10 +4,6 @@ export const SITE_SLOGAN = '遇见最好的自己';
 export const SITE_INTRO = `${SITE_NAME}，汇集拓展认知、提升能力、探索生活的内容与工具，陪你${SITE_SLOGAN}。`;
 export const SITE_DESCRIPTION = SITE_INTRO;
 
-export const HOME_SLOGAN_LEAD = '天天';
-export const HOME_SLOGAN_ACCENT = '向上';
-export const HOME_SLOGAN = `${HOME_SLOGAN_LEAD}${HOME_SLOGAN_ACCENT}`;
-
 // The daily AI briefing keeps its original name as a column of the site.
 export const DAILY_NAME = 'AmazingIndex';
 export const DAILY_TAGLINE = '每日 AI 精选';

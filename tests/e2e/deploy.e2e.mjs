@@ -131,8 +131,9 @@ test('reference: full builds into empty buckets', async () => {
   reference['2026-02-18'] = bucketDir('ref-0218');
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
-  assert.match(home, /<h2 class="[^"]*sidebar-slogan[^"]*"[^>]*>天天<span[^>]*>向上<\/span><\/h2>/);
-  assert.match(home, /<span class="home-intro-slogan"[^>]*>天天向上<\/span>/);
+  assert.doesNotMatch(home, /天天(?:<span[^>]*>)?向上/);
+  assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
+  assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');
 });

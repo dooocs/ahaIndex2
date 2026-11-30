@@ -1,6 +1,6 @@
 ---
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME, SITE_INTRO, HOME_SLOGAN_LEAD, HOME_SLOGAN_ACCENT, visibleShelves } from '../lib/site';
+import { SITE_NAME, SITE_INTRO, visibleShelves } from '../lib/site';
 import { community } from '../lib/community-config';
 import SidePanel from './panel/SidePanel.astro';
 import PanelHead from './panel/PanelHead.astro';
@@ -35,7 +35,6 @@ const panelClass = mode === 'intro' ? 'sidebar-panel-intro' : 'aha-score-card';
 <Panel class={panelClass} data-sidebar data-date={date}>
     {mode === 'intro' ? (
       <PanelHead kicker="关于本站 / About" text={SITE_INTRO}>
-        <h2 slot="title" class="panel-title sidebar-slogan">{HOME_SLOGAN_LEAD}<span>{HOME_SLOGAN_ACCENT}</span></h2>
         <div class="sidebar-shelves">
           <div class="sidebar-shelves-title">所里在做什么 / In the lab</div>
           <ol class="shelf-list">
@@ -101,14 +100,6 @@ const panelClass = mode === 'intro' ? 'sidebar-panel-intro' : 'aha-score-card';
 <script src="../scripts/sidebar.ts"></script>
 
 <style>
-  .sidebar-slogan {
-    white-space: nowrap;
-  }
-
-  .sidebar-slogan span {
-    color: var(--accent);
-  }
-
   .sidebar-panel-intro .sidebar-archive-section {
     margin-bottom: 0;
   }
