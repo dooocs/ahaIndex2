@@ -3,14 +3,12 @@
 // with side effects, so it runs under Vite and under plain Node
 // (`node --experimental-strip-types`) alike.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchProjectHeatmapData } from './project-heatmap.ts';
 import type { PersonRow, ProfileRow } from './people.ts';
 import { rowsFromSnapshots, type SnapshotRow } from './people-snapshots.ts';
 import { splitPeopleSnapshots } from './life-grid.ts';
 import type {
   DailyArchive,
   ProcessedItem,
-  ProjectHeatmapRow,
   TrackInfo,
 } from './types.ts';
 
@@ -201,12 +199,6 @@ export async function getDailyArchiveByDate(db: Db, date: string): Promise<Daily
   const { data, error } = await db.from('daily_archives').select(DAILY_ARCHIVE_COLUMNS).eq('snapshot_date', date).limit(1);
   if (error) throw error;
   return (data?.[0] as DailyArchive) ?? null;
-}
-
-// ─── Projects ───────────────────────────────────────
-
-export function getProjectHeatmapData(db: Db): Promise<ProjectHeatmapRow[]> {
-  return fetchProjectHeatmapData(db);
 }
 
 export async function getTracks(db: Db): Promise<TrackInfo[]> {

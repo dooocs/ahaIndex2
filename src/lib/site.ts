@@ -49,7 +49,7 @@ export interface Shelf {
 export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
-    tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history', '/projects'],
+    tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: 'AI 圈博主最近 24 小时在 X 上说了什么，中文翻译、可看原文',

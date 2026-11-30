@@ -15,7 +15,7 @@ const data = (extra = {}) => JSON.stringify({ v: 1, ...extra });
 const month = (dates) => data({ month: '2026-10', records: dates.map((date) => ({ date })) });
 
 // A daily run: the bucket holds yesterday's edition and an older article; this run built today's.
-async function fixture(t, mode = 'daily') {
+async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'aha-site-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const dist = path.join(root, 'dist');
@@ -32,7 +32,6 @@ async function fixture(t, mode = 'daily') {
   for (const page of ['about', 'contact', 'history', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
   await d('shell/daily-year/index.html', SHELL);
   await d('shell/daily-month/index.html', SHELL);
-  if (mode === 'full') await d('projects/example/index.html');
 
   await e('data/summary.json', data({ latest_date: DATE, editions: [{ date: DATE }, { date: OLD }] }));
   await e('data/archive/index.json', data({ years: [{ year: 2026, months: [{ month: '2026-10-01' }] }] }));
@@ -52,7 +51,7 @@ async function fixture(t, mode = 'daily') {
 
 test('accepts a daily build whose export only references deployed pages', async (t) => {
   const { dist, exportDir, inventory } = await fixture(t);
-  assert.deepEqual(await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE] }), { mode: 'daily', latestDate: DATE, articles: 1, projects: 0 });
+  assert.deepEqual(await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE] }), { mode: 'daily', latestDate: DATE, articles: 1 });
   assert.deepEqual(await verifyExport(exportDir, dist, { latestDate: DATE, inventory }), { latestDate: DATE, published: 2, rssItems: 1, sitemapUrls: 9, builtArticles: 1 });
 });
 
@@ -67,9 +66,11 @@ test('rejects archive pages exported without their content or links', async (t) 
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /does not link the edition 2026-10-06/);
 });
 
-test('a full build must include project pages', async (t) => {
-  const { dist } = await fixture(t);
-  await assert.rejects(verifyDist(dist, { latestDate: DATE, mode: 'full' }), /project detail pages/);
+test('a full build rejects retired project routes', async (t) => {
+  const { dist, d } = await fixture(t);
+  await verifyDist(dist, { latestDate: DATE, mode: 'full' });
+  await d('projects/index.html');
+  await assert.rejects(verifyDist(dist, { latestDate: DATE, mode: 'full' }), /Retired project heatmap/);
 });
 
 test('rejects stale content even when homepage and RSS agree with each other', async (t) => {

@@ -113,11 +113,11 @@ function assertConsistent(bucket) {
   }
 }
 
-/** Everything except project pages (rebuilt by full builds only) and assets. */
+/** Everything except immutable assets. */
 function assertSameSite(actual, expected) {
   const a = hashes(actual);
   const b = hashes(expected);
-  const relevant = (k) => !k.startsWith('projects') && !k.startsWith('_astro/');
+  const relevant = (k) => !k.startsWith('_astro/');
   const differing = [...b.keys()].filter((k) => relevant(k) && a.get(k) !== b.get(k));
   const extra = [...a.keys()].filter((k) => relevant(k) && !b.has(k));
   assert.deepEqual({ differing: differing.slice(0, 10), extra: extra.slice(0, 10) }, { differing: [], extra: [] });
@@ -140,8 +140,11 @@ test('reference: full builds into empty buckets', async () => {
 test('multi-day gap: links skip missing editions, backfill restores them and the edition after', async () => {
   const bucket = bucketDir('gap');
   await ok(bucket, '2026-02-15', 'full');
+  const retiredKeys = ['projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html'];
+  for (const key of retiredKeys) writeFileSync(path.join(bucket, 'objects', encodeURIComponent(key)), 'old heatmap');
   // 02-16 and 02-17: the pipeline ran, both deploys failed.
   const output = await ok(bucket, '2026-02-18', 'daily');
+  for (const key of retiredKeys) assert.ok(!objects(bucket).has(key), key);
   assert.match(output, /edition 2026-02-16 is not on OSS/);
   assert.equal(prevLink(bucket, '2026-02-17'), '2026-02-15', '上一期 skips the missing 02-16');
   assert.ok(!JSON.parse(read(bucket, 'data/summary.json')).editions.some((e) => e.date === '2026-02-16'));

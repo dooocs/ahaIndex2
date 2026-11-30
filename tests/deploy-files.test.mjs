@@ -12,9 +12,9 @@ const DIST = [
   'projects/index.html', 'projects/x/index.html', 'shell/subject/index.html',
 ];
 
-test('a full deploy takes every built file except shell templates', () => {
+test('a full deploy takes every built file except retired projects and shell templates', () => {
   const pages = selectPages(DIST, 'full');
-  assert.ok(pages.includes('projects/x/index.html') && pages.includes('_astro/a.css'));
+  assert.ok(!pages.some((p) => p.startsWith('projects/')) && pages.includes('_astro/a.css'));
   assert.ok(!pages.some((p) => p.startsWith('shell/')));
 });
 

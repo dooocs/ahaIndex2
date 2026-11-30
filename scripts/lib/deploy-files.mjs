@@ -5,7 +5,7 @@
 //   --dates 2026-10-13,2026-10-12 --inventory .deploy/remote.json --out .deploy
 //
 // daily: uploads only files whose content is not already on OSS (by MD5), and
-//        refreshes only their URLs. Nothing on OSS is deleted.
+//        refreshes only their URLs. Retired project pages are removed.
 // full:  uploads everything (a repair), refreshes the whole site.
 // feed:  the hourly 动态 deploy: like daily, but only /feed, the 人物 pages
 //        (they show the feed's posts) and the _astro assets they may need
@@ -50,14 +50,12 @@ export function uploadClass(rel) {
 
 /**
  * Built files a deploy may upload. Shell templates are only published through
- * their per-URL copies. A daily build renders project pages empty, so they are
- * left as the last full deploy published them; everything else it built is
- * current (its editions and articles, and the pages that need no data).
+ * their per-URL copies. Project heatmap routes are retired in every mode.
  */
 export function selectPages(distFiles, mode) {
-  const pages = distFiles.filter((rel) => !rel.startsWith('shell/'));
+  const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !rel.startsWith('projects/') && rel !== 'projects');
   if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel.startsWith('people/') || rel.startsWith('_astro/'));
-  return mode === 'full' ? pages : pages.filter((rel) => !rel.startsWith('projects/'));
+  return pages;
 }
 
 export const FEED_PAGE = 'feed/index.html';
@@ -142,6 +140,9 @@ async function main() {
     await mkdir(path.dirname(target), { recursive: true });
     await cp(path.join(root, rel), target);
   }
+  await mkdir(values.out, { recursive: true });
+  const retiredProjects = [...remote.keys()].filter((key) => key === 'projects' || key.startsWith('projects/'));
+  await writeFile(path.join(values.out, 'retired-project-count.txt'), String(retiredProjects.length));
   await writeFile(path.join(values.out, 'bare.txt'), plan.bare.map((pair) => pair.join('\t')).join('\n') + (plan.bare.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'cdn-urls.txt'), plan.urls.join('\n') + (plan.urls.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'expected.txt'), plan.expected.join('\n') + '\n');

@@ -3,7 +3,7 @@
 # the CDN. Run after the build, scripts/export-site-data.ts and
 # scripts/verify-site.mjs have passed: nothing here re-checks content.
 # Daily uploads only what differs from the bucket inventory taken at the start
-# of the run; full uploads everything. Neither deletes anything unless
+# of the run; full uploads everything. Retired project pages are removed. Other deletions require
 # CLEANUP=delete is asked for on a full run.
 #
 # Environment:
@@ -108,11 +108,23 @@ wait "$PID_JSON"
 wait "$PID_XML"
 echo "✅ data, RSS and sitemaps uploaded"
 
+# The exact bare object and its directory hold all former project heatmap URLs.
+RETIRED_PROJECTS=$(cat "$WORK/retired-project-count.txt")
+if [[ "$MODE" != feed && "$RETIRED_PROJECTS" != 0 ]]; then
+  if [[ "$TARGET" == oss ]]; then
+    ossutil rm "${DEST}projects/" --recursive --force "${CREDS[@]}"
+    remove_key projects
+  else
+    rm -rf -- "${LOCAL_ROOT}projects"
+  fi
+  echo "Removed $RETIRED_PROJECTS retired project objects"
+fi
+
 echo "✅ deploy took $(( $(date +%s) - START ))s"
 
 # 4. CDN.
 if [[ "${SKIP_CDN:-0}" != 1 && "$TARGET" == oss && -z "$PREFIX" ]]; then
-  if [[ "$MODE" == full ]]; then
+  if [[ "$MODE" == full || ( "$MODE" == daily && "$RETIRED_PROJECTS" != 0 ) ]]; then
     python3 scripts/refresh-cdn.py --directory
   else
     if [[ -s "$WORK/cdn-urls.txt" ]]; then python3 scripts/refresh-cdn.py --urls "$WORK/cdn-urls.txt"; fi
@@ -132,7 +144,7 @@ if [[ "$MODE" == full && "$CLEANUP" != none ]]; then
   [[ -f "$INVENTORY" ]] || { echo "Cleanup needs the bucket inventory ($INVENTORY)" >&2; exit 1; }
   node -e '
     const keys = Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).objects);
-    const prefixes = ["_astro/", "article/", "daily/", "data/", "people/", "projects/", "subjects/"];
+    const prefixes = ["_astro/", "article/", "daily/", "data/", "people/", "subjects/"];
     console.log(keys.filter((k) => prefixes.some((p) => k.startsWith(p))).join("\n"));
   ' "$INVENTORY" > "$WORK/remote.txt"
   sort -u "$WORK/remote.txt" -o "$WORK/remote.txt"

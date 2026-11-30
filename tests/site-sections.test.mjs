@@ -7,7 +7,7 @@ test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');
   assert.equal(sectionForPath('/article/abc'), 'daily');
   assert.equal(sectionForPath('/history'), 'daily');
-  assert.equal(sectionForPath('/projects/x'), 'daily');
+  assert.equal(sectionForPath('/projects/x'), null);
   assert.equal(sectionForPath('/feed'), 'feed');
   assert.equal(sectionForPath('/feed/'), 'feed');
   assert.equal(sectionForPath('/people'), 'people');

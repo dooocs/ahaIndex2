@@ -86,9 +86,9 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
     for (const token of SHELL_TOKENS) assert.ok(html.includes(token), `${shell} is missing ${token}`);
   }
   const articles = (await listDirs(path.join(dist, 'article'))).length;
-  const projects = (await listDirs(path.join(dist, 'projects'))).length;
-  if (mode === 'full') assert.ok(projects > 0, 'No project detail pages were built');
-  return { mode, latestDate, articles, projects };
+  const entries = await readdir(dist);
+  assert.ok(!entries.includes('projects'), 'Retired project heatmap pages were built');
+  return { mode, latestDate, articles };
 }
 
 async function readJson(file) {
