@@ -134,6 +134,9 @@ test('reference: full builds into empty buckets', async () => {
   assert.doesNotMatch(home, /天天(?:<span[^>]*>)?向上/);
   assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
   assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);
+  const intro = '这辈子的终极命题，就是不断学习、不断努力，知道遇见最好的自己';
+  assert.match(home, new RegExp(`<p class="panel-text"[^>]*>${intro}</p>`));
+  assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');
 });
