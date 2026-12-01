@@ -517,8 +517,8 @@ function mountBlog() {
   function loginPrompt() {
     app.className = 'list-page';
     const next = encodeURIComponent(location.pathname + location.search);
-    app.innerHTML = `<p class="empty-state">请使用站主邮箱登录后写文章。</p>
-      <a class="button" href="/login?next=${next}" data-astro-reload>邮箱登录</a>`;
+    app.innerHTML = `<p class="empty-state">请使用站主账号登录后写文章。</p>
+      <a class="button" href="/login?next=${next}" data-astro-reload>登录</a>`;
   }
 
   function loadMedia(items) {

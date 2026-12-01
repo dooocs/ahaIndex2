@@ -60,7 +60,13 @@
 .compose-submit { border-top: 2px solid var(--c-ink); padding-top: 24px; }
 .auth-section { max-width: 560px; padding: 48px 64px 64px; margin: 0 auto; }
 .auth-section h1 { font-size: 30px; }
-.auth-note { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--c-rule); }
+.auth-section[data-view=login] { width: 100%; }
+.auth-terms { margin-bottom: 24px; }
+.auth-method { width: 100%; min-height: 44px; font-size: 15px; }
+.auth-email { margin-top: 12px; }
+.auth-email summary { list-style: none; }
+.auth-email summary::-webkit-details-marker { display: none; }
+.auth-email[open] > .community-form { margin-top: 24px; }
 .auth-section #email-recipient { margin: 0; }
 .auth-section #code-form { gap: 12px; }
 .auth-section #email-code { font-family: var(--fm); font-size: 22px; font-variant-numeric: tabular-nums; }

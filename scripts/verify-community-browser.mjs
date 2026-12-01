@@ -169,6 +169,7 @@ try {
  await page.getByRole('link',{name:'发布相亲帖',exact:true}).filter({visible:true}).click();
  await page.waitForURL('**/login**');
  assert.equal(loginNavigations,1,'Clearing a missing session must redirect to login only once');
+ await page.getByText('邮箱登录',{exact:true}).click();
  await page.getByLabel('邮箱',{exact:true}).fill(user.email);
  await page.locator('[name=terms]').check();
  await page.getByRole('button',{name:'发送验证码',exact:true}).click();
@@ -271,6 +272,7 @@ try {
  assert.equal(await page.getByRole('link',{name:'进入小黑屋',exact:true}).getAttribute('href'),'/dark-room');
  assert.equal(await page.locator('#account-email').textContent(),user.email);
  assert.equal(await page.locator('#account-verification').textContent(),'已验证');
+ assert.equal(await page.locator('#account-providers').textContent(),'邮箱验证码');
  assert.equal(apiCalls.filter(path=>path.endsWith('/meet_posts')).length,postReadsBeforeCenter,'Default account center must not fetch dating data');
  for (const width of [320,375,1365]) {
    await page.setViewportSize({width,height:900});
@@ -310,8 +312,35 @@ try {
      if(width===375) await page.screenshot({path:screenshot(`${path.startsWith('/login')?'login':path.includes('post')?'detail':'feed'}-mobile`),fullPage:true});
    }
  }
+ // Exercise the actual OAuth button and callback with an isolated provider response.
+ const next = '/meet/post?id=18#comments';
+ await page.goto(origin + next);
+ await page.getByRole('link', { name: '登录', exact: true }).click();
+ await page.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === next);
+ const github = page.getByRole('button', { name: 'GitHub 登录', exact: true });
+ assert.equal(await page.getByLabel('邮箱', { exact: true }).isVisible(), false);
+ await github.click();
+ assert.equal(await page.locator('#login-terms').evaluate(input => input.validity.valueMissing), true);
+ assert.equal(new URL(page.url()).pathname, '/login');
+ await page.locator('#login-terms').check();
+ await page.route(`${supabaseOrigin}/auth/v1/authorize?**`, route => {
+   const request = new URL(route.request().url());
+   assert.equal(request.searchParams.get('provider'), 'github');
+   const callback = new URL(request.searchParams.get('redirect_to'));
+   assert.equal(callback.origin, origin);
+   assert.equal(callback.pathname, '/auth/callback');
+   assert.equal(callback.searchParams.get('next'), next);
+   callback.hash = new URLSearchParams({access_token: token, refresh_token: 'test-refresh-token', expires_in: '3600', token_type: 'bearer'}).toString();
+   return route.fulfill({ status: 302, headers: { location: callback.href } });
+ });
+ user.app_metadata.providers.push('github');
+ await github.click();
+ await page.waitForURL(origin + next);
+ await page.goto(origin + '/account');
+ await page.getByText('GitHub、邮箱验证码', { exact: true }).waitFor();
+ assert.equal(await page.locator('#account-email').textContent(), user.email);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({result:'PASS',checks:[...(checkHomepage ? ['homepage navigation via daily tab and logo'] : []),'email link error/success','callback fragment cleanup','return path','no city filter/empty state','required city/age/gender','submit consent','post persistence','edit prefill','post cooldown on load and reload','server cooldown and form preservation','XSS rendering','public contact without login','general personal center','lazy post management with isolated error and retry','contextual post management after submit','withdraw','sign out to homepage and protected center','no analytics','320px/375px/1365px layout'],apiCalls:apiCalls.length}));
+ console.log(JSON.stringify({result:'PASS',checks:[...(checkHomepage ? ['homepage navigation via daily tab and logo'] : []),'GitHub consent, OAuth callback and linked account', 'email link error/success','callback fragment cleanup','return path','no city filter/empty state','required city/age/gender','submit consent','post persistence','edit prefill','post cooldown on load and reload','server cooldown and form preservation','XSS rendering','public contact without login','general personal center','lazy post management with isolated error and retry','contextual post management after submit','withdraw','sign out to homepage and protected center','no analytics','320px/375px/1365px layout'],apiCalls:apiCalls.length}));
 } catch(error) {
  if(testPage) {
    await testPage.screenshot({path:screenshot('mock-failure'),fullPage:true});

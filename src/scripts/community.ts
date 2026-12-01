@@ -92,10 +92,17 @@ async function init() {
 
   try {
     if (view === 'callback') {
-      const next = safeReturnPath(new URLSearchParams(location.search).get('next'));
+      const query = new URLSearchParams(location.search);
+      const next = safeReturnPath(query.get('next'));
+      const retry = $<HTMLAnchorElement>('#retry-login');
+      retry.href = `/login?next=${encodeURIComponent(next)}`;
+      const callbackParams = new URLSearchParams(location.hash.slice(1));
+      const cancelled = [callbackParams, query].some(params =>
+        params.get('error') === 'access_denied' && params.get('error_code') !== 'otp_expired');
       const { error } = await client.auth.initialize();
       // Remove auth fragments and error details before leaving the callback.
       history.replaceState(null, '', location.pathname);
+      if (cancelled) { message('授权未完成，请返回登录后重试。', true); return; }
       if (error) throw error;
       const { data: { user }, error: userError } = await client.auth.getUser();
       if (userError || !user?.email_confirmed_at) throw { code: 'otp_expired' };
@@ -115,6 +122,18 @@ async function init() {
       const verify = codeForm.querySelector<HTMLButtonElement>('button[type=submit]')!;
       const resend = $<HTMLButtonElement>('#resend-code');
       const changeEmail = $<HTMLButtonElement>('#change-email');
+      const terms = $<HTMLInputElement>('#login-terms');
+      const github = $<HTMLButtonElement>('#github-login');
+      const redirect = new URL('/auth/callback', location.origin);
+      redirect.searchParams.set('next', next);
+      github.disabled = false;
+      github.addEventListener('click', () => {
+        if (github.disabled || !terms.reportValidity()) return;
+        void busy(github, async () => {
+          const { error } = await client.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: redirect.href } });
+          if (error) throw error;
+        });
+      });
       const cooldownKey = 'amazingindex-community-login-retry-at';
       let email = '';
       let resendAt = 0;
@@ -126,7 +145,7 @@ async function init() {
       let widget = '';
       const captcha = root.querySelector<HTMLElement>('#community-captcha');
       const turnstile = () => (window as Window & { turnstile?: Turnstile }).turnstile;
-      if (captcha) {
+      async function loadCaptcha(captcha: HTMLElement) {
         const script = document.createElement('script');
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
         const loaded = new Promise<void>((resolve, reject) => {
@@ -135,6 +154,7 @@ async function init() {
           script.onerror = () => { clearTimeout(timer); reject(new Error('captcha_unavailable')); };
         });
         document.head.append(script);
+        disposers.push(() => script.remove());
         await loaded;
         if (disposed) return;
         widget = turnstile()!.render(captcha, {
@@ -143,7 +163,18 @@ async function init() {
           'expired-callback': () => { captchaToken = ''; },
           'error-callback': () => { captchaToken = ''; message('安全验证暂不可用，请刷新重试。', true); },
         });
-        disposers.push(() => { turnstile()?.remove(widget); script.remove(); });
+        disposers.push(() => turnstile()?.remove(widget));
+      }
+      if (captcha) {
+        const emailLogin = $<HTMLDetailsElement>('#email-login');
+        const onOpen = () => {
+          if (!emailLogin.open) return;
+          emailLogin.removeEventListener('toggle', onOpen);
+          void loadCaptcha(captcha).catch(() => message('安全验证暂不可用，请刷新重试。', true));
+        };
+        emailLogin.addEventListener('toggle', onOpen);
+        disposers.push(() => emailLogin.removeEventListener('toggle', onOpen));
+        onOpen();
       }
       const updateCountdown = () => {
         if (disposed) return;
@@ -176,7 +207,7 @@ async function init() {
       updateCountdown();
       if (resendAt > Date.now()) message('请等待倒计时结束后再发送；如已收到邮件，请使用最新一封中的验证码。');
       async function sendCode() {
-        if (sendingCode || verifyingCode || verified || disposed) return;
+        if (sendingCode || verifyingCode || verified || disposed || !terms.reportValidity()) return;
         updateCountdown();
         if (Date.now() < resendAt) { message('请稍后再发送验证码。', true); return; }
         if (captcha && !captchaToken) { message('请先完成安全验证。', true); return; }
@@ -184,8 +215,6 @@ async function init() {
         updateCountdown();
         message('正在发送验证码…');
         try {
-          const redirect = new URL('/auth/callback', location.origin);
-          redirect.searchParams.set('next', next);
           const { error } = await client!.auth.signInWithOtp({ email, options: {
             shouldCreateUser: true, emailRedirectTo: redirect.href, captchaToken: captchaToken || undefined,
           } });
@@ -362,6 +391,16 @@ async function init() {
       const verification = $('#account-verification');
       verification.textContent = user.email_confirmed_at ? '已验证' : '未验证';
       verification.dataset.verified = String(Boolean(user.email_confirmed_at));
+      const providers = new Set([
+        ...(user.identities ?? []).map(identity => identity.provider),
+        ...(user.app_metadata.providers ?? []),
+        user.app_metadata.provider,
+      ]);
+      const methods = [providers.has('github') && 'GitHub', providers.has('email') && '邮箱验证码'].filter(Boolean);
+      if (methods.length) {
+        $('#account-providers').textContent = methods.join('、');
+        $('#account-providers-row').hidden = false;
+      }
       const createdAt = new Date(user.created_at);
       if (Number.isFinite(createdAt.getTime())) {
         const created = $<HTMLTimeElement>('#account-created');

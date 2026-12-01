@@ -51,6 +51,7 @@ try {
     await page.goto(`${origin}/login?next=%2Fmeet%2F`);
     await page.waitForFunction(() => !document.querySelector('#email-form button')?.disabled);
     const fill = async () => {
+      await page.getByText('邮箱登录', { exact: true }).click();
       await page.getByLabel('邮箱', { exact: true }).fill('login-regression@example.test');
       await page.locator('[name=terms]').check();
     };
