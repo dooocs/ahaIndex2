@@ -49,6 +49,7 @@ const supabaseTracking = analytics ? trackingSupabase(
 const ogTitle = ogTitleProp ?? title;
 const ogDescription = ogDescriptionProp ?? description;
 const ogUrl = ogUrlProp ?? canonicalUrl;
+const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_VERIFICATION?.trim();
 ---
 
 <!doctype html>
@@ -60,6 +61,7 @@ const ogUrl = ogUrlProp ?? canonicalUrl;
     {supabaseTracking && <meta name="aha-supabase-tracking-key" content={supabaseTracking.key} />}
     <title>{title}</title>
     <meta name="description" content={description} />
+    {baiduVerification && <meta name="baidu-site-verification" content={baiduVerification} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="keywords" content={`${SITE_NAME}, ${DAILY_NAME}, AI日报, AI简报, 人工智能, AI行业动态`} />
     <link rel="canonical" href={canonicalUrl} />

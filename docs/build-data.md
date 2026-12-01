@@ -130,6 +130,17 @@ full build if a daily run displaced it.
 - **Export (`scripts/export-site-data.ts`):** `data/*.json`, `sitemap*.xml`,
   `rss.xml`, the archive pages above, and the retired 专题 pages (below).
 
+### Baidu Search Resource Platform
+
+Verify `https://www.amazingindex.com` in the Baidu console. For HTML tag
+verification, set the repository Actions variable `BAIDU_SITE_VERIFICATION` to
+the public tag's `content` value and run Build & Deploy. The homepage serves the tag in its HTML.
+
+Under 普通收录 → Sitemap, submit `https://www.amazingindex.com/sitemap-pages.xml`
+and each `sitemap-articles-YYYY.xml` listed in the live `/robots.txt`. These
+files contain page URLs and update with each daily release. Submit each new
+year's file when it first appears. Check receipt status and 索引量 in the console.
+
 ### 人物 (/people) and the retired 专题
 
 People pages are ordinary Astro pages (`src/pages/people/`) rendered from

@@ -76,6 +76,7 @@ jobs:
 
       - name: Build and deploy
         env:
+          BAIDU_SITE_VERIFICATION: ${{ vars.BAIDU_SITE_VERIFICATION }}
           MODE: ${{ inputs.mode }}
           BACKFILL: ${{ inputs.backfill }}
           CLEANUP: ${{ inputs.cleanup }}
