@@ -108,6 +108,16 @@ wait "$PID_JSON"
 wait "$PID_XML"
 echo "✅ data, RSS and sitemaps uploaded"
 
+# The old sitemap index and its shard were published at the bucket root.
+while IFS= read -r key; do
+  if [[ "$TARGET" == oss ]]; then
+    remove_key "$key"
+  else
+    rm -f -- "${LOCAL_ROOT}${key}"
+  fi
+  echo "Removed retired sitemap: $key"
+done < "$WORK/retired-sitemaps.txt"
+
 # The exact bare object and its directory hold all former project heatmap URLs.
 RETIRED_PROJECTS=$(cat "$WORK/retired-project-count.txt")
 if [[ "$MODE" != feed && "$RETIRED_PROJECTS" != 0 ]]; then
