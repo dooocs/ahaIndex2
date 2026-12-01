@@ -55,7 +55,7 @@ import CommunityLayout from '../layouts/CommunityLayout.astro';
         <div class="account-section-heading"><h2 id="account-info-title">账号信息</h2><span>ACCOUNT</span></div>
         <dl class="account-facts">
           <div><dt>邮箱状态</dt><dd id="account-verification"></dd></div>
-          <div><dt>登录方式</dt><dd>邮箱验证</dd></div>
+          <div id="account-providers-row" hidden><dt>已关联登录方式</dt><dd id="account-providers"></dd></div>
           <div id="account-created-row" hidden><dt>加入时间</dt><dd><time id="account-created"></time></dd></div>
         </dl>
         <p class="community-note account-support">需要删除账号或资料？<br />请联系 <a href="mailto:hi@amazingindex.com">hi@amazingindex.com</a>。</p>
