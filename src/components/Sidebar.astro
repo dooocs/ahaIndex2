@@ -1,7 +1,6 @@
 ---
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME, SITE_INTRO, visibleShelves } from '../lib/site';
-import { community } from '../lib/community-config';
+import { SITE_NAME, SITE_INTRO } from '../lib/site';
 import SidePanel from './panel/SidePanel.astro';
 import PanelHead from './panel/PanelHead.astro';
 
@@ -24,9 +23,6 @@ const ahaScore = items.length > 0
   ? (items.reduce((sum, item) => sum + (item.aha_index || 0), 0) / items.length * 100).toFixed(1)
   : '0.0';
 
-// Shelves listed in the homepage intro; the personals board only appears once community is enabled.
-const shelves = visibleShelves(Boolean(community));
-
 // The intro (homepage) is a SidePanel; the score card keeps its own sticky offset.
 const Panel = mode === 'intro' ? SidePanel : 'div';
 const panelClass = mode === 'intro' ? 'sidebar-panel-intro' : 'aha-score-card';
@@ -34,26 +30,7 @@ const panelClass = mode === 'intro' ? 'sidebar-panel-intro' : 'aha-score-card';
 
 <Panel class={panelClass} data-sidebar data-date={date}>
     {mode === 'intro' ? (
-      <PanelHead kicker="关于本站 / About" text={SITE_INTRO}>
-        <div class="sidebar-shelves">
-          <div class="sidebar-shelves-title">所里在做什么 / In the lab</div>
-          <ol class="shelf-list">
-            {shelves.map((shelf, i) => (
-              <li>
-                <a href={shelf.href} class="shelf" data-astro-reload>
-                  <span class="shelf-no">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="shelf-body">
-                    <span class="shelf-name">{shelf.name}</span>
-                    <span class="shelf-desc">{shelf.desc}</span>
-                  </span>
-                  <span class="shelf-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <p class="shelf-more">更多新东西，正在慢慢做出来。<a href="/about" data-astro-reload>关于本站 →</a></p>
-        </div>
-      </PanelHead>
+      <PanelHead kicker="关于本站 / About" text={SITE_INTRO} />
     ) : (
       <>
       <div class="score-header">推荐指数 / WORTH READING</div>
@@ -109,91 +86,6 @@ const panelClass = mode === 'intro' ? 'sidebar-panel-intro' : 'aha-score-card';
     margin-bottom: 10px;
     padding-bottom: 0;
     color: rgba(26, 22, 18, 0.34);
-  }
-
-  .sidebar-shelves {
-    margin-top: 22px;
-  }
-
-  .sidebar-shelves-title {
-    font-size: 9px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-
-  .shelf-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .shelf {
-    display: grid;
-    grid-template-columns: 24px 1fr auto;
-    align-items: baseline;
-    gap: 8px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--border);
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .shelf-no {
-    font-family: var(--fm);
-    font-size: 10px;
-    color: var(--muted);
-  }
-
-  .shelf-body {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
-
-  .shelf-name {
-    font-family: var(--fs);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .shelf-desc {
-    font-family: var(--fs);
-    font-size: 11.5px;
-    line-height: 1.6;
-    color: rgba(26, 22, 18, 0.58);
-  }
-
-  .shelf-arrow {
-    font-family: var(--fm);
-    font-size: 11px;
-    color: var(--muted);
-    transition: transform 0.2s, color 0.2s;
-  }
-
-  .shelf:hover .shelf-name,
-  .shelf:hover .shelf-arrow {
-    color: var(--accent);
-  }
-
-  .shelf:hover .shelf-arrow {
-    transform: translateX(3px);
-  }
-
-  .shelf-more {
-    margin: 12px 0 0;
-    font-family: var(--fs);
-    font-size: 11.5px;
-    color: rgba(26, 22, 18, 0.5);
-  }
-
-  .shelf-more a {
-    color: var(--accent);
-    text-decoration: none;
-    margin-left: 4px;
   }
 
   .about-text-link {

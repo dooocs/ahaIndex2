@@ -7,6 +7,16 @@ const latestDate = await getLatestDate();
 const items = latestDate ? await getItemsByDate(latestDate) : [];
 const dailyArchive = await getLatestDailyArchive();
 const prev = latestDate ? await getPreviousPublished(latestDate) : null;
+
+// Stored metric labels can include emoji or plain star and triangle symbols.
+const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
+const homeItems = items.map(item => {
+  if (!item.display_metrics?.items?.length) return item;
+  const metrics = item.display_metrics.items
+    .map(metric => ({ ...metric, label: metric.label.replace(metricIcons, '').trim() }))
+    .filter(metric => metric.label !== '来源');
+  return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
+});
 ---
 
-<DailyPage items={items} dailyArchive={dailyArchive} prevDate={prev} heading={SITE_NAME} sidebarMode="intro" />
+<DailyPage items={homeItems} dailyArchive={dailyArchive} prevDate={prev} heading={SITE_NAME} sidebarMode="intro" />

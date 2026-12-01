@@ -136,6 +136,10 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);
   const intro = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
   assert.match(home, new RegExp(`<p class="panel-text"[^>]*>${intro}</p>`));
+  assert.doesNotMatch(home, /所里在做什么|In the lab/i);
+  assert.match(home, /class="sidebar-archive-title"[^>]*>Archive</);
+  assert.match(home, /class="metric-label"[^>]*>Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
+  assert.doesNotMatch(home, /⭐\s*Stars/);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');

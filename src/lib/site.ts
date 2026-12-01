@@ -18,9 +18,7 @@ export function siteTitle(page: string): string {
 export type SectionId = 'daily' | 'feed' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
- * One section of the site. The same list drives the tab bar (SiteNav) and the
- * "所里在做什么" shelf list (homepage sidebar, about page), so a new section is
- * added here and nowhere else.
+ * One section of the site. The tab bar and the About page share this list.
  */
 export interface Shelf {
   id: SectionId;
@@ -41,7 +39,7 @@ export interface Shelf {
   paths: string[];
 }
 
-/** Sections of the site, in the order they appear in navigation and on the homepage. */
+/** Sections in navigation and About page order. */
 export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
