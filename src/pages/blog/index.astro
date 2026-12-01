@@ -1,4 +1,41 @@
 ---
-import BlogPage from '../../components/BlogPage.astro';
+import TabLayout from '../../layouts/TabLayout.astro';
+import SidePanel from '../../components/panel/SidePanel.astro';
+import { SITE_URL, siteTitle } from '../../lib/site';
+import '../../styles/blog.css';
 ---
-<BlogPage view="list" />
+
+<TabLayout tab="blog" showScore={false} title={siteTitle('博客')} canonicalUrl={`${SITE_URL}/blog`}
+  wrap={{ class: 'blog-frame', 'data-blog-view': 'list' }}>
+  <label slot="mobile-summary" class="blog-mobile-tags" hidden>
+    标签
+    <select id="blog-tag-select"></select>
+  </label>
+
+  <div id="blog-app">
+    <header class="blog-toolbar">
+      <h1 class="blog-section-title">最新文章</h1>
+      <div class="list-actions">
+        <details class="popover">
+          <summary class="button quiet">邮件投稿</summary>
+          <div class="popover-content">
+            <a href="mailto:hi@amazingindex.com?subject=%E5%8D%9A%E5%AE%A2%E6%8A%95%E7%A8%BF">hi@amazingindex.com</a>
+          </div>
+        </details>
+        <div id="blog-owner-actions"></div>
+      </div>
+    </header>
+    <div id="blog-stories">
+      <p class="empty-state" role="status">正在加载…</p>
+      <noscript>请启用 JavaScript 以加载博客文章。</noscript>
+    </div>
+    <span id="blog-result-count" class="sr-only" role="status"></span>
+  </div>
+
+  <SidePanel slot="side">
+    <h2 id="blog-tag-heading" class="blog-section-title">标签</h2>
+    <div id="blog-tags" role="group" aria-labelledby="blog-tag-heading"></div>
+  </SidePanel>
+</TabLayout>
+
+<script src="../../scripts/blog.js"></script>
