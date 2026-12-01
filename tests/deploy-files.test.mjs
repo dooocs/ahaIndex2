@@ -115,3 +115,16 @@ test('a feed deploy uploads /feed and new assets only, and refreshes both /feed 
   const unchanged = await planDeploy({ dist, exportDir, mode: 'feed', dates: [], remote: new Map([...remote, ['feed/index.html', md5('f2')], ['feed', md5('f2')], ['_astro/new.css', md5('n')]]) });
   assert.deepEqual([unchanged.upload, unchanged.urls], [[], []]);
 });
+
+test('only legacy sitemap objects are retired and invalidated on a site release', async (t) => {
+  const dist = await tree(t, { 'index.html': 'h', 'feed/index.html': 'f', 'daily/2026-10-13/index.html': 'd' });
+  const exportDir = await tree(t, { 'sitemap.xml': 'current' });
+  const remote = new Map([['sitemap-0.xml', 'old'], ['sitemap.xml', 'current'], ['sitemap-articles-2025.xml', 'keep']]);
+  for (const mode of ['full', 'daily', 'feed']) {
+    const plan = await planDeploy({ dist, exportDir, mode, dates: ['2026-10-13'], remote });
+    assert.deepEqual(plan.retiredSitemaps, mode === 'feed' ? [] : ['sitemap-0.xml']);
+    assert.equal(plan.urls.includes('https://www.amazingindex.com/sitemap-0.xml'), mode !== 'feed');
+  }
+  await writeFile(path.join(dist, 'sitemap-index.xml'), 'obsolete');
+  await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote }), /retired sitemap: sitemap-index.xml/);
+});

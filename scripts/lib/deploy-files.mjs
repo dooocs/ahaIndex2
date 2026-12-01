@@ -111,9 +111,14 @@ export async function planDeploy({ dist, exportDir, mode, dates, remote }) {
   for (const [root, list] of [[dist, pages], [exportDir, exported]]) {
     for (const rel of list) files.set(rel, { root, hash: md5(await readFile(path.join(root, rel))) });
   }
+  const retiredSitemaps = ['sitemap-index.xml', 'sitemap-0.xml'].filter((key) => {
+    if (files.has(key)) throw new Error(`Build contains retired sitemap: ${key}`);
+    return mode !== 'feed' && remote.has(key);
+  });
   const diff = diffAgainstRemote(files, remote, mode);
+  diff.urls.push(...retiredSitemaps.flatMap(urlsFor));
   const expected = [...new Set([...files.keys(), ...[...files.keys()].map(bareKey).filter(Boolean)])].sort();
-  return { files, ...diff, expected };
+  return { files, ...diff, expected, retiredSitemaps };
 }
 
 async function main() {
@@ -143,6 +148,7 @@ async function main() {
   await mkdir(values.out, { recursive: true });
   const retiredProjects = [...remote.keys()].filter((key) => key === 'projects' || key.startsWith('projects/'));
   await writeFile(path.join(values.out, 'retired-project-count.txt'), String(retiredProjects.length));
+  await writeFile(path.join(values.out, 'retired-sitemaps.txt'), plan.retiredSitemaps.join('\n') + (plan.retiredSitemaps.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'bare.txt'), plan.bare.map((pair) => pair.join('\t')).join('\n') + (plan.bare.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'cdn-urls.txt'), plan.urls.join('\n') + (plan.urls.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'expected.txt'), plan.expected.join('\n') + '\n');
