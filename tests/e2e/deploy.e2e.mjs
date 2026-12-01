@@ -57,6 +57,7 @@ async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
         MODE: mode,
         BACKFILL: backfill,
         SKIP_CDN: '1',
+        SKIP_INDEXNOW: '1',
       },
     });
     let output = '';
