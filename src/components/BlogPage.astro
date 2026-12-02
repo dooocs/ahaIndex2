@@ -1,15 +1,14 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
-import { SITE_URL, siteTitle } from '../lib/site';
+import { siteTitle } from '../lib/site';
 import '../styles/blog.css';
 
-interface Props { view: 'list' | 'post' | 'edit'; }
+interface Props { view: 'post' | 'edit'; }
 const { view } = Astro.props;
-const canonicalUrl = view === 'list' ? `${SITE_URL}/blog` : Astro.url.href;
-const title = { list: '博客', post: '博客文章', edit: '写文章' }[view];
+const title = view === 'post' ? '博客文章' : '写文章';
 ---
 
-<TabLayout tab="blog" showScore={false} title={siteTitle(title)} canonicalUrl={canonicalUrl} noindex={view === 'edit'}
+<TabLayout tab="blog" showScore={false} title={siteTitle(title)} canonicalUrl={Astro.url.href} noindex={view === 'edit'}
   wrap={{ class: 'blog-frame', 'data-blog-view': view }}>
   <div id="blog-app" data-giscus-category={import.meta.env.GISCUS_BLOG_CATEGORY_ID?.trim()}>
     <p class="empty-state" role="status">正在加载…</p>

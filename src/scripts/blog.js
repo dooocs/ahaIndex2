@@ -39,10 +39,8 @@ function mountBlog() {
   const request = (body, owner = false) => blogRequest(body, owner ? ownerSignal : signal, owner);
   const working = new Map();
   const records = new Map();
-  let drafts = [];
   let ownerId;
   let authGeneration = 0;
-  let listFailed = false;
   const dateFormat = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
   });
@@ -52,7 +50,6 @@ function mountBlog() {
   let editor;
   let saveDraft;
   let statusTimer;
-  let chosenTag = '';
 
   const tagTones = new Map([
     ['随笔', 'notes'],
@@ -82,65 +79,82 @@ function mountBlog() {
     requestAnimationFrame(() => element?.focus({ preventScroll: true }));
   }
 
-  function listPage() {
-    document.title = '博客 | 向上研究所';
-    const posts = Array.from(records.values()).filter((record) => record.published)
+  function listPage(result) {
+    const stories = app.querySelector('#blog-stories');
+    const filters = frame.querySelector('#blog-tags');
+    const select = frame.querySelector('#blog-tag-select');
+    const posts = (result ?? []).filter((record) => record.published)
       .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-    const tags = Array.from(new Set(posts.flatMap((record) => record.published.tags)))
-      .sort((a, b) => a.localeCompare(b, 'zh-CN'));
-    if (!tags.includes(chosenTag)) chosenTag = '';
-    const filtered = chosenTag ? posts.filter((record) => record.published.tags.includes(chosenTag)) : posts;
-
-    app.className = 'list-page';
-    app.innerHTML = `
-      <div class="blog-toolbar">
-        <div class="filters" role="group" aria-label="按标签筛选">
-          ${[['', '全部'], ...tags.map((tag) => [tag, tag])].map(([value, label]) =>
-            `<button type="button" data-filter="${e(value)}" aria-pressed="${value === chosenTag}"><span>${e(label)}</span></button>`).join('')}
-        </div>
-        <div class="list-actions">
-          <details class="popover">
-            <summary class="button quiet">邮件投稿</summary>
-            <div class="popover-content">
-              <a href="mailto:hi@amazingindex.com?subject=%E5%8D%9A%E5%AE%A2%E6%8A%95%E7%A8%BF">hi@amazingindex.com</a>
-            </div>
-          </details>
-          ${drafts.length ? `
-            <details class="popover">
-              <summary class="button quiet">草稿 <span>${drafts.length}</span></summary>
-              <div class="popover-content draft-menu">
-                ${drafts.map((record) => `
-                  <a href="/blog/edit?id=${encodeURIComponent(record.id)}" data-astro-reload>
-                    <strong>${e(record.draft.title || '未命名草稿')}</strong>
-                    <small>${date(record.updatedAt)}</small>
-                  </a>`).join('')}
-              </div>
-            </details>` : ''}
-          ${ownerId ? '<a href="/blog/edit" data-astro-reload class="button compose-action"><span>写文章</span></a>' : ''}
-        </div>
-      </div>
-      ${filtered.length ? `<ul class="story-list" aria-label="文章列表">
-        ${filtered.map((record) => `
-          <li>
-            <time datetime="${e(record.publishedAt)}">${date(record.publishedAt)}</time>
-            <div class="story-copy">
-              <h2><a href="/blog/post?id=${encodeURIComponent(record.id)}" data-astro-reload>${e(record.published.title)}</a></h2>
-              ${record.published.summary ? `<p>${e(record.published.summary)}</p>` : ''}
-            </div>
-            <span class="story-tags">${record.published.tags.map((tag) =>
-              `<span class="story-tag" data-tone="${tagTones.get(tag) ?? 'neutral'}">${e(tag)}</span>`).join('')}</span>
-          </li>`).join('')}
-      </ul>` : listFailed ? '<p class="empty-state">文章暂时无法加载，请稍后刷新。</p>' : '<p class="empty-state">这里还没有已发布的文章。</p>'}
-    `;
-
-    for (const option of app.querySelectorAll('[data-filter]')) {
-      option.addEventListener('click', () => {
-        chosenTag = option.dataset.filter;
-        listPage();
-        const selected = app.querySelector('[data-filter][aria-pressed="true"]');
-        selected?.focus({ preventScroll: true });
-      });
+    if (!posts.length) {
+      stories.innerHTML = `<p class="empty-state" role="status">${result ? '这里还没有已发布的文章。' : '文章暂时无法加载，请稍后刷新。'}</p>`;
+      filters.textContent = result ? '暂无标签。' : '标签暂时无法加载。';
+      return;
     }
+
+    const counts = new Map();
+    for (const { published } of posts) {
+      for (const tag of published.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+    const tags = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    if (tags.length) {
+      for (const tag of ['', ...tags]) {
+        const label = tag || '全部文章';
+        const count = tag ? counts.get(tag) : posts.length;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.filter = tag;
+        button.innerHTML = `<span>${e(label)}</span><span class="tag-count">${count}<span class="sr-only"> 篇文章</span></span>`;
+        button.addEventListener('click', () => filterBy(tag));
+        filters.append(button);
+        select.add(new Option(`${label}（${count}）`, tag));
+      }
+      select.closest('label').hidden = false;
+      select.addEventListener('change', () => filterBy(select.value));
+    } else {
+      filters.textContent = '暂无标签。';
+    }
+
+    stories.innerHTML = `<ul class="story-list" aria-label="文章列表">
+      ${posts.map((record) => `
+        <li>
+          <div class="story-meta">
+            <time datetime="${e(record.publishedAt)}">${date(record.publishedAt)}</time>
+            ${record.published.tags.map((tag) =>
+              `<span class="story-tag" data-tone="${tagTones.get(tag) ?? 'neutral'}">${e(tag)}</span>`).join('')}
+          </div>
+          <div class="story-copy">
+            <h2><a href="/blog/post?id=${encodeURIComponent(record.id)}" data-astro-reload>${e(record.published.title)}</a></h2>
+            ${record.published.summary ? `<p>${e(record.published.summary)}</p>` : ''}
+          </div>
+        </li>`).join('')}
+    </ul>`;
+    const rows = stories.querySelectorAll('li');
+    const buttons = filters.querySelectorAll('button');
+    function filterBy(tag) {
+      select.value = tag;
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === tag));
+      rows.forEach((row, index) => {
+        row.hidden = Boolean(tag) && !posts[index].published.tags.includes(tag);
+      });
+      app.querySelector('#blog-result-count').textContent = `${tag || '全部文章'}，共 ${tag ? counts.get(tag) : posts.length} 篇`;
+    }
+    filterBy('');
+  }
+
+  function listOwnerActions(drafts = []) {
+    app.querySelector('#blog-owner-actions').innerHTML = ownerId ? `
+      ${drafts.length ? `
+        <details class="popover">
+          <summary class="button quiet">草稿 <span>${drafts.length}</span></summary>
+          <div class="popover-content draft-menu">
+            ${drafts.map((record) => `
+              <a href="/blog/edit?id=${encodeURIComponent(record.id)}" data-astro-reload>
+                <strong>${e(record.draft.title || '未命名草稿')}</strong>
+                <small>${date(record.updatedAt)}</small>
+              </a>`).join('')}
+          </div>
+        </details>` : ''}
+      <a href="/blog/edit" data-astro-reload class="button compose-action"><span>写文章</span></a>` : '';
   }
 
   function articleMarkup(version, publishedAt) {
@@ -539,18 +553,14 @@ function mountBlog() {
     const ownerCheck = checkAccess().catch(() => {});
     try {
       if (view === 'list') {
-        const posts = await request({ action: 'list' }).catch(() => { listFailed = true; return []; });
+        const posts = await request({ action: 'list' }).catch(() => null);
         if (signal.aborted) return;
-        for (const post of posts) records.set(post.id, post);
-        listPage();
+        listPage(posts);
         await ownerCheck;
         if (signal.aborted || !ownerId) return;
         const checkedOwner = ownerId;
         const result = await request({ action: 'drafts' }, true).catch(() => []);
-        if (!signal.aborted && checkedOwner === ownerId) {
-          drafts = result;
-          listPage();
-        }
+        if (!signal.aborted && checkedOwner === ownerId) listOwnerActions(result);
       } else if (view === 'post') {
         if (!id || !blogId.test(id)) return unavailable('没有找到已发布的文章。');
         const post = await request({ action: 'read', id });
@@ -595,7 +605,6 @@ function mountBlog() {
     if (!ownerId) return;
     ownerRequests.abort();
     ownerId = undefined;
-    drafts = [];
     if (frame.dataset.blogView === 'edit') {
       editor?.destroy();
       editor = undefined;
@@ -605,7 +614,7 @@ function mountBlog() {
       records.clear();
       clearAssets();
       loginPrompt();
-    } else if (frame.dataset.blogView === 'list') listPage();
+    } else if (frame.dataset.blogView === 'list') listOwnerActions();
     else app.querySelector('.reader-toolbar a[href^="/blog/edit"]')?.remove();
   });
 
