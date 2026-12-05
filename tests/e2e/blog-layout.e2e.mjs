@@ -112,4 +112,32 @@ test('blog shares the masthead and filters published articles on desktop and mob
     assert.match(await page.getByRole('link', { name: 'hi@amazingindex.com' }).getAttribute('href'), /^mailto:/);
   }
   assert.deepEqual(errors, []);
+
+  await t.test('focusing the article title leaves the editor frame intact', async () => {
+    const owner = { id: '11111111-1111-4111-8111-111111111111', email: 'szqsunny@outlook.com', email_confirmed_at: '2026-11-01T00:00:00Z' };
+    const api = process.env.PUBLIC_COMMUNITY_SUPABASE_URL;
+    await page.route(api + '/auth/v1/user', route => route.fulfill({ json: owner }));
+    await page.route(api + '/functions/v1/meet-api/blog', route => {
+      assert.equal(route.request().postDataJSON().action, 'access');
+      return route.fulfill({ json: { owner: true } });
+    });
+    await page.evaluate(({ api, owner }) => {
+      localStorage.setItem('amazingindex-community-auth:' + api, JSON.stringify({
+        access_token: 'test-owner', refresh_token: 'test-refresh', expires_at: Math.floor(Date.now() / 1000) + 3600, user: owner,
+      }));
+    }, { api, owner });
+
+    for (const width of [1365, 375]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.goto(origin + '/blog/edit');
+      const title = page.getByRole('textbox', { name: '文章标题' });
+      await title.click();
+      assert.equal(await title.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+      await page.keyboard.type('Test title');
+      assert.equal(await title.inputValue(), 'Test title');
+      await page.keyboard.press('Tab');
+      const format = page.getByRole('combobox', { name: '段落样式' });
+      assert.ok(await format.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'));
+    }
+  });
 });
