@@ -34,6 +34,7 @@ jobs:
       PUBLIC_COMMUNITY_SUPABASE_URL: ${{ (vars.AHA_DB_TARGET == 'consolidated' && vars.CONSOLIDATED_SUPABASE_URL) || (vars.AHA_DB_TARGET != 'consolidated' && (vars.PUBLIC_COMMUNITY_SUPABASE_URL)) }}
       PUBLIC_COMMUNITY_SUPABASE_KEY: ${{ (vars.AHA_DB_TARGET == 'consolidated' && vars.CONSOLIDATED_SUPABASE_ANON_KEY) || (vars.AHA_DB_TARGET != 'consolidated' && (vars.PUBLIC_COMMUNITY_SUPABASE_KEY)) }}
       PUBLIC_COMMUNITY_TURNSTILE_KEY: ${{ vars.PUBLIC_COMMUNITY_TURNSTILE_KEY }}
+      PUBLIC_CLARITY_PROJECT_ID: ${{ vars.PUBLIC_CLARITY_PROJECT_ID }}
       GISCUS_BLOG_CATEGORY_ID: ${{ vars.GISCUS_BLOG_CATEGORY_ID }}
     steps:
       - name: Verify selected database configuration
