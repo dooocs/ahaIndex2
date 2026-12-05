@@ -53,9 +53,11 @@ async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
         SUPABASE_BUILD_KEY: 'sb_publishable_mock',
         OSS_ACCESS_KEY_ID: 'id',
         OSS_ACCESS_KEY_SECRET: 'secret',
+        BAIDU_SITE_VERIFICATION: 'test-baidu-site',
         MODE: mode,
         BACKFILL: backfill,
         SKIP_CDN: '1',
+        SKIP_INDEXNOW: '1',
       },
     });
     let output = '';
@@ -131,6 +133,8 @@ test('reference: full builds into empty buckets', async () => {
   reference['2026-02-18'] = bucketDir('ref-0218');
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
+  assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
+  assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
   assert.doesNotMatch(home, /天天(?:<span[^>]*>)?向上/);
   assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
   assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);

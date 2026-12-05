@@ -148,6 +148,9 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
   const sitemapIndex = xmlValues(await readFile(path.join(exportDir, 'sitemap.xml'), 'utf8'));
   const sitemaps = sitemapIndex.get('sitemapindex/sitemap/loc') ?? [];
   assert.ok(sitemaps.length > 0, 'Sitemap index is empty');
+  const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8');
+  const advertised = [...robots.matchAll(/^Sitemap:[ \t]*(\S+)[ \t]*$/gmi)].map(([, url]) => url);
+  assert.deepEqual(advertised.sort(), [`${SITE}/sitemap.xml`, ...sitemaps].sort(), 'robots.txt must list the sitemap index and its URL sets');
   const entries = [];
   for (const sitemap of sitemaps) {
     const rel = sitePath(sitemap).slice(1);

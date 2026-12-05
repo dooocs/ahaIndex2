@@ -32,6 +32,7 @@ async function fixture(t) {
   for (const page of ['about', 'contact', 'history', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
   await d('shell/daily-year/index.html', SHELL);
   await d('shell/daily-month/index.html', SHELL);
+  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-articles-2025.xml', 'sitemap-articles-2026.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
 
   await e('data/summary.json', data({ latest_date: DATE, editions: [{ date: DATE }, { date: OLD }] }));
   await e('data/archive/index.json', data({ years: [{ year: 2026, months: [{ month: '2026-10-01' }] }] }));
@@ -53,6 +54,12 @@ test('accepts a daily build whose export only references deployed pages', async 
   const { dist, exportDir, inventory } = await fixture(t);
   assert.deepEqual(await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE] }), { mode: 'daily', latestDate: DATE, articles: 1 });
   assert.deepEqual(await verifyExport(exportDir, dist, { latestDate: DATE, inventory }), { latestDate: DATE, published: 2, rssItems: 1, sitemapUrls: 9, builtArticles: 1 });
+});
+
+test('rejects robots.txt when a historical URL set is only reachable through the sitemap index', async (t) => {
+  const { dist, exportDir, d, inventory } = await fixture(t);
+  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
+  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /robots\.txt must list/);
 });
 
 test('rejects archive pages exported without their content or links', async (t) => {
