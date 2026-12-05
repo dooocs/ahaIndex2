@@ -86,18 +86,6 @@
       this._debug = this.options.debug;
       this._log = this.options.log;
 
-      // Check for HTML5 support
-      if(!Engine.browserValid()) {
-        window.location.replace(new URL('browserWarning.html', window.location.href).href);
-        return;
-      }
-
-      // Check for mobile
-      if(Engine.isMobile()) {
-        window.location.replace(new URL('mobileWarning.html', window.location.href).href);
-        return;
-      }
-
       Engine.disableSelection();
 
       if(this.options.state != null) {
@@ -953,6 +941,15 @@ $.Dispatch = function( id ) {
 };
 
 $(function() {
+  // Only announce a playable frame to the host. Warning pages have no state to save.
+  if (!Engine.browserValid()) {
+    window.location.replace(new URL('browserWarning.html', window.location.href).href);
+    return;
+  }
+  if (Engine.isMobile()) {
+    window.location.replace(new URL('mobileWarning.html', window.location.href).href);
+    return;
+  }
   GameStorage.boot(function () { Engine.init(); });
 });
 

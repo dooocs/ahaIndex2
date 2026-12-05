@@ -28,6 +28,10 @@ let releaseLock: (() => void) | undefined;
 let flight: { sync: DarkRoomSync; promise: Promise<boolean> } | null = null;
 
 const game = () => (frame.contentWindow as GameWindow | null)?.DarkRoomGame;
+function showingBrowserNotice() {
+  const path = frame.contentDocument?.location.pathname;
+  return path === '/dark-room/mobileWarning.html' || path === '/dark-room/browserWarning.html';
+}
 const time = (value: string) => new Date(value).toLocaleString('zh-CN', { hour12: false });
 function message(text: string, allowRetry = false) {
   status.textContent = text;
@@ -292,7 +296,7 @@ async function switchAccount(next: string | null, force = false) {
   releaseLock = undefined;
   dialog.close();
   controls();
-  notice.hidden = false;
+  notice.hidden = showingBrowserNotice();
   notice.textContent = '正在准备存档…';
   if (hadAccount) reloadGame();
   const run = async () => {
@@ -397,6 +401,12 @@ window.addEventListener('message', event => {
   }
 });
 function frameLoaded() {
+  if (showingBrowserNotice()) {
+    notice.hidden = true;
+    frameReady = false;
+    controls();
+    return;
+  }
   if (game() && frame.contentWindow?.location.href === frame.src) { frameReady = true; startGame(); }
 }
 frame.addEventListener('load', frameLoaded);
