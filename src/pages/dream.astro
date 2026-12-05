@@ -8,31 +8,29 @@
 // The previous price-configurator scene is kept as public/dream/app-v1.html.
 // Add ?debug to app.html to see the technique switches and the fps counter.
 // Walking (collide-and-slide) lives in public/dream/js/walk; structure and roadmap: docs/dream.md.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Masthead from '../components/Masthead.astro';
-import { SITE_URL, siteTitle } from '../lib/site';
+import GameLayout from '../layouts/GameLayout.astro';
 import { community } from '../lib/community-config';
 
-const title = siteTitle('梦想人生');
-const description = '在小星球上过你想要的生活：杭州星球有家、天街、文体中心、西溪湿地和西湖；滑雪星球有北海道的粉雪、羊蹄山和温泉，还有崇礼和雪如意。';
-const canonical = `${SITE_URL}/dream`;
 // who else is online (Realtime presence) runs on the community project; only its public URL and publishable key
 const realtime = community ? { url: community.url, key: community.key } : null;
 ---
 
-<BaseLayout title={title} description={description} canonicalUrl={canonical} ogUrl={canonical}>
-  <Masthead tab="dream" showScore={false} overlay />
-  <main class="dream-page">
-    <h1 class="sr-only">梦想人生</h1>
-    <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 3D 场景" allow="fullscreen"></iframe>
-    <noscript><p class="dream-noscript">梦想人生是一个 3D 场景，需要开启 JavaScript。</p></noscript>
-  </main>
-</BaseLayout>
+<GameLayout
+  name="梦想人生"
+  title="梦想人生｜在杭州漫游、去北海道滑雪的 3D 小星球"
+  description="在这款 3D 网页游戏里，西湖、西溪湿地和杭州的家都在一颗小星球上。拖动就能转动星球，用方向键行走，也可以点地面散步、点地名直接前往。"
+  pageClass="dream-page"
+>
+  <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 3D 场景" allow="fullscreen"></iframe>
+  <noscript><p>梦想人生是一个 3D 场景，需要开启 JavaScript。</p></noscript>
+  <Fragment slot="guide">
+    <p>想换个季节？<a href="/dream?planet=ski" data-astro-reload>去滑雪星球</a>，看看北海道的羊蹄山和崇礼的雪如意。也可以随时<a href="/dream" data-astro-reload>回杭州漫游</a>。</p>
+  </Fragment>
+</GameLayout>
 
 <style>
   /* Immersive: the scene fills the whole window and the masthead floats over it. */
   :global(html:has(.dream-page)), :global(body:has(.dream-page)) { overflow: hidden; scrollbar-gutter: auto; }
-  .dream-page { margin: 0; padding: 0; }
   .dream-app {
     position: fixed;
     inset: 0;
@@ -42,8 +40,6 @@ const realtime = community ? { url: community.url, key: community.key } : null;
     border: 0;
     background: #8fd3d4;
   }
-  .dream-noscript { position: relative; z-index: 11; padding: 200px 24px 48px; text-align: center; color: var(--muted); }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>
 
 <script is:inline define:vars={{ realtime }}>
@@ -57,9 +53,10 @@ const realtime = community ? { url: community.url, key: community.key } : null;
     const ready = () => {
       send();
       if (realtime) frame.contentWindow.postMessage({ type: 'dream:config', realtime }, location.origin);
-      frame.contentWindow.focus();
+      if (document.activeElement === document.body || document.activeElement === frame) frame.contentWindow.focus();
     };
     frame.addEventListener('load', ready);
+    if (new URLSearchParams(location.search).get('planet') === 'ski') frame.src = '/dream/app.html?planet=ski';
     if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') ready();
     if (window.ResizeObserver) new ResizeObserver(send).observe(head);
     window.addEventListener('resize', send);

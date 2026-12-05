@@ -16,6 +16,7 @@ interface Props {
   ogDescription?: string;
   ogUrl?: string;
   ogImage?: string;
+  keywords?: string | null;
   jsonLd?: Record<string, any>;
   noindex?: boolean;
   analytics?: boolean;
@@ -36,6 +37,7 @@ const {
   ogDescription: ogDescriptionProp,
   ogUrl: ogUrlProp,
   ogImage = DEFAULT_OG_IMAGE,
+  keywords = `${SITE_NAME}, ${DAILY_NAME}, AI日报, AI简报, 人工智能, AI行业动态`,
   jsonLd,
   noindex = false,
   analytics = true,
@@ -64,7 +66,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <meta name="description" content={description} />
     {baiduVerification && <meta name="baidu-site-verification" content={baiduVerification} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="keywords" content={`${SITE_NAME}, ${DAILY_NAME}, AI日报, AI简报, 人工智能, AI行业动态`} />
+    {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title={`${DAILY_NAME} ${DAILY_TAGLINE} RSS`} href="/rss.xml" />
 

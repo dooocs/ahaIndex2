@@ -1,30 +1,33 @@
 ---
 // Keep the text game's styles and keyboard handlers inside its own document,
 // while sharing the same masthead and navigation as 梦想人生 and 西湖飞车.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Masthead from '../components/Masthead.astro';
-import { SITE_URL, siteTitle } from '../lib/site';
-const canonical = `${SITE_URL}/dark-room`;
+import GameLayout from '../layouts/GameLayout.astro';
 ---
-<BaseLayout title={siteTitle('小黑屋')} description="从一间寒冷的小黑屋开始，生火、建造、探索。" canonicalUrl={canonical} ogUrl={canonical} noindex>
-  <Masthead showScore={false} overlay />
+<GameLayout
+  name="小黑屋"
+  title="小黑屋 A Dark Room｜中文文字冒险，支持云存档"
+  description="中文版 A Dark Room 从一间寒冷的小黑屋开始。点「生火」让屋子暖起来，随后收集木头、建造村庄，再带上补给出门探索。"
+  pageClass="dark-room-page"
+  playMode="SinglePlayer"
+>
   <link rel="stylesheet" href="/dark-room/css/settings.css?v=20261108-sound-toggle" />
-  <main class="dark-room-page">
-    <h1 class="sr-only">小黑屋</h1>
-    <div class="dark-room-cloud" aria-label="游戏存档">
-      <span id="dark-room-save-status" role="status" aria-live="polite">正在准备存档…</span>
-      <a id="dark-room-login" href="/login?next=%2Fdark-room" data-astro-reload>登录同步</a>
-      <button id="dark-room-save" type="button" disabled>手动保存</button>
-      <button id="dark-room-load" type="button" disabled>读档</button>
-      <button id="dark-room-retry" type="button" hidden>重试</button>
-      <span id="dark-room-settings-host"></span>
-    </div>
-    <p id="dark-room-start-note">正在准备存档…</p>
-    <dialog id="dark-room-saves" aria-label="小黑屋存档"></dialog>
-    <iframe id="dark-room-app" src="/dark-room/app.html?v=20261110-companion-copy&amp;embedded=1" title="小黑屋 · 文字冒险" allow="autoplay; fullscreen"></iframe>
-    <noscript><p>小黑屋需要开启 JavaScript 才能游玩。</p></noscript>
-  </main>
-</BaseLayout>
+  <div class="dark-room-cloud" aria-label="游戏存档">
+    <span id="dark-room-save-status" role="status" aria-live="polite">正在准备存档…</span>
+    <a id="dark-room-login" href="/login?next=%2Fdark-room" data-astro-reload>登录同步</a>
+    <button id="dark-room-save" type="button" disabled>手动保存</button>
+    <button id="dark-room-load" type="button" disabled>读档</button>
+    <button id="dark-room-retry" type="button" hidden>重试</button>
+    <span id="dark-room-settings-host"></span>
+  </div>
+  <p id="dark-room-start-note">正在准备存档…</p>
+  <dialog id="dark-room-saves" aria-label="小黑屋存档"></dialog>
+  <iframe id="dark-room-app" src="/dark-room/app.html?v=20261205-game-entry&amp;embedded=1" title="小黑屋 · 文字冒险" allow="autoplay; fullscreen"></iframe>
+  <noscript><p>小黑屋需要开启 JavaScript 才能游玩。</p></noscript>
+  <Fragment slot="guide">
+    <p>游客进度保存在当前浏览器。登录向上研究所后可同步云存档，换设备也能接着玩。</p>
+    <p>本版改编自 doublespeak games 的<a href="https://github.com/doublespeakgames/adarkroom">开源文字冒险 A Dark Room</a>，另有可选的村庄同伴故事。</p>
+  </Fragment>
+</GameLayout>
 <style>
   :global(html:has(.dark-room-page)), :global(body:has(.dark-room-page)) { overflow: hidden; scrollbar-gutter: auto; }
   :global(body:has(.dark-room-page)) {
@@ -42,7 +45,6 @@ const canonical = `${SITE_URL}/dark-room`;
   }
   :global(body:has(.dark-room-page[data-theme="dark"]) .masthead) { --masthead-accent: #f18570; }
   :global(body:has(.dark-room-page[data-theme="dark"]) .masthead .logo-icon path:last-child) { fill: #eee; }
-  .dark-room-page { margin: 0; padding: 0; }
   .dark-room-cloud { position: fixed; top: calc(var(--game-top, 180px) + 8px); right: var(--game-controls-right, 32px); max-width: calc(100vw - 32px); z-index: 16; display: flex; align-items: center; gap: 12px; color: var(--dark-room-muted); font: 12px/1.6 system-ui, sans-serif; }
   .dark-room-cloud > button, .dark-room-cloud > a { border: 0; background: transparent; color: var(--dark-room-ink); font: inherit; padding: 7px 2px; cursor: pointer; white-space: nowrap; }
   .dark-room-cloud > button:disabled { opacity: .4; cursor: default; }
@@ -70,8 +72,6 @@ const canonical = `${SITE_URL}/dark-room`;
     #dark-room-save-status { flex: 1; }
   }
   iframe { position: fixed; top: var(--game-top, 180px); left: 0; width: 100%; height: calc(100dvh - var(--game-top, 180px)); border: 0; background: var(--dark-room-bg); }
-  noscript { position: relative; z-index: 11; display: block; padding: 200px 24px 48px; text-align: center; }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>
 <script is:inline>
   (() => {
@@ -94,7 +94,7 @@ const canonical = `${SITE_URL}/dark-room`;
       frame.contentWindow?.addEventListener('dark-room-started', syncTheme);
       doc?.addEventListener('load', syncTheme, true);
       doc?.addEventListener('click', () => requestAnimationFrame(syncTheme));
-      frame.contentWindow?.focus();
+      if (document.activeElement === document.body || document.activeElement === frame) frame.contentWindow?.focus();
     };
     const params = new URLSearchParams(location.search);
     const src = new URL(frame.src);

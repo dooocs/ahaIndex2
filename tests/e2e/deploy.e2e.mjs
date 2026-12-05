@@ -15,6 +15,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { indexableUrl } from '../../scripts/lib/indexnow.mjs';
 import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -134,6 +135,25 @@ test('reference: full builds into empty buckets', async () => {
   reference['2026-02-18'] = bucketDir('ref-0218');
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
+  const sitemap = read(reference['2026-02-18'], 'sitemap-pages.xml');
+  for (const [route, landmark] of [
+    ['dream', '西溪湿地'], ['race', '龙翔桥'], ['race/multiplayer', '加入排队'], ['dark-room', 'A Dark Room'],
+  ]) {
+    const html = read(reference['2026-02-18'], `${route}/index.html`);
+    const canonical = `${SITE}/${route}`;
+    assert.equal(indexableUrl(html), canonical);
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+    const guide = html.match(/<section id="game-guide"[^>]*>([\s\S]+?)<\/section>/)?.[1];
+    assert.ok(guide?.includes(landmark), `${route} needs its own static gameplay introduction`);
+    assert.match(html, /<iframe [^>]*src="/);
+    assert.match(html, /"@type":"VideoGame"/);
+    if (route === 'race') assert.match(guide, /href="\/race\/multiplayer"/);
+    if (route === 'race/multiplayer') assert.match(guide, /href="\/race"/);
+  }
+  for (const resource of ['dream/app.html', 'race/app.html', 'dark-room/app.html']) {
+    assert.match(read(reference['2026-02-18'], resource), /name="robots" content="noindex/);
+  }
+
   for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html']) {
     const html = read(reference['2026-02-18'], route);
     assert.match(html, /test-clarity-project/);
