@@ -1,0 +1,86 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import { SITE_URL, siteTitle } from '../lib/site';
+
+interface Props {
+  name: string;
+  title: string;
+  description: string;
+  pageClass: string;
+  playMode?: 'SinglePlayer' | 'MultiPlayer';
+}
+
+const { name, title, description, pageClass, playMode } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, ''), SITE_URL).href;
+const game = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name,
+  description,
+  url: canonical,
+  inLanguage: 'zh-CN',
+  gamePlatform: 'Web browser',
+  playMode: playMode && `https://schema.org/${playMode}`,
+};
+---
+
+<BaseLayout title={siteTitle(title)} description={description} canonicalUrl={canonical} jsonLd={game} keywords={null}>
+  <Masthead showScore={false} overlay>
+    <button slot="tools" class="guide-trigger" type="button" popovertarget="game-guide" aria-label="玩法介绍">玩法</button>
+  </Masthead>
+  <main class={pageClass}>
+    <h1 class="sr-only">{title}</h1>
+    <slot />
+    <section id="game-guide" popover="auto" aria-labelledby="game-guide-heading">
+      <h2 id="game-guide-heading">{name}怎么玩</h2>
+      <p>{description}</p>
+      <slot name="guide" />
+      <button class="resume" type="button" popovertarget="game-guide" popovertargetaction="hide">返回游戏</button>
+    </section>
+  </main>
+  <script is:inline data-astro-rerun>
+    document.querySelector('#game-guide .resume')?.addEventListener('click', () => {
+      requestAnimationFrame(() => document.querySelector('main iframe')?.focus());
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  main { margin: 0; padding: 0; }
+  main :global(noscript p) {
+    position: fixed;
+    inset: min(45vh, 200px) 24px auto;
+    z-index: 11;
+    text-align: center;
+  }
+  .guide-trigger {
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    color: var(--masthead-muted);
+    background: transparent;
+    font: 500 13px/1.4 var(--fd);
+    cursor: pointer;
+  }
+  .guide-trigger:hover, .guide-trigger:focus-visible { color: var(--masthead-accent); }
+  #game-guide {
+    box-sizing: border-box;
+    width: min(26rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 24px;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--ink);
+    background: var(--dark-room-bg, var(--paper));
+    box-shadow: 0 12px 48px #18140e33;
+    font: 15px/1.75 var(--fd);
+  }
+  #game-guide::backdrop { background: #18140e40; }
+  h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.4; }
+  #game-guide :global(p) { margin: 0 0 12px; }
+  #game-guide :global(a) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .resume { min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 4px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+</style>

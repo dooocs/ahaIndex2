@@ -46,6 +46,7 @@ const ahaScore = items.length > 0
 
     <div class="masthead-meta">
       {showScore && <span class="aha-score-mobile" title="推荐指数"><span class="sr-only">推荐指数 </span><span class="score-trigger">{ahaScore}</span></span>}
+      <slot name="tools" />
       <time class="masthead-vol" datetime={editionDate}><span class="sr-only">{year}.</span>{shortDate}</time>
       {community && <a href="/login" class="masthead-account" data-community-account data-astro-reload>登录</a>}
     </div>

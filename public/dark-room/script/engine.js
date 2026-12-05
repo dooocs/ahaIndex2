@@ -88,12 +88,14 @@
 
       // Check for HTML5 support
       if(!Engine.browserValid()) {
-        window.location = 'browserWarning.html';
+        window.location.replace(new URL('browserWarning.html', window.location.href).href);
+        return;
       }
 
       // Check for mobile
       if(Engine.isMobile()) {
-        window.location = 'mobileWarning.html';
+        window.location.replace(new URL('mobileWarning.html', window.location.href).href);
+        return;
       }
 
       Engine.disableSelection();

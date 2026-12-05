@@ -5,7 +5,7 @@ import { selectDailyItems } from './daily-items.ts';
 import type { ArticleRouteItem } from './queries.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dream', '/feed', '/history', '/privacy', '/race', '/terms'];
+export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/dream', '/feed', '/history', '/privacy', '/race', '/race/multiplayer', '/terms'];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 export type SitemapIndexEntry = { url: string; lastmod?: string };
