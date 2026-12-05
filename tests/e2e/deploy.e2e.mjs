@@ -54,6 +54,7 @@ async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
         OSS_ACCESS_KEY_ID: 'id',
         OSS_ACCESS_KEY_SECRET: 'secret',
         BAIDU_SITE_VERIFICATION: 'test-baidu-site',
+        PUBLIC_CLARITY_PROJECT_ID: 'test-clarity-project',
         MODE: mode,
         BACKFILL: backfill,
         SKIP_CDN: '1',
@@ -133,6 +134,15 @@ test('reference: full builds into empty buckets', async () => {
   reference['2026-02-18'] = bucketDir('ref-0218');
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
+  for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html']) {
+    const html = read(reference['2026-02-18'], route);
+    assert.match(html, /test-clarity-project/);
+    assert.match(html, /www\.clarity\.ms\/tag\//);
+  }
+  for (const route of ['login', 'auth/callback', 'account', 'meet', 'meet/new', 'meet/post', 'meet/review', 'blog/edit']) {
+    const html = read(reference['2026-02-18'], `${route}/index.html`);
+    assert.doesNotMatch(html, /test-clarity-project|www\.clarity\.ms\/tag\/|name="astro-view-transitions-enabled"/);
+  }
   assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
   assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
   assert.doesNotMatch(home, /天天(?:<span[^>]*>)?向上/);

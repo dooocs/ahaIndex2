@@ -40,6 +40,7 @@ const {
   noindex = false,
   analytics = true,
 } = Astro.props;
+const clarityProjectId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
 const supabaseTracking = analytics ? trackingSupabase(
   import.meta.env.PUBLIC_COMMUNITY_SUPABASE_URL,
   import.meta.env.PUBLIC_COMMUNITY_SUPABASE_KEY,
@@ -116,7 +117,20 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
       gtag('config', 'G-HXX784QFN0');
     </script>}
 
-    <ClientRouter />
+    {analytics && clarityProjectId && <script is:inline define:vars={{ clarityProjectId }}>
+      if (!window.clarity) {
+        window.clarity = function () {
+          (window.clarity.q ||= []).push(arguments);
+        };
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(clarityProjectId);
+        document.head.appendChild(tag);
+      }
+    </script>}
+
+    {/* A full navigation ends the active recorder before an opted-out page renders. */}
+    {(!clarityProjectId || analytics) && <ClientRouter />}
   </head>
   <body>
     <slot />
