@@ -20,9 +20,12 @@ export function communityFunctionFetch(config: {url: string},fetcher: typeof fet
 export async function requestCommunityRpc(config: {url: string;key: string},client: Pick<SupabaseClient,'rpc'>,
   name: string,params: Record<string,unknown> = {},accessToken?: string,fetcher: typeof fetch = fetch) {
   if(!usesCommunityEdgeApi(config.url)) return await client.rpc(name,params);
+  const bearer = accessToken || (config.key.startsWith('sb_publishable_') ? '' : config.key);
+  const headers: Record<string,string> = {'Content-Type':'application/json',apikey:config.key};
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
   const response=await communityFunctionFetch(config,fetcher)(`${config.url}/functions/v1/meet-api`,{
     method:'POST',cache:'no-store',signal:AbortSignal.timeout(30000),
-    headers:{'Content-Type':'application/json',apikey:config.key,Authorization:`Bearer ${accessToken || config.key}`},
+    headers,
     body:JSON.stringify({action:name,params}),
   });
   const result=await response.json();

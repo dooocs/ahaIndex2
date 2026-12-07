@@ -16,6 +16,17 @@ test('Aliyun anonymous feed and count use the public Edge gateway',async()=>{
     assert.deepEqual(result,{data,error:null});
   }
 });
+test('Aliyun anonymous calls with sb_publishable_* keys omit Authorization header',async()=>{
+  const pubConfig={url:'https://spb-example.supabase.opentrust.net',key:'sb_publishable_test_fixture'};
+  const result=await requestCommunityRpc(pubConfig,noRpc,'list_meet_posts',{},undefined,async(url,options)=>{
+    assert.equal(url,`${pubConfig.url}/functions/v1/meet-api`);
+    assert.equal(options.headers.get('apikey'),pubConfig.key);
+    assert.equal(options.headers.has('authorization'),false);
+    assert.equal(options.headers.has('x-community-authorization'),false);
+    return Response.json({data:[]});
+  });
+  assert.deepEqual(result,{data:[],error:null});
+});
 test('verified session tokens are forwarded without accepting an actor ID from the caller',async()=>{
   const result=await requestCommunityRpc(config,noRpc,'submit_meet_post',{p_city:'杭州'},'user-session-token',async(url,options)=>{
     assert.equal(url,`${config.url}/functions/v1/meet-api`);

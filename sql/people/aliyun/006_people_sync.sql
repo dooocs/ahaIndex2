@@ -130,7 +130,8 @@ begin
     raise exception '人物不存在：%', p_slug;
   end if;
   perform set_config('app.system', 'on', true);
-  update persons set avatar_url = p_url where slug = p_slug and avatar_url is distinct from p_url;
+  update persons set avatar_url = p_url
+   where slug = p_slug and not avatar_is_manual and avatar_url is distinct from p_url;
 end $$;
 
 -- ---------------------------------------------------------------------
