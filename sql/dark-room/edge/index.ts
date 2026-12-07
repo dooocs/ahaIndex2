@@ -107,7 +107,7 @@ export async function handleCommunity(request: Request, env: (name: string) => s
     const bearerValue = token?.startsWith('Bearer ') ? token.slice(7) : '';
     if (bearerValue && bearerValue !== env('SUPABASE_ANON_KEY') && !bearerValue.startsWith('sb_publishable_')) {
       const auth = await fetcher(`${url}/auth/v1/user`, {
-        headers: { apikey: key, Authorization: token }, signal: AbortSignal.timeout(15000),
+        headers: { apikey: key, Authorization: `Bearer ${bearerValue}` }, signal: AbortSignal.timeout(15000),
       });
       if (auth.status >= 500) return reply(unavailable, 503);
       if (!auth.ok) return reply(loginRequired, 401);
