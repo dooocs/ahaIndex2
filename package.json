@@ -24,6 +24,7 @@
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@supabase/supabase-js": "^2.103.0",
     "@tailwindcss/vite": "^4.2.2",
     "@tiptap/core": "3.35.1",
@@ -31,10 +32,14 @@
     "@tiptap/starter-kit": "3.35.1",
     "astro": "^6.1.5",
     "lucide": "^1.55.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "parse5": "7.3.0",
     "playwright": "^1.62.1",
     "sax": "1.6.0",

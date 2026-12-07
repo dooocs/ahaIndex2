@@ -1,5 +1,5 @@
 import { BLOG_REQUEST_LIMIT, blogId, blogMediaIds, blogMediaSize, blogMediaType,
-  normalizeBlogVersion, type BlogVersion } from '../../src/lib/blog-content.ts';
+  normalizeBlogVersion, stripDiagramEditorData, type BlogVersion } from '../../src/lib/blog-content.ts';
 import { blogStorage } from './storage.ts';
 
 type Env = (name: string) => string | undefined;
@@ -74,7 +74,8 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
       if (typeof input.id !== 'string' || !blogId.test(input.id)) throw new Error('invalid_request');
       const post = await rpc('read', { p_id: input.id });
       if (!post) return reply({ error: 'not_found' }, 404);
-      return reply({ ...post, media: await signedMedia(storage, input.id, post.published, true) });
+      const published = post.published ? stripDiagramEditorData(post.published) : post.published;
+      return reply({ ...post, published, media: await signedMedia(storage, input.id, post.published, true) });
     }
 
     const owner = await authorize(request, env, fetcher);

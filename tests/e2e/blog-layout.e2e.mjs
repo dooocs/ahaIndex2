@@ -139,5 +139,35 @@ test('blog shares the masthead and filters published articles on desktop and mob
       const format = page.getByRole('combobox', { name: '段落样式' });
       assert.ok(await format.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'));
     }
+
+    await page.setViewportSize({ width: 1365, height: 900 });
+    await page.goto(origin + '/blog/edit');
+    await page.getByRole('button', { name: '插入画板' }).click();
+    await page.locator('.diagram-workbench .excalidraw').waitFor({ timeout: 20000 });
+    const commitBtn = page.getByRole('button', { name: '完成并生成 SVG' });
+    await commitBtn.waitFor();
+    await page.locator('.diagram-canvas-host').click({ position: { x: 240, y: 200 } });
+    await page.keyboard.press('r');
+    const hostBox = await page.locator('.diagram-canvas-host').boundingBox();
+    assert.ok(hostBox);
+    await page.mouse.move(hostBox.x + 260, hostBox.y + 180);
+    await page.mouse.down();
+    await page.mouse.move(hostBox.x + 420, hostBox.y + 280, { steps: 6 });
+    await page.mouse.up();
+    await commitBtn.click();
+    await page.locator('.diagram-editor .diagram-svg').waitFor({ timeout: 15000 });
+    assert.ok(await page.locator('.diagram-editor .diagram-svg').evaluate(el => Boolean(el.getAttribute('viewBox'))));
+
+    // Preview dialog should also hydrate crisp SVG
+    await page.getByRole('button', { name: '预览' }).click();
+    await page.locator('#blog-preview .diagram-figure .diagram-svg').waitFor();
+    await page.getByRole('button', { name: '返回编辑' }).click();
+
+    // Re-opening the saved diagram should restore Excalidraw canvas cleanly
+    await page.getByRole('button', { name: '编辑画板' }).click({ force: true });
+    await page.locator('.diagram-workbench .excalidraw').waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: '取消' }).click();
+    await page.locator('.diagram-editor .diagram-svg').waitFor();
+    assert.deepEqual(errors, []);
   });
 });

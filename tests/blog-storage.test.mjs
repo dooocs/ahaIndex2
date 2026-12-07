@@ -22,7 +22,7 @@ const makeRequest = (body, token) => new Request(supabase + '/functions/v1/meet-
     ...(token ? { authorization: 'Bearer ' + token } : {}) },
 });
 
-function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif' } = {}) {
+function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif', stored = draft } = {}) {
   const calls = [];
   const fetcher = async (input, options) => {
     const url = new URL(input);
@@ -68,7 +68,8 @@ function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif' } = {}
       assert.deepEqual(args.p_version.tags, ['AI']);
       return Response.json({ revision: 1, updated_at: '2026-11-29T00:00:00Z' });
     }
-    if (args.p_action === 'read') return Response.json({ id: post, published: draft });
+    if (args.p_action === 'read') return Response.json({ id: post, published: stored });
+    if (args.p_action === 'edit') return Response.json({ id: post, draft: null, published: stored, revision: 1, updated_at: '2026-11-29T00:00:00Z' });
     if (args.p_action === 'list') return Response.json([]);
     throw new Error('unexpected request');
   };
@@ -109,4 +110,50 @@ test('owner gets a signed upload URL for a single immutable object; oversized fi
   assert.equal(grant.url, supabase + '/storage/v1/object/upload/sign/blog-media/' + objectPath + '?token=upload-fixture');
   assert.equal((await service.run({ ...upload, size: 11 * 1024 * 1024 }, 'owner')).status, 413);
   assert.equal(service.calls.filter(call => call === 'sign upload').length, 1);
+});
+
+test('blogDiagram normalizes crisp SVG, rejects unsafe payloads, and strips edit data on public read', async () => {
+  const validSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" fill="#faf7ef"/><text x="10" y="34">Agent</text></svg>';
+  const validData = JSON.stringify({ elements: [{ id: '1', type: 'rectangle', x: 0, y: 0, width: 120, height: 60 }] });
+  const diagramDraft = {
+    title: '架构图', summary: '含画板', tags: ['AI'],
+    doc: {
+      type: 'doc',
+      content: [{
+        type: 'blogDiagram',
+        attrs: { engine: 'excalidraw', data: validData, svg: validSvg, width: 88.4, caption: '五层核心架构' },
+      }],
+    },
+  };
+  const service = fixture({ stored: diagramDraft });
+  const ok = await service.run({ action: 'publish', id: post, revision: 0, version: diagramDraft }, 'owner');
+  assert.equal(ok.status, 200);
+
+  // Public read strips editor-only scene data while preserving Crisp SVG & metadata
+  const readResult = await service.run({ action: 'read', id: post }).then(r => r.json());
+  const publicAttrs = readResult.published.doc.content[0].attrs;
+  assert.equal(publicAttrs.engine, 'excalidraw');
+  assert.equal(publicAttrs.svg, validSvg);
+  assert.equal(publicAttrs.caption, '五层核心架构');
+  assert.equal(Object.hasOwn(publicAttrs, 'data'), false);
+
+  // Owner edit preserves full scene data for lossless re-editing
+  const editResult = await service.run({ action: 'edit', id: post }, 'owner').then(r => r.json());
+  assert.equal(editResult.published.doc.content[0].attrs.data, validData);
+
+  for (const badAttrs of [
+    { engine: 'unknown-engine', data: validData, svg: validSvg, width: 100 },
+    { engine: 'excalidraw', data: 'not-json', svg: validSvg, width: 100 },
+    { engine: 'excalidraw', data: validData, svg: '<svg><script>alert(1)</script></svg>', width: 100 },
+    { engine: 'excalidraw', data: validData, svg: '<svg onload="alert(1)"></svg>', width: 100 },
+    { engine: 'excalidraw', data: validData, svg: '<svg><foreignObject><div>x</div></foreignObject></svg>', width: 100 },
+    { engine: 'excalidraw', data: validData, svg: '<div>not svg</div>', width: 100 },
+  ]) {
+    const bad = {
+      ...diagramDraft,
+      doc: { type: 'doc', content: [{ type: 'blogDiagram', attrs: badAttrs }] },
+    };
+    const rejected = await service.run({ action: 'save', id: post, revision: 0, version: bad }, 'owner');
+    assert.equal(rejected.status, 400);
+  }
 });

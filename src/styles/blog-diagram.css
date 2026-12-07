@@ -1,0 +1,181 @@
+/* Modular styles for pluggable blogDiagram nodes (edit workbench & crisp SVG reader view) */
+
+.blog-frame .diagram-figure {
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.blog-frame .diagram-stage {
+  padding: 12px;
+}
+.blog-frame .diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+.blog-frame .diagram-caption {
+  padding: 7px 14px 9px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.blog-frame .diagram-editor,
+.blog-frame .diagram-preview {
+  position: relative;
+}
+.blog-frame .diagram-preview {
+  max-width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+  line-height: 1.4;
+}
+.blog-frame .diagram-preview:focus-within,
+.blog-frame .diagram-editor.is-selected .diagram-preview,
+.blog-frame .diagram-editor.is-resizing .diagram-preview {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.blog-frame .diagram-surface {
+  padding: 12px;
+  cursor: pointer;
+}
+.blog-frame .diagram-surface.is-readonly {
+  cursor: default;
+}
+.blog-frame .diagram-surface.is-empty {
+  padding: 36px 16px;
+}
+.blog-frame .diagram-placeholder {
+  color: var(--muted);
+  font-size: .88rem;
+  text-align: center;
+}
+.blog-frame .diagram-editor.is-selected .diagram-controls,
+.blog-frame .diagram-preview:focus-within .diagram-controls,
+.blog-frame .diagram-editor:hover .diagram-controls {
+  display: flex;
+}
+.blog-frame .diagram-editor:hover .resize-handle,
+.blog-frame .diagram-editor.is-selected .resize-handle {
+  opacity: 1;
+}
+.blog-frame .diagram-editor.is-resizing {
+  user-select: none;
+}
+.blog-frame .diagram-caption-input {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: #f6f1e6;
+  color: var(--muted);
+  font-size: .82rem;
+  text-align: center;
+}
+.blog-frame .diagram-caption-input:focus {
+  outline: none;
+  color: var(--ink);
+  background: #fffcf6;
+}
+.blog-frame .diagram-engine-host {
+  width: 100%;
+}
+.blog-frame .diagram-loading {
+  padding: 40px 16px;
+  border: 1px dashed var(--strong-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .88rem;
+  text-align: center;
+}
+.blog-frame .diagram-loading.is-error {
+  color: var(--accent);
+}
+.blog-frame .diagram-workbench {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--strong-line);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 8px 28px #2c1d131a;
+}
+.blog-frame .diagram-workbench.is-fullscreen {
+  position: fixed;
+  z-index: 1000;
+  inset: 14px;
+  border-radius: 8px;
+  box-shadow: 0 24px 80px #1f160f4d;
+}
+.blog-frame .diagram-workbench-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #f3ece0;
+  font-size: .84rem;
+}
+.blog-frame .diagram-workbench-title {
+  font-weight: 650;
+  color: var(--ink);
+}
+.blog-frame .diagram-workbench-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.blog-frame .diagram-bar-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--strong-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.blog-frame .diagram-bar-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.blog-frame .diagram-bar-btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.blog-frame .diagram-bar-btn.is-primary:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: #fff;
+}
+.blog-frame .diagram-workbench-error {
+  padding: 7px 12px;
+  background: #f5dfdc;
+  border-bottom: 1px solid #d9a7a1;
+  color: #7c261d;
+  font-size: .82rem;
+}
+.blog-frame .diagram-canvas-host {
+  position: relative;
+  width: 100%;
+  height: 540px;
+  isolation: isolate;
+}
+.blog-frame .diagram-workbench.is-fullscreen .diagram-canvas-host {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}

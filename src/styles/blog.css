@@ -41,7 +41,7 @@
 .blog-frame *, .blog-frame *::before, .blog-frame *::after { box-sizing: border-box; }
 .blog-frame [hidden] { display: none !important; }
 .blog-frame :where(#blog-app, #blog-preview) :is(h1, h2, h3, p, figure) { margin: 0; }
-.blog-frame :where(#blog-app, #blog-preview) :is(button, input, textarea, select) { font: inherit; color: inherit; }
+.blog-frame :where(#blog-app, #blog-preview) :is(button, input, textarea, select):not([data-diagram-interactive="true"] *) { font: inherit; color: inherit; }
 .blog-frame :where(#blog-app, #blog-preview) :is(button, summary) { cursor: pointer; }
 .blog-frame :where(#blog-app, #blog-preview) a { color: inherit; text-decoration: none; }
 .blog-frame #blog-app button:disabled { cursor: wait; opacity: .65; }
