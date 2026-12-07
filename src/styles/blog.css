@@ -3,6 +3,25 @@
   --blog-shell-gutter: 40px;
 }
 
+.blog-frame[data-blog-view="post"] {
+  --blog-shell-width: 1088px;
+  --blog-shell-gutter: 32px;
+}
+
+.blog-frame[data-blog-view="post"] .layout {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.blog-frame[data-blog-view="post"] .main-col {
+  min-width: 0;
+  padding: 24px 32px 48px 0;
+}
+
+.blog-frame[data-blog-view="post"] .side-col.blog-post-side {
+  min-width: 0;
+  padding: 24px 0 48px 28px;
+}
+
 .blog-frame .layout.is-single,
 .blog-frame .footer .footer-inner {
   width: 100%;
@@ -207,6 +226,17 @@
 .blog-frame .empty-state { padding: 24px 0; color: var(--muted); }
 
 .blog-frame .reader-page { max-width: 760px; }
+.blog-frame[data-blog-view="post"] .reader-page { max-width: none; }
+.blog-frame .blog-comments h2 {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.blog-frame .blog-comments .giscus,
+.blog-frame .blog-comments .giscus-frame {
+  width: 100%;
+  min-width: 0;
+}
 .blog-frame .reader-toolbar { margin-bottom: 16px; }
 .blog-frame .reader-toolbar :is(.text-link, .button) { font-size: .8125rem; font-weight: 500; }
 .blog-frame .article-header { padding-bottom: 23px; border-bottom: 1px solid var(--strong-line); margin-bottom: 24px; }
@@ -422,6 +452,26 @@
   background: var(--paper);
 }
 .blog-frame #blog-preview-body { padding: clamp(17px, 4vw, 32px); }
+
+@media (max-width: 960px) {
+  .blog-frame[data-blog-view="post"] .layout { grid-template-columns: minmax(0, 1fr); }
+  .blog-frame[data-blog-view="post"] .main-col { padding: 20px 0 28px; border-right: 0; }
+  .blog-frame[data-blog-view="post"] .side-col.blog-post-side {
+    display: block;
+    padding: 24px 0 36px;
+    border-top: 1px solid var(--border);
+  }
+  .blog-frame[data-blog-view="post"] .blog-post-side-inner {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 768px) {
+  .blog-frame,
+  .blog-frame[data-blog-view="post"] { --blog-shell-gutter: 14px; }
+}
 
 @media (max-width: 760px) {
   .blog-frame #blog-app { padding-block: 5px 8px; }
