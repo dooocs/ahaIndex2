@@ -1,8 +1,12 @@
 import { Editor, generateHTML } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { BlogDiagram, DEFAULT_DIAGRAM_ENGINE, hydrateDiagrams } from './blog-diagram/index.ts';
 import { assets, BlogMedia, clearAssets, hydrateMedia, registerFiles, transferFiles } from './blog-media.js';
 import { blogAuth, blogRequest, uploadBlogMedia } from '../lib/blog-api.ts';
-import { BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT, blogId, blogMediaIds } from '../lib/blog-content.ts';
+import {
+  BLOG_DIAGRAM_LIMIT, BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT,
+  blogDiagramCount, blogId, blogMediaIds,
+} from '../lib/blog-content.ts';
 import { isSiteOwnerCandidate } from '../lib/site-admin.ts';
 
 const extensions = [
@@ -11,6 +15,7 @@ const extensions = [
     link: { openOnClick: false, defaultProtocol: 'https' },
   }),
   BlogMedia,
+  BlogDiagram,
 ];
 
 const paragraph = (text) => ({
@@ -189,6 +194,7 @@ function mountBlog() {
       ${articleMarkup(record.published, record.publishedAt)}
     `;
     hydrateMedia(app);
+    hydrateDiagrams(app);
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = new URL('/blog/post?id=' + id, canonical.href).href;
     if (app.dataset.giscusCategory) showComments(id);
@@ -216,6 +222,7 @@ function mountBlog() {
   function showPreview(version, publishedAt) {
     previewBody.innerHTML = articleMarkup(version, publishedAt);
     hydrateMedia(previewBody);
+    hydrateDiagrams(previewBody);
     preview.showModal();
     preview.scrollTop = 0;
   }
@@ -257,6 +264,7 @@ function mountBlog() {
               <button type="button" data-command="codeBlock" title="代码块">代码</button>
             </div>
             <div class="media-tools">
+              <button type="button" id="insert-diagram">插入画板</button>
               <button type="button" id="choose-media">插入媒体</button>
             </div>
             <input type="file" id="media-picker" accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.mp4,.webm,.mov,image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" multiple hidden>
@@ -402,6 +410,16 @@ function mountBlog() {
       event.preventDefault();
       insertFiles(files);
     });
+    app.querySelector('#insert-diagram').addEventListener('click', () => {
+      if (blogDiagramCount(editor.getJSON()) >= BLOG_DIAGRAM_LIMIT) {
+        notify(`每篇文章最多支持 ${BLOG_DIAGRAM_LIMIT} 个画板。`, true);
+        return;
+      }
+      editor.chain().focus().insertContent({
+        type: 'blogDiagram',
+        attrs: { engine: DEFAULT_DIAGRAM_ENGINE, data: '', svg: '', width: 100, caption: '' },
+      }).run();
+    });
     app.querySelector('#choose-media').addEventListener('click', () => filePicker.click());
     filePicker.addEventListener('change', () => {
       insertFiles(Array.from(filePicker.files));
@@ -460,6 +478,10 @@ function mountBlog() {
       const mediaIds = blogMediaIds(snapshot.doc);
       if (mediaIds.length > BLOG_MEDIA_LIMIT) {
         notify('每篇文章最多支持 32 个媒体文件。', true);
+        return;
+      }
+      if (blogDiagramCount(snapshot.doc) > BLOG_DIAGRAM_LIMIT) {
+        notify(`每篇文章最多支持 ${BLOG_DIAGRAM_LIMIT} 个画板。`, true);
         return;
       }
       busy = true;

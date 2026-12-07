@@ -2,6 +2,9 @@ export const BLOG_MEDIA_BUCKET = 'blog-media';
 export const BLOG_IMAGE_LIMIT = 10 * 1024 * 1024;
 export const BLOG_VIDEO_LIMIT = 50 * 1024 * 1024;
 export const BLOG_MEDIA_LIMIT = 32;
+export const BLOG_DIAGRAM_LIMIT = 12;
+export const BLOG_DIAGRAM_DATA_LIMIT = 200 * 1024;
+export const BLOG_DIAGRAM_SVG_LIMIT = 200 * 1024;
 export const BLOG_REQUEST_LIMIT = 512 * 1024;
 export const blogId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -30,8 +33,31 @@ export type BlogNode = {
 };
 export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode };
 const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
-  'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text', 'blogMedia']);
+  'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text', 'blogMedia', 'blogDiagram']);
 const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline']);
+const diagramEngines = new Set(['excalidraw']);
+const unsafeSvgPattern =
+  /<\s*(script|foreignobject|iframe|object|embed|applet|meta|link|base)\b|\bon[a-z]+\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
+
+export function isSafeBlogSvg(svg: string): boolean {
+  const trimmed = svg.trim();
+  if (!trimmed) return true;
+  return /^<svg\b[\s\S]*<\/svg>$/i.test(trimmed) && !unsafeSvgPattern.test(trimmed);
+}
+
+export function isValidDiagramData(engine: string, data: string): boolean {
+  const trimmed = data.trim();
+  if (!trimmed) return true;
+  if (engine === 'excalidraw') {
+    try {
+      const parsed = JSON.parse(trimmed);
+      return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.elements));
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_request');
@@ -84,6 +110,26 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
       node.attrs = { mediaId, width: Math.round(Math.min(100, Math.max(20, data.width))), alt: string(data.alt ?? '', 255) };
       return node;
     }
+    if (type === 'blogDiagram') {
+      const attrs = object(input.attrs);
+      const engine = string(attrs.engine ?? 'excalidraw', 32).trim();
+      const data = string(attrs.data ?? '', BLOG_DIAGRAM_DATA_LIMIT);
+      const svg = string(attrs.svg ?? '', BLOG_DIAGRAM_SVG_LIMIT);
+      const caption = string(attrs.caption ?? '', 255);
+      const rawWidth = attrs.width === undefined ? 100 : attrs.width;
+      if (!diagramEngines.has(engine) || typeof rawWidth !== 'number' || !Number.isFinite(rawWidth)
+        || !isValidDiagramData(engine, data) || !isSafeBlogSvg(svg)) {
+        throw new Error('invalid_request');
+      }
+      node.attrs = {
+        engine,
+        data,
+        svg,
+        width: Math.round(Math.min(100, Math.max(20, rawWidth))),
+        caption,
+      };
+      return node;
+    }
     if (type === 'heading') node.attrs = { level: object(input.attrs).level === 3 ? 3 : 2 };
     if (type === 'orderedList') {
       const start = object(input.attrs ?? {}).start;
@@ -100,12 +146,44 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
   const doc = cleanNode(source.doc, 0);
   const media = blogMediaIds(doc);
   if (media.length > BLOG_MEDIA_LIMIT) throw new Error('too_many_media');
-  if (publish && !media.length && !hasText(doc)) throw new Error('invalid_request');
+  if (blogDiagramCount(doc) > BLOG_DIAGRAM_LIMIT) throw new Error('invalid_request');
+  if (publish && !media.length && !hasDiagrams(doc) && !hasText(doc)) throw new Error('invalid_request');
   return { title, summary, tags, doc };
 }
 
 function hasText(node: BlogNode): boolean {
   return Boolean(node.text?.trim() || node.content?.some(hasText));
+}
+
+function hasDiagrams(node: BlogNode): boolean {
+  if (node.type === 'blogDiagram') {
+    const svg = typeof node.attrs?.svg === 'string' ? node.attrs.svg.trim() : '';
+    const data = typeof node.attrs?.data === 'string' ? node.attrs.data.trim() : '';
+    if (svg || data) return true;
+  }
+  return Boolean(node.content?.some(hasDiagrams));
+}
+
+export function blogDiagramCount(doc: BlogNode): number {
+  let count = 0;
+  function visit(node: BlogNode) {
+    if (node.type === 'blogDiagram') count++;
+    node.content?.forEach(visit);
+  }
+  visit(doc);
+  return count;
+}
+
+export function stripDiagramEditorData(version: BlogVersion): BlogVersion {
+  function stripNode(node: BlogNode): BlogNode {
+    if (node.type === 'blogDiagram' && node.attrs) {
+      const { data: _omitted, ...publicAttrs } = node.attrs;
+      return { ...node, attrs: publicAttrs };
+    }
+    if (!node.content) return node;
+    return { ...node, content: node.content.map(stripNode) };
+  }
+  return { ...version, doc: stripNode(version.doc) };
 }
 
 export function blogMediaIds(doc: BlogNode): string[] {
