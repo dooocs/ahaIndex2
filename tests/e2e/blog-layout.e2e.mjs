@@ -14,6 +14,7 @@ test('blog shares the masthead and filters published articles on desktop and mob
     PUBLIC_COMMUNITY_MOCK_TEST: 'true',
     PUBLIC_COMMUNITY_SUPABASE_URL: 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net',
     PUBLIC_COMMUNITY_SUPABASE_KEY: 'sb_publishable_preview',
+    GISCUS_BLOG_CATEGORY_ID: 'DIC_test_category',
   });
   const server = await dev({
     server: { host: '127.0.0.1', port: 0 }, logLevel: 'error', devToolbar: { enabled: false },
@@ -89,6 +90,18 @@ test('blog shares the masthead and filters published articles on desktop and mob
     await articles.first().click();
     await page.getByRole('heading', { name: titles[0], level: 1 }).waitFor();
     assert.deepEqual(await headerBounds(), header);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const postLayout = await page.locator('.blog-frame[data-blog-view="post"] .layout').boundingBox();
+    const mastheadBox = await page.locator('.masthead-inner').boundingBox();
+    const postMain = await page.locator('.blog-frame[data-blog-view="post"] .main-col').boundingBox();
+    const commentsBox = await page.locator('#blog-comments').boundingBox();
+    assert.ok(postLayout && mastheadBox && postMain && commentsBox);
+    assert.ok(Math.abs(postLayout.width - mastheadBox.width) <= 1, `post layout aligns with masthead at ${width}px`);
+    if (width > 960) {
+      assert.ok(commentsBox.x >= postMain.x + postMain.width - 1, `comments sit beside article at ${width}px`);
+    } else {
+      assert.ok(commentsBox.y >= postMain.y + postMain.height - 1, `comments stack below article at ${width}px`);
+    }
     await page.goto(origin + '/blog/edit');
     await page.getByText('请使用站主账号登录后写文章。').waitFor();
     assert.deepEqual(await headerBounds(), header);

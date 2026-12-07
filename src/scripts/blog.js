@@ -179,12 +179,15 @@ function mountBlog() {
 
   function articlePage(id) {
     const record = records.get(id);
+    const side = frame.querySelector('.blog-post-side');
     if (!record?.published) {
+      if (side) side.hidden = true;
       document.title = '文章未找到 | 向上研究所';
       app.className = 'list-page';
       app.innerHTML = '<p class="empty-state">没有找到已发布的文章。</p><a class="button" href="/blog" data-astro-reload>返回列表</a>';
       return;
     }
+    if (side) side.hidden = false;
     document.title = `${record.published.title} | 向上研究所`;
     app.className = 'reader-page';
     app.innerHTML = `
@@ -201,10 +204,19 @@ function mountBlog() {
   }
 
   function showComments(id) {
-    const section = document.createElement('section');
-    section.className = 'blog-comments';
-    section.setAttribute('aria-label', '评论');
-    section.innerHTML = '<h2>评论</h2><div class="giscus"></div>';
+    let section = frame.querySelector('#blog-comments');
+    if (!section) {
+      section = document.createElement('section');
+      section.id = 'blog-comments';
+      section.className = 'blog-comments';
+      section.setAttribute('aria-label', '评论');
+      section.innerHTML = '<h2 class="blog-section-title">评论</h2><div class="giscus"></div>';
+      app.append(section);
+    }
+    const container = section.querySelector('.giscus');
+    container?.replaceChildren();
+    section.querySelector('script')?.remove();
+    section.hidden = false;
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
     script.crossOrigin = 'anonymous';
@@ -213,9 +225,8 @@ function mountBlog() {
       repo: 'dooocs/ahaIndex2', repoId: 'R_kgDOR_pnTA',
       category: '博客评论', categoryId: app.dataset.giscusCategory, mapping: 'specific',
       term: 'blog:' + id, strict: '1', reactionsEnabled: '0', inputPosition: 'top',
-      theme: 'light', lang: 'zh-CN', loading: 'lazy',
+      theme: 'light', lang: 'zh-CN', loading: 'eager',
     });
-    app.append(section);
     section.append(script);
   }
 
@@ -546,6 +557,8 @@ function mountBlog() {
   }
 
   function unavailable(text) {
+    const side = frame.querySelector('.blog-post-side');
+    if (side) side.hidden = true;
     app.className = 'list-page';
     app.innerHTML = '<p class="empty-state">' + e(text) + '</p><a class="button" href="/blog" data-astro-reload>返回列表</a>';
   }
