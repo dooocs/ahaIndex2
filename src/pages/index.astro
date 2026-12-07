@@ -1,11 +1,11 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
 import { SITE_NAME } from '../lib/site';
-import { getLatestDate, getItemsByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
+import { getLatestDate, getItemsByDate, getDailyArchiveByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
 
 const latestDate = await getLatestDate();
 const items = latestDate ? await getItemsByDate(latestDate) : [];
-const dailyArchive = await getLatestDailyArchive();
+const dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
 const prev = latestDate ? await getPreviousPublished(latestDate) : null;
 
 // Stored metric labels can include emoji or plain star and triangle symbols.

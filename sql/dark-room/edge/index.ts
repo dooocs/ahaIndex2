@@ -104,7 +104,8 @@ export async function handleCommunity(request: Request, env: (name: string) => s
       || (body.params != null && (typeof body.params !== 'object' || Array.isArray(body.params)))) return reply(invalid, 400);
     const token = request.headers.get('x-community-authorization') ?? request.headers.get('authorization');
     let actor = null;
-    if (token?.startsWith('Bearer ') && token.slice(7) !== env('SUPABASE_ANON_KEY')) {
+    const bearerValue = token?.startsWith('Bearer ') ? token.slice(7) : '';
+    if (bearerValue && bearerValue !== env('SUPABASE_ANON_KEY') && !bearerValue.startsWith('sb_publishable_')) {
       const auth = await fetcher(`${url}/auth/v1/user`, {
         headers: { apikey: key, Authorization: token }, signal: AbortSignal.timeout(15000),
       });

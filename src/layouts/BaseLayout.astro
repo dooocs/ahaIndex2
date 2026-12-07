@@ -88,7 +88,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <meta name="twitter:description" content={ogDescription} />
 
     {jsonLd && (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
     )}
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify({
@@ -103,7 +103,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
         "target": "https://www.amazingindex.com/?q={search_term_string}",
         "query-input": "required name=search_term_string"
       }
-    })} />
+    }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
