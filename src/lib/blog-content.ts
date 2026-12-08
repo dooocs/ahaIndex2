@@ -3,6 +3,7 @@ export const BLOG_IMAGE_LIMIT = 10 * 1024 * 1024;
 export const BLOG_VIDEO_LIMIT = 50 * 1024 * 1024;
 export const BLOG_MEDIA_LIMIT = 32;
 export const BLOG_DIAGRAM_LIMIT = 12;
+export const BLOG_BOOKMARK_LIMIT = 200;
 export const BLOG_DIAGRAM_DATA_LIMIT = 200 * 1024;
 export const BLOG_DIAGRAM_SVG_LIMIT = 200 * 1024;
 export const BLOG_REQUEST_LIMIT = 512 * 1024;
@@ -24,6 +25,15 @@ export function blogMediaSize(type: string) {
 }
 
 type BlogMark = { type: string; attrs?: { href: string } };
+export type BlogBookmarkAttrs = {
+  url: string;
+  title: string;
+  description: string;
+  tip: string;
+  tags: string;
+  addedAt: string;
+  status: 'active' | 'archived';
+};
 export type BlogNode = {
   type: string;
   attrs?: Record<string, string | number>;
@@ -33,9 +43,11 @@ export type BlogNode = {
 };
 export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode };
 const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
-  'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text', 'blogMedia', 'blogDiagram']);
+  'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text',
+  'blogMedia', 'blogDiagram', 'blogBookmark']);
 const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline']);
 const diagramEngines = new Set(['excalidraw']);
+const bookmarkStatuses = new Set(['active', 'archived']);
 const unsafeSvgPattern =
   /<\s*(script|foreignobject|iframe|object|embed|applet|meta|link|base)\b|\bon[a-z]+\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
 
@@ -57,6 +69,115 @@ export function isValidDiagramData(engine: string, data: string): boolean {
     }
   }
   return true;
+}
+
+export function normalizeBookmarkUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048) return null;
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/:?#].*)?$/i.test(trimmed)
+      ? 'https://' + trimmed
+      : null;
+  if (!candidate) return null;
+  try {
+    const parsed = new URL(candidate);
+    if (!['https:', 'http:'].includes(parsed.protocol) || !parsed.hostname || !parsed.hostname.includes('.')) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+export function bookmarkHost(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./i, '');
+  } catch {
+    return rawUrl;
+  }
+}
+
+export function normalizeBookmarkTags(raw: string): string {
+  const items = [...new Set(
+    raw.split(/[,，、|]/).map((item) => item.trim().slice(0, 20)).filter(Boolean),
+  )].slice(0, 8);
+  return items.join(', ').slice(0, 120);
+}
+
+export function parseBookmarkBatch(
+  input: string,
+  defaults: { addedAt?: string; tags?: string } = {},
+): { items: BlogBookmarkAttrs[]; skipped: string[] } {
+  const defaultAddedAt = (defaults.addedAt ?? '').trim().slice(0, 24);
+  const defaultTags = normalizeBookmarkTags(defaults.tags ?? '');
+  const normalizedInput = input
+    .replace(/\r\n?/g, '\n')
+    // Split inline numbered sequences such as "1. a.com — foo 2. b.com — bar"
+    .replace(/(?!^)(?<!\n)(?=\b\d{1,3}\.\s+(?:\[|https?:\/\/|[a-z0-9-]+\.[a-z]{2,}))/gi, '\n');
+
+  const items: BlogBookmarkAttrs[] = [];
+  const skipped: string[] = [];
+
+  for (const rawLine of normalizedInput.split('\n')) {
+    const line = rawLine.trim().replace(/^(?:[-*•]|\d{1,3}[.)、])\s+/, '').trim();
+    if (!line) continue;
+
+    let title = '';
+    let urlCandidate = '';
+    let rest = '';
+
+    const mdLink = line.match(/^\[([^\]]+)\]\(([^)\s]+)\)\s*(.*)$/);
+    if (mdLink) {
+      title = mdLink[1].trim();
+      urlCandidate = mdLink[2].trim();
+      rest = mdLink[3].trim();
+    } else {
+      const bare = line.match(/^((?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s—–|]*)?)\s*(.*)$/i);
+      if (bare) {
+        urlCandidate = bare[1].trim().replace(/[.,;，。；]+$/, '');
+        rest = bare[2].trim();
+      }
+    }
+
+    const url = normalizeBookmarkUrl(urlCandidate);
+    if (!url) {
+      skipped.push(line);
+      continue;
+    }
+
+    rest = rest.replace(/^(?:[—–\-:：|]+)\s*/, '').trim();
+    let description = rest;
+    let tip = '';
+    let tags = defaultTags;
+
+    if (rest.includes('|')) {
+      const parts = rest.split('|').map((part) => part.trim());
+      description = parts[0] ?? '';
+      tip = parts[1] ?? '';
+      if (parts[2]) {
+        tags = normalizeBookmarkTags([defaultTags, parts[2]].filter(Boolean).join(','));
+      }
+    }
+
+    const host = bookmarkHost(url);
+    const cleanedTitle = title && title.replace(/^https?:\/\//i, '').replace(/\/$/, '') !== host
+      ? title.slice(0, 120)
+      : (title || host).slice(0, 120);
+
+    items.push({
+      url,
+      title: cleanedTitle,
+      description: description.slice(0, 300),
+      tip: tip.slice(0, 300),
+      tags,
+      addedAt: defaultAddedAt,
+      status: 'active',
+    });
+  }
+
+  return { items, skipped };
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -130,6 +251,29 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
       };
       return node;
     }
+    if (type === 'blogBookmark') {
+      const attrs = object(input.attrs);
+      const rawUrl = string(attrs.url ?? '', 2048);
+      const url = normalizeBookmarkUrl(rawUrl);
+      if (!url) throw new Error('invalid_request');
+      const bookmarkTitle = string(attrs.title ?? '', 120).trim();
+      const description = string(attrs.description ?? '', 300).trim();
+      const tip = string(attrs.tip ?? '', 300).trim();
+      const bookmarkTags = normalizeBookmarkTags(string(attrs.tags ?? '', 120));
+      const addedAt = string(attrs.addedAt ?? '', 24).trim();
+      const status = string(attrs.status ?? 'active', 16).trim();
+      if (!bookmarkStatuses.has(status)) throw new Error('invalid_request');
+      node.attrs = {
+        url,
+        title: bookmarkTitle || bookmarkHost(url),
+        description,
+        tip,
+        tags: bookmarkTags,
+        addedAt,
+        status,
+      };
+      return node;
+    }
     if (type === 'heading') node.attrs = { level: object(input.attrs).level === 3 ? 3 : 2 };
     if (type === 'orderedList') {
       const start = object(input.attrs ?? {}).start;
@@ -147,7 +291,10 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
   const media = blogMediaIds(doc);
   if (media.length > BLOG_MEDIA_LIMIT) throw new Error('too_many_media');
   if (blogDiagramCount(doc) > BLOG_DIAGRAM_LIMIT) throw new Error('invalid_request');
-  if (publish && !media.length && !hasDiagrams(doc) && !hasText(doc)) throw new Error('invalid_request');
+  if (blogBookmarkCount(doc) > BLOG_BOOKMARK_LIMIT) throw new Error('too_many_bookmarks');
+  if (publish && !media.length && !hasDiagrams(doc) && !hasBookmarks(doc) && !hasText(doc)) {
+    throw new Error('invalid_request');
+  }
   return { title, summary, tags, doc };
 }
 
@@ -164,10 +311,27 @@ function hasDiagrams(node: BlogNode): boolean {
   return Boolean(node.content?.some(hasDiagrams));
 }
 
+function hasBookmarks(node: BlogNode): boolean {
+  if (node.type === 'blogBookmark') {
+    return typeof node.attrs?.url === 'string' && Boolean(node.attrs.url.trim());
+  }
+  return Boolean(node.content?.some(hasBookmarks));
+}
+
 export function blogDiagramCount(doc: BlogNode): number {
   let count = 0;
   function visit(node: BlogNode) {
     if (node.type === 'blogDiagram') count++;
+    node.content?.forEach(visit);
+  }
+  visit(doc);
+  return count;
+}
+
+export function blogBookmarkCount(doc: BlogNode): number {
+  let count = 0;
+  function visit(node: BlogNode) {
+    if (node.type === 'blogBookmark') count++;
     node.content?.forEach(visit);
   }
   visit(doc);

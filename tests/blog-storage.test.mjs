@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { authorizeSiteOwner } from '../sql/dark-room/edge/index.ts';
 import { handleBlog } from '../sql/blog/edge.ts';
+import { BLOG_BOOKMARK_LIMIT, normalizeBlogVersion, parseBookmarkBatch } from '../src/lib/blog-content.ts';
 
 const post = '2418a3bc-25fc-49bc-a196-97d8def82823';
 const media = '9f4b9f64-4ecd-44f8-882e-1de0cbd1ee08.gif';
@@ -156,4 +157,87 @@ test('blogDiagram normalizes crisp SVG, rejects unsafe payloads, and strips edit
     const rejected = await service.run({ action: 'save', id: post, revision: 0, version: bad }, 'owner');
     assert.equal(rejected.status, 400);
   }
+});
+
+test('blogBookmark normalizes URLs, tags, and status, rejects unsafe URLs, and enforces the limit', async () => {
+  const bookmarkVersion = {
+    title: '有趣网站清单', summary: '持续更新', tags: ['AI'],
+    doc: {
+      type: 'doc',
+      content: [{
+        type: 'blogBookmark',
+        attrs: {
+          url: 'thetruesize.com',
+          title: '',
+          description: ' 看国家真实大小 ',
+          tip: '把俄罗斯拖到赤道看看',
+          tags: '地理，无需登录, 地理, 建议电脑端',
+          addedAt: '2026.12',
+          status: 'active',
+        },
+      }],
+    },
+  };
+  const normalized = normalizeBlogVersion(bookmarkVersion, true);
+  assert.deepEqual(normalized.doc.content[0].attrs, {
+    url: 'https://thetruesize.com/',
+    title: 'thetruesize.com',
+    description: '看国家真实大小',
+    tip: '把俄罗斯拖到赤道看看',
+    tags: '地理, 无需登录, 建议电脑端',
+    addedAt: '2026.12',
+    status: 'active',
+  });
+  const service = fixture({ stored: normalized });
+  const ok = await service.run({ action: 'publish', id: post, revision: 0, version: bookmarkVersion }, 'owner');
+  assert.equal(ok.status, 200);
+
+  for (const badAttrs of [
+    { url: '', title: 'empty' },
+    { url: 'javascript:alert(1)', title: 'xss' },
+    { url: 'ftp://example.com/file', title: 'ftp' },
+    { url: 'https://example.com', status: 'deleted' },
+  ]) {
+    const bad = {
+      ...bookmarkVersion,
+      doc: { type: 'doc', content: [{ type: 'blogBookmark', attrs: badAttrs }] },
+    };
+    const rejected = await service.run({ action: 'save', id: post, revision: 0, version: bad }, 'owner');
+    assert.equal(rejected.status, 400);
+  }
+
+  const tooMany = {
+    ...bookmarkVersion,
+    doc: {
+      type: 'doc',
+      content: Array.from({ length: BLOG_BOOKMARK_LIMIT + 1 }, (_, i) => ({
+        type: 'blogBookmark',
+        attrs: { url: `https://site-${i}.example.com`, title: `Site ${i}` },
+      })),
+    },
+  };
+  const limitRes = await service.run({ action: 'save', id: post, revision: 0, version: tooMany }, 'owner');
+  assert.equal(limitRes.status, 422);
+  assert.equal((await limitRes.json()).error, 'too_many_bookmarks');
+});
+
+test('parseBookmarkBatch splits inline numbered markdown links, bare domains, and piped tips/tags', () => {
+  const sample = [
+    '1. [neal.fun](http://neal.fun/) — 让人上瘾的奇怪互动实验2. [window-swap.com](http://window-swap.com/) — 看国外陌生人的窗外',
+    'thetruesize.com — 看国家真实大小 | 把俄罗斯拖到赤道上 | 地理,无需登录',
+    '不是网址的一行注释',
+  ].join('\n');
+  const { items, skipped } = parseBookmarkBatch(sample, { addedAt: '2026.12', tags: '精选' });
+  assert.equal(items.length, 3);
+  assert.deepEqual(skipped, ['不是网址的一行注释']);
+  assert.equal(items[0].url, 'http://neal.fun/');
+  assert.equal(items[0].title, 'neal.fun');
+  assert.equal(items[0].description, '让人上瘾的奇怪互动实验');
+  assert.equal(items[0].addedAt, '2026.12');
+  assert.equal(items[0].tags, '精选');
+  assert.equal(items[1].url, 'http://window-swap.com/');
+  assert.equal(items[1].description, '看国外陌生人的窗外');
+  assert.equal(items[2].url, 'https://thetruesize.com/');
+  assert.equal(items[2].tip, '把俄罗斯拖到赤道上');
+  assert.equal(items[2].tags, '精选, 地理, 无需登录');
 });

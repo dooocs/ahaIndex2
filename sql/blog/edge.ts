@@ -114,7 +114,7 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
     const code = error instanceof Error ? error.message : '';
     if (code === 'media_too_large' || code === 'request_too_large') return reply({ error: code }, 413);
     if (code === 'media_unavailable') return reply({ error: code }, 503);
-    if (code === 'too_many_media') return reply({ error: code }, 422);
+    if (code === 'too_many_media' || code === 'too_many_bookmarks') return reply({ error: code }, 422);
     if (code === 'invalid_request' || error instanceof SyntaxError || error instanceof URIError) {
       return reply({ error: 'invalid_request' }, 400);
     }

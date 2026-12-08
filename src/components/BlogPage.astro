@@ -4,6 +4,7 @@ import SidePanel from './panel/SidePanel.astro';
 import { siteTitle } from '../lib/site';
 import '../styles/blog.css';
 import '../styles/blog-diagram.css';
+import '../styles/blog-bookmark.css';
 
 interface Props { view: 'post' | 'edit'; }
 const { view } = Astro.props;
@@ -21,6 +22,10 @@ const giscusCategory = import.meta.env.GISCUS_BLOG_CATEGORY_ID?.trim();
     <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
 
     <SidePanel slot="side" class="blog-post-side-inner">
+      <nav id="blog-toc" class="blog-toc" aria-label="文章目录" hidden>
+        <h2 class="blog-section-title">目录</h2>
+        <ol class="blog-toc-list"></ol>
+      </nav>
       <section id="blog-comments" class="blog-comments" aria-label="评论" hidden>
         <h2 class="blog-section-title">评论</h2>
         <div class="giscus"></div>

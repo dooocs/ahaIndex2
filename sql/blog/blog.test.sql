@@ -39,19 +39,26 @@ begin
   end if;
   saved := public.blog_api('publish', id, owner_id, 1, version);
   first_published_at := (saved->>'published_at')::timestamptz;
-  if (public.blog_api('read', id)->'published') is distinct from version or first_published_at is null then
-    raise exception 'Published article is missing';
+  if (public.blog_api('read', id)->'published') is distinct from version
+    or first_published_at is null
+    or (public.blog_api('read', id)->>'publishedUpdatedAt')::timestamptz is distinct from first_published_at then
+    raise exception 'Published article is missing or initial publishedUpdatedAt mismatched';
   end if;
   if not exists (
     select 1 from jsonb_array_elements(public.blog_api('list')) as post
     where post->>'id' = id::text and post->'published'->>'title' = 'Published title'
+      and (post->>'publishedUpdatedAt')::timestamptz = first_published_at
       and not (post->'published' ? 'doc') and not (post ? 'draft')
   ) then raise exception 'Blog list is missing the public summary'; end if;
   perform public.blog_api('save', id, owner_id, 2, edited);
-  if (public.blog_api('read', id)->'published') is distinct from version then raise exception 'Draft replaced public content'; end if;
+  if (public.blog_api('read', id)->'published') is distinct from version
+    or (public.blog_api('read', id)->>'publishedUpdatedAt')::timestamptz is distinct from first_published_at then
+    raise exception 'Draft replaced public content or public update date';
+  end if;
   saved := public.blog_api('publish', id, owner_id, 3, edited);
   if (public.blog_api('read', id)->'published') is distinct from edited or
-    (saved->>'published_at')::timestamptz is distinct from first_published_at then
+    (saved->>'published_at')::timestamptz is distinct from first_published_at or
+    (saved->>'published_updated_at')::timestamptz < first_published_at then
     raise exception 'Republishing changed first publication date or did not update the article';
   end if;
 end $$;
