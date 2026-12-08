@@ -1,11 +1,18 @@
 import { Editor, generateHTML } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import {
+  BlogBookmark,
+  bookmarkLimitFor,
+  createBookmarkDialog,
+  hydrateBookmarks,
+  registerBookmarkEditor,
+} from './blog-bookmark.ts';
 import { BlogDiagram, DEFAULT_DIAGRAM_ENGINE, hydrateDiagrams } from './blog-diagram/index.ts';
 import { assets, BlogMedia, clearAssets, hydrateMedia, registerFiles, transferFiles } from './blog-media.js';
 import { blogAuth, blogRequest, uploadBlogMedia } from '../lib/blog-api.ts';
 import {
-  BLOG_DIAGRAM_LIMIT, BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT,
-  blogDiagramCount, blogId, blogMediaIds,
+  BLOG_BOOKMARK_LIMIT, BLOG_DIAGRAM_LIMIT, BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT,
+  blogBookmarkCount, blogDiagramCount, blogId, blogMediaIds, normalizeBookmarkUrl,
 } from '../lib/blog-content.ts';
 import { isSiteOwnerCandidate } from '../lib/site-admin.ts';
 
@@ -16,6 +23,7 @@ const extensions = [
   }),
   BlogMedia,
   BlogDiagram,
+  BlogBookmark,
 ];
 
 const paragraph = (text) => ({
@@ -53,6 +61,8 @@ function mountBlog() {
     timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false,
   });
   let editor;
+  let bookmarkDialog;
+  let tocObserver;
   let saveDraft;
   let statusTimer;
 
@@ -60,6 +70,8 @@ function mountBlog() {
     ['随笔', 'notes'],
     ['项目', 'project'],
     ['AI', 'ai'],
+    ['清单', 'curated'],
+    ['藏宝图', 'curated'],
   ]);
 
   function e(value = '') {
@@ -80,6 +92,12 @@ function mountBlog() {
     return value ? dateFormat.format(new Date(value)).replaceAll('/', '.') : '';
   }
 
+  function hasDistinctUpdateDate(publishedAt, publishedUpdatedAt) {
+    if (!publishedAt || !publishedUpdatedAt) return false;
+    return Date.parse(publishedUpdatedAt) > Date.parse(publishedAt)
+      && date(publishedUpdatedAt) !== date(publishedAt);
+  }
+
   function handleFocus(element) {
     requestAnimationFrame(() => element?.focus({ preventScroll: true }));
   }
@@ -89,7 +107,7 @@ function mountBlog() {
     const filters = frame.querySelector('#blog-tags');
     const select = frame.querySelector('#blog-tag-select');
     const posts = (result ?? []).filter((record) => record.published)
-      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+      .sort((a, b) => Date.parse(b.publishedUpdatedAt ?? b.publishedAt) - Date.parse(a.publishedUpdatedAt ?? a.publishedAt));
     if (!posts.length) {
       stories.innerHTML = `<p class="empty-state" role="status">${result ? '这里还没有已发布的文章。' : '文章暂时无法加载，请稍后刷新。'}</p>`;
       filters.textContent = result ? '暂无标签。' : '标签暂时无法加载。';
@@ -124,6 +142,9 @@ function mountBlog() {
         <li>
           <div class="story-meta">
             <time datetime="${e(record.publishedAt)}">${date(record.publishedAt)}</time>
+            ${hasDistinctUpdateDate(record.publishedAt, record.publishedUpdatedAt)
+              ? `<span class="story-updated">更新于 <time datetime="${e(record.publishedUpdatedAt)}">${date(record.publishedUpdatedAt)}</time></span>`
+              : ''}
             ${record.published.tags.map((tag) =>
               `<span class="story-tag" data-tone="${tagTones.get(tag) ?? 'neutral'}">${e(tag)}</span>`).join('')}
           </div>
@@ -162,12 +183,15 @@ function mountBlog() {
       <a href="/blog/edit" data-astro-reload class="button compose-action"><span>写文章</span></a>` : '';
   }
 
-  function articleMarkup(version, publishedAt) {
+  function articleMarkup(version, publishedAt, publishedUpdatedAt) {
     return `
       <article>
         <header class="article-header">
           <div class="preview-article-meta">
             ${publishedAt ? `<time datetime="${e(publishedAt)}">${date(publishedAt)}</time>` : ''}
+            ${hasDistinctUpdateDate(publishedAt, publishedUpdatedAt)
+              ? `<span class="article-updated-badge">更新于 <time datetime="${e(publishedUpdatedAt)}">${date(publishedUpdatedAt)}</time></span>`
+              : ''}
             ${version.tags.length ? `<span>${e(version.tags.join(' · '))}</span>` : ''}
           </div>
           <h1>${e(version.title || '未命名草稿')}</h1>
@@ -177,10 +201,103 @@ function mountBlog() {
       </article>`;
   }
 
+  function buildArticleToc() {
+    tocObserver?.disconnect();
+    tocObserver = undefined;
+    const desktopToc = frame.querySelector('#blog-toc');
+    const desktopList = desktopToc?.querySelector('.blog-toc-list');
+    if (desktopToc) desktopToc.hidden = true;
+    desktopList?.replaceChildren();
+
+    const body = app.querySelector('.article-body');
+    const header = app.querySelector('.article-header');
+    if (!body || !header) return;
+
+    const h2s = Array.from(body.querySelectorAll('h2')).filter((heading) => heading.textContent?.trim());
+    if (h2s.length < 2) return;
+
+    const allHeadings = Array.from(body.querySelectorAll('h2, h3')).filter((heading) => heading.textContent?.trim());
+    const includeH3 = h2s.length <= 4 && allHeadings.length <= 16;
+    const headings = includeH3 ? allHeadings : h2s;
+
+    const items = headings.map((heading, index) => {
+      const id = `section-${index + 1}`;
+      heading.id = id;
+      return {
+        id,
+        heading,
+        level: heading.tagName === 'H3' ? 3 : 2,
+        text: heading.textContent.trim(),
+      };
+    });
+
+    const linkMap = new Map();
+    const fillList = (list, closeMobile) => {
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.dataset.level = String(item.level);
+        const link = document.createElement('a');
+        link.href = '#' + item.id;
+        link.textContent = item.text;
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          item.heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.replaceState(history.state, '', '#' + item.id);
+          if (closeMobile) closeMobile();
+        });
+        li.append(link);
+        list.append(li);
+        const existing = linkMap.get(item.id) ?? [];
+        existing.push(link);
+        linkMap.set(item.id, existing);
+      }
+    };
+
+    if (desktopToc && desktopList) {
+      fillList(desktopList);
+      desktopToc.hidden = false;
+    }
+
+    const mobileDetails = document.createElement('details');
+    mobileDetails.className = 'blog-toc-mobile';
+    const summaryEl = document.createElement('summary');
+    summaryEl.textContent = `目录（${items.length}）`;
+    const mobileList = document.createElement('ol');
+    mobileList.className = 'blog-toc-list';
+    fillList(mobileList, () => { mobileDetails.open = false; });
+    mobileDetails.append(summaryEl, mobileList);
+    header.insertAdjacentElement('afterend', mobileDetails);
+
+    let activeId = items[0].id;
+    const setActive = (nextId) => {
+      activeId = nextId;
+      for (const [id, links] of linkMap.entries()) {
+        for (const link of links) {
+          if (id === activeId) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    };
+    setActive(activeId);
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      tocObserver = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActive(visible[0].target.id);
+      }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
+      for (const item of items) tocObserver.observe(item.heading);
+    }
+  }
+
   function articlePage(id) {
     const record = records.get(id);
     const side = frame.querySelector('.blog-post-side');
     if (!record?.published) {
+      tocObserver?.disconnect();
+      const toc = frame.querySelector('#blog-toc');
+      if (toc) toc.hidden = true;
       if (side) side.hidden = true;
       document.title = '文章未找到 | 向上研究所';
       app.className = 'list-page';
@@ -194,10 +311,12 @@ function mountBlog() {
       <div class="reader-toolbar">
         <a class="text-link" href="/blog" data-astro-reload>返回列表</a>
       </div>
-      ${articleMarkup(record.published, record.publishedAt)}
+      ${articleMarkup(record.published, record.publishedAt, record.publishedUpdatedAt)}
     `;
     hydrateMedia(app);
     hydrateDiagrams(app);
+    hydrateBookmarks(app);
+    buildArticleToc();
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = new URL('/blog/post?id=' + id, canonical.href).href;
     if (app.dataset.giscusCategory) showComments(id);
@@ -230,10 +349,11 @@ function mountBlog() {
     section.append(script);
   }
 
-  function showPreview(version, publishedAt) {
-    previewBody.innerHTML = articleMarkup(version, publishedAt);
+  function showPreview(version, publishedAt, publishedUpdatedAt) {
+    previewBody.innerHTML = articleMarkup(version, publishedAt, publishedUpdatedAt);
     hydrateMedia(previewBody);
     hydrateDiagrams(previewBody);
+    hydrateBookmarks(previewBody);
     preview.showModal();
     preview.scrollTop = 0;
   }
@@ -273,8 +393,11 @@ function mountBlog() {
               <button type="button" data-command="bulletList" title="项目列表">列表</button>
               <button type="button" data-command="blockquote" title="引用">引用</button>
               <button type="button" data-command="codeBlock" title="代码块">代码</button>
+              <button type="button" data-command="link" title="插入或编辑链接">链接</button>
+              <button type="button" id="insert-hr" title="插入分割线">分割线</button>
             </div>
             <div class="media-tools">
+              <button type="button" id="insert-bookmark">插入网站</button>
               <button type="button" id="insert-diagram">插入画板</button>
               <button type="button" id="choose-media">插入媒体</button>
             </div>
@@ -385,17 +508,42 @@ function mountBlog() {
       },
     });
 
+    bookmarkDialog?.destroy();
+    bookmarkDialog = createBookmarkDialog(frame, () => bookmarkLimitFor(editor.getJSON()));
+    registerBookmarkEditor(editor, (attrs, onSave) => {
+      bookmarkDialog.openEdit(attrs, onSave);
+    });
+
     const formatCommands = {
       bold: () => editor.chain().focus().toggleBold().run(),
       italic: () => editor.chain().focus().toggleItalic().run(),
       bulletList: () => editor.chain().focus().toggleBulletList().run(),
       blockquote: () => editor.chain().focus().toggleBlockquote().run(),
       codeBlock: () => editor.chain().focus().toggleCodeBlock().run(),
+      link: () => {
+        const previous = editor.getAttributes('link').href || '';
+        const input = window.prompt('输入链接地址（留空可移除链接）', previous);
+        if (input === null) return;
+        const trimmed = input.trim();
+        if (!trimmed) {
+          editor.chain().focus().extendMarkRange('link').unsetLink().run();
+          return;
+        }
+        const href = /^mailto:/i.test(trimmed) ? trimmed : normalizeBookmarkUrl(trimmed);
+        if (!href) {
+          notify('链接格式无效，请输入 http(s):// 或 mailto: 地址。', true);
+          return;
+        }
+        editor.chain().focus().extendMarkRange('link').setLink({ href }).run();
+      },
     };
     for (const button of buttons) {
       button.addEventListener('mousedown', (event) => event.preventDefault());
       button.addEventListener('click', formatCommands[button.dataset.command]);
     }
+    const hrButton = app.querySelector('#insert-hr');
+    hrButton.addEventListener('mousedown', (event) => event.preventDefault());
+    hrButton.addEventListener('click', () => editor.chain().focus().setHorizontalRule().run());
     format.addEventListener('change', () => {
       const chain = editor.chain().focus();
       if (format.value === 'p') chain.setParagraph().run();
@@ -420,6 +568,17 @@ function mountBlog() {
       if (!files.length) return;
       event.preventDefault();
       insertFiles(files);
+    });
+    app.querySelector('#insert-bookmark').addEventListener('click', () => {
+      if (bookmarkLimitFor(editor.getJSON()) < 1) {
+        notify(`每篇文章最多支持 ${BLOG_BOOKMARK_LIMIT} 个网站卡片。`, true);
+        return;
+      }
+      bookmarkDialog.openCreate((items) => {
+        const nodes = items.map((attrs) => ({ type: 'blogBookmark', attrs }));
+        editor.chain().focus().insertContent(nodes).run();
+        if (items.length > 1) notify(`已插入 ${items.length} 个网站卡片`);
+      });
     });
     app.querySelector('#insert-diagram').addEventListener('click', () => {
       if (blogDiagramCount(editor.getJSON()) >= BLOG_DIAGRAM_LIMIT) {
@@ -482,7 +641,7 @@ function mountBlog() {
         return;
       }
       if (publish && editor.isEmpty) {
-        notify('写一点正文或插入媒体后再发布。', true);
+        notify('写一点正文、插入媒体或网站卡片后再发布。', true);
         editor.commands.focus();
         return;
       }
@@ -493,6 +652,10 @@ function mountBlog() {
       }
       if (blogDiagramCount(snapshot.doc) > BLOG_DIAGRAM_LIMIT) {
         notify(`每篇文章最多支持 ${BLOG_DIAGRAM_LIMIT} 个画板。`, true);
+        return;
+      }
+      if (blogBookmarkCount(snapshot.doc) > BLOG_BOOKMARK_LIMIT) {
+        notify(`每篇文章最多支持 ${BLOG_BOOKMARK_LIMIT} 个网站卡片。`, true);
         return;
       }
       busy = true;
@@ -520,7 +683,13 @@ function mountBlog() {
         savedStatus.textContent = publish ? '正在发布' : '正在保存';
         const saved = await request(payload, true);
         if (ownerSignal.aborted || editor !== editingSession) return;
-        records.set(id, { ...current, ...saved, ...(publish ? { draft: null, published: snapshot } : { draft: snapshot }) });
+        records.set(id, {
+          ...current,
+          ...saved,
+          ...(publish
+            ? { draft: null, published: snapshot, publishedUpdatedAt: saved.updatedAt }
+            : { draft: snapshot }),
+        });
         if (working.get(id) === existingChanges) working.delete(id);
         if (publish && !working.has(id)) location.assign('/blog/post?id=' + id);
         else {
@@ -536,6 +705,7 @@ function mountBlog() {
           upload_failed: '媒体上传失败，请重试。',
           missing_media: '有媒体文件尚未上传成功，请重新插入后保存。',
           too_many_media: '每篇文章最多支持 32 个媒体文件。',
+          too_many_bookmarks: `每篇文章最多支持 ${BLOG_BOOKMARK_LIMIT} 个网站卡片。`,
           owner_required: '请使用站主账号重新登录。',
           login_required: '登录已过期，请重新登录。',
         };
@@ -551,12 +721,16 @@ function mountBlog() {
     draftButton.addEventListener('click', saveDraft);
     publishButton.addEventListener('click', () => save(true));
     app.querySelector('#preview-post').addEventListener('click', () => {
-      if (addTags()) showPreview(currentVersion(), records.get(id)?.publishedAt);
+      const current = records.get(id);
+      if (addTags()) showPreview(currentVersion(), current?.publishedAt, current?.publishedUpdatedAt);
     });
     if (!record && !working.has(id)) handleFocus(title);
   }
 
   function unavailable(text) {
+    tocObserver?.disconnect();
+    const toc = frame.querySelector('#blog-toc');
+    if (toc) toc.hidden = true;
     const side = frame.querySelector('.blog-post-side');
     if (side) side.hidden = true;
     app.className = 'list-page';
@@ -621,7 +795,12 @@ function mountBlog() {
         if (signal.aborted || checkedOwner !== ownerId) return;
         const editorId = id || crypto.randomUUID();
         if (post) {
-          records.set(editorId, { ...post, updatedAt: post.updated_at, publishedAt: post.published_at });
+          records.set(editorId, {
+            ...post,
+            updatedAt: post.updated_at,
+            publishedAt: post.published_at,
+            publishedUpdatedAt: post.published_updated_at ?? post.publishedUpdatedAt,
+          });
           loadMedia(post.media);
         }
         if (!id) history.replaceState(history.state, '', '/blog/edit?id=' + editorId);
@@ -643,6 +822,8 @@ function mountBlog() {
     if (frame.dataset.blogView === 'edit') {
       editor?.destroy();
       editor = undefined;
+      bookmarkDialog?.destroy();
+      bookmarkDialog = undefined;
       saveDraft = undefined;
       if (preview.open) preview.close();
       working.clear();
@@ -684,8 +865,10 @@ function mountBlog() {
   document.addEventListener('astro:before-swap', () => {
     lifetime.abort();
     clearTimeout(statusTimer);
+    tocObserver?.disconnect();
     authListener?.data.subscription.unsubscribe();
     editor?.destroy();
+    bookmarkDialog?.destroy();
     clearAssets();
   }, { once: true, signal });
   void load();

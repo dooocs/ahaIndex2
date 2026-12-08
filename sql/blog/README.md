@@ -20,8 +20,8 @@
 
 ## 部署顺序
 
-1. 在合并项目确认现有的站主绑定和 `site_admin_authorize(uuid)`，执行
-   `20261130131557_blog_posts.sql`，然后运行只做回滚测试的 `blog.test.sql`。
+1. 在合并项目确认现有的站主绑定和 `site_admin_authorize(uuid)`，依次执行
+   `20261130131557_blog_posts.sql` 与 `20261208120000_blog_published_updated_at.sql`，然后运行只做回滚测试的 `blog.test.sql`。
 2. 执行 `20261130144626_blog_media.sql`，创建博客私有 Storage 桶和浏览器角色的专用限制策略。
    复用 `meet-api` 的 `SUPABASE_SERVICE_ROLE_KEY` 及内外网网关配置。
 3. 单文件打包后更新合并项目中的 `meet-api`，沿用其网关 JWT 配置，由现有 GoTrue
