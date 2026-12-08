@@ -1,4 +1,4 @@
-import { Node, type Editor, type NodeViewRendererProps } from '@tiptap/core';
+import { Node, type NodeViewRendererProps } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
 import {
@@ -9,16 +9,19 @@ import {
   normalizeBookmarkUrl,
   parseBookmarkBatch,
   type BlogBookmarkAttrs,
+  type BlogNode,
 } from '../lib/blog-content.ts';
+
+type BookmarkEditorInstance = NodeViewRendererProps['editor'];
 
 type BookmarkEditCallback = (
   attrs: BlogBookmarkAttrs,
   onSave: (next: BlogBookmarkAttrs) => void,
 ) => void;
 
-const editCallbacks = new WeakMap<Editor, BookmarkEditCallback>();
+const editCallbacks = new WeakMap<BookmarkEditorInstance, BookmarkEditCallback>();
 
-export function registerBookmarkEditor(editor: Editor, callback: BookmarkEditCallback): void {
+export function registerBookmarkEditor(editor: BookmarkEditorInstance, callback: BookmarkEditCallback): void {
   editCallbacks.set(editor, callback);
 }
 
@@ -578,7 +581,7 @@ function bookmarkNodeView({ node, editor, getPos, view }: NodeViewRendererProps)
 
   return {
     dom,
-    update(updated) {
+    update(updated: typeof activeNode) {
       if (updated.type !== activeNode.type) return false;
       activeNode = updated;
       render();
@@ -590,7 +593,7 @@ function bookmarkNodeView({ node, editor, getPos, view }: NodeViewRendererProps)
     deselectNode() {
       dom.classList.remove('is-selected');
     },
-    stopEvent(event) {
+    stopEvent(event: Event) {
       return event.target instanceof Element && Boolean(event.target.closest('.bookmark-editor-controls'));
     },
     ignoreMutation() {
@@ -629,19 +632,19 @@ export const BlogBookmark = Node.create({
     }];
   },
 
-  renderHTML({ HTMLAttributes }) {
-    const url = normalizeBookmarkUrl(String(HTMLAttributes.url ?? '')) ?? '';
-    const title = String(HTMLAttributes.title ?? '').trim() || bookmarkHost(url);
+  renderHTML({ node }) {
+    const url = normalizeBookmarkUrl(String(node.attrs.url ?? '')) ?? '';
+    const title = String(node.attrs.title ?? '').trim() || bookmarkHost(url);
     return ['div', {
       class: 'blog-bookmark-card',
       'data-blog-bookmark': 'true',
       'data-url': url,
       'data-title': title,
-      'data-description': String(HTMLAttributes.description ?? ''),
-      'data-tip': String(HTMLAttributes.tip ?? ''),
-      'data-tags': String(HTMLAttributes.tags ?? ''),
-      'data-added-at': String(HTMLAttributes.addedAt ?? ''),
-      'data-status': HTMLAttributes.status === 'archived' ? 'archived' : 'active',
+      'data-description': String(node.attrs.description ?? ''),
+      'data-tip': String(node.attrs.tip ?? ''),
+      'data-tags': String(node.attrs.tags ?? ''),
+      'data-added-at': String(node.attrs.addedAt ?? ''),
+      'data-status': node.attrs.status === 'archived' ? 'archived' : 'active',
     }];
   },
 
@@ -900,6 +903,6 @@ export function createBookmarkDialog(
   };
 }
 
-export function bookmarkLimitFor(doc: { type: string; content?: unknown[] }): number {
-  return Math.max(0, BLOG_BOOKMARK_LIMIT - blogBookmarkCount(doc as never));
+export function bookmarkLimitFor(doc: BlogNode): number {
+  return Math.max(0, BLOG_BOOKMARK_LIMIT - blogBookmarkCount(doc));
 }
