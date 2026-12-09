@@ -394,32 +394,34 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 .feed-author-info {
-  display: grid;
-  gap: 3px;
-  justify-items: start;
+  /* Show one line. A tag that cannot fit moves entirely outside this clip. */
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  column-gap: 6px;
   min-width: 0;
+  font: 700 13px/1.6 var(--fs);
+  block-size: 1.6em;
+  overflow: clip;
 }
 
-.feed-author-name,
-.feed-author-tag {
+.feed-author-name {
+  flex: none;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.feed-author-name {
-  font-family: var(--fs);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .feed-author-tag {
+  flex: none;
   padding: 1px 5px;
   border-radius: 3px;
   background: var(--paper-dark);
   color: var(--ink);
   font: 11px/1.5 var(--fs);
+  white-space: nowrap;
 }
 
 .feed-author-count {

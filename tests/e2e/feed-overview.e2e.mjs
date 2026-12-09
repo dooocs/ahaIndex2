@@ -73,4 +73,42 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.equal(await visibleCreators.count(), 5);
     assert.equal(await ranking.first().getAttribute('aria-pressed'), 'false');
   }
+
+  await t.test('an identity tag is fully visible beside the name or fully hidden', async () => {
+    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.goto(origin + '/feed');
+    const samples = await ranking.first().evaluate(async button => {
+      await document.fonts.ready;
+      const info = button.querySelector('.feed-author-info');
+      const name = info.querySelector('.feed-author-name');
+      const tag = info.querySelector('.feed-author-tag');
+      const count = button.querySelector('.feed-author-count');
+      const width = el => el.getBoundingClientRect().width;
+      const reservedWidth = width(button) - width(info);
+      const fit = Math.ceil(reservedWidth + width(name) + parseFloat(getComputedStyle(info).columnGap) + width(tag));
+      const measurements = [];
+      for (const available of [fit, fit - 1, fit]) {
+        button.style.inlineSize = available + 'px';
+        const visibleFraction = await new Promise(resolve => {
+          const observer = new IntersectionObserver(([entry]) => {
+            observer.disconnect();
+            resolve(entry.intersectionRatio);
+          }, { root: info });
+          observer.observe(tag);
+        });
+        const middle = el => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+        measurements.push({
+          visibleFraction,
+          rowHeight: button.offsetHeight,
+          inline: Math.abs(middle(name) - middle(tag)) < 1,
+          nameAndCountFit: name.scrollWidth <= name.clientWidth && Math.abs(middle(name) - middle(count)) < 1
+            && count.getBoundingClientRect().right <= button.getBoundingClientRect().right,
+        });
+      }
+      return measurements;
+    });
+    assert.deepEqual(samples.map(s => s.visibleFraction), [1, 0, 1]);
+    assert.ok(samples[0].inline && samples[2].inline);
+    assert.ok(samples.every(s => s.nameAndCountFit && s.rowHeight === samples[0].rowHeight));
+  });
 });
