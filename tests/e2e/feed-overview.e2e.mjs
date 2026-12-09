@@ -19,14 +19,20 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
 
   const overview = page.locator('.feed-overview');
   const ranking = overview.locator('[data-feed-author]');
+  const types = overview.getByRole('group', { name: '按博主类型筛选' });
   const posts = page.locator('.feed-stream .feed-post:visible');
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(origin + '/feed');
     assert.ok(await overview.getByText('最近 24 小时', { exact: true }).isVisible());
+    assert.equal(await overview.locator('.panel-title').innerText(), '最近 24 小时');
+    assert.doesNotMatch(await page.title(), /AI 博主/);
+    assert.match(await overview.locator('.panel-text').innerText(), /积极向上的分享，包括学习心得、产品进展和运动日常/);
     assert.deepEqual(await overview.locator('.panel-label').allTextContents(), ['谁发得最多 / Who posted']);
     assert.equal(await page.locator('.panel-stats, .feed-updated, .feed-hours, .feed-mobile-meta').count(), 0);
     assert.equal(await ranking.first().getAttribute('data-feed-author'), 'sama');
+    assert.equal(await ranking.first().locator('.feed-author-tag').innerText(), 'ChatGPT 之父');
+    assert.equal(await ranking.last().locator('.feed-author-tag').innerText(), '@noavatar');
     assert.equal(await posts.count(), 6);
     const panelBox = await overview.boundingBox();
     const streamBox = await page.locator('.feed-stream').boundingBox();
@@ -48,5 +54,23 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.equal(await posts.first().getAttribute('data-author'), 'noavatar');
     await ranking.last().click();
     assert.equal(await posts.count(), 6);
+
+    await types.getByRole('button', { name: 'AI 博主' }).click();
+    const visibleCreators = overview.locator('[data-feed-author]:visible');
+    assert.deepEqual(await visibleCreators.evaluateAll(items => items.map(item => item.dataset.feedAuthor)), ['sama', 'svpino']);
+    assert.equal(await posts.count(), 3);
+    await visibleCreators.first().click();
+    assert.equal(await posts.count(), 2);
+    await page.getByRole('button', { name: '看该类型全部 ×' }).click();
+    assert.equal(await posts.count(), 3);
+    await visibleCreators.first().click();
+    await types.getByRole('button', { name: '健身博主' }).click();
+    assert.equal(await posts.count(), 0);
+    assert.equal(await visibleCreators.count(), 0);
+    assert.ok(await page.getByText('最近 24 小时还没有这类博主的动态。').isVisible());
+    await types.getByRole('button', { name: '全部', exact: true }).click();
+    assert.equal(await posts.count(), 6);
+    assert.equal(await visibleCreators.count(), 5);
+    assert.equal(await ranking.first().getAttribute('aria-pressed'), 'false');
   }
 });

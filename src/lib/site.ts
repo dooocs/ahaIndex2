@@ -46,7 +46,7 @@ export const SHELVES: Shelf[] = [
     tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'feed', href: '/feed', name: '动态', desc: 'AI 圈博主最近 24 小时在 X 上说了什么，中文翻译、可看原文',
+    id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
     tab: '动态', tabHref: '/feed', paths: ['/feed'],
   },
   {
