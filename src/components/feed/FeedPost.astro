@@ -27,6 +27,9 @@ const { post: p, href = null, nickname = null, filterable = false } = Astro.prop
 const initial = Array.from(p.display_name.trim())[0]?.toUpperCase() ?? '?';
 const unavailable = (tooLarge: boolean) => (tooLarge ? '视频较长，未收录' : '视频暂未收录');
 const translated = Boolean(p.text_zh);
+const photoDate = p.fitness?.published;
+const dateLabel = photoDate ? photoDate.slice(0, 16).replace('T', ' ') : beijingTime(p.published_at);
+const olderPhoto = p.fitness && Date.now() - Date.parse(p.published_at) >= 24 * 3_600_000;
 const dialogId = `feed-original-${p.id}`;
 ---
 
@@ -44,9 +47,10 @@ const dialogId = `feed-original-${p.id}`;
     <header class="feed-post-head">
       {href ? <a class="feed-name" href={href} title={`${p.display_name} 的人物页`}>{p.display_name}</a> : <span class="feed-name">{p.display_name}</span>}
       {nickname && <span class="feed-nickname">{nickname}</span>}
-      <span class="feed-handle">@{p.author}</span>
+      {p.fitness ? <span class="feed-handle">{p.fitness.platform}</span> : <span class="feed-handle">@{p.author}</span>}
       <span class="feed-dot" aria-hidden="true">·</span>
-      <time class="feed-time" datetime={p.published_at}>{beijingTime(p.published_at)}</time>
+      <time class="feed-time" datetime={photoDate ?? p.published_at}>{dateLabel}</time>
+      {olderPhoto && <span class="feed-time">往期精选</span>}
     </header>
     {translated ? (
       <div class="feed-text feed-main" lang="zh-CN" set:html={renderPostText(p.text_zh)} />
@@ -57,7 +61,7 @@ const dialogId = `feed-original-${p.id}`;
       <div class={`feed-media feed-media-${Math.min(p.media.length, 4)}`}>
         {p.media.map((m) => m.type === 'photo' ? (
           <a href={m.url} data-lightbox={p.id} data-lightbox-label={`${p.display_name} 的配图`} aria-label="查看大图">
-            <img src={m.url} alt="" loading="lazy" decoding="async" width={m.width ?? undefined} height={m.height ?? undefined} />
+            <img src={m.url} alt={m.alt ?? ''} loading="lazy" decoding="async" width={m.width ?? undefined} height={m.height ?? undefined} />
           </a>
         ) : m.video_url && m.type === 'animated_gif' ? (
           <div class="feed-video is-gif">
@@ -77,6 +81,7 @@ const dialogId = `feed-original-${p.id}`;
         ))}
       </div>
     )}
+    {p.fitness && <div class="feed-actions"><a class="feed-original-btn" href={p.url} target="_blank" rel="noopener noreferrer">查看{p.fitness.platform}原帖 ↗</a></div>}
     {translated && (
       <div class="feed-actions">
         <span class="feed-mt">AI 翻译</span>

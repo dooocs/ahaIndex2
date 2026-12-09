@@ -10,6 +10,14 @@ name: Feed Deploy
 # also rebuild /feed.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/pages/feed.astro'
+      - 'src/lib/feed.ts'
+      - 'src/lib/feed-authors.ts'
+      - 'src/components/feed/**'
+      - 'src/styles/feed.css'
   repository_dispatch:
     types: [feed-updated]
   schedule:

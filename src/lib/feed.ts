@@ -16,6 +16,7 @@ const MAX_POSTS = 500;
 const MEDIA_ORIGIN = 'https://www.amazingindex.com/';
 
 export interface FeedMedia {
+  alt?: string;
   type: string; // photo | video | animated_gif
   /** The photo, or a video's / GIF's cover image (its poster). */
   url: string;
@@ -39,6 +40,7 @@ export interface FeedPost {
   text_original: string;
   text_zh: string;
   media: FeedMedia[];
+  fitness?: { platform: string; account: string; tag: string; published: string };
 }
 
 export interface FeedAuthor {
@@ -74,6 +76,17 @@ export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
   return (data ?? []).map(normalizePost);
 }
 
+/** Each subscribed photographer has one current selection with its original date. */
+export async function getFitnessSelections(db: SupabaseClient): Promise<FeedPost[]> {
+  const { data, error } = await db.from('proc_feed_posts').select(COLUMNS).like('id', 'fitness:%');
+  if (error) throw new Error(`Failed to read fitness selections: ${error.message}`);
+  return (data ?? []).map(normalizePost).filter((post) => post.fitness && post.media.length);
+}
+
+export function overviewTimeline(recent: FeedPost[], selections: FeedPost[]): FeedPost[] {
+  return timeline([...new Map([...recent, ...selections].map((post) => [post.id, post])).values()]);
+}
+
 function int(value: unknown): number | null {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
@@ -88,6 +101,7 @@ function normalizeMedia(value: unknown): FeedMedia[] {
     .filter((m): m is Record<string, unknown> => Boolean(m) && typeof m === 'object')
     .filter((m) => onSite(m.url))
     .map((m) => ({
+      ...(typeof m.alt === 'string' && m.alt ? { alt: m.alt } : {}),
       type: String(m.type || 'photo'),
       url: String(m.url),
       width: int(m.width),
@@ -116,6 +130,16 @@ export function durationLabel(ms: number | null): string {
 export function normalizePost(row: Record<string, any>): FeedPost {
   const author = String(row.author ?? '');
   const avatar = onSite(row.avatar_url) ? row.avatar_url : null;
+  const meta = Array.isArray(row.media) ? row.media[0] : null;
+  let fitness: FeedPost['fitness'];
+  if (String(row.id).startsWith('fitness:') && meta && typeof meta.account === 'string' && typeof meta.tag === 'string'
+      && typeof meta.published === 'string' && /^\d{4}-\d{2}-\d{2}/.test(meta.published)) {
+    const sina = meta.platform === 'sina' && /^https:\/\/www\.sina\.cn\/news\/detail\/\d+\.html$/.test(row.url);
+    const instagram = meta.platform === 'instagram' && /^[\w.]+$/.test(meta.account)
+      && /^https:\/\/www\.instagram\.com\/[\w.]+\/p\/[\w-]+\/$/.test(row.url)
+      && row.url.split('/')[3] === meta.account;
+    if (sina || instagram) fitness = { platform: sina ? '微博' : 'Instagram', account: meta.account, tag: meta.tag, published: meta.published };
+  }
   return {
     id: String(row.id),
     author,
@@ -127,6 +151,7 @@ export function normalizePost(row: Record<string, any>): FeedPost {
     text_original: String(row.text_original ?? '').trim(),
     text_zh: String(row.text_zh ?? '').trim(),
     media: normalizeMedia(row.media),
+    ...(fitness ? { fitness } : {}),
   };
 }
 
