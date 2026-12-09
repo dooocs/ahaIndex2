@@ -75,7 +75,7 @@ function finish(page, directory) {
 const creators = loadCreators();
 const bounds = creators.map(r => dayOf(r.published)).sort();
 const timespan = bounds[0]+' 至 '+bounds.at(-1);
-const page = base('动态试采', '现有动态与 8 位运动博主的原帖一起按发表日期排列。选入的运动照片发布于 '+timespan+'。', '/feed-test/', 'creators');
+const page = base('动态试采', `现有动态与 ${creators.length} 位运动博主的原帖一起按发表日期排列。选入的运动照片发布于 ${timespan}。`, '/feed-test/', 'creators');
 let stream = first(page.feed,n => attr(n,'data-feed-stream') !== undefined);
 if (!stream) {
   for (const n of elements(page.feed,n => hasClass(n,'feed-empty') && attr(n,'data-feed-type-empty') === undefined)) remove(n);
@@ -97,7 +97,7 @@ for (const row of creators) {
 }
 const ranking = page.panel && first(page.panel,n=>hasClass(n,'feed-authors'));
 if (ranking) for (const row of creators) insert(ranking,null,author(row));
-insert(page.feed, empty || stream, '<nav class="creator-nav" aria-label="动态试采预览"><span>本次试采 · 8 位运动博主</span><a data-sample-toggle href="/feed-test/?sample=fitness">连看这 8 条</a><a href="/feed-test/tea/">每日茶歇 ↗</a></nav>');
+insert(page.feed, empty || stream, `<nav class="creator-nav" aria-label="动态试采预览"><span>本次试采 · ${creators.length} 位运动博主</span><a data-sample-toggle href="/feed-test/?sample=fitness">连看这 ${creators.length} 条</a><a href="/feed-test/tea/">每日茶歇 ↗</a></nav>`);
 insert(page.head,null,'<style>'+local('creators.css')+'</style>');
 insert(page.body,null,'<script>'+local('sample-view.js')+'</script>');
 const feedRelease = finish(page, destination);

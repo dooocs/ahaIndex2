@@ -1,4 +1,4 @@
-"""Read the public author timelines. Add --snapshot NEW_DIR to refetch the eight
+"""Read the public author timelines. Add --snapshot NEW_DIR to refetch the
 selected posts and generate their dated photo previews. Requires lxml and Pillow.
 Fetching samples never enrolls an author in a production job.
 """
