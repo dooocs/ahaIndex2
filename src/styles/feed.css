@@ -1,5 +1,5 @@
 /* 动态 (/feed). The frame and the overview's building blocks (SidePanel,
-   PanelHead, StatRow, PanelSection) come from TabLayout and panel.css; only
+   PanelHead, PanelSection) come from TabLayout and panel.css; only
    what is particular to this page lives here. */
 
 /* ─── Stream (left) ─────────────────────────────────── */
@@ -329,45 +329,6 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ─── Overview (right) ─────────────────────────────── */
 
-.feed-updated {
-  margin: 12px 0 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.8;
-  color: rgba(26, 22, 18, 0.62);
-}
-
-.feed-updated time { color: var(--ink); }
-
-.feed-updated span {
-  margin-left: 6px;
-  color: var(--muted);
-}
-
-.feed-hours {
-  display: grid;
-  grid-template-columns: repeat(24, 1fr);
-  align-items: end;
-  gap: 2px;
-  height: 48px;
-}
-
-.feed-hours span {
-  height: max(2px, var(--h));
-  background: var(--border);
-}
-
-.feed-hours span.on { background: var(--accent); opacity: 0.75; }
-
-.feed-hours-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  color: var(--muted);
-}
-
 .feed-authors {
   list-style: none;
   margin: 0;
@@ -430,18 +391,42 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ─── Small screens ─────────────────────────────────── */
 
-/* Phones only: it sits in TabLayout's mobile-summary slot. */
+/* The same overview sits above the stream on phones. Only the ranking scrolls sideways. */
 @media (max-width: 768px) {
-  .feed-mobile-meta {
+  .side-col.feed-overview {
+    display: block;
+    grid-row: 1;
+    min-width: 0;
+    padding: 0 0 16px;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feed-overview .side-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .feed-authors {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin: 0 0 18px;
-    padding: 10px 12px;
-    background: var(--paper-dark);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: rgba(26, 22, 18, 0.7);
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px;
+  }
+
+  .feed-authors > li { flex: none; max-width: 85%; }
+
+  .feed-author-btn {
+    min-height: 44px;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .feed-author-btn[aria-pressed='true'] {
+    border-color: var(--accent);
   }
 }
 
