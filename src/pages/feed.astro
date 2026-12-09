@@ -118,53 +118,64 @@ const hh = (h: number) => String(h).padStart(2, '0');
 
 <script>
   import { shanghaiDate } from '../lib/daily-break';
-  const card = document.querySelector<HTMLElement>('[data-daily-break]');
-  const cardRow = card?.closest<HTMLElement>('[data-break-row]') || card;
-  function updateCard() {
-    if (cardRow && card) cardRow.hidden = !!active || card.dataset.breakDate !== shanghaiDate();
-  }
-  // Hide an expired edition even when a reader keeps yesterday's tab open.
-  // Click a name in the side panel to show only that blogger's posts; click it
-  // again (or 看全部) to show everything. No URL state: the page is one window.
-  const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
-  const bar = document.querySelector<HTMLElement>('[data-feed-filter]');
-  const barName = document.querySelector<HTMLElement>('[data-feed-filter-name]');
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
-  let active = '';
-  const builtFor = bar?.dataset.feedDate;
-  function checkDay() {
-    updateCard();
-    const today = shanghaiDate();
-    if (!builtFor || builtFor === today) return;
-    try {
-      if (sessionStorage.getItem('feed-day-refresh') === today) return;
-      sessionStorage.setItem('feed-day-refresh', today);
-      location.reload();
-    } catch { /* The expired card stays hidden if browser storage is unavailable. */ }
-  }
-  checkDay();
-  const midnight = Date.parse(shanghaiDate() + 'T00:00:00+08:00') + 86400000;
-  window.setTimeout(checkDay, Math.max(1, midnight - Date.now() + 20));
-  document.addEventListener('visibilitychange', checkDay);
-  window.addEventListener('pageshow', checkDay);
-
-  function apply(handle: string, name = '') {
-    active = handle;
-    updateCard();
-    stream?.querySelectorAll<HTMLElement>('.feed-post').forEach((li) => {
-      li.hidden = Boolean(handle) && li.dataset.author !== handle;
-    });
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedAuthor === handle)));
-    if (bar && barName) {
-      bar.hidden = !handle;
-      barName.textContent = name;
+  function bindFeed() {
+    const bar = document.querySelector<HTMLElement>('[data-feed-filter]');
+    if (!bar || bar.dataset.bound === 'true') return;
+    bar.dataset.bound = 'true';
+    const events = new AbortController();
+    const card = document.querySelector<HTMLElement>('[data-daily-break]');
+    const cardRow = card?.closest<HTMLElement>('[data-break-row]') || card;
+    function updateCard() {
+      if (cardRow && card) cardRow.hidden = !!active || card.dataset.breakDate !== shanghaiDate();
     }
-    if (handle) stream?.closest('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+    // Hide an expired edition even when a reader keeps yesterday's tab open.
+    // Click a name in the side panel to show only that blogger's posts; click it
+    // again (or 看全部) to show everything. No URL state: the page is one window.
+    const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
+    const barName = document.querySelector<HTMLElement>('[data-feed-filter-name]');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
+    let active = '';
+    const builtFor = bar?.dataset.feedDate;
+    function checkDay() {
+      updateCard();
+      const today = shanghaiDate();
+      if (!builtFor || builtFor === today) return;
+      try {
+        if (sessionStorage.getItem('feed-day-refresh') === today) return;
+        sessionStorage.setItem('feed-day-refresh', today);
+        location.reload();
+      } catch { /* The expired card stays hidden if browser storage is unavailable. */ }
+    }
+    checkDay();
+    const midnight = Date.parse(shanghaiDate() + 'T00:00:00+08:00') + 86400000;
+    const timer = window.setTimeout(checkDay, Math.max(1, midnight - Date.now() + 20));
+    document.addEventListener('visibilitychange', checkDay, {signal: events.signal});
+    window.addEventListener('pageshow', checkDay, {signal: events.signal});
+    document.addEventListener('astro:before-swap', () => {
+      clearTimeout(timer);
+      events.abort();
+    }, {once: true, signal: events.signal});
 
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const handle = b.dataset.feedAuthor ?? '';
-    apply(active === handle ? '' : handle, b.dataset.feedName ?? '');
-  }));
-  document.querySelector('[data-feed-filter-clear]')?.addEventListener('click', () => apply(''));
+    function apply(handle: string, name = '') {
+      active = handle;
+      updateCard();
+      stream?.querySelectorAll<HTMLElement>('.feed-post').forEach((li) => {
+        li.hidden = Boolean(handle) && li.dataset.author !== handle;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedAuthor === handle)));
+      if (bar && barName) {
+        bar.hidden = !handle;
+        barName.textContent = name;
+      }
+      if (handle) stream?.closest('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const handle = b.dataset.feedAuthor ?? '';
+      apply(active === handle ? '' : handle, b.dataset.feedName ?? '');
+    }));
+    document.querySelector('[data-feed-filter-clear]')?.addEventListener('click', () => apply(''));
+  }
+  document.addEventListener('astro:page-load', bindFeed);
+  bindFeed();
 </script>
