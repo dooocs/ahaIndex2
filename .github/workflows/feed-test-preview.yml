@@ -1,0 +1,43 @@
+name: Publish isolated feed-test preview
+
+on:
+  push:
+    branches: [codex/feed-test-preview]
+    paths: ['preview/feed-test/**', '.github/workflows/feed-test-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: feed-test-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compose the test page from the published feed and approved preview editions
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location --retry 3 https://www.amazingindex.com/feed/ --output "$RUNNER_TEMP/published-feed.html"
+          npm install --prefix "$RUNNER_TEMP/preview-dependencies" --ignore-scripts --no-audit --no-fund parse5@7.3.0
+          NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/compose.cjs "$RUNNER_TEMP/published-feed.html" "$RUNNER_TEMP/published-preview"
+      - name: Install OSS and CDN clients
+        run: python -m pip install --quiet oss2 alibabacloud_cdn20180510
+      - name: Publish and refresh the test URLs
+        env:
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+        run: |
+          set -eu
+          python preview/feed-test/publish.py "$RUNNER_TEMP/published-preview"
+          printf '%s\n' https://www.amazingindex.com/feed-test https://www.amazingindex.com/feed-test/ https://www.amazingindex.com/feed-test/index.html > "$RUNNER_TEMP/preview-urls.txt"
+          python scripts/refresh-cdn.py --urls "$RUNNER_TEMP/preview-urls.txt"
+      - name: Check both public URLs and all preview images
+        run: |
+          NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/verify.cjs "$RUNNER_TEMP/published-preview"
