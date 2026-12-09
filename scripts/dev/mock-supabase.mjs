@@ -399,6 +399,10 @@ export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_L
   let stats = {};
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/rest/v1/rpc/sync_today_break') {
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end('null');
+      return;
+    }
     if (url.pathname === '/__stats') {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(stats));

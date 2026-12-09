@@ -14,7 +14,9 @@ import SidePanel from '../components/panel/SidePanel.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import StatRow from '../components/panel/StatRow.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
-import { getFeed } from '../lib/data';
+import DailyBreakCard from '../components/feed/DailyBreakCard.astro';
+import { breakInsertAfter, shanghaiDate } from '../lib/daily-break';
+import { getFeed, getDailyBreak } from '../lib/data';
 import FeedPost from '../components/feed/FeedPost.astro';
 import { getPeople } from '../lib/people-data';
 import { PEOPLE_PATH } from '../lib/people';
@@ -22,7 +24,8 @@ import { FEED_PATH, FEED_WINDOW_HOURS, beijingTime, summarize, timeline } from '
 import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/feed.css';
 
-const posts = timeline(await getFeed());
+const [feed, edition] = await Promise.all([getFeed(), getDailyBreak()]);
+const posts = timeline(feed);
 const sum = summarize(posts);
 const peak = Math.max(1, ...sum.by_hour);
 // Named only when one hour stands out (at least 2 posts); otherwise it would just be the earliest hour.
@@ -54,18 +57,19 @@ const hh = (h: number) => String(h).padStart(2, '0');
     {sum.latest_at && <span>最新 {beijingTime(sum.latest_at)}</span>}
   </p>
 
-  <div class="feed-filter" data-feed-filter hidden>
+  <div class="feed-filter" data-feed-filter data-feed-date={shanghaiDate()} hidden>
     <span>只看 <b data-feed-filter-name></b> 的动态</span>
     <button type="button" data-feed-filter-clear>看全部 ×</button>
   </div>
 
-  {posts.length === 0 ? (
-    <p class="feed-empty">最近 {FEED_WINDOW_HOURS} 小时还没有新动态，晚点再来看看。</p>
-  ) : (
-    <ol class="feed-stream" data-feed-stream>
-      {posts.map((p) => <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={personNickname.get(p.author.toLowerCase()) ?? null} filterable />)}
-    </ol>
-  )}
+  {posts.length === 0 && <p class="feed-empty">最近 {FEED_WINDOW_HOURS} 小时还没有新动态，晚点再来看看。</p>}
+  {posts.length === 0 && edition && <DailyBreakCard edition={edition} />}
+  {posts.length > 0 && <ol class="feed-stream" data-feed-stream>
+    {posts.map((p, i) => <Fragment>
+      <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={personNickname.get(p.author.toLowerCase()) ?? null} filterable />
+      {edition && i + 1 === breakInsertAfter(posts.length) && <li data-break-row><DailyBreakCard edition={edition} /></li>}
+    </Fragment>)}
+  </ol>}
 
   <SidePanel slot="side">
     <PanelHead kicker="动态 / Feed" title="AI 博主" accent={`最近 ${FEED_WINDOW_HOURS} 小时`} text="AI 圈博主在 X 上的原创帖子，默认显示中文翻译，点「查看原文」看原帖，按发帖时间排列。每小时更新。" />
@@ -113,30 +117,65 @@ const hh = (h: number) => String(h).padStart(2, '0');
 </TabLayout>
 
 <script>
-  // Click a name in the side panel to show only that blogger's posts; click it
-  // again (or 看全部) to show everything. No URL state: the page is one window.
-  const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
-  const bar = document.querySelector<HTMLElement>('[data-feed-filter]');
-  const barName = document.querySelector<HTMLElement>('[data-feed-filter-name]');
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
-  let active = '';
-
-  function apply(handle: string, name = '') {
-    active = handle;
-    stream?.querySelectorAll<HTMLElement>('.feed-post').forEach((li) => {
-      li.hidden = Boolean(handle) && li.dataset.author !== handle;
-    });
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedAuthor === handle)));
-    if (bar && barName) {
-      bar.hidden = !handle;
-      barName.textContent = name;
+  import { shanghaiDate } from '../lib/daily-break';
+  function bindFeed() {
+    const bar = document.querySelector<HTMLElement>('[data-feed-filter]');
+    if (!bar || bar.dataset.bound === 'true') return;
+    bar.dataset.bound = 'true';
+    const events = new AbortController();
+    const card = document.querySelector<HTMLElement>('[data-daily-break]');
+    const cardRow = card?.closest<HTMLElement>('[data-break-row]') || card;
+    function updateCard() {
+      if (cardRow && card) cardRow.hidden = !!active || card.dataset.breakDate !== shanghaiDate();
     }
-    if (handle) stream?.closest('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+    // Hide an expired edition even when a reader keeps yesterday's tab open.
+    // Click a name in the side panel to show only that blogger's posts; click it
+    // again (or 看全部) to show everything. No URL state: the page is one window.
+    const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
+    const barName = document.querySelector<HTMLElement>('[data-feed-filter-name]');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
+    let active = '';
+    const builtFor = bar?.dataset.feedDate;
+    function checkDay() {
+      updateCard();
+      const today = shanghaiDate();
+      if (!builtFor || builtFor === today) return;
+      try {
+        if (sessionStorage.getItem('feed-day-refresh') === today) return;
+        sessionStorage.setItem('feed-day-refresh', today);
+        location.reload();
+      } catch { /* The expired card stays hidden if browser storage is unavailable. */ }
+    }
+    checkDay();
+    const midnight = Date.parse(shanghaiDate() + 'T00:00:00+08:00') + 86400000;
+    const timer = window.setTimeout(checkDay, Math.max(1, midnight - Date.now() + 20));
+    document.addEventListener('visibilitychange', checkDay, {signal: events.signal});
+    window.addEventListener('pageshow', checkDay, {signal: events.signal});
+    document.addEventListener('astro:before-swap', () => {
+      clearTimeout(timer);
+      events.abort();
+    }, {once: true, signal: events.signal});
 
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const handle = b.dataset.feedAuthor ?? '';
-    apply(active === handle ? '' : handle, b.dataset.feedName ?? '');
-  }));
-  document.querySelector('[data-feed-filter-clear]')?.addEventListener('click', () => apply(''));
+    function apply(handle: string, name = '') {
+      active = handle;
+      updateCard();
+      stream?.querySelectorAll<HTMLElement>('.feed-post').forEach((li) => {
+        li.hidden = Boolean(handle) && li.dataset.author !== handle;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedAuthor === handle)));
+      if (bar && barName) {
+        bar.hidden = !handle;
+        barName.textContent = name;
+      }
+      if (handle) stream?.closest('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const handle = b.dataset.feedAuthor ?? '';
+      apply(active === handle ? '' : handle, b.dataset.feedName ?? '');
+    }));
+    document.querySelector('[data-feed-filter-clear]')?.addEventListener('click', () => apply(''));
+  }
+  document.addEventListener('astro:page-load', bindFeed);
+  bindFeed();
 </script>

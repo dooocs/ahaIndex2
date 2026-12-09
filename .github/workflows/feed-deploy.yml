@@ -6,26 +6,34 @@ name: Feed Deploy
 #
 # Octopus sends `feed-updated` after its Feed Collect run has written
 # proc_feed_posts; the schedule is a fallback in case that dispatch is missed
-# (06:00–01:00 Beijing time, like the collection). Daily and full deploys
-# also rebuild /feed.
+# (06:00–01:00 Beijing time). This workflow owns both public feed URLs.
 
 on:
+  push:
+    branches: [main]
+    paths: ['src/pages/feed.astro', 'src/components/feed/**', 'src/lib/daily-break.ts', 'src/styles/feed.css', '.github/workflows/feed-deploy.yml']
+  workflow_run:
+    workflows: ['Build & Deploy', 'Full Build & Deploy']
+    types: [completed]
+    branches: [main]
   repository_dispatch:
     types: [feed-updated]
   schedule:
+    - cron: "2 16 * * *" # 00:02 Asia/Shanghai
     - cron: "40 22,23,0-17 * * *" # UTC; :40 past each hour, 06:40–01:40 Asia/Shanghai
   workflow_dispatch:
 
 # Its own group: an hourly run must never replace a waiting daily or full
 # deploy (production-build-deploy keeps one pending run). Only /feed and
 # immutable _astro files are written here, so overlapping a daily deploy is
-# harmless: both upload a fresh /feed.
+# safe for the two /feed objects.
 concurrency:
   group: feed-deploy
   cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -73,3 +81,6 @@ jobs:
         env:
           MODE: feed
         run: bash scripts/run-deploy.sh
+
+      - name: Verify both public pages and archived photos
+        run: node --experimental-strip-types scripts/verify-daily-break.mjs

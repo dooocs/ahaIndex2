@@ -55,7 +55,7 @@ export function uploadClass(rel) {
 export function selectPages(distFiles, mode) {
   const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !rel.startsWith('projects/') && rel !== 'projects');
   if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel.startsWith('people/') || rel.startsWith('_astro/'));
-  return pages;
+  return pages.filter((rel) => rel !== FEED_PAGE && rel !== bareKey(FEED_PAGE));
 }
 
 export const FEED_PAGE = 'feed/index.html';
@@ -104,6 +104,7 @@ export async function planDeploy({ dist, exportDir, mode, dates, remote }) {
   }
   if (mode === 'feed' && !pages.includes(FEED_PAGE)) throw new Error(`Feed deploy is missing ${FEED_PAGE}`);
   const exported = await listFiles(exportDir);
+  if (exported.includes(FEED_PAGE) || exported.includes(bareKey(FEED_PAGE))) throw new Error('The feed publisher owns /feed');
   const overlap = exported.filter((rel) => pages.includes(rel));
   if (overlap.length > 0) throw new Error(`Built pages and exported files overlap: ${overlap.slice(0, 5).join(', ')}`);
 
@@ -117,7 +118,7 @@ export async function planDeploy({ dist, exportDir, mode, dates, remote }) {
   });
   const diff = diffAgainstRemote(files, remote, mode);
   diff.urls.push(...retiredSitemaps.flatMap(urlsFor));
-  const expected = [...new Set([...files.keys(), ...[...files.keys()].map(bareKey).filter(Boolean)])].sort();
+  const expected = [...new Set([FEED_PAGE, bareKey(FEED_PAGE), ...files.keys(), ...[...files.keys()].map(bareKey).filter(Boolean)])].sort();
   return { files, ...diff, expected, retiredSitemaps };
 }
 

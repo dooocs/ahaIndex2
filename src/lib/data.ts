@@ -5,6 +5,7 @@
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
+import { validBreak } from './daily-break';
 import { getFeedPosts } from './feed.ts';
 import type { DailyArchive } from './types';
 
@@ -29,6 +30,17 @@ const db = () => getSupabase();
 
 /** The 24 hours of the feed up to its newest post. */
 export const getFeed = () => memo('feed', () => getFeedPosts(db()));
+
+export const getDailyBreak = () => memo('daily-break', async () => {
+  const {data,error} = await db().rpc('sync_today_break');
+  // A pre-migration database can serve the ordinary feed. A failed read on the
+  // hourly publisher must preserve the last successfully published page.
+  if (error?.code === 'PGRST202') return null;
+  if (error && isFeedBuild()) throw new Error('Daily break read failed: ' + error.message);
+  if (error) { console.warn('[daily-break]', error.message); return null; }
+  if (data && !validBreak(data)) throw new Error('Invalid daily break payload');
+  return validBreak(data) ? data : null;
+});
 
 // ─── 人物 ───────────────────────────────────────────
 

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -70,8 +70,22 @@ async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
 }
 
 async function ok(bucket, date, mode, options) {
+  const before = new Map();
+  for (const key of ['feed', 'feed/index.html']) {
+    const object = path.join(bucket, 'objects', encodeURIComponent(key));
+    if (existsSync(object)) before.set(key, readFileSync(object, 'utf8'));
+  }
   const result = await run(bucket, date, mode, options);
   assert.equal(result.code, 0, `run failed:\n${result.output.slice(-3000)}`);
+  if (mode !== 'feed') {
+    for (const key of ['feed', 'feed/index.html']) {
+      assert.equal(objects(bucket).has(key), before.has(key), 'only Feed Deploy creates ' + key);
+      if (before.has(key)) assert.equal(read(bucket, key), before.get(key), 'only Feed Deploy updates ' + key);
+    }
+    // Match the production workflow_run handoff, including bootstrap into an empty bucket.
+    const feed = await run(bucket, date, 'feed');
+    assert.equal(feed.code, 0, feed.output.slice(-3000));
+  }
   assertConsistent(bucket);
   return result.output;
 }
