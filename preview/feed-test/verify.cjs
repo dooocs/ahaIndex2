@@ -2,13 +2,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {parse} = require('parse5');
+const {loadEditions} = require('./edition.cjs');
 const root = process.argv[2];
 const base = process.env.PREVIEW_ORIGIN || 'https://www.amazingindex.com';
 const local = fs.readFileSync(path.join(root,'index.html'),'utf8');
 const release = local.match(/name="feed-test-release" content="([0-9a-f]+)"/)[1];
+const editions = loadEditions();
 const hash = b => createHash('sha256').update(b).digest('hex');
 const walk = (n, test) => [...(test(n) ? [n] : []), ...(n.childNodes || []).flatMap(c => walk(c,test))];
 const attr = (n,k) => n.attrs?.find(a=>a.name===k)?.value;
+function checkEdition(node, row) {
+  const [article] = walk(node, n => n.tagName === 'article');
+  if (!article || attr(article,'data-break-date') !== row.date) throw Error('Missing edition for ' + row.date);
+  const srcs = walk(article, n => n.tagName === 'img').map(n => attr(n, 'src'));
+  const links = new Set(walk(article, n => n.tagName === 'a').map(n => attr(n, 'href')));
+  if (srcs.length !== 3 || !links.has(row.history.url)) throw Error('Incomplete history on ' + row.date);
+  for (const image of [row.history.image, row.fashion.image, row.pet.image]) {
+    if (!srcs.includes('/feed-test/media/' + image.file) || !links.has(image.source) || !links.has(image.licenseUrl))
+      throw Error('Missing image or credit on ' + row.date);
+  }
+}
 async function verify() {
   for (const url of ['/feed-test','/feed-test/']) {
     const res = await fetch(base + url,{signal:AbortSignal.timeout(15000),cache:'no-store'});
@@ -21,8 +34,14 @@ async function verify() {
       const siblings = slot.parentNode.childNodes.filter(n=>n.tagName==='li');
       if (siblings.indexOf(slot)!==Math.min(3,posts.length)) throw Error('Incorrect card placement');
     }
-    if (walk(slot,n=>n.tagName==='template').length!==7 || walk(slot,n=>n.tagName==='article').length!==1) throw Error('Incorrect edition set');
-    console.log(url,res.status,'posts',posts.length,'preview placement OK');
+    const templates = walk(slot,n=>n.tagName==='template');
+    if (attr(slot, 'data-view') !== 'immersive' || templates.length!==7 || walk(slot,n=>n.tagName==='article').length!==1) throw Error('Incorrect default edition');
+    checkEdition(slot, editions[0]);
+    for (const [i, t] of templates.entries()) {
+      if (attr(t, 'data-tea-template') !== editions[i].date) throw Error('Incorrect template date');
+      checkEdition(t.content, editions[i]);
+    }
+    console.log(url,res.status,'posts',posts.length,'seven complete editions, preview placement OK');
   }
   const assets = fs.readdirSync(path.join(root,'media'));
   for (const file of assets) {
