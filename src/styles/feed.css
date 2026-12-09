@@ -329,6 +329,29 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ─── Overview (right) ─────────────────────────────── */
 
+.feed-type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.feed-type-options button {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: 12px/1.4 var(--fs);
+  cursor: pointer;
+}
+
+.feed-type-options button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .feed-authors {
   list-style: none;
   margin: 0;
@@ -370,13 +393,33 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   object-fit: cover;
 }
 
-.feed-author-name {
+.feed-author-info {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.feed-author-name,
+.feed-author-tag {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.feed-author-name {
   font-family: var(--fs);
   font-size: 13px;
   font-weight: 700;
+}
+
+.feed-author-tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--paper-dark);
+  color: var(--ink);
+  font: 11px/1.5 var(--fs);
 }
 
 .feed-author-count {
@@ -416,6 +459,8 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
 
   .feed-authors > li { flex: none; max-width: 85%; }
+
+  .feed-type-options button { min-height: 36px; }
 
   .feed-author-btn {
     min-height: 44px;

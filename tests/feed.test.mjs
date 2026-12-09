@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { feedAuthorProfiles } from '../src/lib/feed-authors.ts';
 import { beijingTime, durationLabel, getFeedPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText, timeline } from '../src/lib/feed.ts';
 
 const post = (author, updated, extra = {}) => normalizePost({
@@ -143,4 +144,20 @@ test('Who posted ranks by count, then latest send time, then handle', () => {
 
 test('an empty window has no ranked authors', () => {
   assert.deepEqual(rankFeedAuthors([]), []);
+});
+
+test('author tags and overlapping types use published identities and fields', () => {
+  const people = [
+    { x_handle: '@Maker', person_group: '独立开发者', nickname: '工具作者', role: '创始人', fields: ['人工智能'] },
+    { x_handle: 'coach', role: '力量训练教练 · 运动作者' },
+    { x_handle: 'reader', role: 'Trail Atlas 作者' },
+    { x_handle: 'archivist', fields: ['地方史'] },
+    {},
+  ];
+  const profiles = feedAuthorProfiles(people.map(person => ({ payload: { person } })));
+  assert.equal(profiles.size, 4);
+  assert.deepEqual(profiles.get('maker'), { tag: '工具作者', types: ['ai', 'opc'] });
+  assert.deepEqual(profiles.get('coach'), { tag: '力量训练教练', types: ['fitness'] });
+  assert.deepEqual(profiles.get('reader'), { tag: 'Trail Atlas 作者', types: [] });
+  assert.deepEqual(profiles.get('archivist'), { tag: '地方史', types: [] });
 });

@@ -12,34 +12,37 @@ import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from '../components/panel/SidePanel.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
-import { getFeed } from '../lib/data';
+import { getFeed, getPeopleSnapshots } from '../lib/data';
 import FeedPost from '../components/feed/FeedPost.astro';
 import { getPeople } from '../lib/people-data';
 import { PEOPLE_PATH } from '../lib/people';
 import { FEED_PATH, FEED_WINDOW_HOURS, rankFeedAuthors, timeline } from '../lib/feed.ts';
+import { FEED_AUTHOR_TYPES, feedAuthorProfiles } from '../lib/feed-authors';
 import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/feed.css';
 
 const posts = timeline(await getFeed());
-const authors = rankFeedAuthors(posts);
 
-const pageTitle = siteTitle('动态 · AI 博主 24 小时');
-const pageDesc = `AI 圈博主最近 ${FEED_WINDOW_HOURS} 小时在 X 上的原创动态，中文翻译，可查看原文，每小时更新。`;
+const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
+const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。最新动态排在前面，每小时更新。外文内容优先显示中文，可点「查看原文」。';
 const canonical = `${SITE_URL}${FEED_PATH}`;
-// Avatar and name link to the blogger's 人物 page (every followed account has one; older posts by
-// accounts no longer followed may not, and stay plain).
-const { people, grids } = await getPeople();
+// Only link to profiles that have a published page.
+const [{ people, grids }, snapshots] = await Promise.all([getPeople(), getPeopleSnapshots()]);
 const personHref = new Map([
   ...people.filter((x) => x.x_handle).map((x) => [x.x_handle!.toLowerCase(), `${PEOPLE_PATH}/${x.slug}`] as const),
   ...grids.filter((g) => g.xHandle).map((g) => [g.xHandle!.toLowerCase(), `${PEOPLE_PATH}/${g.slug}`] as const),
 ]);
-// The 外号 after each name (people.nickname), from the same published people.
-const personNickname = new Map(people.filter((x) => x.x_handle && x.nickname).map((x) => [x.x_handle!.toLowerCase(), x.nickname!]));
+const profiles = feedAuthorProfiles(snapshots);
+const authors = rankFeedAuthors(posts).map((author) => {
+  const handle = author.handle.toLowerCase();
+  const profile = profiles.get(handle);
+  return { ...author, handle, tag: profile?.tag || `@${author.handle}`, types: profile?.types ?? [] };
+});
 const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 ---
 
 <TabLayout tab="feed" showScore={false} mainClass="feed-page" sideClass="feed-overview" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
-  <h1 class="sr-only">动态 · AI 博主最近 {FEED_WINDOW_HOURS} 小时的 X 原创帖子</h1>
+  <h1 class="sr-only">动态 · 最近 {FEED_WINDOW_HOURS} 小时</h1>
 
   <div class="feed-filter" data-feed-filter hidden>
     <span>只看 <b data-feed-filter-name></b> 的动态</span>
@@ -49,17 +52,26 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
   {posts.length === 0 ? (
     <p class="feed-empty">最近 {FEED_WINDOW_HOURS} 小时还没有新动态，晚点再来看看。</p>
   ) : (
-    <ol class="feed-stream" data-feed-stream>
-      {posts.map((p) => <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={personNickname.get(p.author.toLowerCase()) ?? null} filterable />)}
-    </ol>
+    <>
+      <p class="feed-empty" data-feed-type-empty role="status" hidden>最近 {FEED_WINDOW_HOURS} 小时还没有这类博主的动态。</p>
+      <ol class="feed-stream" data-feed-stream>
+        {posts.map((p) => <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={profiles.get(p.author.toLowerCase())?.tag || null} filterable />)}
+      </ol>
+    </>
   )}
 
   <SidePanel slot="side">
-    <PanelHead kicker="动态 / Feed" title="AI 博主" accent={`最近 ${FEED_WINDOW_HOURS} 小时`} text="AI 圈博主在 X 上的原创帖子，默认显示中文翻译，点「查看原文」看原帖，按发帖时间排列。每小时更新。" />
+    <PanelHead kicker="动态 / Feed" text={pageDesc}>
+      <h2 slot="title" class="panel-title"><em>最近 {FEED_WINDOW_HOURS} 小时</em></h2>
+    </PanelHead>
 
     <PanelSection label="谁发得最多 / Who posted">
       {authors.length ? (
         <>
+          <div class="feed-type-options" role="group" aria-label="按博主类型筛选">
+            <button type="button" data-feed-type="" aria-pressed="true">全部</button>
+            {FEED_AUTHOR_TYPES.map((type) => <button type="button" data-feed-type={type.id} aria-pressed="false">{type.label}</button>)}
+          </div>
           <ol class="feed-authors">
             {authors.map((author) => (
               <li>
@@ -67,20 +79,24 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
                   type="button"
                   class="feed-author-btn"
                   aria-pressed="false"
-                  aria-label={`${author.display_name}，${author.posts} 条动态`}
-                  data-feed-author={author.handle.toLowerCase()}
+                  aria-label={`${author.display_name}，${author.tag}，${author.posts} 条动态`}
+                  data-feed-author={author.handle}
+                  data-feed-author-types={author.types.join(' ')}
                   data-feed-name={author.display_name}
                 >
                   <span class="feed-author-avatar" aria-hidden="true">
                     {author.avatar_url ? <img src={author.avatar_url} alt="" width="22" height="22" loading="lazy" decoding="async" /> : initial(author.display_name)}
                   </span>
-                  <span class="feed-author-name">{author.display_name}</span>
+                  <span class="feed-author-info">
+                    <span class="feed-author-name">{author.display_name}</span>
+                    <span class="feed-author-tag" title={author.tag}>{author.tag}</span>
+                  </span>
                   <span class="feed-author-count">{author.posts}</span>
                 </button>
               </li>
             ))}
           </ol>
-          <p class="panel-note">点名字只看这位博主。</p>
+          <p class="panel-note" data-feed-ranking-note>点名字只看这位博主。</p>
         </>
       ) : <p class="panel-note">暂无排行。</p>}
     </PanelSection>
@@ -88,30 +104,55 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
 </TabLayout>
 
 <script>
-  // Click a name in the side panel to show only that blogger's posts; click it
-  // again (or 看全部) to show everything. No URL state: the page is one window.
-  const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
-  const bar = document.querySelector<HTMLElement>('[data-feed-filter]');
-  const barName = document.querySelector<HTMLElement>('[data-feed-filter-name]');
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
-  let active = '';
+  function bindFeedFilters() {
+    const overview = document.querySelector<HTMLElement>('.feed-overview');
+    const stream = document.querySelector<HTMLElement>('[data-feed-stream]');
+    if (!overview || !stream || overview.dataset.bound) return;
+    overview.dataset.bound = 'true';
 
-  function apply(handle: string, name = '') {
-    active = handle;
-    stream?.querySelectorAll<HTMLElement>('.feed-post').forEach((li) => {
-      li.hidden = Boolean(handle) && li.dataset.author !== handle;
-    });
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.feedAuthor === handle)));
-    if (bar && barName) {
-      bar.hidden = !handle;
-      barName.textContent = name;
+    const typeButtons = overview.querySelectorAll<HTMLButtonElement>('[data-feed-type]');
+    const creators = overview.querySelectorAll<HTMLButtonElement>('[data-feed-author]');
+    const posts = stream.querySelectorAll<HTMLElement>('.feed-post');
+    const bar = document.querySelector<HTMLElement>('[data-feed-filter]')!;
+    const name = bar.querySelector<HTMLElement>('[data-feed-filter-name]')!;
+    const clear = bar.querySelector<HTMLButtonElement>('[data-feed-filter-clear]')!;
+    const empty = document.querySelector<HTMLElement>('[data-feed-type-empty]')!;
+    const note = overview.querySelector<HTMLElement>('[data-feed-ranking-note]')!;
+    let type = '';
+
+    function show(selected?: HTMLButtonElement) {
+      const handles = new Set<string>();
+      for (const creator of creators) {
+        const matches = !type || creator.dataset.feedAuthorTypes?.split(' ').includes(type);
+        creator.closest('li')!.hidden = !matches;
+        creator.setAttribute('aria-pressed', String(creator === selected));
+        if (matches) handles.add(creator.dataset.feedAuthor!);
+      }
+      const handle = selected?.dataset.feedAuthor;
+      for (const post of posts) {
+        post.hidden = handle ? post.dataset.author !== handle : !handles.has(post.dataset.author!);
+      }
+      for (const button of typeButtons) button.setAttribute('aria-pressed', String(button.dataset.feedType === type));
+      bar.hidden = !selected;
+      name.textContent = selected?.dataset.feedName ?? '';
+      clear.textContent = type ? '看该类型全部 ×' : '看全部 ×';
+      empty.hidden = handles.size > 0;
+      note.hidden = handles.size === 0;
+      if (selected) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-    if (handle) stream?.closest('main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    for (const button of typeButtons) {
+      button.addEventListener('click', () => {
+        type = button.dataset.feedType!;
+        show();
+      });
+    }
+    for (const creator of creators) {
+      creator.addEventListener('click', () => show(creator.getAttribute('aria-pressed') === 'true' ? undefined : creator));
+    }
+    clear.addEventListener('click', () => show());
   }
 
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const handle = b.dataset.feedAuthor ?? '';
-    apply(active === handle ? '' : handle, b.dataset.feedName ?? '');
-  }));
-  document.querySelector('[data-feed-filter-clear]')?.addEventListener('click', () => apply(''));
+  bindFeedFilters();
+  document.addEventListener('astro:page-load', bindFeedFilters);
 </script>
