@@ -5,7 +5,7 @@
   const dayPicker = root.querySelector('#tea-preview-date');
   const viewPicker = root.querySelector('#tea-preview-view');
   const templates = new Map([...root.querySelectorAll('template')].map(t => [t.dataset.teaTemplate, t]));
-  const defaultDay = root.dataset.feedTestPreview;
+  const defaultDay = root.dataset.teaDate;
 
   function show(day, view) {
     const selectedDay = templates.has(day) ? day : defaultDay;
@@ -34,11 +34,4 @@
   dayPicker.addEventListener('change', change);
   viewPicker.addEventListener('change', change);
   window.addEventListener('popstate', readUrl);
-
-  const filter = document.querySelector('[data-feed-filter]');
-  if (filter) {
-    function syncFilter() { root.hidden = !filter.hidden; }
-    new MutationObserver(syncFilter).observe(filter, { attributes: true, attributeFilter: ['hidden'] });
-    syncFilter();
-  }
 })();

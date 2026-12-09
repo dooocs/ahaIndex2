@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Compose the test page from the published feed and approved preview editions
+      - name: Compose the sample pages from the current feed and frozen original post previews
         run: |
           set -eu
           curl --fail --silent --show-error --location --retry 3 https://www.amazingindex.com/feed/ --output "$RUNNER_TEMP/published-feed.html"
@@ -36,8 +36,8 @@ jobs:
         run: |
           set -eu
           python preview/feed-test/publish.py "$RUNNER_TEMP/published-preview"
-          printf '%s\n' https://www.amazingindex.com/feed-test https://www.amazingindex.com/feed-test/ https://www.amazingindex.com/feed-test/index.html > "$RUNNER_TEMP/preview-urls.txt"
+          printf '%s\n' https://www.amazingindex.com/feed-test https://www.amazingindex.com/feed-test/ https://www.amazingindex.com/feed-test/index.html https://www.amazingindex.com/feed-test/tea https://www.amazingindex.com/feed-test/tea/ https://www.amazingindex.com/feed-test/tea/index.html > "$RUNNER_TEMP/preview-urls.txt"
           python scripts/refresh-cdn.py --urls "$RUNNER_TEMP/preview-urls.txt"
-      - name: Check both public URLs and all preview images
+      - name: Verify the public preview pages, original links and photo bytes
         run: |
           NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/verify.cjs "$RUNNER_TEMP/published-preview"
