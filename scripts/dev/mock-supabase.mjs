@@ -330,6 +330,10 @@ function matches(row, column, expression) {
   const raw = expression.slice(dot + 1);
   const value = row[column];
   switch (op) {
+    case 'like': {
+      const parts = raw.split(/[%*]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      return new RegExp('^' + parts.join('.*') + '$').test(String(value));
+    }
     case 'eq': return String(value) === String(parseValue(raw));
     case 'neq': return String(value) !== String(parseValue(raw));
     case 'gt': return compare(value, raw) > 0;

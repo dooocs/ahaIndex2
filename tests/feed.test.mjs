@@ -161,3 +161,19 @@ test('author tags and overlapping types use published identities and fields', ()
   assert.deepEqual(profiles.get('reader'), { tag: 'Trail Atlas 作者', types: [] });
   assert.deepEqual(profiles.get('archivist'), { tag: '地方史', types: [] });
 });
+
+test('a recent fitness selection appears once and an older one retains its original day', async () => {
+  const { overviewTimeline } = await import('../src/lib/feed.ts');
+  function selection(key, published) {
+    return normalizePost({ id: 'fitness:' + key, author: 'fitness-' + key, published_at: published,
+      updated_at: published, url: 'https://www.instagram.com/athlete/p/abc/',
+      media: [{ type: 'photo', url: 'https://www.amazingindex.com/media/feed/fitness/photo.webp',
+        account: 'athlete', published, platform: 'instagram', tag: '运动日常', alt: '球场上的合影' }] });
+  }
+  const newer = selection('b', '2026-12-09');
+  const older = selection('a', '2025-01-22');
+  assert.deepEqual(overviewTimeline([newer], [older, newer]).map((p) => p.id), ['fitness:b', 'fitness:a']);
+  assert.equal(older.fitness.published, '2025-01-22');
+  assert.equal(older.media[0].alt, '球场上的合影');
+  assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
+});

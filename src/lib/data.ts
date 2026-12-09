@@ -5,7 +5,7 @@
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
-import { getFeedPosts } from './feed.ts';
+import { getFeedPosts, getFitnessSelections } from './feed.ts';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
@@ -29,6 +29,7 @@ const db = () => getSupabase();
 
 /** The 24 hours of the feed up to its newest post. */
 export const getFeed = () => memo('feed', () => getFeedPosts(db()));
+export const getFitnessFeed = () => memo('fitness-feed', () => getFitnessSelections(db()));
 
 // ─── 人物 ───────────────────────────────────────────
 
