@@ -104,6 +104,7 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   overflow-wrap: anywhere;
 }
 
+.feed-author-original { white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-text p + p { margin-top: 0.7em; }
 
 .feed-text a {
@@ -258,6 +259,8 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .feed-media-3 video,
 .feed-media-4 video { aspect-ratio: 4 / 3; height: 100%; width: 100%; object-fit: cover; }
 
+.feed-native-gallery.feed-media-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.feed-native-gallery:not(.feed-media-1) img { aspect-ratio: 1; object-fit: contain; }
 .feed-media video { background: #000; }
 
 /* Videos and GIFs play inline from the site's own copy. */

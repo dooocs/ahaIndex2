@@ -162,18 +162,24 @@ test('author tags and overlapping types use published identities and fields', ()
   assert.deepEqual(profiles.get('archivist'), { tag: '地方史', types: [] });
 });
 
-test('a recent fitness selection appears once and an older one retains its original day', async () => {
+test('native photo posts keep verbatim text and all media, and the author pointer adds no duplicate', async () => {
   const { overviewTimeline } = await import('../src/lib/feed.ts');
-  function selection(key, published) {
-    return normalizePost({ id: 'fitness:' + key, author: 'fitness-' + key, published_at: published,
-      updated_at: published, url: 'https://www.instagram.com/athlete/p/abc/',
-      media: [{ type: 'photo', url: 'https://www.amazingindex.com/media/feed/fitness/photo.webp',
-        account: 'athlete', published, platform: 'instagram', tag: '运动日常', alt: '球场上的合影' }] });
+  const text = '  Hello  everybody\n\n#活动  🌞\n';
+  function selection(key, published, code) {
+    const image = { type: 'photo', url: 'https://www.amazingindex.com/media/feed/fitness/photo.jpg', alt: '' };
+    return normalizePost({
+      id: 'fitness:' + key, author: 'fitness-' + key, published_at: published, updated_at: published,
+      url: 'https://www.instagram.com/athlete/p/' + code + '/', text_original: text, text_zh: 'editorial text',
+      media: [{ ...image, account: 'athlete', published, platform: 'instagram', tag: '运动日常', body_format: 'author_original' }, image],
+    });
   }
-  const newer = selection('b', '2026-12-09');
-  const older = selection('a', '2025-01-22');
-  assert.deepEqual(overviewTimeline([newer], [older, newer]).map((p) => p.id), ['fitness:b', 'fitness:a']);
+  const newer = selection('b', '2026-12-09', 'new');
+  const older = selection('a', '2025-01-22', 'old');
+  const event = { ...newer, id: 'fitness-post:b:new' };
+  assert.deepEqual(overviewTimeline([event], [older, newer]).map((p) => p.id), [event.id, older.id]);
   assert.equal(older.fitness.published, '2025-01-22');
-  assert.equal(older.media[0].alt, '球场上的合影');
+  assert.equal(newer.media.length, 2);
+  assert.equal(newer.text_original, text);
+  assert.equal(newer.text_zh, '');
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });
