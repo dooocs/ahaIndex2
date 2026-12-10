@@ -17,7 +17,7 @@ const [recent, fitness] = await Promise.all([getFeed(), getFitnessFeed()]);
 const posts = overviewTimeline(recent, fitness);
 
 const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
-const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。动态每小时更新，每位运动博主另保留一张日常照片，按原帖日期排列。';
+const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。运动博主的图文每天同步一次，按原帖发表时间排列。';
 const canonical = `${SITE_URL}${FEED_PATH}`;
 // Only link to profiles that have a published page.
 const [{ people, grids }, snapshots] = await Promise.all([getPeople(), getPeopleSnapshots()]);

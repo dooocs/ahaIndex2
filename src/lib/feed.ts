@@ -73,7 +73,7 @@ export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
     .order('updated_at', { ascending: false })
     .limit(MAX_POSTS);
   if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
-  return (data ?? []).map(normalizePost);
+  return uniquePosts((data ?? []).map(normalizePost).filter((p) => !isFitnessRow(p.id) || p.fitness));
 }
 
 /** Each subscribed photographer has one current selection with its original date. */
@@ -83,8 +83,22 @@ export async function getFitnessSelections(db: SupabaseClient): Promise<FeedPost
   return (data ?? []).map(normalizePost).filter((post) => post.fitness && post.media.length);
 }
 
+function isFitnessRow(id: string): boolean {
+  return id.startsWith('fitness:') || id.startsWith('fitness-post:');
+}
+
+function uniquePosts(posts: FeedPost[]): FeedPost[] {
+  const seen = new Set<string>();
+  return posts.filter((post) => {
+    const identity = post.fitness ? post.url : post.id;
+    if (seen.has(identity)) return false;
+    seen.add(identity);
+    return true;
+  });
+}
+
 export function overviewTimeline(recent: FeedPost[], selections: FeedPost[]): FeedPost[] {
-  return timeline([...new Map([...recent, ...selections].map((post) => [post.id, post])).values()]);
+  return timeline(uniquePosts([...recent, ...selections]));
 }
 
 function int(value: unknown): number | null {
@@ -132,7 +146,7 @@ export function normalizePost(row: Record<string, any>): FeedPost {
   const avatar = onSite(row.avatar_url) ? row.avatar_url : null;
   const meta = Array.isArray(row.media) ? row.media[0] : null;
   let fitness: FeedPost['fitness'];
-  if (String(row.id).startsWith('fitness:') && meta && typeof meta.account === 'string' && typeof meta.tag === 'string'
+  if (isFitnessRow(String(row.id)) && meta?.body_format === 'author_original' && typeof meta.account === 'string' && typeof meta.tag === 'string'
       && typeof meta.published === 'string' && /^\d{4}-\d{2}-\d{2}/.test(meta.published)) {
     const sina = meta.platform === 'sina' && /^https:\/\/www\.sina\.cn\/news\/detail\/\d+\.html$/.test(row.url);
     const instagram = meta.platform === 'instagram' && /^[\w.]+$/.test(meta.account)
@@ -148,8 +162,8 @@ export function normalizePost(row: Record<string, any>): FeedPost {
     published_at: String(row.published_at),
     updated_at: String(row.updated_at),
     url: String(row.url),
-    text_original: String(row.text_original ?? '').trim(),
-    text_zh: String(row.text_zh ?? '').trim(),
+    text_original: fitness ? String(row.text_original ?? '') : String(row.text_original ?? '').trim(),
+    text_zh: fitness ? '' : String(row.text_zh ?? '').trim(),
     media: normalizeMedia(row.media),
     ...(fitness ? { fitness } : {}),
   };
