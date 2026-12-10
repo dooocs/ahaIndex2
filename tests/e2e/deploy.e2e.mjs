@@ -165,7 +165,9 @@ test('reference: full builds into empty buckets', async () => {
   }
   assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
   assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
-  assert.doesNotMatch(home, /天天(?:<span[^>]*>)?向上/);
+  assert.match(home, /<title>向上研究所 · 天天向上<\/title>/);
+  assert.match(home, /<meta property="og:title" content="向上研究所 · 遇见最好的自己"/);
+  assert.doesNotMatch(home.slice(home.indexOf('<body')), /天天(?:<span[^>]*>)?向上/);
   assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
   assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);
   const intro = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
