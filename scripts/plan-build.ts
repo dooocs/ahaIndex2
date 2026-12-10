@@ -11,11 +11,12 @@
 // inventory: the only daily option that reads all edition dates.
 // Writes the plan as JSON to --out and, in GitHub Actions, BUILD_MODE and
 // BUILD_DATES to $GITHUB_ENV for the following steps.
-import { appendFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { createBuildClient } from '../src/lib/supabase.ts';
 import { getAllDates, getLatestDate, getNeighborDates } from '../src/lib/queries.ts';
-import { editionKey, missingEditions, planDaily, type BuildPlan } from '../src/lib/site-export.ts';
+import { editionKey, MAX_DAILY_EDITIONS, missingEditions, planDaily, type BuildPlan } from '../src/lib/site-export.ts';
+import { changedEditionDates, queryDailySignals } from '../src/lib/daily-card-signals.ts';
 import { readInventory } from './lib/inventory.mjs';
 
 const { values } = parseArgs({
@@ -23,6 +24,7 @@ const { values } = parseArgs({
     mode: { type: 'string', default: 'daily' },
     backfill: { type: 'string', default: '' },
     inventory: { type: 'string' },
+    revisions: { type: 'string' },
     out: { type: 'string' },
   },
 });
@@ -31,11 +33,15 @@ function warn(message: string) {
   console.log(process.env.GITHUB_ACTIONS ? `::warning::${message}` : `[plan] warning: ${message}`);
 }
 
+const buildClient = () => createBuildClient(process.env.SUPABASE_URL, process.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+const signalsFile = process.env.DAILY_CARD_SIGNALS_FILE;
+const signals = signalsFile ? await queryDailySignals(buildClient()) : {};
+if (signalsFile) await writeFile(signalsFile, JSON.stringify(signals));
 let plan: BuildPlan;
 if (values.mode === 'full') {
   plan = { mode: 'full', dates: [], reason: 'full build requested' };
 } else {
-  const db = createBuildClient(process.env.SUPABASE_URL, process.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db = buildClient();
   const latest = await getLatestDate(db);
   const { prev } = latest ? await getNeighborDates(db, latest) : { prev: null };
   const inventory = values.inventory ? await readInventory(values.inventory) : null;
@@ -56,6 +62,16 @@ if (values.mode === 'full') {
   }
   // The edition after a restored one is rebuilt too, so its 上一期 links to it.
   plan = planDaily(latest, prev, [...backfill, ...after]);
+
+  if (values.revisions && signalsFile && inventory) {
+    const previous = JSON.parse(await readFile(values.revisions, 'utf8'));
+    const changed = changedEditionDates(signals, previous, keys).filter(d => !plan.dates.includes(d));
+    const room = MAX_DAILY_EDITIONS - plan.dates.length;
+    if (changed.length && room) {
+      plan = planDaily(latest, prev, [...plan.dates, ...changed.slice(0, room)]);
+      console.log(`[plan] refreshing card decisions in ${Math.min(changed.length, room)} older editions; ${Math.max(0, changed.length - room)} pending`);
+    }
+  }
 
   // A gap behind the newest two: 上一期 skips it, the archive leaves it out; say so.
   if (inventory && prev && !request) {

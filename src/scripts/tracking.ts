@@ -265,6 +265,14 @@ document.addEventListener('astro:page-load', () => {
     document.addEventListener('keydown', handleDiagnosticInteraction);
     document.addEventListener('visibilitychange', handleDiagnosticVisibilityChange);
     document.addEventListener('visibilitychange', handleImpressionVisibilityChange);
+    document.addEventListener('toggle', (event) => {
+      const card = event.target;
+      if (card instanceof HTMLDetailsElement && card.open && card.matches('.briefing-inline')) {
+        getGtag()?.('event', 'daily_briefing_expand', {
+          item_id: card.dataset.itemId, snapshot_date: card.dataset.snapshotDate,
+        });
+      }
+    }, true);
     initClickOriginalTracking();
     initClickTracking();
   }

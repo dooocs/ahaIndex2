@@ -396,8 +396,9 @@ function visibleTables(fixture, latestDate) {
   ]));
 }
 
-export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_LATEST_DATE } = {}) {
+export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_LATEST_DATE, cardSignals = [] } = {}) {
   const tables = visibleTables(buildFixture(), latestDate);
+  tables.daily_card_signals = cardSignals;
   if (process.env.MOCK_FEED_FILE) tables.proc_feed_posts = JSON.parse(readFileSync(process.env.MOCK_FEED_FILE, 'utf8'));
   // Per-table request, row and byte counts since the last GET /__stats?reset=1.
   let stats = {};

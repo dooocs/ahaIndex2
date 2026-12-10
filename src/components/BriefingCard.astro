@@ -1,94 +1,51 @@
 ---
 import type { ProcessedItem } from '../lib/types';
+import { dailyCardHref, type CardSignal } from '../lib/daily-card';
 
 interface Props {
   item: ProcessedItem;
   index: number;
-  date?: string;
   showDate?: boolean;
+  signal?: CardSignal;
 }
 
-const { item, index, showDate } = Astro.props;
-
-const isFeatured = index === 0 && !showDate;
-const numStr = String(index + 1).padStart(3, '0');
-
-let displayLeft = numStr;
-if (showDate && item.snapshot_date) {
-  const parts = item.snapshot_date.split('-');
-  if (parts.length === 3) {
-    displayLeft = `${parts[1]}.${parts[2]}`;
-  } else {
-    displayLeft = item.snapshot_date;
-  }
-}
-
+const { item, index, showDate, signal } = Astro.props;
+const featured = index === 0 && !showDate;
+const number = String(index + 1).padStart(3, '0');
+const displayNumber = showDate && item.snapshot_date
+  ? item.snapshot_date.replace(/^\d{4}-(\d{2})-(\d{2})$/, '$1.$2')
+  : featured ? `NO. ${number}` : number;
+const href = dailyCardHref(item, signal);
 const title = item.processed_title || item.title || '无标题';
-const description = item.summary || '无摘要';
-const category = item.tags && item.tags.length > 0 ? item.tags[0] : '综合';
-const tags = item.tags ? item.tags.slice(1) : [];
-
-const articleUrl = item.processed_item_id ? `/article/${item.processed_item_id}` : '#';
-const articleTarget = item.processed_item_id ? '_blank' : undefined;
-const articleRel = item.processed_item_id ? 'noopener noreferrer' : undefined;
+const summary = item.summary?.trim();
+const insight = item.expert_insight?.trim();
+const category = item.tags?.[0] || '综合';
+const tags = (item.tags || []).slice(1, featured ? undefined : 3);
+const metrics = (item.display_metrics?.items || []).filter(m => m.label !== '📖 来源');
+const tracking = {
+  'data-item-id': item.processed_item_id, 'data-snapshot-date': item.snapshot_date,
+  'data-category': item.category, 'data-track-impression': 'true',
+};
+const Wrapper = href ? 'a' : 'details';
+const Header = href ? 'div' : 'summary';
 ---
 
-{isFeatured ? (
-  <a href={articleUrl} target={articleTarget} rel={articleRel} class="article featured" style="position: relative; text-decoration: none; color: inherit;"
-    data-item-id={item.processed_item_id}
-    data-snapshot-date={item.snapshot_date}
-    data-category={item.category}
-    data-event="click_article"
-    data-track-impression="true"
-  >
-    <span class="article-num">NO. {numStr}</span>
-    <div class="featured-accent"></div>
-    <h2 class="article-title">{title}</h2>
-    <p class="article-desc">{description}</p>
-    <div class="article-meta">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="tag primary">{category}</span>
-        {tags.map((tag) => (
-          <span class="tag">{tag}</span>
-        ))}
-      </div>
-      <div class="article-extra">
-        {item.source_name && (
-          <span class="article-source-name">{item.source_name}</span>
-        )}
-        {item.display_metrics?.items?.filter(m => m.label !== '📖 来源').map((metric) => (
-          <span class="article-metric">
-            <span class="metric-label">{metric.label}</span>
-            <span class="metric-value">{metric.value}</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  </a>
-) : (
-  <a href={articleUrl} target={articleTarget} rel={articleRel} class="article" style="position: relative; text-decoration: none; color: inherit;"
-    data-item-id={item.processed_item_id}
-    data-snapshot-date={item.snapshot_date}
-    data-category={item.category}
-    data-event="click_article"
-    data-track-impression="true"
-  >
-    <div class="article-num">{displayLeft}</div>
+<Wrapper {...(href ? { href, target: '_blank', rel: 'noopener noreferrer', 'data-event': 'click_article' } : {})}
+  {...tracking} class:list={['article', { featured, 'briefing-inline': !href }]}>
+  <Header class="briefing-head">
+    <span class="article-num">{displayNumber}</span>
+    {featured && <div class="featured-accent"></div>}
     <div class="article-body">
-      <h2 class="article-title">{title}</h2>
-      <p class="article-desc">{description}</p>
+      <h2 class="article-title">{title}{!href && <span class="briefing-toggle" aria-hidden="true"></span>}</h2>
+      {href && <p class="article-desc">{summary || '无摘要'}</p>}
       <div class="article-meta">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="tag primary">{category}</span>
-          {tags.slice(0, 2).map((tag) => (
-            <span class="tag">{tag}</span>
-          ))}
+          {tags.map(tag => <span class="tag">{tag}</span>)}
         </div>
         <div class="article-extra">
-          {item.source_name && (
-            <span class="article-source-name">{item.source_name}</span>
-          )}
-          {item.display_metrics?.items?.filter(m => m.label !== '📖 来源').map((metric) => (
+          {item.source_name && <span class="article-source-name">{item.source_name}</span>}
+          {metrics.map(metric => (
             <span class="article-metric">
               <span class="metric-label">{metric.label}</span>
               <span class="metric-value">{metric.value}</span>
@@ -97,5 +54,36 @@ const articleRel = item.processed_item_id ? 'noopener noreferrer' : undefined;
         </div>
       </div>
     </div>
-  </a>
-)}
+  </Header>
+  {!href && <div class="briefing-detail">
+    {summary && <p>{summary}</p>}
+    {insight && insight !== summary && <p>{insight}</p>}
+    {!summary && !insight && <p>{item.source_name ? `来源：${item.source_name}` : '暂无更多摘要'}</p>}
+  </div>}
+</Wrapper>
+
+<style>
+  .article { display: block; text-decoration: none; color: inherit; }
+  .briefing-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 24px; }
+  .featured .briefing-head { grid-template-columns: 1fr; }
+  summary.briefing-head { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .briefing-toggle {
+    display: inline-block; vertical-align: .22em; margin-inline-start: .65em;
+    width: .4em; height: .4em; border: solid var(--accent); border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  details[open] .briefing-toggle { transform: rotate(225deg); vertical-align: .04em; }
+  .briefing-detail {
+    margin: 16px 0 0 72px; padding-inline-start: 14px; border-inline-start: 2px solid var(--accent);
+    color: var(--ink); font-family: var(--fs); font-size: 14px; line-height: 1.8;
+    white-space: pre-line; overflow-wrap: anywhere; cursor: text;
+  }
+  .briefing-detail p + p { margin-top: .65em; }
+  .featured .briefing-detail { margin-inline-start: 0; }
+  summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  @media (max-width: 768px) {
+    .briefing-head { grid-template-columns: 1fr; gap: 8px; }
+    .briefing-detail { margin-inline-start: 0; }
+  }
+</style>
