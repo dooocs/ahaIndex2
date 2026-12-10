@@ -2,12 +2,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {parse} = require('parse5');
-const {loadEditions} = require('./edition.cjs');
 const {loadCreators, dayOf} = require('./creators.cjs');
 const root = process.argv[2];
 const base = process.env.PREVIEW_ORIGIN || 'https://www.amazingindex.com';
 const creators = loadCreators();
-const editions = loadEditions();
 const walk = (n, pred) => [...(pred(n) ? [n] : []), ...(n.childNodes || []).flatMap(c=>walk(c,pred))];
 const attr = (n,k) => n?.attrs?.find(a=>a.name===k)?.value;
 const one = (n,pred) => walk(n,pred)[0];
@@ -32,36 +30,33 @@ function checkSports(d) {
   console.log(all.length, 'posts with',samples.length,'dated creator photos and permalinks');
 }
 
-function checkEdition(n,row) {
-  const a = one(n,c=>c.tagName==='article');
-  if (attr(a,'data-break-date')!==row.date) throw Error('Missing edition '+row.date);
-  const links = new Set(walk(a,c=>c.tagName==='a').map(c=>attr(c,'href')));
-  const photos = walk(a,c=>c.tagName==='img').map(c=>attr(c,'src'));
-  if (photos.length!==3 || !links.has(row.history.url)) throw Error('Incomplete tea edition '+row.date);
-  for (const img of [row.history.image,row.fashion.image,row.pet.image]) {
-    if (!photos.includes('/feed-test/media/'+img.file) || !links.has(img.source) || !links.has(img.licenseUrl)) throw Error('Invalid tea credit on '+row.date);
-  }
-}
-function checkTea(d) {
-  const slot = one(d,n=>attr(n,'id')==='daily-break-preview');
-  if (!slot || attr(slot,'data-view')!=='immersive' || one(d,n=>attr(n,'data-creator-sample'))) throw Error('Incorrect tea view');
-  const templates = walk(slot,n=>n.tagName==='template');
-  if (templates.length!==editions.length || walk(slot,n=>n.tagName==='article').length!==1) throw Error('Incomplete preview week');
-  checkEdition(slot, editions[0]);
-  templates.forEach((t,i)=>checkEdition(t.content,editions[i]));
+const retiredMedia = fs.readFileSync(path.join(__dirname, 'retired-tea-media.txt'), 'utf8').trim().split(/\s+/)
+  .filter(name => !creators.some(row => row.image === name));
+
+async function checkGone(relative) {
+  const res = await fetch(base + relative, {signal: AbortSignal.timeout(18000), redirect: 'manual'});
+  await res.body?.cancel();
+  if (![404, 410].includes(res.status)) throw Error('Retired URL returned ' + res.status + ': ' + relative);
 }
 
 async function verify() {
-  for (const [section,check] of [['',checkSports],['/tea',checkTea]]) {
-    const local = fs.readFileSync(path.join(root,section.slice(1),'index.html'),'utf8');
-    const wanted = local.match(/name="feed-test-release" content="([0-9a-f]+)"/)[1];
-    for (const suffix of ['', '/']) {
-      const url = base+'/feed-test'+section+suffix;
-      const res = await fetch(url,{signal:AbortSignal.timeout(18000),cache:'no-store'});
-      const d = parse(await res.text());
-      if (!res.ok || attr(one(d,n=>attr(n,'name')==='feed-test-release'),'content')!==wanted) throw Error('Stale preview: '+url);
-      check(d);
-    }
+  const local = fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const wanted = local.match(/name="feed-test-release" content="([0-9a-f]+)"/)[1];
+  for (const suffix of ['', '/', '/index.html', '/?sample=fitness', '/?view=framed', '/?day=2026-12-11']) {
+    const url = base + '/feed-test' + suffix;
+    const res = await fetch(url, {signal: AbortSignal.timeout(18000), cache: 'no-store'});
+    const html = await res.text();
+    const d = parse(html);
+    if (!res.ok || attr(one(d,n=>attr(n,'name')==='feed-test-release'),'content')!==wanted ||
+        !attr(one(d,n=>attr(n,'name')==='robots'),'content')?.includes('noindex') ||
+        html.includes('/feed-test/tea') || html.includes('daily-break-preview')) throw Error('Stale creator preview: ' + url);
+    checkSports(d);
+  }
+  for (const suffix of ['', '/', '/index.html', '/?view=framed', '/?day=2026-12-11']) {
+    await checkGone('/feed-test/tea' + suffix);
+  }
+  for (let start = 0; start < retiredMedia.length; start += 5) {
+    await Promise.all(retiredMedia.slice(start, start + 5).map(name => checkGone('/feed-test/media/' + name)));
   }
   const photos = fs.readdirSync(path.join(root,'media'));
   for (const f of photos) {

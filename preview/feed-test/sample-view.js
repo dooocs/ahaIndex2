@@ -1,8 +1,4 @@
 (() => {
-  if (location.hash === '#daily-break-preview') {
-    location.replace('/feed-test/tea/' + location.search + location.hash);
-    return;
-  }
   function bind() {
     const link = document.querySelector('[data-sample-toggle]');
     if (!link || link.dataset.bound) return;

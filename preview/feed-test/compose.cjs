@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {parse, parseFragment, serialize} = require('parse5');
-const {loadEditions, renderEdition} = require('./edition.cjs');
 const {loadCreators, post, author, dayOf} = require('./creators.cjs');
 
 const [source, destination] = process.argv.slice(2);
@@ -30,8 +29,7 @@ function changeText(node, text) {
   if (node) node.childNodes = [{nodeName:'#text', value:text, parentNode:node}];
 }
 
-function base(title, description, url, type) {
-  const doc = parse(published);
+function base(doc, title, description, url, type) {
   const head = first(doc, n => n.tagName === 'head');
   const body = first(doc, n => n.tagName === 'body');
   const feed = first(doc, n => hasClass(n,'feed-page'));
@@ -72,51 +70,51 @@ function finish(page, directory) {
   return release;
 }
 
-const creators = loadCreators();
-const bounds = creators.map(r => dayOf(r.published)).sort();
-const timespan = bounds[0]+' 至 '+bounds.at(-1);
-const page = base('动态试采', `现有动态与 ${creators.length} 位运动博主的原帖一起按发表日期排列。选入的运动照片发布于 ${timespan}。`, '/feed-test/', 'creators');
-let stream = first(page.feed,n => attr(n,'data-feed-stream') !== undefined);
-if (!stream) {
-  for (const n of elements(page.feed,n => hasClass(n,'feed-empty') && attr(n,'data-feed-type-empty') === undefined)) remove(n);
-  stream = insert(page.feed,null,'<ol class="feed-stream" data-feed-stream></ol>');
+// The retirement run uses the published creator snapshot so its posts stay intact.
+function retireLink(doc) {
+  const link = first(doc, n => n.tagName === 'a' && attr(n, 'href') === '/feed-test/tea/');
+  const script = first(doc, n => n.tagName === 'script' && n.childNodes.some(c => c.value?.includes("location.hash === '#daily-break-preview'")));
+  const release = first(doc, n => attr(n, 'name') === 'feed-test-release');
+  if (!link || !script || !release) throw Error('Unrecognized creator preview');
+  remove(link);
+  changeText(script, local('sample-view.js'));
+  remove(release);
+  finish({doc, head: first(doc, n => n.tagName === 'head')}, destination);
 }
-const empty = first(page.feed,n => attr(n,'data-feed-type-empty') !== undefined);
-changeText(empty,'这次预览里还没有这类博主的动态。');
-const publishedPosts = stream.childNodes.filter(n=>hasClass(n,'feed-post'));
-for (const row of creators) {
-  const date = dayOf(row.published);
-  const next = stream.childNodes.find(n => {
-    if (!hasClass(n,'feed-post')) return false;
-    const stamp = attr(first(n,c => c.tagName==='time'), 'datetime');
-    // A date-only post follows timed posts from the same local day.
-    if (dayOf(stamp) !== date) return dayOf(stamp) < date;
-    return row.published.length > 10 && (stamp.length === 10 || Date.parse(stamp) < Date.parse(row.published));
-  });
-  insert(stream,next,post(row));
-}
-const ranking = page.panel && first(page.panel,n=>hasClass(n,'feed-authors'));
-if (ranking) for (const row of creators) insert(ranking,null,author(row));
-insert(page.feed, empty || stream, `<nav class="creator-nav" aria-label="动态试采预览"><span>本次试采 · ${creators.length} 位运动博主</span><a data-sample-toggle href="/feed-test/?sample=fitness">连看这 ${creators.length} 条</a><a href="/feed-test/tea/">每日茶歇 ↗</a></nav>`);
-insert(page.head,null,'<style>'+local('creators.css')+'</style>');
-insert(page.body,null,'<script>'+local('sample-view.js')+'</script>');
-const feedRelease = finish(page, destination);
 
-const editions = loadEditions();
-const rendered = editions.map(renderEdition);
-const tea = base('每日茶歇', '每天一位历史人物、一张时装照片、一只萌宠和一个笑话。', '/feed-test/tea/', 'tea');
-for (const n of [...tea.feed.childNodes]) if (n.tagName && n.tagName !== 'h1') remove(n);
-if (tea.panel) for (const n of elements(tea.panel,n => hasClass(n,'panel-section') || hasClass(n,'divider'))) remove(n);
-insert(tea.feed,null,'<a class="tea-back" href="/feed-test/">← 返回动态预览</a>');
-const picker = '<details class="feed-test-picker"><summary>预览设置</summary><div class="feed-test-controls"><label for="tea-preview-date">日期 <select id="tea-preview-date">'+
-  editions.map(e=>'<option value="'+e.date+'">'+e.date+'</option>').join('')+'</select></label><label for="tea-preview-view">版式 <select id="tea-preview-view">'+
-  '<option value="immersive">沉浸版</option><option value="framed">栏目版</option></select></label></div></details>';
-const templates = rendered.map((content,i)=>'<template data-tea-template="'+editions[i].date+'">'+content+'</template>').join('');
-insert(tea.feed,null,'<div id="daily-break-preview" class="feed-test-issue" data-view="immersive" data-tea-date="'+editions[0].date+'"><div data-tea-current>'+
-  rendered[0]+'</div>'+picker+templates+'</div>');
-insert(tea.head,null,'<style>'+local('creators.css')+local('card.css')+'</style>');
-insert(tea.body,null,'<script>'+local('interactions.js')+'</script>');
-const teaRelease = finish(tea,path.join(destination,'tea'));
-fs.cpSync(path.join(__dirname,'media'),path.join(destination,'media'),{recursive:true});
+function buildCreatorPage(doc) {
+  const creators = loadCreators();
+  const bounds = creators.map(r => dayOf(r.published)).sort();
+  const timespan = bounds[0]+' 至 '+bounds.at(-1);
+  const page = base(doc, '动态试采', `现有动态与 ${creators.length} 位运动博主的原帖一起按发表日期排列。选入的运动照片发布于 ${timespan}。`, '/feed-test/', 'creators');
+  let stream = first(page.feed,n => attr(n,'data-feed-stream') !== undefined);
+  if (!stream) {
+    for (const n of elements(page.feed,n => hasClass(n,'feed-empty') && attr(n,'data-feed-type-empty') === undefined)) remove(n);
+    stream = insert(page.feed,null,'<ol class="feed-stream" data-feed-stream></ol>');
+  }
+  const empty = first(page.feed,n => attr(n,'data-feed-type-empty') !== undefined);
+  changeText(empty,'这次预览里还没有这类博主的动态。');
+  const publishedPosts = stream.childNodes.filter(n=>hasClass(n,'feed-post'));
+  for (const row of creators) {
+    const date = dayOf(row.published);
+    const next = stream.childNodes.find(n => {
+      if (!hasClass(n,'feed-post')) return false;
+      const stamp = attr(first(n,c => c.tagName==='time'), 'datetime');
+      // A date-only post follows timed posts from the same local day.
+      if (dayOf(stamp) !== date) return dayOf(stamp) < date;
+      return row.published.length > 10 && (stamp.length === 10 || Date.parse(stamp) < Date.parse(row.published));
+    });
+    insert(stream,next,post(row));
+  }
+  const ranking = page.panel && first(page.panel,n=>hasClass(n,'feed-authors'));
+  if (ranking) for (const row of creators) insert(ranking,null,author(row));
+  insert(page.feed, empty || stream, `<nav class="creator-nav" aria-label="动态试采预览"><span>本次试采 · ${creators.length} 位运动博主</span><a data-sample-toggle href="/feed-test/?sample=fitness">连看这 ${creators.length} 条</a></nav>`);
+  insert(page.head,null,'<style>'+local('creators.css')+'</style>');
+  insert(page.body,null,'<script>'+local('sample-view.js')+'</script>');
+  finish(page, destination);
+}
+
+const doc = parse(published);
+if (first(doc, n => attr(n, 'data-feed-test-preview') === 'creators')) retireLink(doc);
+else buildCreatorPage(doc);
 fs.cpSync(path.join(__dirname,'samples','media'),path.join(destination,'media'),{recursive:true});
-console.log('Feed release',feedRelease,'with',publishedPosts.length,'existing posts and',creators.length,'creator samples. Tea release',teaRelease);

@@ -21,23 +21,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Compose the sample pages from the current feed and frozen original post previews
+      - name: Prepare the creator preview
         run: |
           set -eu
-          curl --fail --silent --show-error --location --retry 3 https://www.amazingindex.com/feed/ --output "$RUNNER_TEMP/published-feed.html"
+          preview_input="$RUNNER_TEMP/published-feed.html"
+          curl --silent --show-error --location --retry 3 https://www.amazingindex.com/feed-test/ --output "$preview_input"
+          if ! grep -Fq 'href="/feed-test/tea/"' "$preview_input"; then
+            curl --fail --silent --show-error --location --retry 3 https://www.amazingindex.com/feed/ --output "$preview_input"
+          fi
           npm install --prefix "$RUNNER_TEMP/preview-dependencies" --ignore-scripts --no-audit --no-fund parse5@7.3.0
-          NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/compose.cjs "$RUNNER_TEMP/published-feed.html" "$RUNNER_TEMP/published-preview"
+          NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/compose.cjs "$preview_input" "$RUNNER_TEMP/published-preview"
       - name: Install OSS and CDN clients
         run: python -m pip install --quiet oss2 alibabacloud_cdn20180510
-      - name: Publish and refresh the test URLs
+      - name: Publish the creator preview and retire the tea URLs
         env:
           OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
           OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         run: |
           set -eu
           python preview/feed-test/publish.py "$RUNNER_TEMP/published-preview"
-          printf '%s\n' https://www.amazingindex.com/feed-test https://www.amazingindex.com/feed-test/ https://www.amazingindex.com/feed-test/index.html https://www.amazingindex.com/feed-test/tea https://www.amazingindex.com/feed-test/tea/ https://www.amazingindex.com/feed-test/tea/index.html > "$RUNNER_TEMP/preview-urls.txt"
-          python scripts/refresh-cdn.py --urls "$RUNNER_TEMP/preview-urls.txt"
-      - name: Verify the public preview pages, original links and photo bytes
+          python scripts/refresh-cdn.py --urls "$RUNNER_TEMP/published-preview/refresh-urls.txt"
+      - name: Verify the creator preview and retired URLs
         run: |
           NODE_PATH="$RUNNER_TEMP/preview-dependencies/node_modules" node preview/feed-test/verify.cjs "$RUNNER_TEMP/published-preview"
