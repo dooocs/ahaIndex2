@@ -1,6 +1,6 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
-import { SITE_NAME } from '../lib/site';
+import { HOME_TAB_TITLE, SITE_NAME, SITE_SLOGAN } from '../lib/site';
 import { getLatestDate, getItemsByDate, getDailyArchiveByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
 
 const latestDate = await getLatestDate();
@@ -19,4 +19,12 @@ const homeItems = items.map(item => {
 });
 ---
 
-<DailyPage items={homeItems} dailyArchive={dailyArchive} prevDate={prev} heading={SITE_NAME} sidebarMode="intro" />
+<DailyPage
+  items={homeItems}
+  dailyArchive={dailyArchive}
+  prevDate={prev}
+  heading={SITE_NAME}
+  sidebarMode="intro"
+  title={HOME_TAB_TITLE}
+  ogTitle={`${SITE_NAME} · ${SITE_SLOGAN}`}
+/>
