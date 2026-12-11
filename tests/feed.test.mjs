@@ -197,3 +197,18 @@ test('the fitness feed shows a recent original once and omits archived selection
   assert.equal(result[0].text_zh, '');
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });
+
+test('fitness blog cards link the original title and cover to the subscribed author', () => {
+  const published = '2026-12-10T22:59:16+08:00';
+  for (const [platform, label, url] of [
+    ['ameba', 'Ameba', 'https://ameblo.jp/runner/entry-123.html'],
+    ['naver', 'Naver', 'https://blog.naver.com/runner/123'],
+  ]) {
+    const meta = { platform, account: 'runner', tag: '跑步', published, body_format: 'author_title' };
+    const row = { id: 'fitness-post:runner:123', url, text_original: 'Race day', media: [meta] };
+    assert.equal(normalizePost(row).fitness.platform, label);
+    assert.equal(normalizePost({ ...row, url: url.replace('/runner/', '/someone-else/') }).fitness, undefined);
+    assert.equal(normalizePost({ ...row, url: url.replace('https://', 'https://wrong.') }).fitness, undefined);
+    assert.equal(normalizePost({ ...row, media: [{ ...meta, body_format: 'author_original' }] }).fitness, undefined);
+  }
+});
