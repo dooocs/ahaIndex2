@@ -26,7 +26,7 @@ interface Props {
 const { post: p, href = null, nickname = null, filterable = false } = Astro.props;
 const initial = Array.from(p.display_name.trim())[0]?.toUpperCase() ?? '?';
 const unavailable = (tooLarge: boolean) => (tooLarge ? '视频较长，未收录' : '视频暂未收录');
-const translated = !p.fitness && Boolean(p.text_zh);
+const translated = Boolean(p.text_zh);
 const photoDate = p.fitness?.published;
 const dateLabel = photoDate ? photoDate.slice(0, 16).replace('T', ' ') : beijingTime(p.published_at);
 const dialogId = `feed-original-${p.id}`;
@@ -52,7 +52,7 @@ const dialogId = `feed-original-${p.id}`;
       <time class="feed-time" datetime={photoDate ?? p.published_at}>{dateLabel}</time>
     </header>
     {p.fitness ? (
-      p.text_original && <div class="feed-text feed-main feed-author-original">{p.text_original}</div>
+      (p.text_zh || p.text_original) && <div class="feed-text feed-main feed-author-original" lang={translated ? 'zh-CN' : undefined}>{p.text_zh || p.text_original}</div>
     ) : translated ? (
       <div class="feed-text feed-main" lang="zh-CN" set:html={renderPostText(p.text_zh)} />
     ) : (
@@ -82,11 +82,13 @@ const dialogId = `feed-original-${p.id}`;
         ))}
       </div>
     )}
-    {p.fitness && <div class="feed-actions"><a class="feed-original-btn" href={p.url} target="_blank" rel="noopener noreferrer">查看{p.fitness.platform}原帖 ↗</a></div>}
-    {translated && (
+    {(translated || p.fitness) && (
       <div class="feed-actions">
-        <span class="feed-mt">AI 翻译</span>
-        <button type="button" class="feed-original-btn" data-feed-original={dialogId} aria-haspopup="dialog">查看原文</button>
+        {translated && <>
+          <span class="feed-mt">AI 翻译</span>
+          <button type="button" class="feed-original-btn" data-feed-original={dialogId} aria-haspopup="dialog">查看原文</button>
+        </>}
+        {p.fitness && <a class="feed-original-btn" href={p.url} target="_blank" rel="noopener noreferrer">查看{p.fitness.platform}原帖 ↗</a>}
       </div>
     )}
   </div>
@@ -96,11 +98,13 @@ const dialogId = `feed-original-${p.id}`;
         <header class="feed-dialog-head">
           <div id={`${dialogId}-h`} class="feed-dialog-title">
             <span class="feed-dialog-kicker">原文 / Original</span>
-            <span class="feed-dialog-who">{p.display_name} <span class="feed-handle">@{p.author}</span> <span class="feed-dot" aria-hidden="true">·</span> <time class="feed-time" datetime={p.published_at}>{beijingTime(p.published_at)}</time></span>
+            <span class="feed-dialog-who">{p.display_name} <span class="feed-handle">{p.fitness?.platform ?? `@${p.author}`}</span> <span class="feed-dot" aria-hidden="true">·</span> <time class="feed-time" datetime={p.published_at}>{beijingTime(p.published_at)}</time></span>
           </div>
           <form method="dialog"><button class="feed-dialog-close" aria-label="关闭">×</button></form>
         </header>
-        <div class="feed-text feed-original" set:html={renderPostText(p.text_original)} />
+        {p.fitness
+          ? <div class="feed-text feed-original feed-author-original">{p.text_original}</div>
+          : <div class="feed-text feed-original" set:html={renderPostText(p.text_original)} />}
       </div>
     </dialog>
   )}

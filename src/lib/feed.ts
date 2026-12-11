@@ -48,7 +48,9 @@ export interface FeedAuthor {
   posts: FeedPost[];
 }
 
-const COLUMNS = 'id,author,display_name,avatar_url,published_at,updated_at,url,text_original,text_zh,media';
+const COLUMNS = 'id,author,display_name,avatar_url,published_at,updated_at,url,text_original,text_zh,media,prompt_version';
+// Earlier fitness rows had no language decision, and some contained an editorial caption.
+const FITNESS_TRANSLATION_VERSION = 3;
 
 /**
  * People pages use the latest batch of updates, including during collection pauses.
@@ -150,7 +152,8 @@ export function normalizePost(row: Record<string, any>): FeedPost {
   const avatar = onSite(row.avatar_url) ? row.avatar_url : null;
   const meta = Array.isArray(row.media) ? row.media[0] : null;
   let fitness: FeedPost['fitness'];
-  if (isFitnessRow(String(row.id)) && typeof meta?.account === 'string' && typeof meta.tag === 'string'
+  if (isFitnessRow(String(row.id)) && Number(row.prompt_version) >= FITNESS_TRANSLATION_VERSION
+      && typeof meta?.account === 'string' && typeof meta.tag === 'string'
       && typeof meta.published === 'string' && /^\d{4}-\d{2}-\d{2}/.test(meta.published)) {
     const source = FITNESS_SOURCES.find(s => s.platform === meta.platform && s.format === meta.body_format);
     const match = source?.url.exec(row.url);
@@ -167,7 +170,7 @@ export function normalizePost(row: Record<string, any>): FeedPost {
     updated_at: String(row.updated_at),
     url: String(row.url),
     text_original: fitness ? String(row.text_original ?? '') : String(row.text_original ?? '').trim(),
-    text_zh: fitness ? '' : String(row.text_zh ?? '').trim(),
+    text_zh: String(row.text_zh ?? '').trim(),
     media: normalizeMedia(row.media),
     ...(fitness ? { fitness } : {}),
   };

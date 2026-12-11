@@ -123,7 +123,7 @@ test('the people pages read the 24 hours up to the latest update and report quer
 
 function overviewDatabase(rows) {
   return createClient('http://localhost', 'test', {
-    global: { fetch: async url => Response.json(queryRows(rows, new URL(url).searchParams)) },
+    global: { fetch: async url => Response.json(queryRows(rows.map(r => ({ prompt_version: 2, ...r })), new URL(url).searchParams)) },
   });
 }
 
@@ -182,19 +182,21 @@ test('the fitness feed shows a recent original once and omits archived selection
     return {
       ...post('fitness-' + key, published),
       id: 'fitness:' + key, author: 'fitness-' + key, published_at: published, updated_at: published,
-      url: 'https://www.instagram.com/athlete/p/' + code + '/', text_original: text, text_zh: 'editorial text',
+      url: 'https://www.instagram.com/athlete/p/' + code + '/', text_original: text, text_zh: '大家好！', prompt_version: 3,
       media: [{ ...image, account: 'athlete', published, platform: 'instagram', tag: '运动日常', body_format: 'author_original' }, image],
     };
   }
   const newer = selection('b', '2026-12-09T10:00:00.000Z', 'new');
   const older = selection('a', '2025-01-22', 'old');
   const event = { ...newer, id: 'fitness-post:b:new' };
-  const result = await getOverviewPosts(overviewDatabase([older, newer, event]), Date.parse('2026-12-10T09:59:59Z'));
+  const legacy = { ...newer, id: 'fitness:legacy', url: 'https://www.instagram.com/athlete/p/legacy/', prompt_version: 2, text_zh: 'old editorial text' };
+  const result = await getOverviewPosts(overviewDatabase([older, newer, event, legacy]), Date.parse('2026-12-10T09:59:59Z'));
   assert.deepEqual(result.map(p => p.id), [event.id]);
   assert.equal(result[0].fitness.published, newer.published_at);
   assert.equal(result[0].media.length, 2);
   assert.equal(result[0].text_original, text);
-  assert.equal(result[0].text_zh, '');
+  assert.equal(result[0].text_zh, '大家好！');
+  assert.equal(normalizePost({ ...newer, text_original: '今天训练', text_zh: '' }).text_original, '今天训练');
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });
 
@@ -205,7 +207,7 @@ test('fitness blog cards link the original title and cover to the subscribed aut
     ['naver', 'Naver', 'https://blog.naver.com/runner/123'],
   ]) {
     const meta = { platform, account: 'runner', tag: '跑步', published, body_format: 'author_title' };
-    const row = { id: 'fitness-post:runner:123', url, text_original: 'Race day', media: [meta] };
+    const row = { id: 'fitness-post:runner:123', url, text_original: 'Race day', text_zh: '比赛日', prompt_version: 3, media: [meta] };
     assert.equal(normalizePost(row).fitness.platform, label);
     assert.equal(normalizePost({ ...row, url: url.replace('/runner/', '/someone-else/') }).fitness, undefined);
     assert.equal(normalizePost({ ...row, url: url.replace('https://', 'https://wrong.') }).fitness, undefined);
