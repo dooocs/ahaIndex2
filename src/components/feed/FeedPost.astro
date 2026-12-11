@@ -11,7 +11,7 @@
 // author's 人物 page when `href` is given, otherwise they are plain.
 // `nickname` (people.nickname, e.g. "Claude Code 之父") follows the name, so a
 // reader who does not know the name still knows who this is.
-import { beijingTime, durationLabel, renderPostText, type FeedPost } from '../../lib/feed.ts';
+import { beijingTime, durationLabel, FEED_WINDOW_MS, renderPostText, type FeedPost } from '../../lib/feed.ts';
 
 interface Props {
   post: FeedPost;
@@ -29,11 +29,11 @@ const unavailable = (tooLarge: boolean) => (tooLarge ? '视频较长，未收录
 const translated = !p.fitness && Boolean(p.text_zh);
 const photoDate = p.fitness?.published;
 const dateLabel = photoDate ? photoDate.slice(0, 16).replace('T', ' ') : beijingTime(p.published_at);
-const olderPhoto = p.fitness && Date.now() - Date.parse(p.published_at) >= 24 * 3_600_000;
 const dialogId = `feed-original-${p.id}`;
 ---
 
-<li class="feed-post" data-author={filterable ? p.author.toLowerCase() : undefined}>
+<li class="feed-post" data-author={filterable ? p.author.toLowerCase() : undefined}
+  data-expires-at={filterable ? Date.parse(p.published_at) + FEED_WINDOW_MS : undefined}>
   {href ? (
     <a class="feed-avatar" href={href} aria-hidden="true" tabindex="-1">
       {p.avatar_url ? <img src={p.avatar_url} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <span>{initial}</span>}
@@ -50,7 +50,6 @@ const dialogId = `feed-original-${p.id}`;
       {p.fitness ? <span class="feed-handle">{p.fitness.platform}</span> : <span class="feed-handle">@{p.author}</span>}
       <span class="feed-dot" aria-hidden="true">·</span>
       <time class="feed-time" datetime={photoDate ?? p.published_at}>{dateLabel}</time>
-      {olderPhoto && <span class="feed-time">往期原帖</span>}
     </header>
     {p.fitness ? (
       p.text_original && <div class="feed-text feed-main feed-author-original">{p.text_original}</div>

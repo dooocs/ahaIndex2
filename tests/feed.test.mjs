@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createClient } from '@supabase/supabase-js';
+import { queryRows } from '../scripts/dev/mock-supabase.mjs';
 import { feedAuthorProfiles } from '../src/lib/feed-authors.ts';
-import { beijingTime, durationLabel, getFeedPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText, timeline } from '../src/lib/feed.ts';
+import { beijingTime, durationLabel, getFeedPosts, getOverviewPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText } from '../src/lib/feed.ts';
 
 const post = (author, updated, extra = {}) => normalizePost({
   id: `${author}-${updated}`, author, display_name: author.toUpperCase(), avatar_url: null,
@@ -93,7 +95,7 @@ test('times are shown in Beijing time', () => {
   assert.equal(beijingTime('2026-10-17T04:24:47Z'), '10-17 12:24');
 });
 
-test('the query reads the 24 hours up to the newest post, newest first, and fails loudly', async () => {
+test('the people pages read the 24 hours up to the latest update and report query failures', async () => {
   const calls = [];
   // results: one per query, in order (the newest post, then the window).
   const db = (...results) => ({
@@ -119,13 +121,24 @@ test('the query reads the 24 hours up to the newest post, newest first, and fail
   await assert.rejects(getFeedPosts(db({ data: null, error: { message: 'permission denied' } })), /proc_feed_posts: permission denied/);
 });
 
-test('the stream is ordered by when a post was sent, not when it was last updated', () => {
-  const posts = timeline([
-    post('a', '2026-10-17T09:00:00Z', { published_at: '2026-10-17T01:00:00Z' }),
-    post('b', '2026-10-17T02:00:00Z', { published_at: '2026-10-17T02:00:00Z' }),
-    post('c', '2026-10-17T03:00:00Z', { published_at: '2026-10-17T00:30:00Z' }),
+function overviewDatabase(rows) {
+  return createClient('http://localhost', 'test', {
+    global: { fetch: async url => Response.json(queryRows(rows, new URL(url).searchParams)) },
+  });
+}
+
+test('the public feed uses publication time, excludes the exact handle and goes empty after a pause', async () => {
+  const end = '2026-12-11T03:00:00.000Z';
+  const now = Date.parse(end);
+  const db = overviewDatabase([
+    post('first', end, { published_at: '2026-12-10T03:00:00.001Z' }),
+    post('expired', end, { published_at: '2026-12-10T03:00:00.000Z' }),
+    post('future', end, { published_at: '2026-12-11T03:00:00.001Z' }),
+    post('cLeMeNtDeLaNgUe', end),
+    post('ClementDelangueNews', end),
   ]);
-  assert.deepEqual(posts.map((p) => p.author), ['b', 'a', 'c']);
+  assert.deepEqual((await getOverviewPosts(db, now)).map(p => p.author), ['ClementDelangueNews', 'first']);
+  assert.deepEqual(await getOverviewPosts(db, now + 2 * 86_400_000), []);
 });
 
 test('Who posted ranks by count, then latest send time, then handle', () => {
@@ -162,24 +175,25 @@ test('author tags and overlapping types use published identities and fields', ()
   assert.deepEqual(profiles.get('archivist'), { tag: '地方史', types: [] });
 });
 
-test('native photo posts keep verbatim text and all media, and the author pointer adds no duplicate', async () => {
-  const { overviewTimeline } = await import('../src/lib/feed.ts');
+test('the fitness feed shows a recent original once and omits archived selections', async () => {
   const text = '  Hello  everybody\n\n#活动  🌞\n';
   function selection(key, published, code) {
     const image = { type: 'photo', url: 'https://www.amazingindex.com/media/feed/fitness/photo.jpg', alt: '' };
-    return normalizePost({
+    return {
+      ...post('fitness-' + key, published),
       id: 'fitness:' + key, author: 'fitness-' + key, published_at: published, updated_at: published,
       url: 'https://www.instagram.com/athlete/p/' + code + '/', text_original: text, text_zh: 'editorial text',
       media: [{ ...image, account: 'athlete', published, platform: 'instagram', tag: '运动日常', body_format: 'author_original' }, image],
-    });
+    };
   }
-  const newer = selection('b', '2026-12-09', 'new');
+  const newer = selection('b', '2026-12-09T10:00:00.000Z', 'new');
   const older = selection('a', '2025-01-22', 'old');
   const event = { ...newer, id: 'fitness-post:b:new' };
-  assert.deepEqual(overviewTimeline([event], [older, newer]).map((p) => p.id), [event.id, older.id]);
-  assert.equal(older.fitness.published, '2025-01-22');
-  assert.equal(newer.media.length, 2);
-  assert.equal(newer.text_original, text);
-  assert.equal(newer.text_zh, '');
+  const result = await getOverviewPosts(overviewDatabase([older, newer, event]), Date.parse('2026-12-10T09:59:59Z'));
+  assert.deepEqual(result.map(p => p.id), [event.id]);
+  assert.equal(result[0].fitness.published, newer.published_at);
+  assert.equal(result[0].media.length, 2);
+  assert.equal(result[0].text_original, text);
+  assert.equal(result[0].text_zh, '');
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });

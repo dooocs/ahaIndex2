@@ -1,9 +1,5 @@
-// 动态 (/feed): original X posts of the bloggers Octopus follows, with their
-// Chinese translation, from the 24 hours up to the newest post. Octopus writes
-// proc_feed_posts hourly (collect → translate); this module reads it at build
-// time and turns it into a single stream ordered by send time (timeline) and
-// the author ranking. Pure functions apart from getFeedPosts, so
-// tests/feed.test.mjs covers ordering, ranking and text.
+// Octopus publishes original posts to proc_feed_posts. The public feed uses
+// their publication times. People pages also read the last batch of updates.
 //
 // text_zh === '' means no translation is needed (already Chinese, or only
 // links/media): the page shows the original. Otherwise the page shows the
@@ -11,6 +7,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const FEED_WINDOW_HOURS = 24;
+export const FEED_WINDOW_MS = FEED_WINDOW_HOURS * 3_600_000;
 export const FEED_PATH = '/feed';
 const MAX_POSTS = 500;
 const MEDIA_ORIGIN = 'https://www.amazingindex.com/';
@@ -54,18 +51,14 @@ export interface FeedAuthor {
 const COLUMNS = 'id,author,display_name,avatar_url,published_at,updated_at,url,text_original,text_zh,media';
 
 /**
- * Posts updated in the FEED_WINDOW_HOURS up to the newest post, newest first.
- * The window ends at the newest post, not at build time, so the page depends
- * on the data alone: an hourly rebuild with nothing new is byte-identical and
- * uploads nothing, and the nightly pause in collection does not empty it.
- * Throws on a database error.
+ * People pages use the latest batch of updates, including during collection pauses.
  */
 export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
   const newest = await db.from('proc_feed_posts').select('updated_at').order('updated_at', { ascending: false }).limit(1);
   if (newest.error) throw new Error(`Failed to read proc_feed_posts: ${newest.error.message}`);
   const end = newest.data?.[0]?.updated_at;
   if (!end) return [];
-  const since = new Date(new Date(end).getTime() - FEED_WINDOW_HOURS * 3600_000).toISOString();
+  const since = new Date(new Date(end).getTime() - FEED_WINDOW_MS).toISOString();
   const { data, error } = await db
     .from('proc_feed_posts')
     .select(COLUMNS)
@@ -73,32 +66,35 @@ export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
     .order('updated_at', { ascending: false })
     .limit(MAX_POSTS);
   if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
-  return uniquePosts((data ?? []).map(normalizePost).filter((p) => !isFitnessRow(p.id) || p.fitness));
+  return normalizeFeedRows(data ?? []);
 }
 
-/** Each subscribed photographer has one current selection with its original date. */
-export async function getFitnessSelections(db: SupabaseClient): Promise<FeedPost[]> {
-  const { data, error } = await db.from('proc_feed_posts').select(COLUMNS).like('id', 'fitness:%');
-  if (error) throw new Error(`Failed to read fitness selections: ${error.message}`);
-  return (data ?? []).map(normalizePost).filter((post) => post.fitness && post.media.length);
+/** The public timeline and its ranking share the same original-publication window. */
+export async function getOverviewPosts(db: SupabaseClient, now = Date.now()): Promise<FeedPost[]> {
+  const { data, error } = await db.from('proc_feed_posts').select(COLUMNS)
+    .gt('published_at', new Date(now - FEED_WINDOW_MS).toISOString())
+    .lte('published_at', new Date(now).toISOString())
+    .not('author', 'ilike', 'ClementDelangue')
+    .order('published_at', { ascending: false })
+    .order('id', { ascending: true })
+    .limit(MAX_POSTS);
+  if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
+  return normalizeFeedRows(data ?? []);
 }
 
 function isFitnessRow(id: string): boolean {
   return id.startsWith('fitness:') || id.startsWith('fitness-post:');
 }
 
-function uniquePosts(posts: FeedPost[]): FeedPost[] {
+function normalizeFeedRows(rows: Record<string, any>[]): FeedPost[] {
   const seen = new Set<string>();
-  return posts.filter((post) => {
+  return rows.map(normalizePost).filter((post) => {
+    if (isFitnessRow(post.id) && !post.fitness) return false;
     const identity = post.fitness ? post.url : post.id;
     if (seen.has(identity)) return false;
     seen.add(identity);
     return true;
   });
-}
-
-export function overviewTimeline(recent: FeedPost[], selections: FeedPost[]): FeedPost[] {
-  return timeline(uniquePosts([...recent, ...selections]));
 }
 
 function int(value: unknown): number | null {
@@ -196,15 +192,6 @@ export function groupByAuthor(posts: FeedPost[]): FeedAuthor[] {
     });
   }
   return authors.sort((a, b) => time(b.latest_at) - time(a.latest_at) || a.handle.localeCompare(b.handle));
-}
-
-/**
- * The stream on the left: every post on its own, ordered by when it was
- * actually sent on X (published_at), newest first. updated_at only decides
- * which posts are in the window.
- */
-export function timeline(posts: FeedPost[]): FeedPost[] {
-  return [...posts].sort((a, b) => time(b.published_at) - time(a.published_at) || b.id.localeCompare(a.id));
 }
 
 /** Most posts first, then most recent send time, then handle. */

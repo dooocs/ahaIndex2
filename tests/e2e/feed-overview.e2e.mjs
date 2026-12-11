@@ -111,4 +111,25 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.ok(samples[0].inline && samples[2].inline);
     assert.ok(samples.every(s => s.nameAndCountFit && s.rowHeight === samples[0].rowHeight));
   });
+
+  await t.test('an open feed expires posts, author counts and the selected filter at the 24-hour boundary', async () => {
+    await page.clock.install();
+    await page.goto(origin + '/feed?type=ai');
+    const expiryTimes = await page.locator('.feed-post[data-author="sama"]').evaluateAll(items =>
+      items.map(item => Number(item.dataset.expiresAt)).sort((a, b) => a - b));
+    assert.equal(expiryTimes.length, 2);
+    const sam = overview.locator('[data-feed-author="sama"]');
+    await sam.click();
+    await page.clock.fastForward(expiryTimes[0] - await page.evaluate(() => Date.now()));
+    assert.equal(await posts.count(), 1);
+    assert.equal(await sam.locator('.feed-author-count').innerText(), '1');
+    await page.clock.fastForward(expiryTimes[1] - await page.evaluate(() => Date.now()));
+    assert.equal(await posts.count(), 0);
+    assert.equal(await overview.locator('[data-feed-author]:visible').count(), 0);
+    assert.ok(await sam.isHidden());
+    assert.ok(await page.locator('[data-feed-filter]').isHidden());
+    assert.ok(await page.locator('[data-feed-type-empty]').isVisible());
+    await types.getByRole('button', { name: '全部', exact: true }).click();
+    assert.ok(await page.locator('[data-feed-empty]').isVisible());
+  });
 });

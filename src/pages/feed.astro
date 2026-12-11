@@ -1,33 +1,31 @@
 ---
-// Unified stream of recent posts and dated selections from subscribed fitness creators.
+// The stream, filters and author counts all use the same recent posts.
 import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from '../components/panel/SidePanel.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
-import { getFeed, getFitnessFeed, getPeopleSnapshots } from '../lib/data';
+import { getFeedOverview, getPeopleSnapshots } from '../lib/data';
 import FeedPost from '../components/feed/FeedPost.astro';
 import { getPeople } from '../lib/people-data';
 import { PEOPLE_PATH } from '../lib/people';
-import { FEED_PATH, FEED_WINDOW_HOURS, rankFeedAuthors, overviewTimeline } from '../lib/feed.ts';
+import { FEED_PATH, FEED_WINDOW_HOURS, rankFeedAuthors } from '../lib/feed.ts';
 import { FEED_AUTHOR_TYPES, feedAuthorProfiles } from '../lib/feed-authors';
 import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/feed.css';
 
-const [recent, fitness] = await Promise.all([getFeed(), getFitnessFeed()]);
-const posts = overviewTimeline(recent, fitness);
+const [posts, { people, grids }, snapshots] = await Promise.all([getFeedOverview(), getPeople(), getPeopleSnapshots()]);
 
 const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
-const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。运动博主的图文每天同步一次，按原帖发表时间排列。';
+const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。只展示最近 24 小时发表的原帖，运动图文每天检查一次。';
 const canonical = `${SITE_URL}${FEED_PATH}`;
 // Only link to profiles that have a published page.
-const [{ people, grids }, snapshots] = await Promise.all([getPeople(), getPeopleSnapshots()]);
 const personHref = new Map([
   ...people.filter((x) => x.x_handle).map((x) => [x.x_handle!.toLowerCase(), `${PEOPLE_PATH}/${x.slug}`] as const),
   ...grids.filter((g) => g.xHandle).map((g) => [g.xHandle!.toLowerCase(), `${PEOPLE_PATH}/${g.slug}`] as const),
 ]);
 const profiles = feedAuthorProfiles(snapshots);
-for (const photo of fitness) {
-  if (photo.fitness) profiles.set(photo.author, { tag: photo.fitness.tag, types: ['fitness'] });
+for (const post of posts) {
+  if (post.fitness) profiles.set(post.author.toLowerCase(), { tag: post.fitness.tag, types: ['fitness'] });
 }
 const authors = rankFeedAuthors(posts).map((author) => {
   const handle = author.handle.toLowerCase();
@@ -45,16 +43,11 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
     <button type="button" data-feed-filter-clear>看全部 ×</button>
   </div>
 
-  {posts.length === 0 ? (
-    <p class="feed-empty">最近 {FEED_WINDOW_HOURS} 小时还没有新动态，晚点再来看看。</p>
-  ) : (
-    <>
-      <p class="feed-empty" data-feed-type-empty role="status" hidden>最近 {FEED_WINDOW_HOURS} 小时还没有这类博主的动态。</p>
-      <ol class="feed-stream" data-feed-stream>
-        {posts.map((p) => <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={profiles.get(p.author.toLowerCase())?.tag || null} filterable />)}
-      </ol>
-    </>
-  )}
+  <p class="feed-empty" data-feed-empty role="status" hidden={posts.length > 0}>最近 {FEED_WINDOW_HOURS} 小时还没有新动态，晚点再来看看。</p>
+  <p class="feed-empty" data-feed-type-empty role="status" hidden>最近 {FEED_WINDOW_HOURS} 小时还没有这类博主的动态。</p>
+  <ol class="feed-stream" data-feed-stream>
+    {posts.map((p) => <FeedPost post={p} href={personHref.get(p.author.toLowerCase()) ?? null} nickname={profiles.get(p.author.toLowerCase())?.tag || null} filterable />)}
+  </ol>
 
   <SidePanel slot="side">
     <PanelHead kicker="动态 / Feed" text={pageDesc}>
@@ -62,39 +55,36 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
     </PanelHead>
 
     <PanelSection label="谁发得最多 / Who posted">
-      {authors.length ? (
-        <>
-          <div class="feed-type-options" role="group" aria-label="按博主类型筛选">
-            <button type="button" data-feed-type="" aria-pressed="true">全部</button>
-            {FEED_AUTHOR_TYPES.map((type) => <button type="button" data-feed-type={type.id} aria-pressed="false">{type.label}</button>)}
-          </div>
-          <ol class="feed-authors">
-            {authors.map((author) => (
-              <li>
-                <button
-                  type="button"
-                  class="feed-author-btn"
-                  aria-pressed="false"
-                  aria-label={`${author.display_name}，${author.tag}，${author.posts} 条动态`}
-                  data-feed-author={author.handle}
-                  data-feed-author-types={author.types.join(' ')}
-                  data-feed-name={author.display_name}
-                >
-                  <span class="feed-author-avatar" aria-hidden="true">
-                    {author.avatar_url ? <img src={author.avatar_url} alt="" width="22" height="22" loading="lazy" decoding="async" /> : initial(author.display_name)}
-                  </span>
-                  <span class="feed-author-info">
-                    <span class="feed-author-name">{author.display_name}</span>
-                    <span class="feed-author-tag" title={author.tag}>{author.tag}</span>
-                  </span>
-                  <span class="feed-author-count">{author.posts}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p class="panel-note" data-feed-ranking-note>点名字只看这位博主。</p>
-        </>
-      ) : <p class="panel-note">暂无排行。</p>}
+      <div class="feed-type-options" role="group" aria-label="按博主类型筛选">
+        <button type="button" data-feed-type="" aria-pressed="true">全部</button>
+        {FEED_AUTHOR_TYPES.map((type) => <button type="button" data-feed-type={type.id} aria-pressed="false">{type.label}</button>)}
+      </div>
+      <ol class="feed-authors">
+        {authors.map((author) => (
+          <li>
+            <button
+              type="button"
+              class="feed-author-btn"
+              aria-pressed="false"
+              aria-label={`${author.display_name}，${author.tag}，${author.posts} 条动态`}
+              data-feed-author={author.handle}
+              data-feed-author-types={author.types.join(' ')}
+              data-feed-name={author.display_name}
+            >
+              <span class="feed-author-avatar" aria-hidden="true">
+                {author.avatar_url ? <img src={author.avatar_url} alt="" width="22" height="22" loading="lazy" decoding="async" /> : initial(author.display_name)}
+              </span>
+              <span class="feed-author-info">
+                <span class="feed-author-name">{author.display_name}</span>
+                <span class="feed-author-tag" title={author.tag}>{author.tag}</span>
+              </span>
+              <span class="feed-author-count">{author.posts}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p class="panel-note" data-feed-ranking-note hidden={!authors.length}>点名字只看这位博主。</p>
+      <p class="panel-note" data-feed-ranking-empty hidden={authors.length > 0}>暂无排行。</p>
     </PanelSection>
   </SidePanel>
 </TabLayout>
@@ -107,40 +97,81 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
     overview.dataset.bound = 'true';
 
     const typeButtons = overview.querySelectorAll<HTMLButtonElement>('[data-feed-type]');
-    const creators = overview.querySelectorAll<HTMLButtonElement>('[data-feed-author]');
+    let creators = Array.from(overview.querySelectorAll<HTMLButtonElement>('[data-feed-author]'));
     const posts = stream.querySelectorAll<HTMLElement>('.feed-post');
     const bar = document.querySelector<HTMLElement>('[data-feed-filter]')!;
     const name = bar.querySelector<HTMLElement>('[data-feed-filter-name]')!;
     const clear = bar.querySelector<HTMLButtonElement>('[data-feed-filter-clear]')!;
-    const empty = document.querySelector<HTMLElement>('[data-feed-type-empty]')!;
+    const empty = document.querySelector<HTMLElement>('[data-feed-empty]')!;
+    const typeEmpty = document.querySelector<HTMLElement>('[data-feed-type-empty]')!;
     const note = overview.querySelector<HTMLElement>('[data-feed-ranking-note]')!;
+    const ranking = overview.querySelector<HTMLOListElement>('.feed-authors')!;
+    const rankingEmpty = overview.querySelector<HTMLElement>('[data-feed-ranking-empty]')!;
     const requested = new URL(window.location.href).searchParams.get('type');
     let type = Array.from(typeButtons).find((b) => b.dataset.feedType === requested)?.dataset.feedType ?? '';
+    let selected: HTMLButtonElement | undefined;
+    let timer: number;
 
-    function show(selected?: HTMLButtonElement) {
+    function show() {
+      // A cached static page or an open tab can outlive the next post's expiry.
+      const now = Date.now();
+      let nextExpiry = Infinity;
+      const active = new Map<string, { count: number; latest: number }>();
+      for (const post of posts) {
+        const expiry = Number(post.dataset.expiresAt);
+        if (!(expiry > now)) continue;
+        nextExpiry = Math.min(nextExpiry, expiry);
+        const handle = post.dataset.author!;
+        const stats = active.get(handle);
+        if (stats) stats.count++;
+        else active.set(handle, { count: 1, latest: expiry }); // stream is newest first
+      }
+      if (selected && !active.has(selected.dataset.feedAuthor!)) selected = undefined;
+
+      const ranked = creators.slice().sort((a, b) => {
+        const left = active.get(a.dataset.feedAuthor!);
+        const right = active.get(b.dataset.feedAuthor!);
+        return (right?.count ?? 0) - (left?.count ?? 0) || (right?.latest ?? 0) - (left?.latest ?? 0)
+          || a.dataset.feedAuthor!.localeCompare(b.dataset.feedAuthor!);
+      });
+      if (ranked.some((button, i) => button !== creators[i])) {
+        for (const button of ranked) ranking.append(button.closest('li')!);
+        creators = ranked;
+      }
+
       const handles = new Set<string>();
       for (const creator of creators) {
-        const matches = !type || creator.dataset.feedAuthorTypes?.split(' ').includes(type);
+        const handle = creator.dataset.feedAuthor!;
+        const count = active.get(handle)?.count ?? 0;
+        const matches = count > 0 && (!type || creator.dataset.feedAuthorTypes?.split(' ').includes(type));
         creator.closest('li')!.hidden = !matches;
+        creator.querySelector('.feed-author-count')!.textContent = String(count);
+        const tag = creator.querySelector('.feed-author-tag')!.textContent;
+        creator.setAttribute('aria-label', `${creator.dataset.feedName}，${tag}，${count} 条动态`);
         creator.setAttribute('aria-pressed', String(creator === selected));
-        if (matches) handles.add(creator.dataset.feedAuthor!);
+        if (matches) handles.add(handle);
       }
       const handle = selected?.dataset.feedAuthor;
       for (const post of posts) {
-        post.hidden = handle ? post.dataset.author !== handle : !handles.has(post.dataset.author!);
+        post.hidden = !(Number(post.dataset.expiresAt) > now) || !handles.has(post.dataset.author!)
+          || Boolean(handle && post.dataset.author !== handle);
       }
       for (const button of typeButtons) button.setAttribute('aria-pressed', String(button.dataset.feedType === type));
       bar.hidden = !selected;
       name.textContent = selected?.dataset.feedName ?? '';
       clear.textContent = type ? '看该类型全部 ×' : '看全部 ×';
-      empty.hidden = handles.size > 0;
+      empty.hidden = Boolean(type) || handles.size > 0;
+      typeEmpty.hidden = !type || handles.size > 0;
       note.hidden = handles.size === 0;
-      if (selected) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      rankingEmpty.hidden = handles.size > 0;
+      window.clearTimeout(timer);
+      if (Number.isFinite(nextExpiry)) timer = window.setTimeout(show, nextExpiry - Date.now());
     }
 
     for (const button of typeButtons) {
       button.addEventListener('click', () => {
         type = button.dataset.feedType!;
+        selected = undefined;
         const url = new URL(window.location.href);
         if (type) url.searchParams.set('type', type);
         else url.searchParams.delete('type');
@@ -149,9 +180,20 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
       });
     }
     for (const creator of creators) {
-      creator.addEventListener('click', () => show(creator.getAttribute('aria-pressed') === 'true' ? undefined : creator));
+      creator.addEventListener('click', () => {
+        selected = selected === creator ? undefined : creator;
+        show();
+        if (selected) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }
-    clear.addEventListener('click', () => show());
+    clear.addEventListener('click', () => { selected = undefined; show(); });
+    window.addEventListener('pageshow', show);
+    document.addEventListener('visibilitychange', show);
+    document.addEventListener('astro:before-swap', () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pageshow', show);
+      document.removeEventListener('visibilitychange', show);
+    }, { once: true });
     show();
   }
 
