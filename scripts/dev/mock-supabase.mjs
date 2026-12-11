@@ -188,6 +188,7 @@ export function buildFixture() {
     url: `https://x.com/${handle}/status/${1000 + i}`,
     text_original: text,
     text_zh: zh,
+    prompt_version: 2,
     media: list,
     content_hash: `h${i}`,
     prompt_version: 2,
