@@ -15,6 +15,8 @@ import { readFileSync } from 'node:fs';
 
 const PORT = Number(process.env.MOCK_SUPABASE_PORT || 54399);
 const MAX_ROWS = 1000;
+// Keep relative feed dates stable across all mock builds in the same test run.
+const FEED_END = Math.floor(Date.now() / 3_600_000) * 3_600_000;
 
 function prng(seed) {
   let state = seed >>> 0;
@@ -162,10 +164,7 @@ export function buildFixture() {
     });
   }
 
-  // 动态: fixed timestamps (the page's window ends at the newest post), so
-  // repeated builds render the same /feed.
-  const feedEnd = Date.parse(`${dates.at(-1)}T12:00:00Z`);
-  const hoursAgo = (h) => new Date(feedEnd - h * 3600_000).toISOString();
+  const hoursAgo = (h) => new Date(FEED_END - h * 3600_000).toISOString();
   const media = (name, type = 'photo', width = 1200, height = 800) => ({ type, url: `https://www.amazingindex.com/media/x/mock-${name}.jpg`, width, height });
   const avatar = (handle) => `https://www.amazingindex.com/media/x/avatars/mock-${handle}.jpg`;
   const feedPosts = [
@@ -175,16 +174,17 @@ export function buildFixture() {
     ['svpino', 'Santiago', 7, 'A video walkthrough of building an agent.', '一段搭建智能体的视频讲解。', [media('svpino-1', 'video', 1280, 720)]],
     ['kaifulee', '李开复', 9, '今天聊聊大模型的推理成本 https://example.com/cost', '', []],
     ['noavatar', 'No Avatar', 12, 'Posting without a profile picture.', '没有头像的博主。', []],
-    ['ylecun', 'Yann LeCun', 30, 'Too old for the window.', '超出窗口。', []],
+    ['ylecun', 'Yann LeCun', 30, 'An older post updated an hour ago.', '旧帖刚刚更新。', [], 1],
+    ['cLeMeNtDeLaNgUe', 'Clem', 1, 'A post by an excluded feed author.', '', []],
   ];
-  const procFeedPosts = feedPosts.map(([handle, name, h, text, zh, list], i) => ({
+  const procFeedPosts = feedPosts.map(([handle, name, h, text, zh, list, updatedHours = h], i) => ({
     id: `feed-${String(i + 1).padStart(2, '0')}`,
     raw_item_ids: [`feed-${i + 1}`],
     author: handle,
     display_name: name,
     avatar_url: handle === 'noavatar' ? null : avatar(handle),
     published_at: hoursAgo(h + 0.1),
-    updated_at: hoursAgo(h),
+    updated_at: hoursAgo(updatedHours),
     url: `https://x.com/${handle}/status/${1000 + i}`,
     text_original: text,
     text_zh: zh,
@@ -330,9 +330,11 @@ function matches(row, column, expression) {
   const raw = expression.slice(dot + 1);
   const value = row[column];
   switch (op) {
-    case 'like': {
+    case 'not': return !matches(row, column, raw);
+    case 'like':
+    case 'ilike': {
       const parts = raw.split(/[%*]/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      return new RegExp('^' + parts.join('.*') + '$').test(String(value));
+      return new RegExp('^' + parts.join('.*') + '$', op === 'ilike' ? 'i' : '').test(String(value));
     }
     case 'eq': return String(value) === String(parseValue(raw));
     case 'neq': return String(value) !== String(parseValue(raw));

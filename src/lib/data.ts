@@ -5,7 +5,7 @@
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
-import { getFeedPosts, getFitnessSelections } from './feed.ts';
+import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
@@ -27,9 +27,9 @@ const db = () => getSupabase();
 
 // ─── 动态 ───────────────────────────────────────────
 
-/** The 24 hours of the feed up to its newest post. */
+/** Posts from the latest batch for the people pages. */
 export const getFeed = () => memo('feed', () => getFeedPosts(db()));
-export const getFitnessFeed = () => memo('fitness-feed', () => getFitnessSelections(db()));
+export const getFeedOverview = () => memo('feed-overview', () => getOverviewPosts(db()));
 
 // ─── 人物 ───────────────────────────────────────────
 
