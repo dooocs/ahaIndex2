@@ -137,18 +137,26 @@ export function durationLabel(ms: number | null): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
+// For sources with account-scoped permalinks, capture the author in the first group.
+const FITNESS_SOURCES = [
+  { platform: 'sina', label: '微博', format: 'author_original', url: /^https:\/\/www\.sina\.cn\/news\/detail\/\d+\.html$/ },
+  { platform: 'instagram', label: 'Instagram', format: 'author_original', url: /^https:\/\/www\.instagram\.com\/([\w.]+)\/p\/[\w-]+\/$/ },
+  { platform: 'ameba', label: 'Ameba', format: 'author_title', url: /^https:\/\/ameblo\.jp\/([\w-]+)\/entry-\d+\.html$/ },
+  { platform: 'naver', label: 'Naver', format: 'author_title', url: /^https:\/\/blog\.naver\.com\/([\w-]+)\/\d+$/ },
+];
+
 export function normalizePost(row: Record<string, any>): FeedPost {
   const author = String(row.author ?? '');
   const avatar = onSite(row.avatar_url) ? row.avatar_url : null;
   const meta = Array.isArray(row.media) ? row.media[0] : null;
   let fitness: FeedPost['fitness'];
-  if (isFitnessRow(String(row.id)) && meta?.body_format === 'author_original' && typeof meta.account === 'string' && typeof meta.tag === 'string'
+  if (isFitnessRow(String(row.id)) && typeof meta?.account === 'string' && typeof meta.tag === 'string'
       && typeof meta.published === 'string' && /^\d{4}-\d{2}-\d{2}/.test(meta.published)) {
-    const sina = meta.platform === 'sina' && /^https:\/\/www\.sina\.cn\/news\/detail\/\d+\.html$/.test(row.url);
-    const instagram = meta.platform === 'instagram' && /^[\w.]+$/.test(meta.account)
-      && /^https:\/\/www\.instagram\.com\/[\w.]+\/p\/[\w-]+\/$/.test(row.url)
-      && row.url.split('/')[3] === meta.account;
-    if (sina || instagram) fitness = { platform: sina ? '微博' : 'Instagram', account: meta.account, tag: meta.tag, published: meta.published };
+    const source = FITNESS_SOURCES.find(s => s.platform === meta.platform && s.format === meta.body_format);
+    const match = source?.url.exec(row.url);
+    if (source && match && (match[1] === undefined || match[1] === meta.account)) {
+      fitness = { platform: source.label, account: meta.account, tag: meta.tag, published: meta.published };
+    }
   }
   return {
     id: String(row.id),
