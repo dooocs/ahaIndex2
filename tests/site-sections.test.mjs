@@ -8,6 +8,9 @@ test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/article/abc'), 'daily');
   assert.equal(sectionForPath('/history'), 'daily');
   assert.equal(sectionForPath('/projects/x'), null);
+  for (const path of ['/ai-timeline', '/ai-timeline/', '/ai-timeline/domain/learning/', '/ai-timeline/events/2018-bert/']) {
+    assert.equal(sectionForPath(path), 'ai-timeline');
+  }
   assert.equal(sectionForPath('/feed'), 'feed');
   assert.equal(sectionForPath('/feed/'), 'feed');
   assert.equal(sectionForPath('/people'), 'people');
@@ -28,7 +31,7 @@ test('site pages outside a section have no active tab', () => {
 });
 
 test('community-only sections are hidden until community is enabled', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'feed', 'people', 'blog', 'dream', 'race', 'dark-room']);
+  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'ai-timeline', 'feed', 'people', 'blog', 'dream', 'race', 'dark-room']);
   assert.deepEqual(visibleShelves(true).map((s) => s.id), SHELVES.filter((s) => !s.hidden).map((s) => s.id));
 });
 

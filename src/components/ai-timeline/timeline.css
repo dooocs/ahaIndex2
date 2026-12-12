@@ -1,0 +1,839 @@
+/*
+  AI Era. Black on white, one typeface, no accent colour.
+  The only ornament is the time strip: three centuries drawn to scale, one stroke per event.
+*/
+
+:root:has(.ai-era) {
+  /* follows the system until the reader picks a theme with the switch in the head */
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #000000);
+  --fg: light-dark(#000000, #ffffff);
+  --text: light-dark(#2b2b2b, #d6d6d6);
+  --mid: light-dark(#757575, #8f8f8f);
+  --line: light-dark(#e3e3e3, #262626);
+
+  --sans: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+
+  --side: 11rem;
+  --measure: 40rem;
+}
+
+:root:has(.ai-era)[data-era-theme="light"] {
+  color-scheme: light;
+}
+
+:root:has(.ai-era)[data-era-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html:has(.ai-era) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body .ai-era {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.ai-era .page) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.ai-era .page) a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.ai-era a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -100rem;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.small {
+  font-size: 0.8125rem;
+  color: var(--mid);
+}
+
+/* Head: the name on the left, two links on the right */
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.5rem 0 0;
+}
+
+.head__name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.head__links {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The theme switch reads as one more link of the head */
+
+.theme {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.theme:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* The statement */
+
+.statement {
+  max-width: 18em;
+  margin: 4.5rem 0 0;
+  font-size: clamp(2rem, 5.2vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.statement--plain {
+  color: var(--mid);
+}
+
+/* Each verb of the statement opens its thread of the timeline */
+.statement a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.04em;
+  text-underline-offset: 0.14em;
+}
+
+.statement a:hover {
+  text-decoration-thickness: 0.09em;
+}
+
+/* Why the timeline can be trusted, said before the first event rather than after the last */
+.promise {
+  max-width: 34em;
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: var(--mid);
+}
+
+/* The time strip: 1700 to this year, drawn to scale. One stroke is one event. */
+
+.strip {
+  position: relative;
+  height: 3.25rem;
+  margin: 3.5rem 0 0;
+  border-bottom: 1px solid var(--fg);
+}
+
+.strip__tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 1.6rem;
+  background: var(--fg);
+  opacity: 0.6;
+}
+
+.strip__tick:hover {
+  opacity: 1;
+  height: 2.4rem;
+  width: 2px;
+}
+
+.strip--filtered .strip__tick {
+  opacity: 1;
+}
+
+.strip--filtered .strip__tick--dim {
+  opacity: 0.13;
+}
+
+.strip__tick--here {
+  opacity: 1;
+  width: 2px;
+  height: 3.25rem;
+}
+
+.strip__scale {
+  position: relative;
+  height: 1.5rem;
+  margin: 0.4rem 0 0;
+}
+
+.strip__scale span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--mid);
+}
+
+.strip__scale span:first-child {
+  transform: none;
+}
+
+.strip__scale span:last-child {
+  transform: translateX(-100%);
+}
+
+.strip__note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+}
+
+/* Domains: a row of words */
+
+.domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mid);
+}
+
+.domains a:hover,
+.domains a[aria-current="page"] {
+  color: var(--fg);
+}
+
+.domains a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+.domains sup {
+  margin-left: 0.2em;
+  font-size: 0.65rem;
+}
+
+.note {
+  max-width: var(--measure);
+  margin: 1.25rem 0 0;
+  color: var(--mid);
+}
+
+/* The list: a decade on the left, its events on the right */
+
+.century,
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.timeline {
+  margin: 3.5rem 0 0;
+  border-bottom: 1px solid var(--fg);
+}
+
+/*
+  The jump list of decades. Where the window is wider than the page it is a rail in the left
+  margin that travels with the list. Anywhere narrower, a phone above all, it is one line across
+  the top of the screen that moves sideways under a finger.
+*/
+
+.years ol {
+  margin: 0;
+  list-style: none;
+  scrollbar-width: none;
+  /* where the browser can tell which decade is on screen, it marks that link */
+  scroll-target-group: auto;
+}
+
+.years ol::-webkit-scrollbar {
+  display: none;
+}
+
+.years a {
+  color: var(--mid);
+}
+
+/* the script marks the decade on screen with aria-current; :target-current does it without one */
+.years a:hover,
+.years a:target-current,
+.years a[aria-current] {
+  color: var(--fg);
+}
+
+.years a:target-current,
+.years a[aria-current] {
+  font-weight: 700;
+}
+
+@media (max-width: 75.999rem) {
+  :root:has(.ai-era) {
+    /* the height of the line of decades: what sticks below it starts here */
+    --bar: 2.75rem;
+  }
+
+  .years {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .years ol {
+    position: relative;
+    display: flex;
+    /* room for the last decade to come out from under the fade */
+    padding: 0 2.5rem 0 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* the line fades at the right edge: there is more that way */
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .years li {
+    flex: none;
+    font-size: 0.8125rem;
+  }
+
+  /* a breath between centuries */
+  .years li + .years__turn {
+    margin-left: 0.9rem;
+  }
+
+  .years a {
+    display: block;
+    /* tall enough for a thumb */
+    padding: 0 0.5rem;
+    line-height: var(--bar);
+  }
+
+  .years li:first-child a {
+    padding-left: 0;
+  }
+
+  /* a jump lands below the line, not under it */
+  .decade {
+    scroll-margin-top: var(--bar);
+  }
+}
+
+@media (min-width: 76rem) {
+  .timeline {
+    position: relative;
+  }
+
+  .years {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 3.5rem;
+    margin-right: 1.25rem;
+  }
+
+  .years ol {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    padding: 1.15rem 0;
+    overflow-y: auto;
+  }
+
+  .years li {
+    font-size: 0.75rem;
+    line-height: 1.55;
+    text-align: right;
+  }
+
+  /* a breath between centuries */
+  .years li + .years__turn {
+    margin-top: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.ai-era) {
+    scroll-behavior: smooth;
+  }
+}
+
+.decade {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  border-top: 1px solid var(--fg);
+}
+
+.decade__year {
+  position: sticky;
+  top: var(--bar, 0px);
+  align-self: start;
+  margin: 0;
+  padding: 1rem 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.decade__events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  padding: 1.1rem 0 1.4rem;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+
+.entry__date {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--mid);
+}
+
+.entry__title {
+  max-width: var(--measure);
+  margin: 0.2rem 0 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.entry__summary {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--text);
+}
+
+.entry__meta {
+  margin: 0.6rem 0 0;
+}
+
+.entry__meta a + a::before,
+.article__domains a + a::before {
+  content: "、";
+}
+
+/* Empty state of a domain */
+
+.empty {
+  margin: 3.5rem 0 0;
+  padding: 2rem 0;
+  border-top: 1px solid var(--fg);
+  border-bottom: 1px solid var(--fg);
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* One event */
+
+.era-article {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  margin: 3.5rem 0 0;
+  border-top: 1px solid var(--fg);
+}
+
+.article__side {
+  padding: 1.1rem 1rem 0 0;
+}
+
+.article__side p {
+  margin: 0 0 0.35rem;
+}
+
+.article__date {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.article__main {
+  max-width: var(--measure);
+  padding: 1rem 0 0;
+}
+
+.era-article h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.article__summary {
+  margin: 1.5rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.era-article h2 {
+  margin: 3rem 0 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--fg);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--mid);
+}
+
+.sources,
+.related {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources li,
+.related li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.related li {
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
+.sources {
+  counter-reset: source;
+}
+
+.sources li::before {
+  counter-increment: source;
+  content: counter(source);
+  font-size: 0.8125rem;
+  line-height: 1.85;
+  color: var(--mid);
+}
+
+.sources .small {
+  grid-column: 2;
+}
+
+.related time {
+  line-height: 1.85;
+}
+
+.provenance p {
+  margin: 0.65rem 0 0;
+  color: var(--text);
+}
+
+.provenance p + p {
+  margin-top: 0.15rem;
+}
+
+.provenance a,
+.lost a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: 3rem 0 0;
+}
+
+.neighbours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 3.5rem 0 0;
+  border-top: 1px solid var(--fg);
+}
+
+.neighbours a {
+  display: block;
+  padding: 1rem 0 0;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.neighbours .small {
+  display: block;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.neighbours a:hover {
+  text-decoration: none;
+}
+
+.neighbours a:hover .neighbours__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.neighbours__next {
+  text-align: right;
+}
+
+/* Back to the top: fixed in the corner, shown once the first screen has scrolled away */
+
+.to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.to-top:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+@supports (animation-timeline: scroll()) {
+  .to-top {
+    animation-name: to-top-reveal;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-range: 0 100vh;
+  }
+
+  /* a rule of its own: the minifier would fold a timeline into the animation shorthand, which
+     Chrome then drops */
+  :root:has(.ai-era) .to-top {
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes to-top-reveal {
+    0%,
+    60% {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    100% {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+/* Foot */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin: 5rem 0 0;
+  /* room for the fixed link to the top, so it never covers the last line */
+  padding: 0 0 5rem;
+}
+
+.foot p {
+  margin: 0;
+  max-width: 36rem;
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+/* Not found */
+
+.lost {
+  margin: 4.5rem 0 0;
+  max-width: var(--measure);
+}
+
+.lost p {
+  color: var(--text);
+}
+
+@media (max-width: 44rem) {
+  .page {
+    padding: 0 1rem;
+  }
+
+  .statement {
+    margin-top: 3rem;
+  }
+
+  .decade,
+  .era-article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decade__year {
+    position: static;
+    padding: 0.9rem 0 0;
+    font-size: 1.4rem;
+  }
+
+  .article__side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding-right: 0;
+  }
+
+  .head__links {
+    gap: 1rem;
+  }
+
+  .neighbours {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .neighbours__next {
+    text-align: left;
+  }
+
+  /* 1700, 1800, 1900 and "today": the rest would collide */
+  .strip__scale span:nth-child(even):not(:last-child),
+  .strip__scale span:nth-last-child(2) {
+    display: none;
+  }
+}
+
+@media print {
+  .strip,
+  .strip__scale,
+  .years,
+  .theme,
+  .domains,
+  .actions,
+  .head__links,
+  .skip,
+  .to-top {
+    display: none;
+  }
+
+  .decade__year {
+    position: static;
+  }
+}
+
+/* The site masthead stays in the document flow above the original time strip. */
+html:has(.ai-era), body:has(.ai-era) { height: auto; background: var(--bg); }
+body:has(.ai-era)::before { display: none; }
+.ai-era .masthead { --paper: var(--bg); --ink: var(--fg); --border: var(--line);
+  --masthead-muted: var(--mid); --masthead-accent: light-dark(#a33124,#ff916f); }
+.ai-era .logo-icon path:last-child { fill: light-dark(#2b2117, #fff); }
+.ai-era .page { overflow-wrap: anywhere; }
+.ai-era .statement { line-height: 1.32; margin-top: clamp(2rem,4vw,3.5rem); }
+.ai-era .statement a { white-space: nowrap; text-underline-offset: .17em; }
+.ai-era .promise { max-width: 42em; line-height: 1.7; font-size: 1rem; }
+.ai-era .entry__summary, .ai-era .article__summary { line-height: 1.85; }
+.ai-era .entry__title, .ai-era .era-article h1 { line-height: 1.45; font-weight: 600; }
+.ai-era .era-article h2 { font-size: .94rem; }
+.ai-era .foot a { text-decoration: underline; text-underline-offset: .2em; }
+.ai-era .foot p { line-height: 1.85; }
+.ai-era .foot__links { align-items: baseline; }
+.ai-era .head__links, .ai-era .head__name { white-space: nowrap; }
+.ai-era .head { flex-wrap: wrap; gap: .75rem; }
+.ai-era .years a[aria-current] { color: var(--fg); font-weight: 700; }
+.ai-era .decade__year { letter-spacing: 0; }
+@media (max-width: 44rem) {
+  .ai-era .strip { margin-top: 1.8rem; }
+  .ai-era .domains { gap: .6rem 1rem; margin-top: 1.65rem; font-size: .91rem; }
+  .ai-era .timeline { margin-top: 1.75rem; }
+  .ai-era .entry__summary { font-size: .98rem; }
+  .ai-era .head { font-size: .87rem; }
+  .ai-era .promise { font-size: .94rem; }
+  .ai-era .article__summary { font-size: 1.07rem; }
+}
+@media (max-width: 360px) { .ai-era .head__links { gap: .7rem; } }
+.ai-era .strip__scale span { white-space: nowrap; }
+.ai-era .statement { max-width: 100%; font-size: clamp(1.85rem,4.8vw,3.3rem); text-wrap: balance; }
+.ai-era .domains { column-gap: 1.1rem; }
+.ai-era .domains a { white-space: nowrap; }
+.ai-era .domains sup { margin-left: .25em; }
+@media (min-width: 44.01rem) {
+  .ai-era .domains { font-size: .94rem; }
+}
+@media (max-width: 44rem) {
+  .ai-era .domains { column-gap: .9rem; }
+  .ai-era .promise { margin-top: 1rem; }
+  .ai-era .strip { margin-top: 1.15rem; }
+}

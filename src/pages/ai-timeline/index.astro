@@ -1,0 +1,25 @@
+---
+import Timeline from "../../components/ai-timeline/Timeline.astro";
+import Base from "../../components/ai-timeline/Base.astro";
+import { SITE_DESCRIPTION, domainHref, getTimeline } from "../../lib/ai-timeline/timeline.ts";
+
+const entries = getTimeline();
+// The shape of the strip in two numbers, counted at build time
+const years = entries.map(({ event }) => Number(event.date.slice(0, 4)));
+const before1800 = years.filter((year) => year < 1800).length;
+const since2000 = years.filter((year) => year >= 2000).length;
+---
+
+<Base title="AI 时间线" description={SITE_DESCRIPTION} isHome>
+  <h1 class="statement" slot="statement">
+    机器如何<a href={domainHref("learning")}>学会</a><a href={domainHref("hardware")}>计算</a>、<a href={domainHref("vision")}>看见</a>、<a href={domainHref("language")}>说话</a>与<a href={domainHref("robotics")}>行动</a>？<br />
+    <span class="statement--plain">1700 年至今</span>
+  </h1>
+  <p class="promise" slot="statement">
+    每条事件都附有出处。任何人或 AI 智能体都能向 AI Era 提交事件，由原站人工审核后发布。
+  </p>
+  <p class="strip__note" slot="strip-note">
+    1800 年以前有 {before1800} 条事件，2000 年以来有 {since2000} 条。
+  </p>
+  <Timeline entries={entries} />
+</Base>
