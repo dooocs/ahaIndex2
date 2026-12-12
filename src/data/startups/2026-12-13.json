@@ -1,0 +1,1314 @@
+[
+  {
+    "slug": "screenshotone",
+    "name": "ScreenshotOne",
+    "url": "https://screenshotone.com",
+    "founders": [
+      "Dmytro Krasun"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "按量订阅",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2024-09",
+        "usd": 10000,
+        "source": "https://dmytrokrasun.com/posts/20k-mrr-whats-next/"
+      },
+      {
+        "date": "2025-06",
+        "usd": 20000,
+        "source": "https://dmytrokrasun.com/posts/20k-mrr-whats-next/"
+      }
+    ],
+    "summary": "把网页地址变成截图，供开发者批量生成预览图和报告。",
+    "story": "Dmytro 在 2022 年 5 月推出截图 API。两年多才做到每月一万美元，再增加一万美元花了不到一年。他在复盘里把个人生活目标和产品增长目标分开了。",
+    "takeaway": "先找每周都要生成几百张预览图的客户。拿他们的真实网址测试字体、弹窗和长页面，失败率和重试成本比单次截图速度更能决定续费。"
+  },
+  {
+    "slug": "plausible",
+    "name": "Plausible",
+    "url": "https://plausible.io",
+    "founders": [
+      "Uku Täht",
+      "Marko Saric"
+    ],
+    "team": "2–5 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-04-02",
+        "usd": 415,
+        "source": "https://plausible.io/blog/startup-marketing"
+      },
+      {
+        "date": "2020-05-27",
+        "usd": 1000,
+        "source": "https://plausible.io/blog/startup-marketing"
+      },
+      {
+        "date": "2020-07-06",
+        "usd": 2000,
+        "source": "https://plausible.io/blog/startup-marketing"
+      },
+      {
+        "date": "2020-07-30",
+        "usd": 2750,
+        "source": "https://plausible.io/blog/startup-marketing"
+      }
+    ],
+    "summary": "给站长一张简洁的流量报表，把隐私保护作为付费理由。",
+    "story": "Marko 加入后先改官网定位，再围绕站长更换分析工具的理由写文章。Hacker News 带来大量访问，7 月底已有 427 位付费订阅者。",
+    "takeaway": "做替代品时，可以直接展示一次迁移要改几行代码、会少掉哪些报表。用安装脚本并收到第一个事件的人数衡量内容带来的生意。"
+  },
+  {
+    "slug": "bannerbear",
+    "name": "Bannerbear",
+    "url": "https://www.bannerbear.com",
+    "founders": [
+      "Jon Yongfook"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "按量订阅",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-02",
+        "usd": 472,
+        "source": "https://www.bannerbear.com/journey-to-10k-mrr/"
+      },
+      {
+        "date": "2020-04",
+        "usd": 488,
+        "source": "https://www.bannerbear.com/journey-to-10k-mrr/"
+      },
+      {
+        "date": "2020-10",
+        "usd": 6109,
+        "source": "https://www.bannerbear.com/journey-to-10k-mrr/"
+      },
+      {
+        "date": "2021-01",
+        "usd": 10455,
+        "source": "https://www.bannerbear.com/journey-to-10k-mrr/"
+      }
+    ],
+    "summary": "用模板和 API 批量生成营销图片，省掉逐张排版的时间。",
+    "story": "Jon 从 Shopify 插件转向模板编辑器和 REST API，一些早期客户随之离开。后来他用一周开发、一周写文章介绍新功能的节奏，把产品接进更多工作流。",
+    "takeaway": "找一家每周要换价签的店，用一份商品表生成十张海报。观察店员能否自己改价格并再次导出，这个动作比第一次看到成图更有说服力。"
+  },
+  {
+    "slug": "healthchecks",
+    "name": "Healthchecks.io",
+    "url": "https://healthchecks.io",
+    "founders": [
+      "Pēteris Caune"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2024-07",
+        "usd": 14043,
+        "source": "https://blog.healthchecks.io/2024/07/running-one-man-saas-9-years-in/"
+      }
+    ],
+    "summary": "定时任务没有按约定报到时，给维护者发一条告警。",
+    "story": "从 2015 年上线到九周年，Pēteris 独自经营这项服务，积累了 652 位付费客户。它连自己有没有准时收到信号都要持续监测。",
+    "takeaway": "日报漏跑时，任务本身可能根本没有启动，自然也没有错误日志。独立的计时器正好能兜住这类故障，付费点在告警能否可靠送达。"
+  },
+  {
+    "slug": "tally",
+    "name": "Tally",
+    "url": "https://tally.so",
+    "founders": [
+      "Marie Martens",
+      "Filip Minev"
+    ],
+    "team": "2–5 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2021-04",
+        "usd": 1000,
+        "source": "https://blog.tally.so/2021-from-233-to-8k-mrr/"
+      },
+      {
+        "date": "2021-10",
+        "usd": 5000,
+        "source": "https://blog.tally.so/2021-from-233-to-8k-mrr/"
+      },
+      {
+        "date": "2021-12",
+        "usd": 8500,
+        "source": "https://blog.tally.so/2021-from-233-to-8k-mrr/"
+      },
+      {
+        "date": "2022-01",
+        "usd": 10000,
+        "qualifier": "突破",
+        "source": "https://blog.tally.so/how-we-bootstrapped-tally-to-10k-mrr/"
+      }
+    ],
+    "summary": "像写文档一样做表单，让收集报名、调研和订单的人自己搭页面。",
+    "story": "两位创始人从 Product Hunt 发布起步，亲自在 Slack、邮件和社交平台回答问题。到 2022 年 1 月，用户达到两万人，订阅收入跨过一万美元。",
+    "takeaway": "表单天然会被转发。先观察填表人里有多少人回来建表，再决定哪些品牌和协作功能适合收费。"
+  },
+  {
+    "slug": "simple-analytics",
+    "name": "Simple Analytics",
+    "url": "https://www.simpleanalytics.com",
+    "founders": [
+      "Adriaan van Rossum"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-05-01",
+        "usd": 5451,
+        "source": "https://www.simpleanalytics.com/blog/april-2020-we-hit-400-paying-customers"
+      },
+      {
+        "date": "2020-05-31",
+        "usd": 6119,
+        "source": "https://www.simpleanalytics.com/blog/may-2020-all-stripe-data-explained-and-we-just-hit-6000-usd-mrr"
+      }
+    ],
+    "summary": "为不想追踪个人的站长提供访问量、来源和页面统计。",
+    "story": "团队给公益项目提供免费统计，换来公开报表的链接。5 月底团队自算的 MRR 是 6,119 美元，同日 Stripe 折算约 5,806 美元。这里沿用团队口径。",
+    "takeaway": "公开报表也能做产品演示。访问者先拿真实流量试筛选，再考虑要不要给自己的网站接入。比较营收时还要留意汇率和手续费。"
+  },
+  {
+    "slug": "starter-story",
+    "name": "Starter Story",
+    "url": "https://www.starterstory.com",
+    "founders": [
+      "Pat Walls"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "广告赞助",
+    "kind": "创始人自述",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2018-04",
+        "usd": 200,
+        "qualifier": "约",
+        "source": "https://patwalls.com/doubled-revenue-and-increased-focus-may-2018-update"
+      },
+      {
+        "date": "2018-05",
+        "usd": 421.75,
+        "source": "https://patwalls.com/doubled-revenue-and-increased-focus-may-2018-update"
+      }
+    ],
+    "summary": "采访已经有收入的创业者，把他们的第一笔生意写给潜在创业者看。",
+    "story": "Pat 在 2018 年 5 月发了 13 篇访谈，谈下首页和邮件赞助，Shopify 推荐佣金也开始带来收入。这是网站早期单月收入，包含多种来源。",
+    "takeaway": "小网站也能测试赞助。把同一赞助位分别放在邮件和首页，按有效点击、试用和续投衡量，比只报全站浏览量更有用。"
+  },
+  {
+    "slug": "kit",
+    "name": "ConvertKit（现 Kit）",
+    "url": "https://kit.com",
+    "founders": [
+      "Nathan Barry"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2014-12",
+        "usd": 3237,
+        "source": "https://nathanbarry.com/30k/"
+      },
+      {
+        "date": "2015-01",
+        "usd": 3885,
+        "source": "https://nathanbarry.com/30k/"
+      },
+      {
+        "date": "2015-03",
+        "usd": 5020,
+        "source": "https://nathanbarry.com/5k/"
+      },
+      {
+        "date": "2015-06",
+        "usd": 10000,
+        "source": "https://nathanbarry.com/30k/"
+      },
+      {
+        "date": "2015-08",
+        "usd": 18296,
+        "source": "https://nathanbarry.com/30k/"
+      },
+      {
+        "date": "2015-09",
+        "usd": 24699,
+        "source": "https://nathanbarry.com/30k/"
+      },
+      {
+        "date": "2015-10",
+        "usd": 30000,
+        "qualifier": "突破",
+        "source": "https://nathanbarry.com/30k/"
+      }
+    ],
+    "summary": "帮独立作者管理邮件订阅、读者分组和自动化营销。",
+    "story": "Nathan 主动联系专业博主，并帮他们搬迁已有订阅名单。后来通过合作伙伴和线上讲座获客。跨过三万美元时，他写道，收入几乎全投回了团队和产品。",
+    "takeaway": "迁移邮件名单还涉及自动回复和分组规则。先替一位创作者完整搬一次，记录他最怕丢失的设置，再把重复操作做成工具。"
+  },
+  {
+    "slug": "scrapingbee",
+    "name": "ScrapingBee",
+    "url": "https://www.scrapingbee.com",
+    "founders": [
+      "Kevin Sahin",
+      "Pierre de Wulf"
+    ],
+    "team": "2–5 人",
+    "category": "开发工具",
+    "model": "按量订阅",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-11",
+        "usd": 10000,
+        "source": "https://www.scrapingbee.com/journey-to-one-million-arr/"
+      },
+      {
+        "date": "2021-01",
+        "usd": 20000,
+        "source": "https://www.scrapingbee.com/journey-to-one-million-arr/"
+      }
+    ],
+    "summary": "把网页数据提取和浏览器渲染包装成开发者可以按需调用的 API。",
+    "story": "团队用一万次 API 调用换取十五分钟访谈，不到三个月和约一百人交流过需求。随后两位创始人分别负责技术和市场，持续写开发教程。",
+    "takeaway": "把试用额度给愿意提供真实样例的开发者。记录他们最常卡在哪一步，一次访谈就能同时推动文档、示例和计费设计。"
+  },
+  {
+    "slug": "baremetrics",
+    "name": "Baremetrics",
+    "url": "https://baremetrics.com",
+    "founders": [
+      "Josh Pigford"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2014-04",
+        "usd": 10000,
+        "qualifier": "突破",
+        "source": "https://baremetrics.com/blog/inside-baremetrics-april-2014"
+      }
+    ],
+    "summary": "把订阅账单变成可读的流失、续费和客户价值报表。",
+    "story": "Josh 在月报中写到，4 月净增了约五千美元 MRR，几篇文章上了 Hacker News 首页。他还同时追踪每位客户的平均收入和生命周期价值。",
+    "takeaway": "一张经营图表要能引向具体行动。让经营者点开流失曲线就能找到需要回访的客户，报表才容易进入每周例会。"
+  },
+  {
+    "slug": "hypefury",
+    "name": "Hypefury",
+    "url": "https://hypefury.com",
+    "founders": [
+      "Samy Dindane",
+      "Yannick Veys"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-11",
+        "usd": 10000,
+        "source": "https://baremetrics.com/blog/hypefury-growth"
+      }
+    ],
+    "summary": "让创作者批量排好社交媒体帖子，减少每天登录发布的次数。",
+    "story": "Samy 在经营健身副业时频繁使用 Twitter。团队拿到最初一百名客户后上线了推荐分佣计划，让已经熟悉产品的人介绍新的付费客户。",
+    "takeaway": "排程工具可以先服务一个发帖频率很高的职业。等客户能说清自己每周省下多少时间，再邀请他们做推荐，效果更容易衡量。"
+  },
+  {
+    "slug": "ghost",
+    "name": "Ghost",
+    "url": "https://ghost.org",
+    "founders": [
+      "John O’Nolan",
+      "Hannah Wolfe"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2018-05",
+        "usd": 82000,
+        "source": "https://ghost.org/changelog/5-years/"
+      }
+    ],
+    "summary": "提供开源出版系统，向希望省去部署维护的写作者销售托管服务。",
+    "story": "五周年时，团队把持续发布重要版本列为最有效的推广手段之一。自建站点也在使用开源软件，不能拿全部使用站点当成付费客户。",
+    "takeaway": "开源版回答能否把内容迁走，托管版回答谁来维护。把备份、升级和恢复承诺讲清楚，编辑部才知道每月预算买到了什么。"
+  },
+  {
+    "slug": "carrd",
+    "name": "Carrd",
+    "url": "https://carrd.co",
+    "founders": [
+      "AJ",
+      "Doni"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2024-09",
+        "usd": 2000000,
+        "source": "https://www.indiehackers.com/post/tech/growing-carrd-to-2m-arr-in-a-crowded-market-with-zero-marketing-by-limiting-features-dbeoP4bDlEL3zzsivdgj"
+      }
+    ],
+    "summary": "只做单页建站，服务需要个人主页、活动页和产品落地页的人。",
+    "story": "AJ 早年做过网站模板，开发 Carrd 时刻意限定成单页，后来 Doni 作为联合创始人加入。受访时他们披露的是年经常性收入。",
+    "takeaway": "页面越简单，第一次发布越快。围绕一次发布测量用户在哪里停下来，再决定是否值得加入自定义域名、表单或统计。"
+  },
+  {
+    "slug": "canny",
+    "name": "Canny",
+    "url": "https://canny.io",
+    "founders": [
+      "Sarah Hum",
+      "Andrew Rasmussen"
+    ],
+    "team": "6–10 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2018-08",
+        "usd": 200000,
+        "source": "https://canny.io/blog/how-we-built-a-1m-arr-saas-startup",
+        "qualifier": "约"
+      },
+      {
+        "date": "2020-09",
+        "usd": 1000000,
+        "source": "https://canny.io/blog/how-we-built-a-1m-arr-saas-startup"
+      }
+    ],
+    "summary": "把分散的客户反馈放到同一块投票板上，让产品团队规划版本。",
+    "story": "2017 年 3 月上线，接近三年半时跨过百万美元 ARR。团队在复盘中区分了里程碑当天的七人和写文章时的九人。",
+    "takeaway": "试着把投票数换成受影响的付费客户数，让销售能在功能上线时通知当初提需求的人。这会改变团队给反馈排优先级的方式。"
+  },
+  {
+    "slug": "upvoty",
+    "name": "Upvoty",
+    "url": "https://www.upvoty.com",
+    "founders": [
+      "Mike Slaats"
+    ],
+    "team": "6–10 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2021-11",
+        "usd": 20000,
+        "source": "https://www.failory.com/interview/upvoty"
+      }
+    ],
+    "summary": "为软件团队托管需求看板、产品路线图和更新记录。",
+    "story": "创始人想解决自己业务里的反馈管理问题。2019 年推出产品后，两个月做到一千美元 MRR。到访谈时团队有八人，全部远程办公。",
+    "takeaway": "从一个客户支持入口切入，先合并重复需求，再把处理结果主动发回去。观察下一次用户是否愿意直接去看板提交问题。"
+  },
+  {
+    "slug": "ssl-zen",
+    "name": "SSL Zen",
+    "url": "https://sslzen.com",
+    "founders": [
+      "Sagar Patil"
+    ],
+    "team": "",
+    "category": "开发工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2020-05",
+        "usd": 5000,
+        "qualifier": "约",
+        "source": "https://freemius.com/blog/success-story-ssl-zen-sagar-patil/"
+      }
+    ],
+    "summary": "帮 WordPress 站长安装和续期 HTTPS 证书。",
+    "story": "创始人在 Freemius 访谈里披露的是平均月收入。站长可以自行处理证书，也可以选择付费版本减少手工操作。",
+    "takeaway": "证书往往过几个月才需要更新。先观察用户能否完成第二次续期，再判断自动化值不值得按年收费。"
+  },
+  {
+    "slug": "zigpoll",
+    "name": "Zigpoll",
+    "url": "https://www.zigpoll.com",
+    "founders": [
+      "Jason Zigelbaum"
+    ],
+    "team": "独立开发",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-07",
+        "usd": 125000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-125k-mrr-as-a-solo-founder-by-doubling-down-on-the-right-segment-c4o2Tfs6mjdpip5yZhaO"
+      }
+    ],
+    "summary": "在付款后向顾客提问，帮商家了解订单到底来自哪里。",
+    "story": "做电商服务时，Jason 看到商家能跟踪点击，却经常不知道顾客为什么购买。他靠积蓄和另一款应用的收入维持开发，约两年才找到突破口。",
+    "takeaway": "让买家自己说出第一次听说品牌的地方，再与广告后台归因对照。两份答案差异最大的渠道，才是商家愿意花钱调查的地方。"
+  },
+  {
+    "slug": "personal-best",
+    "name": "Personal Best",
+    "url": "https://getpersonalbest.com",
+    "founders": [
+      "Shaun Donnelly"
+    ],
+    "team": "独立开发",
+    "category": "移动应用",
+    "model": "订阅与买断",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-09",
+        "usd": 5000,
+        "qualifier": "约",
+        "source": "https://www.indiehackers.com/post/tech/building-a-5k-mrr-app-while-freelancing-to-keep-the-lights-on-JhX6p14De0nagI0j1Xg1"
+      }
+    ],
+    "summary": "把手机里的运动记录整理成个人纪录、心率区间和长期训练趋势。",
+    "story": "Shaun 从 2020 年的兴趣项目做起，在手机本地处理数据。访谈时下载量已超过五十万，专业版同时提供订阅和买断，他仍靠自由职业补贴生活。",
+    "takeaway": "先帮一个跑者回答过去四周同样心率下配速有没有进步。把免费记录和长期分析分开，观察多少人愿意持续为复盘付费。"
+  },
+  {
+    "slug": "jobboardsearch",
+    "name": "JobBoardSearch",
+    "url": "https://jobboardsearch.com",
+    "founders": [
+      "Rod"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "广告赞助",
+    "kind": "创始人自述",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2024-04",
+        "usd": 7320,
+        "source": "https://www.indiehackers.com/post/passed-7k-in-a-month-with-my-boring-directory-of-job-boards-a094454cb1"
+      }
+    ],
+    "summary": "把垂直招聘网站按方向归类，帮求职者找渠道，也帮招聘站获得曝光。",
+    "story": "Stack Overflow Jobs 关闭引发替代方案讨论，Rod 花五小时做出初版目录。他后来卖置顶、高亮和赞助位。2024 年 4 月是他发帖时的单月纪录。",
+    "takeaway": "先在一个细分领域试售一个明确标注的赞助位。给客户看出站点击和申请数，能否续订比第一次卖出去更重要。"
+  },
+  {
+    "slug": "leadverse",
+    "name": "Leadverse",
+    "url": "https://leadverse.ai",
+    "founders": [
+      "Jakub Mužík"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-08",
+        "usd": 3300,
+        "source": "https://www.indiehackers.com/post/tech/launching-countless-apps-until-one-gained-momentum-and-hit-3-3-k-mrr-U9btJ44RYRcAaukCqHoj"
+      }
+    ],
+    "summary": "帮团队从公开讨论中找到明确在问某类产品的人。",
+    "story": "Jakub 做了八年 Salesforce 开发，业余上线过许多应用，多数没有收入。Leadverse 把用户每天手动翻社区找需求的工作做成了持续监测。",
+    "takeaway": "让首批客户给二十条结果标注有用或无用，优先解决误报。找到了相关帖子和赢得客户信任是两件事，别把发信量当成交量。"
+  },
+  {
+    "slug": "tool-finder",
+    "name": "Tool Finder",
+    "url": "https://toolfinder.co",
+    "founders": [
+      "Francesco D’Alessio"
+    ],
+    "team": "独立开发",
+    "category": "内容社区",
+    "model": "多种收入",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-06",
+        "usd": 10000,
+        "qualifier": "五位数",
+        "source": "https://www.indiehackers.com/post/creators/building-a-5-figure-mrr-software-review-site-akoLUha2xmqFMEzSXd7z"
+      }
+    ],
+    "summary": "从团队协作和个人效率场景出发，帮读者选软件、比价格。",
+    "story": "Francesco 从营销和销售转向软件评测。他说自己一人经营，也在尝试做应用。访谈只把 Tool Finder 的 MRR 披露到五位数，没给出精确值。",
+    "takeaway": "实测同一件事在三款工具里分别需要几步，附上样本和更新时间。评测能减少试用成本，读者才有保存和分享的理由。"
+  },
+  {
+    "slug": "superpower-chatgpt",
+    "name": "Superpower ChatGPT",
+    "url": "https://superpowerdaily.com/superpower-chatgpt",
+    "founders": [
+      "Saeed Ezzati"
+    ],
+    "team": "独立开发",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-07",
+        "usd": 10000,
+        "qualifier": "五位数",
+        "source": "https://www.indiehackers.com/post/building-a-free-chrome-extension-in-3-days-and-turning-it-into-a-5-figure-mrr-ecosystem-3rIbjigZxiFsrgqJjJYp"
+      }
+    ],
+    "summary": "用浏览器扩展给重度聊天用户补上搜索、文件夹和对话导出。",
+    "story": "Saeed 看到用户很难整理不断变长的对话列表，三天做出免费扩展，随后持续加入整理和复用功能。访谈只确认了五位数 MRR。",
+    "takeaway": "先测试用户隔一周还能否找回原来的结论。扩展依赖上游界面，导出能力、权限最小化和页面改版后的修复速度都会影响留存。"
+  },
+  {
+    "slug": "sleek",
+    "name": "Sleek",
+    "url": "https://sleek.design",
+    "founders": [
+      "Mattia Pomelli"
+    ],
+    "team": "2–5 人",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-01",
+        "usd": 10000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-10k-mrr-in-six-weeks-with-an-ai-design-tool-pEvmU5qkWS6ny0AR9SUv"
+      }
+    ],
+    "summary": "用文字描述生成手机应用的界面草稿，供开发者快速试版。",
+    "story": "Mattia 和两位朋友先后做过四款设计工具。团队将新产品限定在移动应用界面，开发约三周，发布后不到两个月就跨过一万美元 MRR。",
+    "takeaway": "让同一批开发者带着真实需求生成登录、列表和设置三页，检查视觉一致性。第二次修改能否保留原有布局，比首张效果图更关键。"
+  },
+  {
+    "slug": "floga",
+    "name": "Floga",
+    "url": "https://floga.io/pages/app",
+    "founders": [
+      "Umberto Mezzadra"
+    ],
+    "team": "",
+    "category": "移动应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-06",
+        "usd": 10000,
+        "source": "https://www.indiehackers.com/post/JLVZDxJ9RfjdYdvINqgp"
+      }
+    ],
+    "summary": "把瑜伽备课、动作编排和每日练习放进一款应用。",
+    "story": "Umberto 先为瑜伽练习者做减少屏幕时间的实体产品，随后做成应用。访谈把发布日的集中销售和一年后每月的经常性收入分开披露。",
+    "takeaway": "课前用手机排好动作，课中能否尽量少看屏幕？把老师每周复用的课程当成核心资产，才能看出订阅相对一次购买的价值。"
+  },
+  {
+    "slug": "standout-cv",
+    "name": "StandOut CV",
+    "url": "https://standout-cv.com",
+    "founders": [
+      "Andrew Fennell"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2025-10",
+        "usd": 30000,
+        "source": "https://www.indiehackers.com/post/tech/this-founder-grew-his-sites-monthly-traffic-to-120k-before-building-a-30k-mrr-product-aE5g33gZxYTwu0lYhMnK"
+      }
+    ],
+    "summary": "把搜索简历范文的求职者引向可以直接编辑的简历生成器。",
+    "story": "Andrew 起初卖服务，几乎无人问津。学会 SEO 后，网站先靠广告获得收入，月流量做到十二万才推出收费工具。这里记录的是访谈披露的产品 MRR。",
+    "takeaway": "选一个岗位写真实案例，在范文旁边放同岗位模板。跟踪读者从阅读、动手填写到导出简历的转化，找出流量最值钱的一步。"
+  },
+  {
+    "slug": "extra-points",
+    "name": "Extra Points",
+    "url": "https://www.extrapointsmb.com",
+    "founders": [
+      "Matt Brown"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "订阅与赞助",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-08",
+        "usd": 25000,
+        "qualifier": "超过",
+        "source": "https://www.indiehackers.com/post/creators/crossing-25k-mrr-on-a-newsletter-that-he-launched-72-hours-after-getting-laid-off-kvfqKOe3nwxkWntdALEN"
+      }
+    ],
+    "summary": "专门写美国大学体育背后的商业、政策和校园运营。",
+    "story": "Matt 被裁员后三天就开始办这份邮件刊物。每周四期，两期免费带广告，两期订阅可读。访谈把多种收入合计描述为 MRR，不能全算成会员费。",
+    "takeaway": "让免费版讲清一条新规，付费版拆解它对预算和具体岗位的影响。用续订率验证这类分析是否真的进入读者的工作流程。"
+  },
+  {
+    "slug": "stagetimer",
+    "name": "Stagetimer",
+    "url": "https://stagetimer.io",
+    "founders": [
+      "Lukas Hermann"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅与按次",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2024-08",
+        "usd": 15000,
+        "source": "https://www.indiehackers.com/post/tech/turning-a-simple-b2b-solution-into-a-15k-mrr-saas-by-exploiting-a-market-niche-xIxrVwn24DVsN8b3PYD3"
+      }
+    ],
+    "summary": "给舞台主持人和演讲者一块能由后台远程控制的倒计时屏。",
+    "story": "Lukas 从一个远程计时需求开始。受访时产品已有一万三千多个账户，月度经常性收入约一万五千美元，另有按场次付费的收入。",
+    "takeaway": "活动公司经常办会，偶尔办一场的客户只需短期使用。把一次活动和全年使用分开定价，可以观察两个群体分别在意什么。"
+  },
+  {
+    "slug": "post-bridge",
+    "name": "Post Bridge",
+    "url": "https://www.post-bridge.com",
+    "founders": [
+      "Jack Friks"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-06",
+        "usd": 35000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-35k-mrr-after-struggling-to-make-money-online-for-four-years-CNVpxrwIVqxcsfZ4fERw"
+      }
+    ],
+    "summary": "让创作者在一个地方编辑、排期并分发到多个社交平台。",
+    "story": "Jack 花了三年尝试线上变现，学会写代码后又花了一年摸索增长。到访谈时，Post Bridge 的月度经常性收入达到三万五千美元。",
+    "takeaway": "做多平台发布，最容易被低估的是部分失败。先让客户知道哪里已经发出、哪里需要补发，再考虑继续增加渠道。"
+  },
+  {
+    "slug": "postpone",
+    "name": "Postpone",
+    "url": "https://www.postpone.app",
+    "founders": [
+      "Grant McConnaughey"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2024-11",
+        "usd": 500000,
+        "qualifier": "超过",
+        "source": "https://www.indiehackers.com/post/tech/from-refusing-to-charge-for-his-products-to-making-500k-arr-dd4SOjLOETxBST1TweuX"
+      }
+    ],
+    "summary": "帮需要持续运营多个社区的创作者安排帖子和追踪发布结果。",
+    "story": "Grant 迟迟不愿给产品定价，后来把新年目标改成先在网上赚到一美元。通过实际收费，他逐渐找到愿意长期为发布工作流付钱的人。",
+    "takeaway": "把免费用户和付费用户放在一起比较，检查他们要管理的账号数、排期长度和失败代价。收费边界可以由使用强度决定。"
+  },
+  {
+    "slug": "supastarter",
+    "name": "supastarter",
+    "url": "https://supastarter.dev",
+    "founders": [
+      "Jonathan Wilke"
+    ],
+    "team": "",
+    "category": "开发工具",
+    "model": "一次性付费",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2024-07",
+        "usd": 10000,
+        "source": "https://www.indiehackers.com/post/tech/growing-a-side-hustle-into-a-10-000-month-saas-boilerplate-business-67jkonWWKtbWFhtPQJDC"
+      }
+    ],
+    "summary": "把登录、支付和基础页面打包成开发者可以直接改的 SaaS 起始项目。",
+    "story": "Jonathan 最初觉得模板能卖出一千美元就算成功。三年后，这个副业每月带来约一万美元销售额，模板销售不能直接算成可续费订阅。",
+    "takeaway": "公开一个从空项目到第一笔测试订单的计时演示。开发者想知道买下后能省几天，也会追问依赖升级时谁维护。"
+  },
+  {
+    "slug": "supademo",
+    "name": "Supademo",
+    "url": "https://supademo.com",
+    "founders": [
+      "Joseph Lee",
+      "Koushik Marka"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2024-06",
+        "usd": 40000,
+        "source": "https://www.indiehackers.com/post/saas-growth-tactics-that-grew-a-simple-product-to-40k-mrr-in-18-months-fOu8cIHgV231yctZS8hz"
+      }
+    ],
+    "summary": "把软件操作过程做成客户可以自己点的互动演示。",
+    "story": "Joseph 和 Koushik 把重复演示变成销售、帮助文档都能复用的内容。受访时从推出产品到四万美元 MRR 大约用了十八个月。",
+    "takeaway": "挑出客服每周讲得最多的一个操作流程，把录屏换成可点击演示。比较看完后仍要找客服的人数，就能估出这项服务的价值。"
+  },
+  {
+    "slug": "journalist-ai",
+    "name": "Journalist AI（现 Arvow）",
+    "url": "https://www.tryjournalist.com",
+    "founders": [
+      "Vasco Monteiro"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2025-01",
+        "usd": 70000,
+        "qualifier": "超过",
+        "source": "https://www.indiehackers.com/post/tech/growing-an-ai-product-to-70k-mrr-within-a-year-via-youtube-VPdRsMbHabCFfRXrzLPU"
+      }
+    ],
+    "summary": "给网站运营者提供从选题、撰写到发布的内容工具。",
+    "story": "Vasco 之前经营过 SEO 交易平台。做新工具后，他借助 YouTube 演示使用过程，访谈中称一年内跨过七万美元 MRR。",
+    "takeaway": "评估内容工具时，抽查十篇文章的事实错误、编辑耗时和自然点击。生成量上去后，人工校对开销也可能跟着增长。"
+  },
+  {
+    "slug": "boot-dev",
+    "name": "Boot.dev",
+    "url": "https://www.boot.dev",
+    "founders": [
+      "Lane Wagner"
+    ],
+    "team": "10 人以上",
+    "category": "内容社区",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-01",
+        "usd": 10000000,
+        "source": "https://www.indiehackers.com/post/creators/hitting-10m-arr-with-rpg-style-programming-courses-b1JEom0xSuVU4EIvPfdf"
+      }
+    ],
+    "summary": "把后端编程课做成需要动手写代码才能推进的角色扮演游戏。",
+    "story": "Lane 对原有后端课程不满意，把练习和闯关结合起来。受访时团队有十三人，这里采用他在正文给出的年度经常性收入口径。",
+    "takeaway": "最值得跟踪的是离开提示后，学员能否自己写出下一关的代码。能独立完成的项目数量比连续登录天数更接近学习结果。"
+  },
+  {
+    "slug": "rootd",
+    "name": "Rootd",
+    "url": "https://www.rootd.io",
+    "founders": [
+      "Ania Wysocka"
+    ],
+    "team": "",
+    "category": "移动应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2021",
+        "usd": 10000,
+        "qualifier": "五位数",
+        "source": "https://www.indiehackers.com/post/tech/building-an-app-with-zero-experience-and-growing-it-to-3m-downloads-631uqYhZjlqT77hstusp"
+      }
+    ],
+    "summary": "把情绪记录、音频和日常练习放在手机里，方便用户随时打开。",
+    "story": "Ania 从自己的经历出发设计产品。她在 2025 年接受采访时，只愿确认 2021 年曾达到五位数 MRR。这里按她描述的年份记录。",
+    "takeaway": "涉及个人感受的产品，第一次使用时应让人清楚知道记录存在哪里、怎么删除。评估付费功能时也要把隐私维护的成本算进去。"
+  },
+  {
+    "slug": "copycopter",
+    "name": "CopyCopter",
+    "url": "https://copycopter.ai",
+    "founders": [
+      "Sanjana"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2025-03",
+        "usd": 32000,
+        "source": "https://blog.acquire.com/how-sanjana-grew-copycopter-30x-in-less-than-a-year/"
+      }
+    ],
+    "summary": "将长文本改编成适合社交平台的短视频。",
+    "story": "收购者 Sanjana 接手时产品约有八百美元 MRR。他按行业建立不同内容账号，连续发布并测试广告，之后月度经常性收入升至三万二千美元，最终再次出售。",
+    "takeaway": "同一条脚本分别交给不同受众，比较从播放到首次导出的转化。还要扣掉投放和生成费用，才能判断扩大预算是否划算。",
+    "role": "收购运营者"
+  },
+  {
+    "slug": "datafast",
+    "name": "DataFast",
+    "url": "https://datafa.st",
+    "founders": [
+      "Marc Lou"
+    ],
+    "team": "独立开发",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-01",
+        "usd": 15800,
+        "source": "https://marclou.beehiiv.com/p/i-made-1-032-000-in-2025"
+      }
+    ],
+    "summary": "把访问渠道和付款关联起来，回答哪篇文章、哪个社区带来了订单。",
+    "story": "Marc 在年度复盘里提到，做到第一个一千美元 MRR 花了四个月。后来他发现，用户分享自己的统计截图也在替产品获客。",
+    "takeaway": "先把订单和一条可核实的来源关联起来。隐私设置或跨设备可能让部分来源缺失，单列无法归因的比例有助于避免错停投放。"
+  },
+  {
+    "slug": "shipfast",
+    "name": "ShipFast",
+    "url": "https://shipfa.st",
+    "founders": [
+      "Marc Lou"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "一次性付费",
+    "kind": "创始人自述",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2024-04",
+        "usd": 133000,
+        "source": "https://marclou.beehiiv.com/p/i-ve-made-3m-with-my-36-startups"
+      },
+      {
+        "date": "2026-01",
+        "usd": 20000,
+        "qualifier": "约",
+        "source": "https://marclou.beehiiv.com/p/i-made-1-032-000-in-2025"
+      }
+    ],
+    "summary": "用带登录、邮件和支付的 Next.js 模板缩短第一次上线时间。",
+    "story": "Marc 把 2024 年 4 月的销售高峰与 YouTube 视频联系起来。到下一次年度复盘，他说每月约两万美元。两次披露间的月份没有完整记录。",
+    "takeaway": "模板买断后很少需要再买一份。用新访客成交率和老客户维护工时做预算，能看清爆款视频过去后还剩下多少生意。"
+  },
+  {
+    "slug": "codefast",
+    "name": "CodeFast",
+    "url": "https://codefa.st",
+    "founders": [
+      "Marc Lou"
+    ],
+    "team": "独立开发",
+    "category": "内容社区",
+    "model": "一次性付费",
+    "kind": "创始人自述",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-01",
+        "usd": 20000,
+        "qualifier": "约",
+        "source": "https://marclou.beehiiv.com/p/i-made-1-032-000-in-2025"
+      }
+    ],
+    "summary": "让初次写代码的创业者跟着课程做出可以上线收费的产品。",
+    "story": "Marc 在复盘中把课程和代码模板分开披露，两者当时各约两万美元月收入。课程服务想亲自学会开发的人，模板服务已经能动手的人。",
+    "takeaway": "同一个目标可以拆成两种付费需求。先让读者完成一段免费练习，再看他们更愿意购买讲解，还是下载成品模板。"
+  },
+  {
+    "slug": "photo-ai",
+    "name": "Photo AI",
+    "url": "https://photoai.com",
+    "founders": [
+      "Pieter Levels"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "月度估算",
+    "history": [
+      {
+        "date": "2023-07-03",
+        "usd": 61808,
+        "source": "https://levels.io/photoai-14000-lines-raw-php-revenue"
+      },
+      {
+        "date": "2024-09-22",
+        "usd": 161000,
+        "qualifier": "峰值",
+        "source": "https://levels.io/new-420k-mo-revenue-record-lex-fridman"
+      }
+    ],
+    "summary": "用户上传自己的照片，生成不同场景和风格的人像。",
+    "story": "Pieter 曾公开过 PHP 实现和当时的月度数字。播客播出后数字一度冲高，他特别说明峰值只维持了很短时间，随后已经回落。",
+    "takeaway": "图片业务要跟踪每位用户生成多少张才挑中一张。把重试算进每张满意成片的成本，才能给套餐设合适的额度。"
+  },
+  {
+    "slug": "interior-ai",
+    "name": "Interior AI",
+    "url": "https://interiorai.com",
+    "founders": [
+      "Pieter Levels"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "月度估算",
+    "history": [
+      {
+        "date": "2024-09-22",
+        "usd": 43000,
+        "qualifier": "峰值",
+        "source": "https://levels.io/new-420k-mo-revenue-record-lex-fridman"
+      }
+    ],
+    "summary": "上传房间照片，快速比较不同装修风格和家具布置。",
+    "story": "Pieter 在播客曝光后公布了一组短期高点，并把两款图像产品的 GPU 费用合在一起披露。无法从合计成本推算这一款的利润。",
+    "takeaway": "房主可能只用一次，中介却会反复处理新房源。用两类人下一周的复用情况来决定出售次数包还是月度套餐。"
+  },
+  {
+    "slug": "nomads",
+    "name": "Nomads.com",
+    "url": "https://nomads.com",
+    "founders": [
+      "Pieter Levels"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "会员制",
+    "kind": "创始人自述",
+    "metric": "月度估算",
+    "history": [
+      {
+        "date": "2024-09-22",
+        "usd": 61000,
+        "qualifier": "峰值",
+        "source": "https://levels.io/new-420k-mo-revenue-record-lex-fridman"
+      }
+    ],
+    "summary": "把生活成本、网络和城市体验放在一起，供远程工作者选目的地。",
+    "story": "创始人把城市社区与远程招聘分开报数。这笔数字来自一次播客引流后的高点，随后已经下降。",
+    "takeaway": "选城市时最容易过期的是住宿和网络数据。先让用户看到最近更新时间和样本量，再测试有多少人愿为更具体的社区经验付费。"
+  },
+  {
+    "slug": "remote-ok",
+    "name": "Remote OK",
+    "url": "https://remoteok.com",
+    "founders": [
+      "Pieter Levels"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "按次付费",
+    "kind": "创始人自述",
+    "metric": "月度估算",
+    "history": [
+      {
+        "date": "2024-09-22",
+        "usd": 29000,
+        "qualifier": "峰值",
+        "source": "https://levels.io/new-420k-mo-revenue-record-lex-fridman"
+      }
+    ],
+    "summary": "求职者按技术和地点找远程工作，雇主付费发布职位。",
+    "story": "Pieter 在一次流量高峰中分别列出旗下各产品的月度估算。这里单列招聘站，未把旅行社区和其他项目的金额叠加进来。",
+    "takeaway": "招聘网站有两个关键数字，企业再次发职位的比例和每个职位收到的有效申请数。求职者访问量只能解释其中一部分。"
+  },
+  {
+    "slug": "make",
+    "name": "MAKE",
+    "url": "https://readmake.com",
+    "founders": [
+      "Pieter Levels"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "一次性付费",
+    "kind": "创始人自述",
+    "metric": "月度估算",
+    "history": [
+      {
+        "date": "2024-09-22",
+        "usd": 93000,
+        "qualifier": "峰值",
+        "source": "https://levels.io/new-420k-mo-revenue-record-lex-fridman"
+      }
+    ],
+    "summary": "把个人做产品、上线和销售的经历整理成一本可直接购买的创业书。",
+    "story": "创始人参加播客后，书的月度估算一度冲到九万三千美元。他在同一篇记录中说明这个高点很快回落。",
+    "takeaway": "对一次性销售，先区分媒体曝光当天和此后四周的自然订单。若读者总在同一章停下来，那里可能更适合做模板或实操课。"
+  },
+  {
+    "slug": "buffer",
+    "name": "Buffer",
+    "url": "https://buffer.com",
+    "founders": [
+      "Joel Gascoigne",
+      "Leo Widrich"
+    ],
+    "team": "10 人以上",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-12",
+        "usd": 2450000,
+        "qualifier": "约",
+        "source": "https://buffer.com/metrics"
+      }
+    ],
+    "summary": "让个人和团队提前安排社交媒体内容，汇总各渠道表现。",
+    "story": "Buffer 把收入、客户数和流失率放在公开经营页上。收录时页面把 MRR 四舍五入到百万美元的两位小数，原页会随业务变化。",
+    "takeaway": "同时看新增和流失，才能解释总量为何变化。排期产品尤其要观察用户的第一批内容发完后，会不会回来填满下一周。"
+  },
+  {
+    "slug": "ahrefs",
+    "name": "Ahrefs",
+    "url": "https://ahrefs.com",
+    "founders": [
+      "Dmytro Gerasymenko"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2023-09",
+        "usd": 100000000,
+        "qualifier": "超过",
+        "source": "https://ahrefs.com/blog/b2b-saas-marketing/"
+      }
+    ],
+    "summary": "让站长查询搜索需求、竞争页面和外链，决定内容更新顺序。",
+    "story": "Ahrefs 在自己的营销复盘里披露了收入里程碑。团队把需要搜索数据才能解决的问题写成教程，让读者看到工具如何参与决策。",
+    "takeaway": "从一个具体决策做内容，例如哪一篇旧文值得更新。用真实样本展示筛选过程，比单独列出关键词库规模更容易让人理解付费价值。"
+  },
+  {
+    "slug": "gamma",
+    "name": "Gamma",
+    "url": "https://gamma.app",
+    "founders": [
+      "Grant Lee"
+    ],
+    "team": "10 人以上",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2025-11",
+        "usd": 100000000,
+        "qualifier": "突破",
+        "source": "https://gamma.app/insights/how-we-built-a-usd100m-business-differently"
+      }
+    ],
+    "summary": "把提纲变成演示文稿和网页，减少重新排版的时间。",
+    "story": "团队在 2022 年底已有约六万用户，账上资金只够支撑一年多，随后用三个月围绕 AI 改造产品。宣布这一收入节点时有五十名员工。",
+    "takeaway": "对销售和咨询团队而言，客户临时改需求时能否快速更新整份材料很重要。可以用第二次改稿耗时评估是否值得长期订阅。"
+  },
+  {
+    "slug": "lovable",
+    "name": "Lovable",
+    "url": "https://lovable.dev",
+    "founders": [
+      "Anton Osika",
+      "Fabian Hedin"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "按量订阅",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2025-07",
+        "usd": 100000000,
+        "source": "https://lovable.dev/blog/one-year-of-lovable"
+      },
+      {
+        "date": "2025-11",
+        "usd": 200000000,
+        "source": "https://lovable.dev/blog/one-year-of-lovable"
+      }
+    ],
+    "summary": "通过自然语言搭建和发布 Web 应用，让没有开发团队的人验证想法。",
+    "story": "团队在一周年回顾中对比了七月与十一月两次披露的 ARR，四个月内翻倍。文章还描述了实际客户如何使用产品搭建业务。",
+    "takeaway": "把首次生成页面、连接真实数据和首次有人使用分成三个节点。只有后两个节点持续发生，才能说明用户在维护一个长期项目。"
+  },
+  {
+    "slug": "cursor",
+    "name": "Cursor",
+    "url": "https://cursor.com",
+    "founders": [
+      "Michael Truell",
+      "Aman Sanger",
+      "Arvid Lunnemark",
+      "Sualeh Asif"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2025-06",
+        "usd": 500000000,
+        "qualifier": "超过",
+        "source": "https://cursor.com/blog/series-c"
+      }
+    ],
+    "summary": "把代码生成、跨文件修改和问答放进开发者每天使用的编辑器。",
+    "story": "团队在 2025 年 6 月的融资公告中同时披露了融资额和 ARR。这里只记录产品的年度经常性收入，未计入融资或估值。",
+    "takeaway": "试用时选团队真实的跨文件修改任务，记录合入前人要改几次、复核多久。生成的代码行数很难直接换算成节省的工时。"
+  },
+  {
+    "slug": "elevenlabs",
+    "name": "ElevenLabs",
+    "url": "https://elevenlabs.io",
+    "founders": [
+      "Mati Staniszewski",
+      "Piotr Dąbkowski"
+    ],
+    "team": "10 人以上",
+    "category": "AI 应用",
+    "model": "按量订阅",
+    "kind": "官方公开",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2025-12",
+        "usd": 350000000,
+        "source": "https://elevenlabs.io/blog/500m-arr-and-new-investors"
+      },
+      {
+        "date": "2026-04",
+        "usd": 500000000,
+        "qualifier": "超过",
+        "source": "https://elevenlabs.io/blog/500m-arr-and-new-investors"
+      }
+    ],
+    "summary": "把语音合成和对话能力提供给内容制作团队及企业客服系统。",
+    "story": "公司把 2026 年前四个月的增长与企业部署语音助手联系起来，并公开了上年末的对照数字。最新数字只披露了下限。",
+    "takeaway": "客服团队关心的是每个成功解决的问题花多少钱。除了语音分钟数，还得把转接、等待和重复来电都算进去。"
+  },
+  {
+    "slug": "virallybot",
+    "name": "VirallyBot",
+    "url": "",
+    "founders": [
+      "Marc Lou"
+    ],
+    "team": "独立开发",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "创始人自述",
+    "metric": "阶段收入",
+    "history": [
+      {
+        "date": "2020",
+        "usd": 3000,
+        "qualifier": "约",
+        "source": "https://marclou.beehiiv.com/p/i-ve-made-3m-with-my-36-startups"
+      }
+    ],
+    "summary": "给密室逃脱门店提供游戏化营销工具，曾尝试用年付减少流失。",
+    "story": "创始人回忆，很多店买了却没有持续使用。改推年付后，2020 年初收入一度达到三千美元。三月线下门店关闭，他说收入一周内跌到零。",
+    "takeaway": "先跟踪商家是否真的发出第一场活动。年付能改善短期现金流，却无法让闲置的工具变得有用。只服务一个线下行业还会把停业风险集中在一起。",
+    "role": "创始人"
+  }
+]

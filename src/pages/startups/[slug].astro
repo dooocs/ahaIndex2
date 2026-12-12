@@ -1,0 +1,61 @@
+---
+import TabLayout from '../../layouts/TabLayout.astro';
+import SidePanel from '../../components/panel/SidePanel.astro';
+import PanelHead from '../../components/panel/PanelHead.astro';
+import PanelSection from '../../components/panel/PanelSection.astro';
+import { SITE_URL, siteTitle } from '../../lib/site';
+import { entries, today } from '../../lib/startups/data';
+import { amount, host, last, pathOf, type Entry } from '../../lib/startups/model';
+import { isFeedBuild } from '../../lib/build-scope';
+import '../../styles/startups.css';
+
+export function getStaticPaths() {
+  return isFeedBuild() ? [] : entries.map(p => ({ params: {slug:p.slug}, props: {p} }));
+}
+interface Props { p: Entry }
+const {p} = Astro.props;
+const h = last(p);
+const max = Math.max(1,...p.history.map(t => t.usd));
+const url = SITE_URL + pathOf(p);
+const detail = p.summary + ' ' + h.date + ' 披露的' + p.metric + '为' + amount(h) + '。';
+const related = entries.filter(a => a.slug !== p.slug && (a.category === p.category || a.founders.some(n => p.founders.includes(n))))
+  .sort((a,b) => Number(b.founders.includes(p.founders[0])) - Number(a.founders.includes(p.founders[0]))).slice(0,4);
+---
+<TabLayout tab="startups" date={today} title={siteTitle(p.name + ' · 创业案例')} description={detail}
+  canonicalUrl={url} ogUrl={url} showScore={false} mainClass="ventures" ogType="article"
+  keywords={null}>
+  <article class="v-article">
+    <a class="v-back" href="/startups" data-astro-reload>← 全部创业案例</a>
+    <h1>{p.name}</h1>
+    <p class="v-intro">{p.summary}</p>
+    <div class="v-meta">
+      <span>{p.category}</span><span>{p.model}</span>{p.team && <span>{p.team}</span>}
+      {p.url && <a class="v-source" href={p.url} target="_blank" rel="noopener noreferrer">产品官网 ↗</a>}
+    </div>
+    <div class="v-makers">
+      {p.role || '创业者'}{p.founders.map(n => <a href={'/startups?view=people&q=' + encodeURIComponent(n)} data-astro-reload>{n}</a>)}
+    </div>
+    <h2>收入记录 <span>{p.metric} · 美元</span></h2>
+    <ol class="v-history">
+      {p.history.map(t => <li>
+        <time datetime={t.date}>{t.date}</time>
+        {p.history.length > 1 && <div aria-hidden="true"><i style={{width: (t.usd / max * 100) + '%'}}></i></div>}
+        <b>{amount(t)}</b>
+        <a href={t.source} target="_blank" rel="noopener noreferrer" aria-label={t.date + ' 资料出处 ' + host(t.source)}>原文 ↗</a>
+      </li>)}
+    </ol>
+    <p class="v-note">{p.kind} · {host(h.source)} · {p.metric === 'MRR' ? 'MRR 为月度经常性收入。' : p.metric === 'ARR' ? 'ARR 为年度经常性收入。' : p.metric === '月度估算' ? '短期高点按月估算，不代表当月实收。' : '按原文所述的收入范围记录。'}日期指统计期或披露时间。金额未经本站支付核验，不代表利润、个人所得或当前业绩。</p>
+    <h2>这门生意怎么做</h2><p>{p.story}</p>
+    <h2>向上研究所观察</h2><p>{p.takeaway}</p>
+    <div class="v-reading">
+      <h2>接着读</h2>
+      {related.slice(0,2).map(a => <a href={pathOf(a)} data-astro-reload>{a.name} · {a.summary} →</a>)}
+    </div>
+  </article>
+  <SidePanel slot="side" class="v-panel">
+    <PanelHead kicker="创业 / Startup" title={h.date + ' · ' + p.metric} accent={amount(h)} />
+    <PanelSection label="相关案例 / Related">
+      {related.map(a => <a class="v-related" href={pathOf(a)} data-astro-reload><strong>{a.name} →</strong><p>{a.summary}</p></a>)}
+    </PanelSection>
+  </SidePanel>
+</TabLayout>

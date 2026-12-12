@@ -1,0 +1,92 @@
+.ventures,.v-panel { --v-muted:#716459; min-width:0; color:var(--ink); font:14px/1.7 var(--fd) }
+.ventures [hidden] { display:none!important }
+.ventures :is(button,select) { cursor:pointer }
+.ventures :is(a,button):hover,.v-panel a:hover,.v-panel [data-active] { color:var(--accent) }
+.ventures :focus-visible,.v-panel :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.v-tabs { display:flex; gap:clamp(15px,2.6vw,32px); border-bottom:1px solid var(--border-strong) }
+.v-tabs button { font-size:16px; padding:3px 0 12px; white-space:nowrap }
+.v-tabs [aria-pressed=true] { color:var(--accent); font-weight:700; box-shadow:inset 0 -2px currentColor }
+.v-filter { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:18px 0 12px }
+.v-filter input { grid-column:span 2 }
+.v-filter select[name=topic] { grid-column:span 2 }
+.v-filter :is(input,select),.v-count select { min-width:0; width:100%; padding:0 7px; color:#54473c; border:1px solid var(--border-strong); height:35px; background:transparent; border-radius:4px; font:14px var(--fd) }
+.v-filter select:has(option:not(:first-child):checked) { color:var(--accent); border-color:currentColor }
+.v-filter option { background:var(--paper); color:var(--ink) }
+.v-filter button,.v-none button,.v-back { color:var(--accent) }
+.v-count { display:flex; align-items:center; min-height:32px; gap:12px; color:var(--v-muted); font-size:13px }
+.v-count select { height:30px; width:auto }
+.v-count details { margin-left:auto; position:relative }
+.v-count details p { background:var(--paper); padding:15px; box-shadow:0 5px 18px #3322111c; width:min(300px,78vw); position:absolute; right:0; z-index:2; border:1px solid var(--border) }
+.v-count summary { cursor:pointer }
+.v-none { margin:28px auto; text-align:center }
+.v-note { color:var(--v-muted); font-size:13px; line-height:1.75; margin-bottom:12px }
+.v-list { list-style:none; counter-reset:item }
+.v-list li { display:grid; grid-template-columns:38px minmax(0,1fr); gap:8px; padding:20px 0; border-top:1px solid var(--border); counter-increment:item }
+.v-ordinal:before { content:counter(item, decimal-leading-zero); color:var(--accent); font:italic 17px/1.6 var(--fm) }
+.v-product { display:flex; justify-content:space-between; align-items:baseline; gap:12px; color:var(--ink); text-decoration:none }
+.v-product h2,.v-people h2 { font:700 20px/1.45 var(--fs); overflow-wrap:anywhere }
+.v-amount { flex-shrink:0; font:600 17px/1.5 var(--fm); letter-spacing:-.04em; text-align:right }
+.v-amount small { font:12px var(--fd); color:var(--v-muted); letter-spacing:0 }
+.v-copy p,.v-related p,.v-feature p { color:#4e4238; font:16px/1.8 var(--fs); margin:5px 0 10px }
+.v-copy .v-story,.v-copy .v-growth { display:none }
+[data-mode=stories] .v-copy .v-story,[data-mode=growth] .v-copy .v-growth { display:block }
+.v-copy .v-growth { font:14px/1.7 var(--fm); color:#286149 }
+.v-meta,.v-makers { display:flex; gap:3px 14px; flex-wrap:wrap; align-items:center; color:var(--v-muted); font:13px/1.7 var(--fd) }
+.v-meta span:first-child,.v-source,.v-makers a { color:var(--accent) }
+.v-source { margin-left:auto; text-align:right }
+.v-people section { border-top:1px solid var(--border); padding:18px 0 }
+.v-people a { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; padding:6px 0 }
+.v-people a b { margin-left:auto; font:14px var(--fm) }
+.v-people a span { color:var(--v-muted); font-size:13px }
+.v-feature { display:block; padding:0 0 3px }
+.v-feature strong,.v-related strong { font:700 18px/1.45 var(--fs) }
+.v-feature strong span { color:var(--accent) }
+.v-panel .panel-title { font-size:22px; margin-bottom:12px }
+.v-feature p,.v-related p { font-size:14px; margin:6px 0 10px }
+.v-topics a { display:flex; font-size:15px; padding:6px 0; justify-content:space-between; align-items:center }
+.v-topics span { font:13px var(--fm); color:var(--v-muted) }
+.v-related { display:block; margin:18px 0 }
+.v-article h1 { font:700 clamp(28px,4vw,40px)/1.3 var(--fs); margin:24px 0 10px; overflow-wrap:anywhere }
+.v-article h2 { display:flex; align-items:baseline; gap:15px; font:700 19px/1.5 var(--fs); margin:28px 0 12px }
+.v-article h2 span { color:var(--v-muted); font:13px var(--fd) }
+.v-article p:not(.v-note) { font:16px/2 var(--fs); margin-bottom:14px; text-wrap:pretty }
+.v-makers { margin-top:6px }
+.v-history { margin:0 0 12px; padding:4px 0; border-block:1px solid var(--border) }
+.v-history li { list-style:none; display:flex; gap:14px; align-items:center; padding:8px 0; font:14px/1.6 var(--fm) }
+.v-history time { color:var(--v-muted); width:90px; flex-shrink:0 }
+.v-history b { min-width:104px; margin-left:auto; text-align:right }
+.v-history div { flex:1 }
+.v-history i { background:#a33124; height:7px; display:block }
+.v-history a { font:13px var(--fd); color:var(--accent); white-space:nowrap }
+.v-reading { display:none }
+@media(max-width:950px) {
+  .v-filter { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .v-filter select[name=topic] { grid-column:auto }
+  .v-tabs { gap:0; justify-content:space-between }
+  .v-tabs button { font-size:14px }
+  .v-meta { gap:4px 9px; font-size:12px }
+}
+@media(max-width:768px) {
+  .v-reading { display:block; border-top:1px solid var(--border); margin-top:25px }
+  .v-reading a { display:block; margin:14px 0 }
+  .v-article { padding-inline:2px }
+}
+@media(max-width:550px) {
+  .v-list li { display:block; padding:16px 0 }
+  .v-ordinal { display:none }
+  .v-tabs button { padding:2px 0 11px }
+  .v-product h2 { font-size:18px }
+  .v-amount { font-size:15px }
+  .v-amount small { display:block; text-align:right; margin-bottom:2px }
+  .v-product { align-items:center; gap:6px }
+  .v-copy p { font-size:14px }
+  .v-filter { gap:6px; margin:12px 0 8px }
+  .v-filter :is(input,select) { height:36px; padding-inline:5px; font-size:13px }
+  .v-filter input[type=search] { font-size:16px }
+  .v-source { margin-left:0 }
+  .v-history li { gap:8px; font-size:13px }
+  .v-history time { width:80px }
+  .v-history b { min-width:78px }
+  .v-people a b { margin-left:0 }
+}
+@media(max-width:365px) { .v-tabs button { font-size:13px } }
