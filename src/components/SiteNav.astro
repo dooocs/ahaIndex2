@@ -89,7 +89,7 @@ const tabs = visibleShelves(Boolean(community));
   }
 
   @media (max-width: 360px) {
-    .site-nav:has(> :nth-child(9)) { grid-template-columns: 1fr 1.25fr 1fr 1fr 1fr; }
+    .site-nav:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .site-nav:has(> :nth-child(9)) .nav-beta { display: none; }
     .site-nav { column-gap: 0; font-size: 12px; }
   }

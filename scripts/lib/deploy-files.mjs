@@ -5,7 +5,7 @@
 //   --dates 2026-10-13,2026-10-12 --inventory .deploy/remote.json --out .deploy
 //
 // daily: uploads only files whose content is not already on OSS (by MD5), and
-//        refreshes only their URLs. Retired project pages are removed.
+//        refreshes only their URLs. Retired section pages are removed.
 // full:  uploads everything (a repair), refreshes the whole site.
 // feed:  the hourly 动态 deploy: like daily, but only /feed, the 人物 pages
 //        (they show the feed's posts) and the _astro assets they may need
@@ -50,10 +50,13 @@ export function uploadClass(rel) {
 
 /**
  * Built files a deploy may upload. Shell templates are only published through
- * their per-URL copies. Project heatmap routes are retired in every mode.
+ * their per-URL copies. Retired sections are excluded in every mode.
  */
+const RETIRED_SECTIONS = ['projects', 'ai-timeline'];
+const inSection = (key, section) => key === section || key.startsWith(`${section}/`);
+
 export function selectPages(distFiles, mode) {
-  const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !rel.startsWith('projects/') && rel !== 'projects');
+  const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !RETIRED_SECTIONS.some((section) => inSection(rel, section)));
   if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel.startsWith('people/') || rel.startsWith('_astro/'));
   return pages;
 }
@@ -111,7 +114,7 @@ export async function planDeploy({ dist, exportDir, mode, dates, remote }) {
   for (const [root, list] of [[dist, pages], [exportDir, exported]]) {
     for (const rel of list) files.set(rel, { root, hash: md5(await readFile(path.join(root, rel))) });
   }
-  const retiredSitemaps = ['sitemap-index.xml', 'sitemap-0.xml'].filter((key) => {
+  const retiredSitemaps = ['sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml'].filter((key) => {
     if (files.has(key)) throw new Error(`Build contains retired sitemap: ${key}`);
     return mode !== 'feed' && remote.has(key);
   });
@@ -146,8 +149,10 @@ async function main() {
     await cp(path.join(root, rel), target);
   }
   await mkdir(values.out, { recursive: true });
-  const retiredProjects = [...remote.keys()].filter((key) => key === 'projects' || key.startsWith('projects/'));
-  await writeFile(path.join(values.out, 'retired-project-count.txt'), String(retiredProjects.length));
+  for (const section of RETIRED_SECTIONS) {
+    const count = values.mode === 'feed' ? 0 : [...remote.keys()].filter((key) => inSection(key, section)).length;
+    await writeFile(path.join(values.out, `retired-${section}-count.txt`), String(count));
+  }
   await writeFile(path.join(values.out, 'retired-sitemaps.txt'), plan.retiredSitemaps.join('\n') + (plan.retiredSitemaps.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'bare.txt'), plan.bare.map((pair) => pair.join('\t')).join('\n') + (plan.bare.length ? '\n' : ''));
   await writeFile(path.join(values.out, 'cdn-urls.txt'), plan.urls.join('\n') + (plan.urls.length ? '\n' : ''));
