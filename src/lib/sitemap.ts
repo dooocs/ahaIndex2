@@ -116,6 +116,7 @@ export function getSitemapIndexEntries(datesNewestFirst: string[], years: string
       lastmod: datesNewestFirst.find((date) => date.startsWith(`${year}-`)),
     })),
     { url: absoluteUrl('/sitemap-ai-timeline.xml') },
+    { url: absoluteUrl('/sitemap-startups.xml') },
   ];
 }
 

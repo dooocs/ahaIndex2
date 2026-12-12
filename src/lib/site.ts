@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'ai-timeline' | 'feed' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'ai-timeline' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -53,6 +53,10 @@ export const SHELVES: Shelf[] = [
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
     tab: '动态', tabHref: '/feed', paths: ['/feed'],
+  },
+  {
+    id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
+    tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
   {
     id: 'people', href: '/people', name: '人物', desc: '以人为镜：他们做成了什么，在风口浪尖上怎么选择',
