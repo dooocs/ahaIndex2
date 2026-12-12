@@ -1,6 +1,6 @@
 // The Markdown twin of every page: what AI 智能体 reads instead of the HTML. Built from the same
 // events as the pages, so the two cannot drift apart.
-import { DOMAINS, FEED_LICENSE, type DomainId, type TimelineEvent } from "./timeline.ts";
+import { DOMAINS, FEED_LICENSE, PROPOSE_URL, type DomainId, type TimelineEvent } from "./timeline.ts";
 
 import { decadeOf, formatDate } from "./format.ts";
 
@@ -186,9 +186,11 @@ export function llmsText(
         `- ${link(domain.label, markdownUrl(domainUrl(site, domain.id)))} · ${domain.description}共 ${counts.get(domain.id) ?? 0} 条`,
     ),
     "",
-    "## 参与原项目",
+    "## 参与 AI 时间线",
     "",
-    `- ${link("如何提议新事件", `${repository}/blob/main/CONTRIBUTING.md`)}`,
+    `- ${link("提议新事件", PROPOSE_URL)}`,
+    "",
+    "## 原项目资料",
     `- ${link("ai-era-mcp", `${repository}/tree/main/packages/mcp`)}（检索英文原站）`,
     `- ${link("代码仓库", repository)}`,
     "",

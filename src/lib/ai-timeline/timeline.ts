@@ -92,5 +92,10 @@ export function discussionsSearchUrl(id: string): string {
   return `${DISCUSSIONS_URL}?discussions_q=${encodeURIComponent(id)}`;
 }
 
-/** The "Missing events" form: four fields, no YAML; its first line points writers to a pull request. */
-export const PROPOSE_URL = `${DISCUSSIONS_URL}/new?category=missing-events`;
+// Route new proposals to the Chinese edition. Source attribution stays with AI Era.
+const proposal = new URLSearchParams({
+  category: "ideas",
+  title: "[AI 时间线] ",
+  body: "事件日期：\n事件简介：\n资料来源（链接）：",
+});
+export const PROPOSE_URL = `https://github.com/dooocs/ahaIndex2/discussions/new?${proposal}`;
