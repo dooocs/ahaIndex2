@@ -20,7 +20,6 @@ interface Props {
   jsonLd?: Record<string, any>;
   noindex?: boolean;
   analytics?: boolean;
-  clientRouter?: boolean;
 }
 
 // The brand share card (public/og/snail-mark.jpg, 1200×630): the snail mark
@@ -42,7 +41,6 @@ const {
   jsonLd,
   noindex = false,
   analytics = true,
-  clientRouter = true,
 } = Astro.props;
 const clarityProjectId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
 const supabaseTracking = analytics ? trackingSupabase(
@@ -134,8 +132,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     </script>}
 
     {/* A full navigation ends the active recorder before an opted-out page renders. */}
-    <slot name="head" />
-    {clientRouter && (!clarityProjectId || analytics) && <ClientRouter />}
+    {(!clarityProjectId || analytics) && <ClientRouter />}
   </head>
   <body>
     <slot />

@@ -184,8 +184,13 @@ test('reference: full builds into empty buckets', async () => {
 test('multi-day gap: links skip missing editions, backfill restores them and the edition after', async () => {
   const bucket = bucketDir('gap');
   await ok(bucket, '2026-02-15', 'full');
-  const retiredKeys = ['projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html', 'sitemap-index.xml', 'sitemap-0.xml'];
-  for (const key of retiredKeys) writeFileSync(path.join(bucket, 'objects', encodeURIComponent(key)), 'old heatmap');
+  const retiredKeys = [
+    'projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html',
+    'sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml', 'ai-timeline', 'ai-timeline/index.html',
+    'ai-timeline/events/2018-bert', 'ai-timeline/events/2018-bert/index.md', 'ai-timeline/domain/learning/index.html',
+    'ai-timeline/events.json', 'ai-timeline/llms.txt', 'ai-timeline/LICENSE.txt',
+  ];
+  for (const key of retiredKeys) writeFileSync(path.join(bucket, 'objects', encodeURIComponent(key)), 'retired');
   // 02-16 and 02-17: the pipeline ran, both deploys failed.
   const output = await ok(bucket, '2026-02-18', 'daily');
   for (const key of retiredKeys) assert.ok(!objects(bucket).has(key), key);

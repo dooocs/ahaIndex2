@@ -9,16 +9,18 @@ import { localInventory, md5, parseOssutilLs } from '../scripts/lib/inventory.mj
 const DIST = [
   '_astro/a.css', 'index.html', '404.html', 'robots.txt', 'about/index.html', 'daily/index.html',
   'daily/2026-10-12/index.html', 'daily/2026-10-13/index.html', 'article/p1/index.html',
-  'projects/index.html', 'projects/x/index.html', 'shell/subject/index.html',
+  'projects/index.html', 'projects/x/index.html', 'ai-timeline', 'ai-timeline/events.json', 'shell/subject/index.html',
 ];
 
-test('a full deploy takes every built file except retired projects and shell templates', () => {
+test('a full deploy takes every built file except retired sections and shell templates', () => {
   const pages = selectPages(DIST, 'full');
   assert.ok(!pages.some((p) => p.startsWith('projects/')) && pages.includes('_astro/a.css'));
   assert.ok(!pages.some((p) => p.startsWith('shell/')));
+  assert.ok(!pages.some((p) => p.startsWith('ai-timeline')));
+  assert.deepEqual(selectPages(['ai-timeline-other/index.html'], 'full'), ['ai-timeline-other/index.html']);
 });
 
-test('a daily deploy takes everything it built except project pages', () => {
+test('a daily deploy takes everything it built except retired sections', () => {
   assert.deepEqual(selectPages(DIST, 'daily').sort(), [
     '404.html', '_astro/a.css', 'about/index.html', 'article/p1/index.html', 'daily/2026-10-12/index.html',
     'daily/2026-10-13/index.html', 'daily/index.html', 'index.html', 'robots.txt',
@@ -119,10 +121,11 @@ test('a feed deploy uploads /feed and new assets only, and refreshes both /feed 
 test('only legacy sitemap objects are retired and invalidated on a site release', async (t) => {
   const dist = await tree(t, { 'index.html': 'h', 'feed/index.html': 'f', 'daily/2026-10-13/index.html': 'd' });
   const exportDir = await tree(t, { 'sitemap.xml': 'current' });
-  const remote = new Map([['sitemap-0.xml', 'old'], ['sitemap.xml', 'current'], ['sitemap-articles-2025.xml', 'keep']]);
+  const remote = new Map([['sitemap-0.xml', 'old'], ['sitemap-ai-timeline.xml', 'old'], ['sitemap-startups.xml', 'keep'], ['sitemap.xml', 'current'], ['sitemap-articles-2025.xml', 'keep']]);
   for (const mode of ['full', 'daily', 'feed']) {
     const plan = await planDeploy({ dist, exportDir, mode, dates: ['2026-10-13'], remote });
-    assert.deepEqual(plan.retiredSitemaps, mode === 'feed' ? [] : ['sitemap-0.xml']);
+    assert.deepEqual(plan.retiredSitemaps, mode === 'feed' ? [] : ['sitemap-0.xml', 'sitemap-ai-timeline.xml']);
+    assert.equal(plan.urls.includes('https://www.amazingindex.com/sitemap-ai-timeline.xml'), mode !== 'feed');
     assert.equal(plan.urls.includes('https://www.amazingindex.com/sitemap-0.xml'), mode !== 'feed');
   }
   await writeFile(path.join(dist, 'sitemap-index.xml'), 'obsolete');

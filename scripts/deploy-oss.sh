@@ -3,8 +3,8 @@
 # the CDN. Run after the build, scripts/export-site-data.ts and
 # scripts/verify-site.mjs have passed: nothing here re-checks content.
 # Daily uploads only what differs from the bucket inventory taken at the start
-# of the run; full uploads everything. Retired project pages are removed. Other deletions require
-# CLEANUP=delete is asked for on a full run.
+# of the run; full uploads everything. Retired sections and sitemaps are removed.
+# Other deletions require CLEANUP=delete on a full run.
 #
 # Environment:
 #   BUILD_MODE      daily | full | feed (required; feed = only /feed, /people and their assets)
@@ -108,7 +108,7 @@ wait "$PID_JSON"
 wait "$PID_XML"
 echo "✅ data, RSS and sitemaps uploaded"
 
-# The old sitemap index and its shard were published at the bucket root.
+# Remove retired sitemaps at the bucket root.
 while IFS= read -r key; do
   if [[ "$TARGET" == oss ]]; then
     remove_key "$key"
@@ -118,23 +118,26 @@ while IFS= read -r key; do
   echo "Removed retired sitemap: $key"
 done < "$WORK/retired-sitemaps.txt"
 
-# The exact bare object and its directory hold all former project heatmap URLs.
-RETIRED_PROJECTS=$(cat "$WORK/retired-project-count.txt")
-if [[ "$MODE" != feed && "$RETIRED_PROJECTS" != 0 ]]; then
+# Only the exact bare object and the slash-delimited prefix belong to each section.
+RETIRED_PAGES=0
+for section in projects ai-timeline; do
+  count=$(cat "$WORK/retired-${section}-count.txt")
+  if [[ "$MODE" == feed || "$count" == 0 ]]; then continue; fi
   if [[ "$TARGET" == oss ]]; then
-    ossutil rm "${DEST}projects/" --recursive --force "${CREDS[@]}"
-    remove_key projects
+    ossutil rm "${DEST}${section}/" --recursive --force "${CREDS[@]}"
+    remove_key "$section"
   else
-    rm -rf -- "${LOCAL_ROOT}projects"
+    rm -rf -- "${LOCAL_ROOT}${section}"
   fi
-  echo "Removed $RETIRED_PROJECTS retired project objects"
-fi
+  RETIRED_PAGES=1
+  echo "Removed $count retired $section objects"
+done
 
 echo "✅ deploy took $(( $(date +%s) - START ))s"
 
 # 4. CDN.
 if [[ "${SKIP_CDN:-0}" != 1 && "$TARGET" == oss && -z "$PREFIX" ]]; then
-  if [[ "$MODE" == full || ( "$MODE" == daily && "$RETIRED_PROJECTS" != 0 ) ]]; then
+  if [[ "$MODE" == full || "$RETIRED_PAGES" == 1 ]]; then
     python3 scripts/refresh-cdn.py --directory
   else
     if [[ -s "$WORK/cdn-urls.txt" ]]; then python3 scripts/refresh-cdn.py --urls "$WORK/cdn-urls.txt"; fi
