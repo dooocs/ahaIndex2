@@ -1,0 +1,10 @@
+---
+import type { IconNode } from 'lucide';
+
+interface Props { icon: IconNode; size?: number; class?: string }
+const { icon, size = 16, class: extra } = Astro.props;
+---
+<svg class:list={['v-icon', extra]} width={size} height={size} viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {icon.map(([Tag, attributes]) => <Tag {...attributes} />)}
+</svg>

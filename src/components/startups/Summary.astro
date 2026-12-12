@@ -1,0 +1,8 @@
+---
+interface Props { text: string }
+const {text} = Astro.props;
+// Allow short Chinese clauses to move together on a narrow line.
+const split = text.lastIndexOf('，') + 1;
+const group = split >= 8 && text.length - split <= 17;
+---
+{group ? <>{text.slice(0,split)}<span class="v-clause">{text.slice(split)}</span></> : text}

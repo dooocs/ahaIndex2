@@ -1,15 +1,24 @@
 ---
+import { Search, X, SlidersHorizontal, ChevronDown, UserRound, ArrowUpRight, ArrowRight,
+  Info, AppWindow, Sprout, Coins, Sparkles, Megaphone, CodeXml, GitFork, Mountain, type IconNode } from 'lucide';
 import TabLayout from '../../layouts/TabLayout.astro';
 import SidePanel from '../../components/panel/SidePanel.astro';
-import PanelSection from '../../components/panel/PanelSection.astro';
-import PanelHead from '../../components/panel/PanelHead.astro';
+import Summary from '../../components/startups/Summary.astro';
+import Mark from '../../components/startups/Mark.astro';
+import Amount from '../../components/startups/Amount.astro';
+import Icon from '../../components/startups/Icon.astro';
+import Flight from '../../components/startups/Flight.astro';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import { entries, today, featured } from '../../lib/startups/data';
 import { amount, growth, last, metrics, pathOf, topics } from '../../lib/startups/model';
 import '../../styles/startups.css';
 
 const views = ['发现产品', '收入榜', '增长记录', '创业者', '创业故事'];
-const groups = [...new Set(entries.flatMap(topics))];
+const topicIcons: Record<string, IconNode> = {
+  '一个人，一万元': Coins, '小而美的网站': AppWindow, '第一桶金': Sprout, 'AI 赚钱了': Sparkles,
+  '靠广告赚钱': Megaphone, '靠 API 赚钱': CodeXml, '从开源到商业化': GitFork, '低谷与转折': Mountain,
+};
+const groups = Object.keys(topicIcons).filter(t => entries.some(p => topics(p).includes(t)));
 const choices = (field: 'category' | 'team' | 'model' | 'kind') => [...new Set(entries.map(p => p[field]).filter(Boolean))];
 const filters = [
   ['category', '产品类型', choices('category')],
@@ -33,29 +42,60 @@ const people = [...new Set(entries.flatMap(p => p.founders))].map(name => ({
       {views.map((v,i) => <button type="button" data-view={['discover','income','growth','people','stories'][i]} aria-pressed={i === 0}>{v}</button>)}
     </div>
     <form class="v-filter" role="search">
-      <input name="q" type="search" placeholder="搜产品、创业者或需求" aria-label="搜索创业案例" />
-      {filters.map(([field,label,values]) =>
-        <select name={field} aria-label={label}>
-          <option value="">{label}</option>
-          {values.map(v => <option>{v}</option>)}
-        </select>
-      )}
-      <button type="reset">重置</button>
+      <div class="v-search">
+        <Icon icon={Search} size={17} />
+        <input name="q" type="search" placeholder="搜产品、创业者或需求" aria-label="搜索创业案例" autocomplete="off" />
+        <kbd aria-hidden="true">/</kbd>
+        <button data-clear-search type="button" aria-label="清空搜索" hidden><Icon icon={X} size={16} /></button>
+      </div>
+      <button class="v-trigger" type="button" aria-expanded="false" aria-controls="venture-filters" data-toggle-filters>
+        <Icon icon={SlidersHorizontal} size={15} /><span>筛选</span><b hidden></b>
+      </button>
+      <div class="v-options" id="venture-filters">
+        {filters.map(([field,label,values]) =>
+          <label class="v-select" data-field={field}>
+            <select name={field} aria-label={label}>
+              <option value="">{label}</option>
+              {values.map(v => <option>{v}</option>)}
+            </select>
+            <Icon icon={ChevronDown} size={14} />
+          </label>
+        )}
+      </div>
+      <div class="v-selected" hidden>
+        <span data-chips></span>
+        <button type="reset">重置</button>
+      </div>
     </form>
     <div class="v-count">
       <span aria-live="polite" data-count>{entries.length} 个产品</span>
-      <select data-income aria-label="收入指标" hidden>{metrics.map(m => <option>{m}</option>)}</select>
-      <select data-window aria-label="增长周期" hidden>
-        <option value="">已披露区间</option>
-        {[7,30,90].map(days => {
-          const available = entries.some(p => growth(p)?.days === days);
-          return <option value={days} disabled={!available}>{days} 天区间{!available && '（暂无）'}</option>;
-        })}
-      </select>
-      <details><summary>金额说明</summary><p>金额均为美元，日期对应当时的披露或统计期。MRR 指月度经常性收入，ARR 指年度经常性收入。月营收可能含买断和广告。五位数仅表示 1 万到不足 10 万。收录数字未经本站支付验证，不能据此判断净利润或个人到手收入。</p></details>
+      <label class="v-select v-unit" hidden>
+        <select data-income aria-label="收入指标">{metrics.map(m => <option>{m}</option>)}</select><Icon icon={ChevronDown} size={14} />
+      </label>
+      <label class="v-select v-unit" hidden>
+        <select data-window aria-label="增长周期">
+          <option value="">已披露区间</option>
+          {[7,30,90].map(days => {
+            const available = entries.some(p => growth(p)?.days === days);
+            return <option value={days} disabled={!available}>{days} 天区间{!available && '（暂无）'}</option>;
+          })}
+        </select><Icon icon={ChevronDown} size={14} />
+      </label>
+      <details class="v-help">
+        <summary aria-label="金额说明"><span>历史披露 · 美元</span><Icon icon={Info} size={14} /></summary>
+        <div>
+          <strong>金额说明</strong>
+          <p>MRR 是月度经常性收入，ARR 是年度经常性收入。月营收可能包含买断和广告收入。五位数指 1 万至不足 10 万美元。</p>
+          <p>日期对应披露时间或统计期。本站未核验支付账户，历史营收不能代表当前利润或个人所得。</p>
+        </div>
+      </details>
     </div>
-    <p class="v-note" data-note>收入按披露日期标注，均为历史记录。</p>
-    <p class="v-none" hidden>没有符合条件的案例。<button type="button" data-clear>清空筛选</button></p>
+    <p class="v-note" data-note hidden></p>
+    <div class="v-none" hidden>
+      <Icon icon={Search} size={24} />
+      <p>没有符合条件的案例</p>
+      <button type="button" data-clear>清空筛选</button>
+    </div>
     <ol class="v-list">
       {entries.map(p => {
         const h = last(p), g = growth(p);
@@ -64,48 +104,57 @@ const people = [...new Set(entries.flatMap(p => p.founders))].map(name => ({
           data-topics={topics(p).join('|')} data-percent={g?.percent} data-days={g?.days}
           data-rankable={metrics.includes(p.metric) && !h.qualifier ? 'yes' : 'no'}>
           <span class="v-ordinal" aria-hidden="true"></span>
-          <div class="v-copy">
-            <a class="v-product" href={pathOf(p)} data-astro-reload>
-              <h2>{p.name}</h2>
-              <span class="v-amount"><small>{p.metric}</small> {amount(h)}</span>
-            </a>
-            <p>{p.summary}</p>
-            {g && <p class="v-growth">{g.start.date} 至 {g.end.date} · {amount(g.start)} → {amount(g.end)} <b>{g.percent > 0 ? '+' : ''}{g.percent.toFixed(1)}%</b></p>}
-            <p class="v-story">{p.story}</p>
-            <div class="v-meta">
-              <span>{p.category}</span><span>{p.model}</span>
-              <a href={'/startups?view=people&q=' + encodeURIComponent(p.founders[0])} data-astro-reload>{p.founders[0]}</a>
-              <a class="v-source" href={h.source} target="_blank" rel="noopener noreferrer">{h.date} · {p.kind} ↗</a>
-            </div>
+          <Mark product={p} />
+          <div class="v-title">
+            <a class="v-product" href={pathOf(p)} data-astro-reload><h2>{p.name}</h2></a>
+            <span class="v-category">{p.category}</span>
           </div>
-        </li>
+          <div class="v-amount"><small>{p.metric}</small> <Amount record={h} /></div>
+          <p class="v-summary"><Summary text={p.summary}/></p>
+          {g && <div class="v-growth">
+            <span>{amount(g.start)}<time datetime={g.start.date}>{g.start.date}</time></span>
+            <Icon icon={ArrowRight} size={16} />
+            <span>{amount(g.end)}<time datetime={g.end.date}>{g.end.date}</time></span>
+            <b class:list={{'v-down':g.percent < 0}}>{g.percent > 0 ? '+' : ''}{g.percent.toFixed(1)}%</b>
+          </div>}
+          <p class="v-story">{p.story}</p>
+          <div class="v-meta">
+            <a class="v-creator" href={'/startups?view=people&q=' + encodeURIComponent(p.founders[0])} data-astro-reload>
+              <Icon icon={UserRound} size={13} /><span>{p.founders[0]}</span>
+            </a>
+            <span class="v-model">{p.model}</span>
+            <span class="v-mobile-category">{p.category}</span>
+            <a class="v-source" href={h.source} target="_blank" rel="noopener noreferrer" aria-label={p.name + ' ' + h.date + ' ' + p.kind + '，查看原文'}>
+              <time datetime={h.date}>{h.date}</time> · {p.kind}<Icon icon={ArrowUpRight} size={13} />
+            </a>
+          </div>
+        </li>;
       })}
     </ol>
     <div class="v-people" hidden>
       {people.map(({name,work}) => <section data-person={name}>
         <h2>{name}</h2>
         {work.map(p => <a data-work={p.slug} href={pathOf(p)} data-astro-reload>
-          <strong>{p.name}</strong><span>{p.category} · {last(p).date}</span><b>{p.metric} {amount(last(p))} →</b>
+          <Mark product={p}/><span><strong>{p.name}</strong><small>{p.category} · {last(p).date}</small></span>
+          <span class="v-amount"><small>{p.metric}</small> <Amount record={last(p)} /></span><Icon icon={ArrowRight} size={15}/>
         </a>)}
       </section>)}
     </div>
   </div>
   <SidePanel slot="side" class="v-panel">
-    <PanelHead kicker="创业 / Startup">
-      <h2 slot="title" class="panel-title">今天看什么</h2>
-      {featured && <a class="v-feature" href={pathOf(featured)} data-astro-reload>
-        <strong>{featured.name} <span>↗</span></strong>
-        <p>{featured.takeaway}</p>
-      </a>}
-    </PanelHead>
-    <PanelSection label="专题 / Collections">
-      <div class="v-topics">
-        {groups.map(t => <a data-topic={t} href={'/startups?topic=' + encodeURIComponent(t)}>{t}<span>{entries.filter(p => topics(p).includes(t)).length}</span></a>)}
-      </div>
-    </PanelSection>
-    <PanelSection label="读数说明 / Sources">
-      <p class="panel-text">每笔数字都能点开出处。金额按当时披露的美元口径展示，不能当作今天的利润或个人所得。</p>
-    </PanelSection>
+    {featured && <a class="v-feature" href={pathOf(featured)} data-astro-reload>
+      <div class="v-kicker">今日一读 <small>SPOTLIGHT</small></div>
+      <Flight />
+      <h2>{featured.name} <Icon icon={ArrowUpRight} size={20}/></h2>
+      <p>{featured.takeaway}</p>
+    </a>}
+    <section class="v-topics">
+      <h2 class="v-kicker">创业专题 <small>COLLECTIONS</small></h2>
+      {groups.map(t => <a data-topic={t} href={'/startups?topic=' + encodeURIComponent(t)}>
+        <Icon icon={topicIcons[t]} size={16} />{t}<span>{entries.filter(p => topics(p).includes(t)).length}</span>
+      </a>)}
+    </section>
+    <p class="v-caption">收入来自公开资料，未经本站支付核验。点击每条记录的日期可查阅原文。</p>
   </SidePanel>
 </TabLayout>
 <script src="../../scripts/startups.ts"></script>

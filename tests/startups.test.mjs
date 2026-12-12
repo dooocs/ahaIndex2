@@ -64,3 +64,14 @@ test('conflicting slugs, links, dates, and mixed income measures cannot be publi
   assert.throws(() => catalog(series,'2026-12-15'), /duplicate product/);
   assert.deepEqual(catalog(series,'2026-12-14')[0].history, base.history);
 });
+
+test('optional startup marks have a source, a matching case and a local WebP', () => {
+  const icons = JSON.parse(readFileSync(new URL('../src/lib/startups/icons.json', import.meta.url), 'utf8'));
+  const images = new URL('../public/startup-icons/', import.meta.url);
+  assert.deepEqual(readdirSync(images).filter(f => f.endsWith('.webp')).sort(), Object.keys(icons).map(slug => slug+'.webp').sort());
+  for (const [slug, source] of Object.entries(icons)) {
+    assert.ok(rows.some(p => p.slug === slug), slug);
+    assert.equal(new URL(source).protocol, 'https:');
+    assert.equal(readFileSync(new URL(slug+'.webp', images)).toString('ascii', 8, 12), 'WEBP', slug);
+  }
+});
