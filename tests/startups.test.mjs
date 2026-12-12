@@ -34,12 +34,23 @@ test('Shanghai editions rotate the featured story without leaking future materia
   assert.equal(pick(first,'2026-12-14').slug, first[1].slug);
   assert.deepEqual(catalog(editions,'2026-12-12'), []);
 });
+test('the second edition appears on its date with its own featured case and collections', () => {
+  const date = '2026-12-14';
+  const second = catalog(editions, date);
+  assert.equal(second.length, 53);
+  assert.equal(pick(second, date).slug, 'friday');
+  assert.ok(topics(pick(second, date)).includes('低谷与转折'));
+  assert.ok(!first.some(p => p.slug === 'friday'));
+  assert.equal(pick(second, '2026-12-13').slug, 'screenshotone');
+});
 test('conflicting slugs, links, dates, and mixed income measures cannot be published', () => {
   const base = find('plausible');
   const load = (...a) => catalog({'2026-12-13.json':a}, '2026-12-13');
   assert.throws(() => load(base,base));
   assert.throws(() => load(base,{...base,slug:'duplicate'}));
   assert.throws(() => load({...base, url:'javascript:alert(1)'}));
+  assert.throws(() => load({...base, topics:['一个人，一万元']}));
+  assert.throws(() => load({...base, topics:['fake']}));
   for (const field of [{date:'2025-02-29'},{date:'2032'},{source:'http://example.com'},{usd:-1},
     {source:'https://trustmrr.com/startup/no'}]) {
     assert.throws(() => load({...base,history:[{...base.history[0],...field}]}));
@@ -48,4 +59,8 @@ test('conflicting slugs, links, dates, and mixed income measures cannot be publi
   const add = x => catalog({'2026-12-13.json':[base],'2026-12-14.json':[x]}, '2026-12-14');
   assert.equal(add(next).length,1);
   assert.throws(() => add({...next,metric:'ARR'}));
+  const newer = {...next, history:[...next.history,{date:'2026-12-15',usd:5000,source:'https://example.com'}]};
+  const series = {'2026-12-13.json':[base],'2026-12-15.json':[next,newer]};
+  assert.throws(() => catalog(series,'2026-12-15'), /duplicate product/);
+  assert.deepEqual(catalog(series,'2026-12-14')[0].history, base.history);
 });

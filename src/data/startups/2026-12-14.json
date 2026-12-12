@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "friday",
+    "name": "Friday",
+    "url": "https://friday.app/p/shutting-down",
+    "founders": [
+      "Luke Thomas"
+    ],
+    "team": "",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2019",
+        "usd": 10000,
+        "source": "https://saasclub.io/podcast/bootstrapping-saas-while-working-full-time/"
+      }
+    ],
+    "summary": "帮远程团队定期收集工作进展。产品在 2022 年停止服务。",
+    "story": "Luke 利用业余时间做了三年，首位客户每月付 45 美元。2019 年月订阅收入达到一万美元，他才全职投入。关站时他写道，最后一年新增了十万用户，团队却依然说不清谁会掏钱、预算从哪里来。",
+    "takeaway": "试用结束前，约一次使用者和预算负责人都在的演示。请他们指出买下这款产品后，原有的哪笔支出可以取消。这个问题能帮你区分团队需求和个人偏好。",
+    "topics": [
+      "第一桶金",
+      "低谷与转折"
+    ]
+  },
+  {
+    "slug": "reroute-lifestyle",
+    "name": "Reroute Lifestyle",
+    "url": "",
+    "founders": [
+      "Krista Aoki"
+    ],
+    "team": "",
+    "category": "内容社区",
+    "model": "多种收入",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2019-02",
+        "usd": 1500,
+        "qualifier": "约",
+        "source": "https://www.failory.com/interview/reroute-lifestyle"
+      }
+    ],
+    "summary": "给想尝试自由职业的读者提供入门指南，靠推荐佣金、产品销售和服务获得收入。",
+    "story": "网站上线前，Krista 就做了一本带有推广链接的免费电子书，通过 Pinterest 分发并积累邮件订阅。访谈介绍的月营收约为 1,500 美元，其中主要收入来自推荐佣金。",
+    "takeaway": "挑读者反复问的一个操作难题，先写成一页清单。分开统计下载、打开工具链接和最终成交的次数，再决定是否值得做完整教程。",
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ]
+  },
+  {
+    "slug": "storyblok",
+    "name": "Storyblok",
+    "url": "https://www.storyblok.com/",
+    "founders": [
+      "Dominik Angerer",
+      "Alexander Feiglstorfer"
+    ],
+    "team": "2–5 人",
+    "category": "开发工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2019",
+        "usd": 1000000,
+        "source": "https://saasclub.io/podcast/storyblok-dominik-angerer-366/"
+      }
+    ],
+    "summary": "让编辑在页面上改内容，让开发者用熟悉的框架搭建网站。",
+    "story": "两位创始人把在线客服里反复出现的问题写成教程，分别说明怎样接入 React、Angular 等框架。据 Dominik 回忆，在 2019 年末引入风险投资前，两个人已把年度经常性收入做到一百万美元。",
+    "takeaway": "翻出最近十条咨询，找出用户尝试接入时卡住的那一步。为它写一个可直接运行的例子，再看读者能否独立发布第一篇内容。"
+  }
+]

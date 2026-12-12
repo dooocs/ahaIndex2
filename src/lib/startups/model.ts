@@ -17,6 +17,7 @@ export interface Startup {
   kind: string;
   metric: string;
   history: Observation[];
+  topics?: string[];
   summary: string;
   story: string;
   takeaway: string;
@@ -24,6 +25,7 @@ export interface Startup {
 
 export type Entry = Startup & { added: string };
 export const metrics = ['MRR', '月营收', 'ARR'];
+const collections = ['一个人，一万元', '小而美的网站', '第一桶金', 'AI 赚钱了', '靠广告赚钱', '靠 API 赚钱', '从开源到商业化', '低谷与转折'];
 export const last = (p: Startup) => p.history[p.history.length - 1];
 export const pathOf = (p: Startup) => '/startups/' + p.slug;
 export const dollars = (value: number) => '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -54,12 +56,17 @@ export function catalog(editions: Record<string, Startup[]>, date: string): Entr
     const day = file.split('/').pop()!.replace(/\.json$/, '');
     if (day.length !== 10 || !dated(day)) throw Error('Invalid edition ' + file);
     if (day > date) continue;
+    const seen = new Set<string>();
     for (const p of rows) {
       const fail = (why: string) => { throw Error(day + ' ' + p.slug + ': ' + why); };
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) || !p.founders.length ||
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) || !Array.isArray(p.founders) || !p.founders.length ||
+          typeof p.team !== 'string' || typeof p.url !== 'string' ||
           ![p.name, ...p.founders, p.category, p.model, p.summary, p.story, p.takeaway].every(s => s?.trim()) ||
           !p.history.length || ![...metrics, '月度估算', '阶段收入'].includes(p.metric) ||
           !['创始人自述', '官方公开', '媒体访谈'].includes(p.kind)) fail('incomplete case');
+      if (seen.has(p.slug)) fail('duplicate product in edition');
+      seen.add(p.slug);
+      if (p.topics && (!Array.isArray(p.topics) || p.topics.some(t => t === collections[0] || !collections.includes(t)))) fail('invalid collection');
       if (p.url) {
         if (!external(p.url)) fail('invalid product link');
         const domain = host(p.url);
@@ -72,7 +79,7 @@ export function catalog(editions: Record<string, Startup[]>, date: string): Entr
             !['', '超过', '约', '五位数', '突破', '峰值'].includes(h.qualifier ?? '')) fail('invalid observation');
       });
       const old = entries.get(p.slug);
-      if (old && (old.added === day || old.metric !== p.metric || old.kind !== p.kind ||
+      if (old && (old.metric !== p.metric || old.kind !== p.kind ||
           old.history.length >= p.history.length ||
           old.history.some((o, i) => JSON.stringify(o) !== JSON.stringify(p.history[i])))) fail('duplicate or conflicting series');
       entries.set(p.slug, { ...p, added: old?.added ?? day });
@@ -102,14 +109,9 @@ export function growth(p: Startup) {
 }
 
 export function topics(p: Startup) {
-  const tags: string[] = [];
+  const tags: string[] = [...(p.topics ?? [])];
   if (p.team === '独立开发' && ['MRR','月营收'].includes(p.metric) && last(p).usd >= 1500) tags.push('一个人，一万元');
-  if (['jobboardsearch','healthchecks','plausible','tally','simple-analytics','carrd','stagetimer','ssl-zen','starter-story','tool-finder'].includes(p.slug)) tags.push('小而美的网站');
-  if (['jobboardsearch','starter-story','postpone','upvoty'].includes(p.slug)) tags.push('第一桶金');
   if (p.category === 'AI 应用') tags.push('AI 赚钱了');
   if (p.model.includes('赞助')) tags.push('靠广告赚钱');
-  if (['screenshotone','scrapingbee','bannerbear','elevenlabs'].includes(p.slug)) tags.push('靠 API 赚钱');
-  if (['plausible','ghost','healthchecks'].includes(p.slug)) tags.push('从开源到商业化');
-  if (['shipfast','virallybot'].includes(p.slug)) tags.push('低谷与转折');
-  return tags;
+  return collections.filter(t => tags.includes(t));
 }

@@ -1,8 +1,8 @@
 ---
-import { entries, today } from '../../lib/startups/data';
-import { pick, amount, last, pathOf } from '../../lib/startups/model';
+import { featuredOn } from '../../lib/startups/data';
+import { amount, last, pathOf } from '../../lib/startups/model';
 interface Props { date?: string }
-const p = pick(entries, Astro.props.date || today);
+const p = featuredOn(Astro.props.date);
 ---
 {p && <aside class="startup-spot">
   <a href="/startups" data-astro-reload>创业一例 <span>全部 →</span></a>
