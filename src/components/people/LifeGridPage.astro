@@ -12,6 +12,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { PEOPLE_PATH } from '../../lib/people';
+import { directoryEditorial } from '../../lib/people-editorial';
 import { leiJunPortraitCredit } from '../../lib/people-portrait-credits';
 import SourceCard from './SourceCard.astro';
 import { VALENCES, dotDate } from '../../lib/life-grid';
@@ -28,7 +29,11 @@ const g = grids.find((x) => x.slug === slug)!;
 const pages = new Set([...people.map((p) => p.slug), ...grids.map((x) => x.slug)]);
 
 const display = g.nameZh ?? g.name;
-const portraitCredit = g.slug === 'lei-jun' ? leiJunPortraitCredit(g.avatarUrl) : null;
+const editorial = directoryEditorial[g.slug];
+const fallback = editorial?.usePortraitOnDetail ? editorial.portrait : null;
+const portraitUrl = g.avatarUrl || fallback?.src;
+const portraitCredit = g.slug === 'lei-jun' ? leiJunPortraitCredit(g.avatarUrl)
+  : portraitUrl === fallback?.src ? fallback : null;
 const hasAltName = Boolean(g.nameZh && g.nameZh !== g.name);
 const L = g.lanes;
 const D = g.dimensions.length;
@@ -47,7 +52,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}/${g.slug}`;
   <a class="person-back" href={PEOPLE_PATH}>← 人物 / People</a>
 
   <header class="lg-head">
-    <div class="portrait-person-photo" data-person-photo={g.slug} aria-hidden="true">{g.avatarUrl ? <img src={g.avatarUrl} alt="" width="76" height="76" decoding="async" /> : [...display][0]}</div>
+    <div class="portrait-person-photo" data-person-photo={g.slug} aria-hidden="true">{portraitUrl ? <img src={portraitUrl} alt="" width="76" height="76" decoding="async" /> : [...display][0]}</div>
     <div class="lg-who">
       <div class="lg-name">
         <h1>{display}</h1>
