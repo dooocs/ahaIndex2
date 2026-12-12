@@ -1,0 +1,13 @@
+---
+import type { Startup } from '../../lib/startups/model';
+import sources from '../../lib/startups/icons.json';
+
+interface Props { product: Startup }
+const { product } = Astro.props;
+const local = Object.hasOwn(sources, product.slug);
+---
+<span class="v-mark" aria-hidden="true">
+  {local
+    ? <img width="40" height="40" decoding="async" loading="lazy" src={'/startup-icons/' + product.slug + '.webp'} alt="" />
+    : <span>{product.name[0].toUpperCase()}</span>}
+</span>

@@ -12,3 +12,9 @@
 - 更新已有产品时沿用 slug、metric、kind，复制原有 history 后追加新点。不同来源性质或口径的变化须单独审核。检查旧内容有无过期的链接和日期。
 - 收入榜按指标拆分，只有明确数值的记录参与排序。增长记录使用同一指标最早及最晚的明确数字，按实际相距天数提供定长筛选。没有足够样本时不推算实时增速。
 - 在分支运行 node --experimental-strip-types --test tests/startups.test.mjs，确认首条推荐、详情原文和 sitemap-startups.xml。提交独立数据 PR，合并到 main 后走现有 Build & Deploy。没有编辑核验过的新内容时不创建空文件。
+
+## 图标与版式
+
+没有图标的案例自动显示产品名首字母，每日更新只需提交原有的案例数据。要补充图标时，选用产品官网公开的图标，压缩成方形 WebP，保存为 `public/startup-icons/<slug>.webp`，并在 src/lib/startups/icons.json 记录对应来源网址。页面只加载站内文件。
+
+运行 node --test tests/e2e/startups.e2e.mjs 可检查五种屏宽下的筛选、收入展示和详情导航。可选环境变量 STARTUP_DIAGNOSTICS 指向本地截图目录。

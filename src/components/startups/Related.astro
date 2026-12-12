@@ -1,0 +1,18 @@
+---
+import { ArrowUpRight } from 'lucide';
+import Mark from './Mark.astro';
+import Icon from './Icon.astro';
+import { pathOf, type Entry } from '../../lib/startups/model';
+
+interface Props { cases: Entry[] }
+const { cases } = Astro.props;
+---
+{cases.length > 0 && <section class="v-related">
+  <h2 class="v-kicker">相关案例 <small>RELATED</small></h2>
+  {cases.map(item => <a href={pathOf(item)} data-astro-reload>
+    <Mark product={item} />
+    <strong>{item.name}</strong>
+    <Icon icon={ArrowUpRight} size={15}/>
+    <p>{item.summary}</p>
+  </a>)}
+</section>}

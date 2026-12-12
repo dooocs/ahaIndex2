@@ -21,6 +21,13 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
   page.on('pageerror', e => errors.push(e.message));
   const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
   const rows = page.locator('li[data-slug]:visible');
+  const toggle = page.getByRole('button', {name: /^筛选/});
+  const snapshot = async (width, view = 'list') => {
+    await fit();
+    if (!process.env.STARTUP_DIAGNOSTICS) return;
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({path:process.env.STARTUP_DIAGNOSTICS+'/'+width+'-'+view+'.png'});
+  };
   await page.goto(origin);
   assert.equal(await page.locator('.startup-spot').count(),1);
   await page.locator('.site-nav a[href="/startups"]').click();
@@ -31,16 +38,26 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.setViewportSize({width,height:850});
     await page.goto(origin+'/startups');
     await page.waitForSelector('[data-ventures][data-ready]');
-    await fit();
-    if (process.env.STARTUP_DIAGNOSTICS) await page.screenshot({path:process.env.STARTUP_DIAGNOSTICS+'/'+width+'.png'});
+    await snapshot(width);
+    assert.equal(await page.locator('[name=team]').isVisible(),false);
+    assert.equal(await page.locator('[name=category]').isVisible(),width===1280 || width===768);
+    assert.ok((await rows.first().boundingBox()).y < 325);
+    await toggle.click();
+    await snapshot(width,'filters');
     await page.selectOption('[name=team]', '独立开发');
     await page.selectOption('[name=category]', '开发工具');
     assert.ok(await rows.count() >= 2);
+    await toggle.click();
+    assert.equal(await page.locator('[data-clear-field]').count(),2);
+    await page.getByRole('button',{name:'移除筛选 开发工具'}).click();
+    assert.equal(await page.locator('[data-clear-field]').count(),1);
+    await page.keyboard.press('/');
+    assert.ok(await page.locator('[name=q]').evaluate(el => el === document.activeElement));
     await page.fill('[name=q]', 'ScreenshotOne');
     assert.equal(await rows.count(), 1);
     await rows.first().locator('.v-product').click();
     await page.waitForURL('**/startups/screenshotone*');
-    await fit();
+    await snapshot(width,'detail');
     assert.ok(await page.locator('.v-history a').count() >= 2);
     await page.goBack();
     await page.waitForSelector('[data-ventures][data-ready]');
@@ -50,21 +67,41 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.locator('[data-slug="bannerbear"]').waitFor();
     assert.equal(await rows.count(),size);
     await page.click('[data-view=income]');
+    await snapshot(width,'income');
     await page.selectOption('[data-income]', 'ARR');
     const values = await rows.evaluateAll(all => all.map(r => [r.dataset.metric,+r.dataset.value]));
     assert.ok(values.length && values.every(([metric,value],i) => metric === 'ARR' && (!i || values[i-1][1]>=value)));
     await page.click('[data-view=growth]');
+    await snapshot(width,'growth');
     await page.selectOption('[data-window]', '30');
     assert.ok(await page.locator('[data-slug="simple-analytics"] .v-growth').isVisible());
     await page.click('[data-view=people]');
     await page.fill('[name=q]', 'Marc Lou');
+    await snapshot(width,'people');
     assert.ok(await page.locator('[data-work]:visible').count() >= 3);
-    await page.click('[type=reset]');
+    await page.getByRole('button', {name:'清空搜索'}).click();
     await page.locator('[data-person="Dmytro Krasun"]').waitFor();
     await page.click('[data-view=stories]');
+    await toggle.click();
     await page.selectOption('[name=topic]', '小而美的网站');
+    await toggle.click();
     assert.ok(await page.locator('.v-story:visible').count() > 2);
-    await fit();
+    await snapshot(width,'stories');
+    await page.click('[type=reset]');
+    await page.waitForSelector('[data-chips] button', {state:'detached'});
+    assert.equal(await rows.count(),size);
+    await page.getByLabel('金额说明').click();
+    assert.ok(await page.locator('.v-help p').first().isVisible());
+    await page.keyboard.press('Escape');
+    assert.ok(!await page.locator('.v-help p').first().isVisible());
+    if (width === 320 || width === 390 || width === 1280) {
+      for (const slug of ['cursor','elevenlabs','journalist-ai']) {
+        await page.goto(origin+'/startups/'+slug);
+        await snapshot(width,slug);
+        assert.ok(await page.locator('.v-history a').count());
+        assert.ok(await page.locator('.v-history').evaluate(el => el.scrollWidth <= el.clientWidth));
+      }
+    }
   }
   assert.deepEqual(errors, []);
 });

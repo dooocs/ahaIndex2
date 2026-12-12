@@ -1,0 +1,7 @@
+---
+import { amount, dollars, type Observation } from '../../lib/startups/model';
+interface Props { record: Observation }
+const {record} = Astro.props;
+const prefix = record.qualifier !== '五位数' && record.qualifier;
+---
+<b>{prefix && <span class="v-estimate">{prefix}</span>}{prefix ? dollars(record.usd) : amount(record)}</b>

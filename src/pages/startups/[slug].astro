@@ -1,11 +1,15 @@
 ---
+import { ArrowLeft, ArrowUpRight, UserRound } from 'lucide';
 import TabLayout from '../../layouts/TabLayout.astro';
 import SidePanel from '../../components/panel/SidePanel.astro';
-import PanelHead from '../../components/panel/PanelHead.astro';
-import PanelSection from '../../components/panel/PanelSection.astro';
+import Summary from '../../components/startups/Summary.astro';
+import Mark from '../../components/startups/Mark.astro';
+import Icon from '../../components/startups/Icon.astro';
+import Amount from '../../components/startups/Amount.astro';
+import Related from '../../components/startups/Related.astro';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import { entries, today } from '../../lib/startups/data';
-import { amount, host, last, pathOf, type Entry } from '../../lib/startups/model';
+import { amount, host, last, pathOf, topics, type Entry } from '../../lib/startups/model';
 import { isFeedBuild } from '../../lib/build-scope';
 import '../../styles/startups.css';
 
@@ -20,42 +24,61 @@ const url = SITE_URL + pathOf(p);
 const detail = p.summary + ' ' + h.date + ' 披露的' + p.metric + '为' + amount(h) + '。';
 const related = entries.filter(a => a.slug !== p.slug && (a.category === p.category || a.founders.some(n => p.founders.includes(n))))
   .sort((a,b) => Number(b.founders.includes(p.founders[0])) - Number(a.founders.includes(p.founders[0]))).slice(0,4);
+const metricLabels: Record<string,string> = {
+  MRR:'月度经常性收入', ARR:'年度经常性收入', 月营收:'月营收', 月度估算:'按短期高点估算的月收入', 阶段收入:'原文所述期间的收入',
+};
+const series = p.history.length > 1;
 ---
 <TabLayout tab="startups" date={today} title={siteTitle(p.name + ' · 创业案例')} description={detail}
   canonicalUrl={url} ogUrl={url} showScore={false} mainClass="ventures" ogType="article"
   keywords={null}>
   <article class="v-article">
-    <a class="v-back" href="/startups" data-astro-reload>← 全部创业案例</a>
-    <h1>{p.name}</h1>
-    <p class="v-intro">{p.summary}</p>
-    <div class="v-meta">
-      <span>{p.category}</span><span>{p.model}</span>{p.team && <span>{p.team}</span>}
-      {p.url && <a class="v-source" href={p.url} target="_blank" rel="noopener noreferrer">产品官网 ↗</a>}
+    <div class="v-path">
+      <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部创业案例</a>
+      {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">产品官网<Icon icon={ArrowUpRight} size={15}/></a>}
     </div>
+    <header class="v-identity">
+      <Mark product={p} />
+      <div>
+        <h1>{p.name}</h1>
+        <p>{[p.category, p.model, p.team].filter(Boolean).join(' · ')}</p>
+      </div>
+    </header>
+    <p class="v-intro"><Summary text={p.summary}/></p>
     <div class="v-makers">
-      {p.role || '创业者'}{p.founders.map(n => <a href={'/startups?view=people&q=' + encodeURIComponent(n)} data-astro-reload>{n}</a>)}
+      <span><Icon icon={UserRound} size={14}/>{p.role || '创业者'}</span>
+      {p.founders.map(n => <a href={'/startups?view=people&q=' + encodeURIComponent(n)} data-astro-reload>{n}</a>)}
     </div>
-    <h2>收入记录 <span>{p.metric} · 美元</span></h2>
-    <ol class="v-history">
-      {p.history.map(t => <li>
-        <time datetime={t.date}>{t.date}</time>
-        {p.history.length > 1 && <div aria-hidden="true"><i style={{width: (t.usd / max * 100) + '%'}}></i></div>}
-        <b>{amount(t)}</b>
-        <a href={t.source} target="_blank" rel="noopener noreferrer" aria-label={t.date + ' 资料出处 ' + host(t.source)}>原文 ↗</a>
-      </li>)}
-    </ol>
-    <p class="v-note">{p.kind} · {host(h.source)} · {p.metric === 'MRR' ? 'MRR 为月度经常性收入。' : p.metric === 'ARR' ? 'ARR 为年度经常性收入。' : p.metric === '月度估算' ? '短期高点按月估算，不代表当月实收。' : '按原文所述的收入范围记录。'}日期指统计期或披露时间。金额未经本站支付核验，不代表利润、个人所得或当前业绩。</p>
-    <h2>这门生意怎么做</h2><p>{p.story}</p>
-    <h2>向上研究所观察</h2><p>{p.takeaway}</p>
-    <div class="v-reading">
-      <h2>接着读</h2>
-      {related.slice(0,2).map(a => <a href={pathOf(a)} data-astro-reload>{a.name} · {a.summary} →</a>)}
-    </div>
+    <section class="v-ledger">
+      <h2>收入记录 <small>{p.metric} · 美元</small></h2>
+      <ol class:list={['v-history', {'v-series':series}]}>
+        {p.history.map(t => <li>
+          <time datetime={t.date}>{t.date}</time>
+          {series && <div aria-hidden="true"><i style={{width: (t.usd / max * 100) + '%'}}></i></div>}
+          <Amount record={t}/>
+          <a href={t.source} target="_blank" rel="noopener noreferrer" aria-label={t.date + ' 资料出处 ' + host(t.source)}>原文<Icon icon={ArrowUpRight} size={14}/></a>
+        </li>)}
+      </ol>
+      <div class="v-facts">
+        <span>{p.kind} · {host(h.source)}</span>
+        <span>{metricLabels[p.metric]}</span>
+      </div>
+      <p class="v-note">日期指统计期或披露时间。金额未经本站支付核验，不代表利润、个人所得或当前业绩。</p>
+    </section>
+    <section class="v-narrative">
+      <h2>这门生意怎么做</h2>
+      <p>{p.story}</p>
+    </section>
+    <section class="v-insight">
+      <h2>向上研究所观察</h2>
+      <p>{p.takeaway}</p>
+    </section>
+    {topics(p).length > 0 && <div class="v-collections">
+      {topics(p).map(t => <a href={'/startups?topic=' + encodeURIComponent(t)} data-astro-reload>#{t}</a>)}
+    </div>}
+    <div class="v-reading"><Related cases={related} /></div>
   </article>
   <SidePanel slot="side" class="v-panel">
-    <PanelHead kicker="创业 / Startup" title={h.date + ' · ' + p.metric} accent={amount(h)} />
-    <PanelSection label="相关案例 / Related">
-      {related.map(a => <a class="v-related" href={pathOf(a)} data-astro-reload><strong>{a.name} →</strong><p>{a.summary}</p></a>)}
-    </PanelSection>
+    <Related cases={related} />
   </SidePanel>
 </TabLayout>

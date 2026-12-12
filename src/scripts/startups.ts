@@ -5,6 +5,22 @@ function setup() {
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const form = get<HTMLFormElement>('form');
   const field = (name: string) => form.elements.namedItem(name) as HTMLSelectElement | HTMLInputElement;
+  const trigger = get<HTMLButtonElement>('[data-toggle-filters]');
+  const badge = get('button[data-toggle-filters] b');
+  const selected = get('.v-selected');
+  const chips = get('[data-chips]');
+  const clearSearch = get<HTMLButtonElement>('[data-clear-search]');
+  clearSearch.addEventListener('click', () => {
+    field('q').value = '';
+    field('q').focus();
+    update();
+  });
+  const help = get<HTMLDetailsElement>('.v-help');
+  const expand = (open: boolean) => {
+    trigger.setAttribute('aria-expanded', String(open));
+    form.toggleAttribute('data-expanded', open);
+  };
+  trigger.addEventListener('click', () => expand(!form.hasAttribute('data-expanded')));
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
   const list = get<HTMLOListElement>('.v-list');
   const rows = [...list.querySelectorAll<HTMLElement>('[data-slug]')];
@@ -22,20 +38,52 @@ function setup() {
   const interval = get<HTMLSelectElement>('[data-window]');
   const query = new URLSearchParams(location.search);
   const names = [...new FormData(form).keys()];
-  for (const n of names) field(n).value = query.get(n) || '';
+  for (const n of names) {
+    const f = field(n);
+    const v = query.get(n) || '';
+    f.value = v;
+    if (f instanceof HTMLSelectElement && f.selectedIndex === -1) {
+      f.value = [...f.options].find(o => o.value.replaceAll(' ', '') === v)?.value || '';
+    }
+  }
   income.value = query.get('metric') || 'MRR';
   interval.value = query.get('days') || '';
   if (!income.value) income.value = 'MRR';
+  if (income.value !== 'MRR' && query.get('view') === 'income') field('range').value = '';
   let view = buttons.find(b => b.dataset.view === query.get('view'))?.dataset.view || 'discover';
 
+  function updateFilters(values: Record<string,string>) {
+    const active = names.filter(n => n !== 'q' && values[n]);
+    badge.hidden = !active.length;
+    badge.textContent = String(active.length);
+    selected.hidden = !active.length;
+    clearSearch.hidden = !values.q;
+    chips.replaceChildren(...active.map(n => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.dataset.clearField = n;
+      const label = (n === 'range' ? 'MRR ' : '') + values[n];
+      chip.textContent = label;
+      chip.setAttribute('aria-label', '移除筛选 ' + label);
+      return chip;
+    }));
+  }
+  chips.addEventListener('click', e => {
+    const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-clear-field]');
+    if (!chip) return;
+    field(chip.dataset.clearField!).value = '';
+    update();
+    (chips.querySelector('button') ?? trigger).focus({preventScroll:true});
+  });
   function update() {
     root!.dataset.mode = view;
     const ranking = view === 'income', growth = view === 'growth', byPeople = view === 'people';
-    income.hidden = !ranking;
-    interval.hidden = !growth;
+    income.parentElement!.hidden = !ranking;
+    interval.parentElement!.hidden = !growth;
     list.hidden = byPeople;
     directory.hidden = !byPeople;
     const values = Object.fromEntries(names.map(n => [n, field(n).value.trim()]));
+    updateFilters(values);
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     const state = new URLSearchParams();
     if (view !== 'discover') state.set('view', view);
@@ -77,14 +125,16 @@ function setup() {
     }
     get('[data-count]').textContent = count + (byPeople ? ' 位创业者' : ' 个产品');
     get('.v-none').hidden = count > 0;
-    const note = growth ? '只比较同一产品有具体金额的两个披露点。区间不同的记录不按增幅排名。'
-      : ranking ? '按所选指标的最近一次收录金额排序，排除估算和下限。各案例的年份不同。'
-      : byPeople ? '按人物查看相关产品，金额归属产品，不合计为个人收入。'
-      : '收入按披露日期标注，均为历史记录。';
-    get('[data-note]').textContent = values.topic === '一个人，一万元'
-      ? '按独立开发、月营收或 MRR 至少 1,500 美元粗筛，仅作万元量级参考。' : note;
+    const note = growth ? '只比较同一产品的两次明确披露。选择相同周期后，按增幅排序。'
+      : ranking ? '按所选指标的最新披露额排序，排除估算和下限。各产品披露时间不同。'
+      : byPeople ? '收入归属各自的产品，不合计为个人所得。' : '';
+    const explanation = get('[data-note]');
+    explanation.textContent = [note, values.topic === '一个人，一万元'
+      ? '此专题收录月营收或 MRR 至少 1,500 美元的独立开发产品，仅作万元量级参考。' : ''].filter(Boolean).join(' ');
+    explanation.hidden = !explanation.textContent;
     document.querySelectorAll<HTMLElement>('[data-topic]').forEach(a => a.toggleAttribute('data-active', a.dataset.topic === values.topic));
-    history.replaceState(history.state, '', location.pathname + (state.size ? '?' + state : ''));
+    const url = location.pathname + (state.size ? '?' + state : '');
+    if (location.pathname + location.search !== url) history.replaceState(history.state, '', url);
   }
   buttons.forEach(b => b.addEventListener('click', () => {
     view = b.dataset.view!;
@@ -107,6 +157,7 @@ function setup() {
   form.addEventListener('reset', () => {
     interval.value = '';
     income.value = 'MRR';
+    expand(false);
     setTimeout(update, 0);
   });
   get('[data-clear]').addEventListener('click', () => form.reset());
@@ -115,6 +166,26 @@ function setup() {
     update();
   });
   interval.addEventListener('change', update);
+  const controller = new AbortController();
+  document.addEventListener('astro:before-swap', () => controller.abort(), {once:true});
+  document.addEventListener('click', e => {
+    if (!help.contains(e.target as Node)) help.open = false;
+  }, {signal:controller.signal});
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') {
+      if (help.open) {
+        help.open = false;
+        help.querySelector('summary')?.focus();
+      } else if (form.hasAttribute('data-expanded') && e.target !== field('q')) {
+        expand(false);
+        trigger.focus();
+      }
+    } else if (e.key === '/' && !(e.target as HTMLElement).closest('input, select, textarea, [contenteditable]')) {
+      e.preventDefault();
+      field('q').focus();
+    }
+  }, {signal:controller.signal});
   update();
 }
 setup();
