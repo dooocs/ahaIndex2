@@ -1,5 +1,7 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
+import { getCardSignals } from '../lib/data';
+import { isFeedBuild } from '../lib/build-scope';
 import BriefingCard from './BriefingCard.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
@@ -38,6 +40,7 @@ const {
 
 const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefined);
 const displayItems = selectDailyItems(items);
+const signals = snapshotDate && !isFeedBuild() ? (await getCardSignals())[snapshotDate] : undefined;
 const isHome = sidebarMode === 'intro';
 ---
 
@@ -52,7 +55,7 @@ const isHome = sidebarMode === 'intro';
   <div class="article-list" id="article-list">
     {displayItems.length > 0 ? (
       displayItems.map((item, index) => (
-        <BriefingCard item={item} index={index} date={snapshotDate} />
+        <BriefingCard item={item} index={index} signal={signals?.[item.processed_item_id]} />
       ))
     ) : (
       <div class="loading-state">今日暂无更新</div>

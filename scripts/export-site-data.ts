@@ -25,6 +25,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createBuildClient } from '../src/lib/supabase.ts';
 import * as q from '../src/lib/queries.ts';
+import { getDailySignals, editionRevision } from '../src/lib/daily-card-signals.ts';
 import { indexScoreRows } from '../src/lib/archive.ts';
 import { editionRecord, mergeRecords, monthlyArchive, type EditionRecord } from '../src/lib/edition-ledger.ts';
 import { isWritten, peopleFromRows, retiredSubjectTarget } from '../src/lib/people.ts';
@@ -192,6 +193,11 @@ if (summary.latest_date !== homeDate) throw new Error(`Newest published edition 
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
+const signals = await getDailySignals(db);
+const revisions: Record<string, string> = mode === 'daily'
+  ? JSON.parse(await previous('data/daily-card-revisions.json') ?? '{}') : {};
+for (const date of built) revisions[date] = editionRevision(signals, date);
+await write('data/daily-card-revisions.json', json(Object.fromEntries(Object.entries(revisions).sort(([a], [b]) => a.localeCompare(b)))));
 await write('data/summary.json', json(summary));
 await write('data/archive/index.json', json(archiveIndexJson(monthSummaries, summary)));
 for (const month of monthsToWrite) await write(`data/archive/${month}.json`, json(archiveMonthJson(month, records.filter((r) => r.date.startsWith(month)))));

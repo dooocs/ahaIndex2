@@ -157,3 +157,17 @@ test('rejects an export that drops previously published editions or articles', a
   await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/gone', OLD]]));
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir }), /Previously published article .*gone is missing/);
 });
+
+test('inline-only and curated-topic editions retain each canonical RSS story', async (t) => {
+  const { dist, exportDir, d, inventory } = await fixture(t);
+  for (const card of [
+    '<details class="article" data-item-id="a"><summary>A</summary>摘要</details>',
+    '<a class="article" data-item-id="a" href="/people/ada">专题</a>',
+  ]) {
+    await d('index.html', `<div class="masthead-vol">2026.10.07</div>${card}`);
+    await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory });
+    await verifyExport(exportDir, dist, { latestDate: DATE, inventory });
+  }
+  await d('index.html', '<div class="masthead-vol">2026.10.07</div><a class="article" data-item-id="a" href="/ai-topics/missing">专题</a>');
+  await assert.rejects(verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory }), /destination is not deployed/);
+});

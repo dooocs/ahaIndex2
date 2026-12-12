@@ -2,6 +2,7 @@
 // queries (queries.ts). Only the homepage, edition, article and
 // /feed pages read the database at build time; everything else is published
 // by the export.
+import { getDailySignals } from './daily-card-signals';
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
@@ -41,6 +42,7 @@ export const getPeopleSyncSeenAt = () => memo('peopleSync', () => q.getPeopleSyn
 // ─── Daily editions ─────────────────────────────────
 
 export const getLatestDate = () => memo('latestDate', () => q.getLatestDate(db()));
+export const getCardSignals = () => memo('dailyCardSignals', () => getDailySignals(db()));
 export const getAllDates = () => memo('allDates', () => q.getAllDates(db()));
 export const getItemsByDate = (date: string) => memo(`itemsByDate:${date}`, () => q.getItemsByDate(db(), date));
 export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, async () => {

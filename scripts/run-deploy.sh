@@ -46,8 +46,23 @@ if [[ "$MODE" == feed ]]; then
   exit 0
 fi
 
+# Pin the decisions for the whole run. Advance an edition's revision only after
+# its HTML has been rebuilt; excess changed editions stay queued for later runs.
+export DAILY_CARD_SIGNALS_FILE="$PWD/$WORK/card-signals.json"
+revisions="data/daily-card-revisions.json"
+mkdir -p "$WORK/previous/data"
+if [[ "$MODE" == daily ]] && node -e 'process.exit(Object.hasOwn(require("./.deploy/remote.json").objects, process.argv[1]) ? 0 : 1)' "$revisions"; then
+  if [[ "$TARGET" == oss ]]; then
+    ossutil cp "oss://$BUCKET/$PREFIX$revisions" "$WORK/previous/$revisions" --force "${CREDS[@]}" >/dev/null
+  else
+    cp "${TARGET#local:}/$PREFIX$revisions" "$WORK/previous/$revisions"
+  fi
+else
+  echo '{}' > "$WORK/previous/$revisions"
+fi
+
 # 2. Which editions to build.
-"${NODE_TS[@]}" scripts/plan-build.ts --mode "$MODE" --backfill "${BACKFILL:-}" --inventory "$WORK/remote.json" --out "$WORK/plan.json"
+"${NODE_TS[@]}" scripts/plan-build.ts --mode "$MODE" --backfill "${BACKFILL:-}" --inventory "$WORK/remote.json" --out "$WORK/plan.json" --revisions "$WORK/previous/$revisions"
 BUILD_MODE=$(node -p "require('./$WORK/plan.json').mode")
 BUILD_DATES=$(node -p "require('./$WORK/plan.json').dates.join(',')")
 export BUILD_MODE BUILD_DATES

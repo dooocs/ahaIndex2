@@ -30,9 +30,9 @@ writeFileSync(path.join(bin, 'ossutil'), `#!/bin/sh\nexec node ${path.join(repo,
 chmodSync(path.join(bin, 'ossutil'), 0o755);
 
 let server;
-async function database(latestDate) {
+async function database(latestDate, cardSignals) {
   if (server) await new Promise((resolve) => server.close(resolve));
-  server = await startMockSupabase({ port: PORT, latestDate });
+  server = await startMockSupabase({ port: PORT, latestDate, cardSignals });
 }
 test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
@@ -40,8 +40,8 @@ test.after(async () => {
 });
 
 /** One CI run against `bucket` with the database as of `date`. */
-async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
-  await database(date);
+async function run(bucket, date, mode, { backfill = '', fail = '', cardSignals = [] } = {}) {
+  await database(date, cardSignals);
   return new Promise((resolve) => {
     const child = spawn('bash', ['scripts/run-deploy.sh'], {
       cwd: repo,
@@ -118,10 +118,10 @@ function assertConsistent(bucket) {
 }
 
 /** Everything except immutable assets. */
-function assertSameSite(actual, expected) {
+function assertSameSite(actual, expected, except = []) {
   const a = hashes(actual);
   const b = hashes(expected);
-  const relevant = (k) => !k.startsWith('_astro/');
+  const relevant = (k) => !k.startsWith('_astro/') && !except.includes(k);
   const differing = [...b.keys()].filter((k) => relevant(k) && a.get(k) !== b.get(k));
   const extra = [...a.keys()].filter((k) => relevant(k) && !b.has(k));
   assert.deepEqual({ differing: differing.slice(0, 10), extra: extra.slice(0, 10) }, { differing: [], extra: [] });
@@ -234,7 +234,10 @@ test('first incremental run on a bucket without data files bootstraps once', asy
   for (const key of objects(bucket).keys()) if (key.startsWith('data/')) rmSync(path.join(bucket, 'objects', encodeURIComponent(key)));
   const output = await ok(bucket, '2026-02-18', 'daily');
   assert.match(output, /bootstrap: \d+ editions from the database/);
-  assertSameSite(bucket, reference['2026-02-18']);
+  // A legacy bucket has no record of which HTML carries the new card template.
+  // Only mark the editions actually rebuilt; subsequent daily runs handle the backlog.
+  assert.equal(Object.keys(JSON.parse(read(bucket, 'data/daily-card-revisions.json'))).length, 16);
+  assertSameSite(bucket, reference['2026-02-18'], ['data/daily-card-revisions.json']);
 });
 
 test('a run with nothing new uploads nothing', async () => {
@@ -243,4 +246,19 @@ test('a run with nothing new uploads nothing', async () => {
   const output = await ok(bucket, '2026-02-19', 'daily');
   assert.match(output, /upload=0 /);
   assert.match(output, /bare=0 /);
+});
+
+test('a revised Google verdict rebuilds its archived edition and clears when it expires', async () => {
+  const bucket = bucketDir('card-policy');
+  copyBucket(reference['2026-02-19'], bucket);
+  const date = '2026-02-09';
+  const key = `daily/${date}/index.html`;
+  const before = read(bucket, key);
+  const id = before.match(/data-item-id="([^"]+)"/)[1];
+  const cardSignals = [{ snapshot_date: date, processed_item_id: id, mode: 'link', target_path: '/people/lei-jun' }];
+  const output = await ok(bucket, '2026-02-19', 'daily', { cardSignals });
+  assert.match(output, /refreshing card decisions in 1 older editions/);
+  assert.match(read(bucket, key), /<a href="\/people\/lei-jun" target="_blank"[^>]+data-event="click_article"/);
+  await ok(bucket, '2026-02-19', 'daily');
+  assert.equal(read(bucket, key), before);
 });

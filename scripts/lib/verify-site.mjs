@@ -46,8 +46,13 @@ function sitePath(value) {
 
 async function homepage(dist) {
   const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
-  const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
-    .map((node) => new URL(attr(node, 'href'), SITE).toString());
+  const cards = nodes.filter((node) => ['a', 'details'].includes(node.tagName) && hasClass(node, 'article'));
+  // RSS still points to the canonical story, including stories read inline or via a curated topic.
+  const links = cards.map((card) => {
+    const id = attr(card, 'data-item-id');
+    assert.ok(id || attr(card, 'href'), 'Homepage card is missing its story');
+    return new URL(id ? `/article/${encodeURIComponent(id)}` : attr(card, 'href'), SITE).href;
+  });
   const vol = nodes.find((node) => hasClass(node, 'masthead-vol'));
   return { links, volText: vol ? textContent(vol) : '' };
 }
@@ -76,6 +81,12 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
   const editionPages = ['index.html', ...(await listDirs(path.join(dist, 'daily'))).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).map((d) => `daily/${d}/index.html`)];
   for (const page of editionPages) {
     const nodes = [...elements(parse(await readFile(path.join(dist, page), 'utf8')))];
+    for (const card of nodes.filter((n) => n.tagName === 'a' && hasClass(n, 'article'))) {
+      const target = new URL(attr(card, 'href'), SITE);
+      assert.equal(target.origin, SITE, `${page} has an off-site card destination`);
+      const key = `${target.pathname.slice(1).replace(/\/$/, '')}/index.html`;
+      assert.ok(inventory.has(key) || await isFile(path.join(dist, key)), `${page} card destination is not deployed: ${target.pathname}`);
+    }
     for (const link of nodes.filter((node) => node.tagName === 'a' && attr(node, 'rel') === 'prev')) {
       const key = `${attr(link, 'href').replace(/^\//, '').replace(/\/$/, '')}/index.html`;
       assert.ok(inventory.has(key) || await isFile(path.join(dist, key)), `${page} links 上一期 to a page that is not deployed: ${attr(link, 'href')}`);
