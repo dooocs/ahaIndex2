@@ -8,6 +8,7 @@ export interface ReasonSource {
 interface DirectoryEditorial {
   reason: string;
   reasonSource?: ReasonSource;
+  usePortraitOnDetail?: boolean;
   portrait: typeof LEI_JUN_PORTRAIT;
 }
 
@@ -89,6 +90,28 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
       source: 'https://commons.wikimedia.org/wiki/File:%E5%88%98%E9%9C%87%E4%BA%91_20251005_153826.jpg',
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    },
+  },
+  'warren-buffett': {
+    reason: '他把自己买错一家纺织厂的经过，写进了五十年后的股东信。',
+    usePortraitOnDetail: true,
+    portrait: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/9/9f/Warren_Buffett_in_2010_%28cropped_2%29.jpg',
+      credit: '美国白宫，Nagae Iku 裁切',
+      source: 'https://commons.wikimedia.org/wiki/File:Warren_Buffett_in_2010_(cropped_2).jpg',
+      license: '公有领域',
+      licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    },
+  },
+  'charlie-munger': {
+    reason: '一盒巧克力值多少钱？他让巴菲特看见了账本上没有的东西。',
+    usePortraitOnDetail: true,
+    portrait: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/5/56/Charlie_Munger_%28cropped%29.jpg',
+      credit: 'Nick',
+      source: 'https://commons.wikimedia.org/wiki/File:Charlie_Munger_(cropped).jpg',
+      license: 'CC BY 2.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
     },
   },
 };

@@ -165,3 +165,20 @@ test('directory cards use an editorial portrait and reason, with precedence for 
   assert.equal(lisa.reason, 'AI 无法决定哪些问题值得解决。');
   assert.equal(lisa.reasonSource.url, 'https://news.mit.edu/2026/commencement-address-lisa-su-0528');
 });
+
+test('Buffett and Munger have separate editorial cards and respect owner portraits', () => {
+  const featured = ['warren-buffett', 'charlie-munger'].map((slug, i) => ({
+    slug, rank: 8 + i, name: slug, avatar: null,
+  }));
+  const cards = directoryCards(featured);
+  assert.deepEqual(cards.map((c) => c.slug), featured.map((p) => p.slug));
+  assert.notEqual(cards[0].cover, cards[1].cover);
+  for (const card of cards) {
+    assert.equal(card.credit.src, card.cover);
+    assert.ok(card.credit.source && card.credit.licenseUrl && card.reason);
+    const avatar = 'https://www.amazingindex.com/media/people/owner.jpg';
+    const [custom] = directoryCards([{ ...card, avatar }]);
+    assert.equal(custom.cover, avatar);
+    assert.equal(custom.credit, null);
+  }
+});
