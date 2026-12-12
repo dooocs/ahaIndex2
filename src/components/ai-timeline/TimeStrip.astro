@@ -1,0 +1,41 @@
+---
+// Three centuries drawn to scale, one stroke per event: the empty left and the crowded right
+// are the point. The list below carries the same links for keyboards and screen readers.
+const FIRST_YEAR = 1700;
+
+import { formatDate, positionOnScale } from "../../lib/ai-timeline/format.ts";
+import { eventHref, type TimelineEntry } from "../../lib/ai-timeline/timeline.ts";
+
+interface Props {
+  entries: TimelineEntry[];
+  /** Ids drawn at full strength; the rest are dimmed. Omit to draw every event the same. */
+  lit?: ReadonlySet<string>;
+  /** The event of the current page. */
+  here?: string;
+}
+
+const { entries, lit, here } = Astro.props;
+const to = new Date().getUTCFullYear() + 1;
+const marks = [1700, 1750, 1800, 1850, 1900, 1950, 2000].filter((year) => year >= FIRST_YEAR);
+---
+
+<div class:list={["strip", { "strip--filtered": lit }]} aria-hidden="true" data-strip>
+  {entries.map(({ event }) => (
+    <a
+      href={eventHref(event.id)}
+      tabindex="-1"
+      title={`${formatDate(event.date)}: ${event.title}`}
+      style={`left:${positionOnScale(event.date, FIRST_YEAR, to)}%`}
+      class:list={[
+        "strip__tick",
+        { "strip__tick--here": here === event.id, "strip__tick--dim": lit && !lit.has(event.id) },
+      ]}
+    />
+  ))}
+</div>
+<div class="strip__scale" aria-hidden="true">
+  {marks.map((year) => (
+    <span style={`left:${positionOnScale(String(year), FIRST_YEAR, to)}%`}>{year}</span>
+  ))}
+  <span style="left:100%">至今</span>
+</div>

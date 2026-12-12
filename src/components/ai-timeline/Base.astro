@@ -1,0 +1,225 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Masthead from "../Masthead.astro";
+import { siteTitle } from "../../lib/site";
+import { DOMAINS, type DomainId } from "../../lib/ai-timeline/timeline.ts";
+import "./timeline.css";
+import TimeStrip from "./TimeStrip.astro";
+import {
+  DISCUSSIONS_URL,
+  PROPOSE_URL,
+  REPOSITORY_URL,
+  domainHref,
+  getTimeline,
+  href,
+} from "../../lib/ai-timeline/timeline.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The domain page being shown: marked in the index, its events lit on the strip. */
+  currentDomain?: DomainId;
+  /** True on the full timeline, to mark "All" in the index. */
+  isHome?: boolean;
+  /** The event page being shown: its stroke stands out on the strip. */
+  currentEvent?: string;
+}
+
+const { title, description, currentDomain, isHome = false, currentEvent } = Astro.props;
+const timeline = getTimeline();
+const counts = new Map<string, number>();
+for (const { event } of timeline) {
+  for (const domain of event.domains) counts.set(domain, (counts.get(domain) ?? 0) + 1);
+}
+const lit =
+  currentDomain === undefined
+    ? currentEvent === undefined
+      ? undefined
+      : new Set([currentEvent])
+    : new Set(
+        timeline
+          .filter(({ event }) => event.domains.includes(currentDomain))
+          .map(({ event }) => event.id),
+      );
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site).href;
+const dataset = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "AI 时间线 · 人工智能发展史",
+  description,
+  url: canonical,
+  license: "https://creativecommons.org/licenses/by/4.0/",
+  isAccessibleForFree: true,
+  temporalCoverage: `1700/${String(new Date().getUTCFullYear())}`,
+  keywords: [
+    "artificial intelligence",
+    "history",
+    "timeline",
+    ...DOMAINS.map(({ label }) => label),
+  ],
+  creator: { "@type": "Organization", name: "AI Era contributors", url: REPOSITORY_URL },
+  distribution: {
+    "@type": "DataDownload",
+    encodingFormat: "application/json",
+    contentUrl: new URL(href("events.json"), Astro.site).href,
+  },
+};
+---
+
+<BaseLayout title={siteTitle(isHome ? title : `${title} · AI 时间线`)}
+  description={description} canonicalUrl={canonical} clientRouter={false}
+  ogType={currentEvent ? "article" : "website"} jsonLd={isHome ? dataset : undefined}>
+  <Fragment slot="head">
+    <link rel="alternate" type="application/json" href={href("events.json")} title="全部事件" />
+    <link rel="alternate" type="text/markdown" href={`${canonical}index.md`} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        try {
+          const saved = localStorage.getItem("ai-timeline-theme");
+          if (saved === "light" || saved === "dark") root.dataset.eraTheme = saved;
+        } catch {}
+        const shown = () => root.dataset.eraTheme ?? (system.matches ? "dark" : "light");
+        addEventListener("DOMContentLoaded", () => {
+          const button = document.querySelector("[data-theme-switch]");
+          if (!button) return;
+          const label = () => {
+            button.textContent = shown() === "dark" ? "浅色" : "深色";
+            button.setAttribute("aria-label", `切换到${button.textContent}模式`);
+          };
+          button.addEventListener("click", () => {
+            root.dataset.eraTheme = shown() === "dark" ? "light" : "dark";
+            try {
+              localStorage.setItem("ai-timeline-theme", root.dataset.eraTheme);
+            } catch {}
+            label();
+          });
+          system.addEventListener("change", label);
+          label();
+          button.hidden = false;
+        });
+        // The jump list of decades: mark the decade on screen and, on a phone, keep it in view.
+        addEventListener("DOMContentLoaded", () => {
+          const rail = document.querySelector(".years ol");
+          if (!rail || !("IntersectionObserver" in window)) return;
+          const links = new Map();
+          for (const link of rail.querySelectorAll("a")) links.set(link.hash.slice(1), link);
+          const onScreen = new Set();
+          let current;
+          const mark = () => {
+            let id;
+            for (const key of links.keys()) {
+              if (onScreen.has(key)) {
+                id = key;
+                break;
+              }
+            }
+            if (id === current) return;
+            current = id;
+            for (const [key, link] of links) {
+              if (key === id) link.setAttribute("aria-current", "location");
+              else link.removeAttribute("aria-current");
+            }
+            if (rail.scrollWidth <= rail.clientWidth) return;
+            const link = links.get(id);
+            // above the list no decade is on screen: the line goes back to its start
+            if (link === undefined) rail.scrollTo({ left: 0 });
+            else
+              rail.scrollTo({ left: link.offsetLeft - (rail.clientWidth - link.offsetWidth) / 2 });
+          };
+          // a decade counts as on screen while it crosses a band near the top of the window
+          const watch = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) onScreen.add(entry.target.id);
+                else onScreen.delete(entry.target.id);
+              }
+              mark();
+            },
+            { rootMargin: "-15% 0px -75% 0px" },
+          );
+          for (const decade of document.querySelectorAll(".decade")) watch.observe(decade);
+        });
+      }
+    </script>
+  </Fragment>
+  <div class="ai-era" id="top">
+    <a class="skip" href="#content">跳到正文</a>
+    <Masthead tab="ai-timeline" showScore={false} />
+    <div class="page">
+      <header class="head">
+        <p class="head__name">
+          <a href={href()}>AI 时间线</a>
+        </p>
+        <ul class="head__links">
+          <li>
+            <a href={PROPOSE_URL}>提议新事件</a>
+          </li>
+          <li>
+            <a href={REPOSITORY_URL}>GitHub</a>
+          </li>
+          <li>
+            {/* shown by the script: without it the page follows the system and needs no switch */}
+            <button type="button" class="theme" data-theme-switch hidden>
+              深色
+            </button>
+          </li>
+        </ul>
+      </header>
+      <main>
+        <slot name="statement" />
+        <TimeStrip entries={timeline} lit={lit} here={currentEvent} />
+        <slot name="strip-note" />
+        <nav aria-label="按领域筛选">
+          <ul class="domains">
+            <li>
+              <a href={href()} aria-current={isHome ? "page" : undefined}>
+                全部
+                <sup>
+                  {timeline.length}
+                  <span class="vh"> 条事件</span>
+                </sup>
+              </a>
+            </li>
+            {DOMAINS.map((domain) => (
+              <li>
+                <a
+                  href={domainHref(domain.id)}
+                  aria-current={currentDomain === domain.id ? "page" : undefined}
+                >
+                  {domain.label}
+                  <sup>
+                    {counts.get(domain.id) ?? 0}
+                    <span class="vh"> 条事件</span>
+                  </sup>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div id="content">
+          <slot />
+        </div>
+      </main>
+      <footer class="foot small">
+        <p>
+          根据 <a href="https://eraofai.org/">AI 时间线</a> 中文编译，原始数据由
+          <a href={REPOSITORY_URL}>AI Era contributors</a> 提供，采用
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。
+          <a href={href("LICENSE.txt")}>代码许可 MIT</a>
+        </p>
+        <p class="foot__links">
+          <a href={DISCUSSIONS_URL}>讨论区</a>
+          <a href={href("events.json")}>events.json</a>
+          <a href={href("llms.txt")}>llms.txt</a>
+        </p>
+      </footer>
+    </div>
+    {/* A plain link: it works without script; CSS hides it until the page has been scrolled */}
+    <a class="to-top" href="#top">
+      回到顶部 ↑
+    </a>
+  </div>
+</BaseLayout>
