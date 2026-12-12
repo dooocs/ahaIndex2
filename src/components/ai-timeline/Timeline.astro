@@ -1,0 +1,57 @@
+---
+import { formatDate, groupByDecade } from "../../lib/ai-timeline/format.ts";
+import { domainHref, domainLabel, eventHref, type TimelineEntry } from "../../lib/ai-timeline/timeline.ts";
+
+interface Props {
+  entries: TimelineEntry[];
+}
+
+const { entries } = Astro.props;
+const centuries = groupByDecade(entries, (entry) => entry.event.date);
+/** The anchor of a decade: /ai-timeline/#1950s. */
+const decadeId = (decade: number): string => `${String(decade)}s`;
+---
+
+<div class="timeline">
+  <nav class="years" aria-label="按年代跳转">
+    <ol>
+      {centuries.map((group) =>
+        group.decades.map(({ decade }, index) => (
+          <li class:list={{ years__turn: index === 0 }}>
+            <a href={`#${decadeId(decade)}`}>{decade}</a>
+          </li>
+        )),
+      )}
+    </ol>
+  </nav>
+  {centuries.map((group) => (
+    <section>
+      <h2 class="century">{group.century}</h2>
+      {group.decades.map(({ decade, items }) => (
+        <section class="decade" id={decadeId(decade)}>
+          <h3 class="decade__year">{decade} 年代</h3>
+          <ol class="decade__events">
+            {items.map(({ event }) => (
+              <li class="entry" data-event={event.id}>
+                <time class="entry__date" datetime={event.date}>
+                  {formatDate(event.date)}
+                </time>
+                <h4 class="entry__title">
+                  <a href={eventHref(event.id)}>{event.title}</a>
+                </h4>
+                <p class="entry__summary">{event.summary}</p>
+                <p class="entry__meta small">
+                  {event.domains.map((domain) => (
+                    <a href={domainHref(domain)} data-domain={domain}>
+                      {domainLabel(domain)}
+                    </a>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </section>
+  ))}
+</div>

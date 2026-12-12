@@ -84,7 +84,12 @@ const tabs = visibleShelves(Boolean(community));
     .site-nav-label--visible { justify-content: center; }
   }
 
+  @media (min-width: 361px) and (max-width: 520px) {
+    .site-nav:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px; }
+  }
+
   @media (max-width: 360px) {
+    .site-nav:has(> :nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .site-nav { column-gap: 0; font-size: 12px; }
   }
 </style>

@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'feed' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'ai-timeline' | 'feed' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -45,6 +45,10 @@ export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
     tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
+  },
+  {
+    id: 'ai-timeline', href: '/ai-timeline/', name: 'AI 时间线', desc: '从二进制到大模型，按年代和领域回看人工智能的发展',
+    tab: 'AI 时间线', tabHref: '/ai-timeline/', paths: ['/ai-timeline'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',

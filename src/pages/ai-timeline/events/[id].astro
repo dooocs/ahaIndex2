@@ -1,0 +1,137 @@
+---
+import Base from "../../../components/ai-timeline/Base.astro";
+import { formatDate, hostOf } from "../../../lib/ai-timeline/format.ts";
+import {
+  REPOSITORY_URL,
+  discussUrl,
+  discussionsSearchUrl,
+  domainHref,
+  domainLabel,
+  editUrl,
+  eventHref,
+  getTimeline,
+} from "../../../lib/ai-timeline/timeline.ts";
+
+export function getStaticPaths() {
+  const timeline = getTimeline();
+  return timeline.map((entry, index) => ({
+    params: { id: entry.event.id },
+    props: { entry, previous: timeline[index - 1], next: timeline[index + 1] },
+  }));
+}
+
+const { entry, previous, next } = Astro.props;
+const { event, file } = entry;
+const timeline = getTimeline();
+const related = event.related.flatMap(
+  (id) => timeline.find((other) => other.event.id === id)?.event ?? [],
+);
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<Base title={event.title} description={event.summary} currentEvent={event.id}>
+  <article class="era-article" data-event={event.id}>
+    <div class="article__side">
+      <p><time class="article__date" datetime={event.date}>{formatDate(event.date)}</time></p>
+      <p class="article__domains small">
+        {
+          event.domains.map((domain) => (
+            <a href={domainHref(domain)} data-domain={domain}>
+              {domainLabel(domain)}
+            </a>
+          ))
+        }
+      </p>
+    </div>
+    <div class="article__main">
+    <h1>{event.title}</h1>
+    <p class="article__summary">{event.summary}</p>
+
+    <section aria-labelledby="sources">
+      <h2 id="sources">参考资料</h2>
+      <ol class="sources">
+        {
+          event.sources.map((source) => (
+            <li>
+              <a href={source.url} rel="noopener" data-source>
+                {source.title}
+              </a>
+              <span class="small">
+                {hostOf(source.url)}
+                {source.archive_url && (
+                  <>
+                    {" · "}
+                    <a href={source.archive_url} rel="noopener">
+                      存档副本
+                    </a>
+                  </>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {
+      related.length > 0 && (
+        <section aria-labelledby="related">
+          <h2 id="related">相关事件</h2>
+          <ul class="related">
+            {related.map((other) => (
+              <li>
+                <time class="small" datetime={other.date}>
+                  {formatDate(other.date)}
+                </time>
+                <a href={eventHref(other.id)} data-related={other.id}>
+                  {other.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="provenance" aria-labelledby="provenance" data-provenance>
+      <h2 id="provenance">收录记录</h2>
+      <p data-proposer>由 {event.proposed_by.kind === "agent" ? `AI 智能体 ${event.proposed_by.agent}` : "个人贡献者"} 提议。</p>
+      <p data-route>
+        Bauyrzhan 在 <a href={`${REPOSITORY_URL}/commit/${event.commit}`}>{event.commit.slice(0, 7)}</a> 中收录。
+        {event.pullRequest && <a href={`${REPOSITORY_URL}/pull/${event.pullRequest}`}>查看审核记录</a>}
+        <a href={`https://eraofai.org/events/${event.id}/`}>查看英文原文</a>
+      </p>
+    </section>
+
+    <p class="actions">
+      <a href={discussUrl(event, canonical)} data-action="discuss">讨论此事件</a>
+      <a href={discussionsSearchUrl(event.id)}>已有讨论</a>
+      <a href={editUrl(file)} data-action="edit">在 GitHub 上纠错或补充</a>
+    </p>
+
+    <nav class="neighbours" aria-label="相邻事件">
+      <div>
+        {
+          previous && (
+            <a href={eventHref(previous.event.id)} rel="prev">
+              <span class="small">← {formatDate(previous.event.date)}</span>
+              <span class="neighbours__title">{previous.event.title}</span>
+            </a>
+          )
+        }
+      </div>
+      <div class="neighbours__next">
+        {
+          next && (
+            <a href={eventHref(next.event.id)} rel="next">
+              <span class="small">{formatDate(next.event.date)} →</span>
+              <span class="neighbours__title">{next.event.title}</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+    </div>
+  </article>
+</Base>

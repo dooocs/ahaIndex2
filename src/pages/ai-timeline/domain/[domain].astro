@@ -1,0 +1,34 @@
+---
+import { DOMAINS } from "../../../lib/ai-timeline/timeline.ts";
+
+import Timeline from "../../../components/ai-timeline/Timeline.astro";
+import Base from "../../../components/ai-timeline/Base.astro";
+import { PROPOSE_URL, getTimeline } from "../../../lib/ai-timeline/timeline.ts";
+
+// one page per domain, including domains that have no events yet
+export function getStaticPaths() {
+  return DOMAINS.map((domain) => ({ params: { domain: domain.id }, props: { domain } }));
+}
+
+const { domain } = Astro.props;
+const entries = getTimeline().filter(({ event }) => event.domains.includes(domain.id));
+---
+
+<Base
+  title={domain.label}
+  description={`${domain.label} · AI 时间线。 ${domain.description}`}
+  currentDomain={domain.id}
+>
+  <h1 class="statement" slot="statement">
+    {domain.label}。 <span class="statement--plain">{domain.description}</span>
+  </h1>
+  {entries.length === 0 ? (
+    <div class="empty" data-empty>
+      <p>
+        这一领域暂时没有事件。 <a href={PROPOSE_URL}>提议新事件</a>
+      </p>
+    </div>
+  ) : (
+    <Timeline entries={entries} />
+  )}
+</Base>
