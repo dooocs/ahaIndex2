@@ -2,6 +2,7 @@
 import TabLayout from '../layouts/TabLayout.astro';
 import Spotlight from './startups/Spotlight.astro';
 import BriefingCard from './BriefingCard.astro';
+import DailyDeals from './DailyDeals.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
 import { SITE_NAME } from '../lib/site';
@@ -59,6 +60,7 @@ const isHome = sidebarMode === 'intro';
       <div class="loading-state">今日暂无更新</div>
     )}
   </div>
+  <DailyDeals archive={dailyArchive} date={snapshotDate} />
   <Spotlight date={isHome ? undefined : snapshotDate} />
   <nav class="edition-nav" aria-label="往期导航" data-edition-nav hidden={!prevDate}>
     {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
