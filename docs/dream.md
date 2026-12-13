@@ -5,6 +5,19 @@ The page is plain ES modules served as static files (three.js r170 under `public
 import map, no bundler), so anything under `public/dream/` ships as-is: a daily deploy uploads whatever
 changed by MD5, like any other file in `dist/`.
 
+## 南风巷 · 多洗一张
+
+Open `/dream?story=nanfeng` for the story, or click the floating marker next to home in Hangzhou.
+The marker walks the avatar to each new location. Manual movement cancels the walk. The upper-left
+button skips travel, as does reduced motion. The ski planet keeps its existing controls.
+
+- `js/nanfeng/entry.js` opens the story independently of WebGL. The direct link defers building the planet until the dialog closes.
+- `street.js` builds the four locations and residents. The planet owns the walk controller and camera.
+- `game.js` and `art.js` handle interactions and Canvas drawings. Only the explicit flip action imports `back.js`. Keep the inspiration out of all previews, share images and early downloads.
+- `model.js` validates decisions and derives balances. One local browser album (`dream:nanfeng:v1`) stores decisions, never image data. If storage is blocked, play continues in memory.
+
+Run `node --test tests/dream-nanfeng.test.mjs`. For an integration check, take a photo, find the mismatched bill row, inspect one object and reload. Finish the deal, take the reunion photo and rewind to age 40. Check both prints are in the album and closing returns to the planet.
+
 ## Goal
 
 Every concern lives in one place and talks to the others through a small interface, so that a new
