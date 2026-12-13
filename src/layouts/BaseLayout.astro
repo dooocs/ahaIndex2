@@ -20,6 +20,7 @@ interface Props {
   jsonLd?: Record<string, any>;
   noindex?: boolean;
   analytics?: boolean;
+  giscusBacklink?: string;
 }
 
 // The brand share card (public/og/snail-mark.jpg, 1200×630): the snail mark
@@ -41,6 +42,7 @@ const {
   jsonLd,
   noindex = false,
   analytics = true,
+  giscusBacklink,
 } = Astro.props;
 const clarityProjectId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
 const supabaseTracking = analytics ? trackingSupabase(
@@ -60,6 +62,25 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {giscusBacklink && (
+      <>
+        <meta name="giscus:backlink" content={giscusBacklink} />
+        {/* Consume the Giscus callback before analytics runs, even when the widget is lazy. */}
+        <script is:inline>
+          (() => {
+            const url = new URL(location.href);
+            const session = url.searchParams.get('giscus');
+            if (!session) return;
+            url.searchParams.delete('giscus');
+            url.hash = 'comments';
+            history.replaceState(history.state, '', url);
+            try {
+              localStorage.setItem('giscus-session', JSON.stringify(session));
+            } catch { /* Browsers blocking storage can still use the discussion link. */ }
+          })();
+        </script>
+      </>
+    )}
     {supabaseTracking && <meta name="aha-supabase-tracking-origin" content={supabaseTracking.origin} />}
     {supabaseTracking && <meta name="aha-supabase-tracking-key" content={supabaseTracking.key} />}
     <title>{title}</title>

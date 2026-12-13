@@ -1,0 +1,106 @@
+---
+interface Props { date: string }
+const { date } = Astro.props;
+const term = `AI 日报 · ${date}`;
+const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
+  + encodeURIComponent(`category:日报评论 in:title "${term}"`);
+---
+
+<section id="comments" aria-labelledby="comments-heading" tabindex="-1" data-term={term}>
+  <header>
+    <h2 id="comments-heading">本期评论</h2>
+    <time datetime={date}>{date}</time>
+  </header>
+  <p>用 GitHub 登录后即可留言，评论将公开显示。</p>
+  <div data-thread></div>
+  <p role="status" data-loading hidden>正在加载评论…</p>
+  <p data-fallback hidden>
+    评论暂时无法加载。<button type="button">重试</button>
+    <a href={search} target="_blank" rel="noopener noreferrer">在 GitHub 查看本期讨论 ↗</a>
+  </p>
+  <noscript><a href={search}>启用 JavaScript 后可在此评论，或前往 GitHub 查看讨论。</a></noscript>
+</section>
+
+<script>
+  import { onPage } from '../scripts/site-data.ts';
+
+  onPage('#comments[data-term]', (section) => {
+    const thread = section.querySelector<HTMLElement>('[data-thread]')!;
+    const loading = section.querySelector<HTMLElement>('[data-loading]')!;
+    const fallback = section.querySelector<HTMLElement>('[data-fallback]')!;
+    const lifetime = new AbortController();
+    const { signal } = lifetime;
+    let timeout: number;
+
+    function showFallback() {
+      thread.replaceChildren();
+      loading.hidden = true;
+      fallback.hidden = false;
+    }
+
+    async function load() {
+      thread.replaceChildren();
+      fallback.hidden = true;
+      loading.hidden = false;
+      clearTimeout(timeout);
+      timeout = window.setTimeout(showFallback, 15000);
+      try {
+        const { GiscusWidget } = await import('giscus');
+        if (signal.aborted) return;
+        // Giscus removes its own message listener when Astro disconnects the widget.
+        const widget = new GiscusWidget();
+        Object.assign(widget, {
+          repo: 'dooocs/ahaIndex2', repoId: 'R_kgDOR_pnTA',
+          category: '日报评论', categoryId: 'DIC_kwDOR_pnTM4DNWLg',
+          mapping: 'specific', term: section.dataset.term, strict: '1',
+          inputPosition: 'top', reactionsEnabled: '0', lang: 'zh-CN', theme: 'light',
+        });
+        thread.replaceChildren(widget);
+      } catch {
+        clearTimeout(timeout);
+        showFallback();
+      }
+    }
+
+    // An iframe load event alone also fires on a blocked request. Wait for the widget.
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://giscus.app') return;
+      const frame = thread.querySelector('giscus-widget')?.iframeRef;
+      if (!frame || event.source !== frame.contentWindow || !event.data?.giscus?.resizeHeight) return;
+      clearTimeout(timeout);
+      loading.hidden = fallback.hidden = true;
+    }, { signal });
+    fallback.querySelector('button')!.addEventListener('click', load, { signal });
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void load();
+    }, { rootMargin: '400px 0px' });
+    observer.observe(section);
+    document.addEventListener('astro:before-swap', () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+      lifetime.abort();
+    }, { once: true });
+  });
+</script>
+
+<style>
+  #comments {
+    margin-top: 30px;
+    scroll-margin-top: 20px;
+    color: var(--ink);
+    font: 13px/1.7 var(--fd);
+  }
+  /* Reserve the editor's space so jumping here doesn't land above a moving footer. */
+  #comments:has([data-fallback][hidden]) { min-height: 340px; }
+  header { display: flex; align-items: baseline; gap: 12px; }
+  h2 { font: 700 20px/1.5 var(--fs); }
+  time { font: 12px var(--fm); }
+  p, time { color: #6a584b; }
+  p { margin: 5px 0 16px; }
+  a, button { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  button { cursor: pointer; margin-right: 12px; }
+  [data-thread] :global(giscus-widget) { display: block; }
+</style>
