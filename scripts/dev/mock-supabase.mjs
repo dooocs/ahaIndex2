@@ -100,6 +100,11 @@ export function buildFixture() {
       percentile_90d: Math.round(rand() * 100),
       percentile_tier: pick(['p90_plus', 'p70_p90', 'below_p70']),
       sample_size_90d: 90,
+      deal_picks: date === '2026-02-20' ? [
+        { title: '学生可申请云服务额度', detail: '使用符合条件的学校邮箱注册，可获得 100 美元云服务额度。', source: '示例教育计划', url: 'https://example.org/student', ends: null },
+        { title: '轻量应用服务器', detail: '个人或企业认证 · 2 核 4 GB · 试用 1 个月', source: '示例云服务', url: 'https://example.org/cloud', ends: '2026-03-01' },
+        { title: '周末出行券', detail: '杭州 · 乘车前领券，每人限领 1 次。', source: '示例出行', url: 'https://example.org/travel', ends: '2026-02-22 18:00' },
+      ] : null,
     });
   }
 

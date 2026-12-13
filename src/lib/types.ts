@@ -56,7 +56,16 @@ export interface WeeklyArchive {
   peak_date: string;
 }
 
+export interface DailyDeal {
+  title: string;
+  detail: string;
+  source: string;
+  url: string;
+  ends: string | null;
+}
+
 export interface DailyArchive {
+  deal_picks?: DailyDeal[] | null;
   snapshot_date: string;
   aha_score: number;
   aha_delta: string;

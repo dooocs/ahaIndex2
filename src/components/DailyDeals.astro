@@ -1,0 +1,50 @@
+---
+import { dailyDeals } from '../lib/daily-deals';
+import type { DailyArchive } from '../lib/types';
+
+interface Props { archive: DailyArchive | null; date?: string }
+const { archive, date } = Astro.props;
+const offers = date && archive?.snapshot_date === date ? dailyDeals(archive.deal_picks, date) : [];
+---
+{offers.length > 0 && (
+  <section class="deals" aria-labelledby="daily-deals-heading">
+    <header>
+      <h2 id="daily-deals-heading">优惠精选</h2>
+      <span>{date} · {offers.length} 条</span>
+    </header>
+    <ul>
+      {offers.map(offer => (
+        <li>
+          <a href={offer.url} target="_blank" rel="noopener noreferrer nofollow">
+            <div class="offer-heading">
+              <h3>{offer.title}</h3>
+              <span aria-hidden="true">↗</span>
+            </div>
+            <p>{offer.detail}</p>
+            <div class="terms">
+              <span>{offer.source}</span>
+              {offer.ends && <span>截至 {offer.ends}</span>}
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <footer>点击查看活动原文，资格、余量和实际价格以活动页面为准。</footer>
+  </section>
+)}
+<style>
+  .deals { margin: 20px 0 28px; color: var(--ink); border-top: 2px solid var(--ink); font: 14px/1.65 var(--fd); }
+  header, .offer-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  header { padding: 14px 0 10px; border-bottom: 1px solid var(--border-strong); }
+  h2 { font: 700 18px/1.5 var(--fs); }
+  header span { font: 12px/1.5 var(--fm); color: #6a584b; }
+  li { list-style: none; border-bottom: 1px solid var(--border); }
+  a { display: block; padding: 13px 0; text-decoration: none; color: inherit; overflow-wrap: anywhere; }
+  h3 { font: 600 16px/1.55 var(--fd); }
+  a:hover h3, a:focus-visible h3, .offer-heading span { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  p { margin-top: 3px; color: #494039; }
+  footer, .terms { color: #6a584b; font-size: 12px; margin-top: 9px; }
+  .terms { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .terms span:first-child { color: #953525; font-weight: 600; }
+</style>
