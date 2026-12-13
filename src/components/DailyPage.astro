@@ -2,10 +2,9 @@
 import TabLayout from '../layouts/TabLayout.astro';
 import Spotlight from './startups/Spotlight.astro';
 import BriefingCard from './BriefingCard.astro';
-import DailyComments from './DailyComments.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME, SITE_URL } from '../lib/site';
+import { SITE_NAME } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
@@ -38,24 +37,12 @@ const {
   ...layout
 } = Astro.props;
 
-const snapshotDate = date || items[0]?.snapshot_date || dailyArchive?.snapshot_date;
-const commentsUrl = snapshotDate && `${SITE_URL}/daily/${snapshotDate}#comments`;
+const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefined);
 const displayItems = selectDailyItems(items);
 const isHome = sidebarMode === 'intro';
 ---
 
-<TabLayout {...layout} tab="daily" items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner} giscusBacklink={commentsUrl}>
-  <Fragment slot="tools">
-    {snapshotDate && (
-      <a class="comments-link" href="#comments" aria-label="查看本期评论" title="本期评论">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-5a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z" />
-          <path d="M7 9h10M7 13h6" />
-        </svg>
-        <span>评论</span>
-      </a>
-    )}
-  </Fragment>
+<TabLayout {...layout} tab="daily" items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
   {heading && <h1 class="sr-only">{heading}</h1>}
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
@@ -77,34 +64,10 @@ const isHome = sidebarMode === 'intro';
     {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
     <a data-next-edition rel="next" hidden></a>
   </nav>
-  {snapshotDate && <DailyComments date={snapshotDate} />}
   <Sidebar slot="side" items={items} dailyArchive={dailyArchive} mode={sidebarMode} date={snapshotDate} />
 </TabLayout>
 
 <style>
-  .comments-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-width: 28px;
-    min-height: 44px;
-    color: var(--masthead-muted);
-    font: 500 13px/1.4 var(--fd);
-    text-decoration: none;
-  }
-  .comments-link:hover, .comments-link:focus-visible { color: var(--masthead-accent); }
-  @media (max-width: 960px) {
-    .comments-link span { display: none; }
-  }
-  @media (min-width: 841px) and (max-width: 960px) {
-    :global(.masthead-inner):has(.comments-link) :global(.site-nav) { column-gap: 9px; }
-  }
-  @media (max-width: 360px) {
-    :global(.masthead-meta):has(.comments-link),
-    :global(.masthead-inner):has(.comments-link) { column-gap: 4px; }
-  }
-
   .edition-nav {
     display: flex;
     justify-content: space-between;

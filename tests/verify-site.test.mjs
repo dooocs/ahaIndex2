@@ -27,7 +27,7 @@ async function fixture(t) {
   const d = (file, content = '<h1>page</h1>') => write(dist, file, content);
   const e = (file, content) => write(exportDir, file, content);
   await d('index.html', '<div class="masthead-vol">VOL. 2026.10<br>2026.10.07</div><a class="article" href="/article/a">A</a>');
-  await d('article/a/index.html');
+  await d('article/a/index.html', `<meta name="giscus:backlink" content="${SITE}/article/a#comments"><section id="comments" data-term="日报文章 · a"></section>`);
   await d(`daily/${DATE}/index.html`);
   for (const page of ['about', 'contact', 'history', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
   await d('shell/daily-year/index.html', SHELL);
@@ -54,6 +54,16 @@ test('accepts a daily build whose export only references deployed pages', async 
   const { dist, exportDir, inventory } = await fixture(t);
   assert.deepEqual(await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE] }), { mode: 'daily', latestDate: DATE, articles: 1 });
   assert.deepEqual(await verifyExport(exportDir, dist, { latestDate: DATE, inventory }), { latestDate: DATE, published: 2, rssItems: 1, sitemapUrls: 9, builtArticles: 1 });
+});
+
+test('rejects a comment link on a daily list and an article reusing another thread', async (t) => {
+  const { dist, d } = await fixture(t);
+  const verify = () => verifyDist(dist, { latestDate: DATE, mode: 'full' });
+  await d(`daily/${DATE}/index.html`, '<a href="#comments">评论</a>');
+  await assert.rejects(verify(), /Unexpected article comments on listing/);
+  await d(`daily/${DATE}/index.html`);
+  await d('article/a/index.html', '<section id="comments" data-term="日报文章 · b"></section>');
+  await assert.rejects(verify(), /Wrong comments for article a/);
 });
 
 test('rejects robots.txt when a historical URL set is only reachable through the sitemap index', async (t) => {

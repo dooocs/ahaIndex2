@@ -56,6 +56,11 @@ async function listDirs(dir) {
   return (await readdir(dir, { withFileTypes: true }).catch(() => [])).filter((e) => e.isDirectory()).map((e) => e.name);
 }
 
+function assertNoArticleComments(nodes, page) {
+  assert.ok(!nodes.some((node) => attr(node, 'id') === 'comments' || attr(node, 'href') === '#comments'
+    || attr(node, 'name') === 'giscus:backlink'), `Unexpected article comments on listing: ${page}`);
+}
+
 /**
  * `dates`: the editions a daily build rendered; ignored for full builds.
  * `inventory`: what is on the bucket, for links to pages this run did not build.
@@ -76,6 +81,7 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
   const editionPages = ['index.html', ...(await listDirs(path.join(dist, 'daily'))).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).map((d) => `daily/${d}/index.html`)];
   for (const page of editionPages) {
     const nodes = [...elements(parse(await readFile(path.join(dist, page), 'utf8')))];
+    assertNoArticleComments(nodes, page);
     for (const link of nodes.filter((node) => node.tagName === 'a' && attr(node, 'rel') === 'prev')) {
       const key = `${attr(link, 'href').replace(/^\//, '').replace(/\/$/, '')}/index.html`;
       assert.ok(inventory.has(key) || await isFile(path.join(dist, key)), `${page} links 上一期 to a page that is not deployed: ${attr(link, 'href')}`);
@@ -85,10 +91,18 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
     const html = await readFile(path.join(dist, shell), 'utf8');
     for (const token of SHELL_TOKENS) assert.ok(html.includes(token), `${shell} is missing ${token}`);
   }
-  const articles = (await listDirs(path.join(dist, 'article'))).length;
+  const articleIds = await listDirs(path.join(dist, 'article'));
+  for (const id of articleIds) {
+    const html = await readFile(path.join(dist, 'article', id, 'index.html'), 'utf8');
+    const nodes = [...elements(parse(html))];
+    const threads = nodes.filter((node) => attr(node, 'id') === 'comments');
+    const backlinks = nodes.filter((node) => attr(node, 'name') === 'giscus:backlink');
+    assert.deepEqual(threads.map((node) => attr(node, 'data-term')), [`日报文章 · ${id}`], `Wrong comments for article ${id}`);
+    assert.deepEqual(backlinks.map((node) => attr(node, 'content')), [`${SITE}/article/${id}#comments`], `Wrong Giscus backlink for ${id}`);
+  }
   const entries = await readdir(dist);
   assert.ok(!entries.includes('projects'), 'Retired project heatmap pages were built');
-  return { mode, latestDate, articles };
+  return { mode, latestDate, articles: articleIds.length };
 }
 
 async function readJson(file) {
@@ -209,6 +223,7 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
     const html = await readFile(file, 'utf8');
     for (const token of SHELL_TOKENS) assert.ok(!html.includes(token), `${rel} still contains ${token}`);
     const nodes = [...elements(parse(html))];
+    assertNoArticleComments(nodes, rel);
     assert.ok(!nodes.some((node) => node.attrs?.some((a) => a.name === 'data-loading')), `${rel} was exported without its content`);
     return new Set(nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href')));
   };
