@@ -17,13 +17,14 @@ const realtime = community ? { url: community.url, key: community.key } : null;
 
 <GameLayout
   name="梦想人生"
-  title="梦想人生｜在杭州漫游、去北海道滑雪的 3D 小星球"
-  description="在这款 3D 网页游戏里，西湖、西溪湿地和杭州的家都在一颗小星球上。拖动就能转动星球，用方向键行走，也可以点地面散步、点地名直接前往。"
+  title="梦想人生｜多洗一张 · 杭州漫游与滑雪星球"
+  description="来南风巷拍张毕业照，走过从大学到工作的二十二年。西湖、西溪湿地和杭州的家都在一颗小星球上。拖动就能转动星球，用方向键行走，也可以点地面散步、点地名直接前往。"
   pageClass="dream-page"
 >
-  <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 3D 场景" allow="fullscreen"></iframe>
+  <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 自由漫游与南风巷故事" allow="fullscreen"></iframe>
   <noscript><p>梦想人生是一个 3D 场景，需要开启 JavaScript。</p></noscript>
   <Fragment slot="guide">
+    <p><a href="/dream?story=nanfeng" data-astro-reload>玩《多洗一张》</a>，移动白框，把三位学长一起拍进毕业照。点右上角的 × 随时回到星球，进度和合照保存在当前浏览器。</p>
     <p>想换个季节？<a href="/dream?planet=ski" data-astro-reload>去滑雪星球</a>，看看北海道的羊蹄山和崇礼的雪如意。也可以随时<a href="/dream" data-astro-reload>回杭州漫游</a>。</p>
   </Fragment>
 </GameLayout>
@@ -56,7 +57,9 @@ const realtime = community ? { url: community.url, key: community.key } : null;
       if (document.activeElement === document.body || document.activeElement === frame) frame.contentWindow.focus();
     };
     frame.addEventListener('load', ready);
-    if (new URLSearchParams(location.search).get('planet') === 'ski') frame.src = '/dream/app.html?planet=ski';
+    const params = new URLSearchParams(location.search);
+    if (params.get('story') === 'nanfeng') frame.src = '/dream/app.html?story=nanfeng';
+    else if (params.get('planet') === 'ski') frame.src = '/dream/app.html?planet=ski';
     if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') ready();
     if (window.ResizeObserver) new ResizeObserver(send).observe(head);
     window.addEventListener('resize', send);

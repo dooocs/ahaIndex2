@@ -233,6 +233,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .veil, .tag, .sw input, .sw input::after { transition: none; } }
 </style>
+<link rel="stylesheet" href="./js/nanfeng/story.css">
 </head>
 <body>
 <div id="stage"><canvas id="c" aria-label="梦想星球 3D 场景"></canvas></div>
@@ -281,6 +282,8 @@
   <div class="who" id="who" role="group" aria-label="我的形象" hidden><span>我是</span><button type="button" data-kind="m">男生</button><button type="button" data-kind="f">女生</button><button type="button" id="reroll" title="随机换一套发型和衣服" aria-label="换一套">换一套</button></div>
 </aside>
 <button type="button" class="overview-btn" id="overview-btn" aria-pressed="false" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>俯瞰</span></button>
+<button id="nf-launch" type="button" aria-haspopup="dialog" aria-controls="nf-story" hidden><i aria-hidden="true"></i><span>多洗一张<small>南风巷 · 开始故事</small></span></button>
+<dialog id="nf-story" aria-label="多洗一张 · 南风巷"></dialog>
 <div class="veil on" id="veil">正在生成星球…</div>
 
 <p class="hint">拖动转动星球 · WASD / 方向键或点击地面行走 · 点标签前往</p>
@@ -292,8 +295,11 @@
   "three/addons/": "/dream/vendor/three-r170/addons/"
 } }
 </script>
+<script type="module" src="./js/nanfeng/entry.js"></script>
 <script type="module">
 import * as THREE from 'three';
+import * as nanfeng from './js/nanfeng/entry.js';
+import { streetLots, buildStreet } from './js/nanfeng/street.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Where the avatar can stand and how it moves: plain JS, no three.js, unit-tested in tests/dream-walk.test.mjs
 import { createWalkField, createController, findPath, shapes } from './js/walk/index.js';
@@ -319,13 +325,30 @@ let R = 50, AW = 26 / R, WATER = -0.55;
 const SUN = new THREE.Vector3(-0.75, 1.1, 0.12).normalize();
 const canvas = document.getElementById('c');
 
+let resizeForInset;
+// insetTop: height of a site header laid over the top of this page (sent by the parent page,
+// or ?inset=<px>). The area below it keeps exactly the framing the scene was composed for;
+// the strip behind the header just shows more sky.
+let insetTop = Math.max(0, Math.min(400, +(new URLSearchParams(location.search).get('inset')) || 0));
+function applyInset() { document.documentElement.style.setProperty('--inset-top', `${insetTop}px`); }
+applyInset();
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'dream:inset') return;
+  const v = Math.max(0, Math.min(400, Math.round(+e.data.top || 0)));
+  if (v !== insetTop) { insetTop = v; applyInset(); resizeForInset?.(); }
+});
+
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 } catch (e) {
-  document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>这台设备的浏览器没有开启 WebGL，无法显示 3D 场景。</p></div>');
-  throw e;
+  document.getElementById('veil').hidden = true;
+  document.getElementById('veil').classList.remove('on');
+  document.getElementById('nf-launch').hidden = false;
+  document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>当前浏览器无法显示 3D 星球。点左上角的「多洗一张」，仍然可以完整体验故事。</p></div>');
+  console.warn('3D scene unavailable', e);
 }
+if (renderer) {
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1513,17 +1536,6 @@ postScene.add(quad);
 // ---------- sizing & adaptive resolution ----------
 let pr = Math.min(window.devicePixelRatio || 1, 2);
 const prMax = pr;
-// insetTop: height of a site header laid over the top of this page (sent by the parent page,
-// or ?inset=<px>). The area below it keeps exactly the framing the scene was composed for;
-// the strip behind the header just shows more sky.
-let insetTop = Math.max(0, Math.min(400, +(new URLSearchParams(location.search).get('inset')) || 0));
-function applyInset() { document.documentElement.style.setProperty('--inset-top', `${insetTop}px`); }
-applyInset();
-addEventListener('message', e => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'dream:inset') return;
-  const v = Math.max(0, Math.min(400, Math.round(+e.data.top || 0)));
-  if (v !== insetTop) { insetTop = v; applyInset(); resize(); }
-});
 function resize() {
   const w = window.innerWidth, h = window.innerHeight, seen = h - insetTop;
   renderer.setPixelRatio(pr);
@@ -1545,6 +1557,7 @@ function resize() {
   post.uniforms.uRes.value.set(W, H);
   post.uniforms.uLineW.value = Math.max(1, 1.15 * pr);
 }
+resizeForInset = resize;
 window.addEventListener('resize', resize);
 resize();
 
@@ -2082,6 +2095,10 @@ await slice();
   const box = (s, x0, x1, z0, z1, h) => walk.footprint(s, shapes.box(x0, x1, z0, z1), { h });
   const disc = (s, x, z, r, h) => walk.footprint(s, shapes.circle(x, z, r), { h });
   TOWERS.forEach(([x, z]) => box(HOME, x - TOWER.w / 2 - 0.1, x + TOWER.w / 2 + 0.1, z - TOWER.d / 2 - 0.1, z + TOWER.d / 2 + 0.65, TOWER.floors * TOWER.fh + 1));
+  for (const lot of streetLots) {
+    box(HOME, lot.x - lot.width/2, lot.x + lot.width/2, 1.61, 3.4, 2.75);
+    disc(HOME, lot.x - 0.77, 3.73, 0.18, 1.0);
+  }
   disc(HOME, FOUNTAIN[0], FOUNTAIN[1], 2.05);
   box(HOME, HOME_BOOTH[0] - 0.55, HOME_BOOTH[0] + 0.55, HOME_BOOTH[1] - 0.5, HOME_BOOTH[1] + 0.5);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
@@ -2313,6 +2330,15 @@ function buildHome() {
   const arm = new THREE.BoxGeometry(0.06, 1.7, 0.06); arm.translate(0, 0.85, 0); arm.rotateZ(0.25); arm.translate(HOME_GATE - 0.1, 0.75, 0.35);
   g.add(arm, 0xe25a4a);
   g.box(0.22, 0.75, 0.22, 0x3c434b, HOME_GATE - 0.1, 0.37, 0.35);
+  W.street = buildStreet({
+    at: (x, z) => kit(HOME, x, z), sign: signMesh, pose: poseAvatar,
+    avatar: id => makeAvatar({
+      school: { ...defaultLook('m'), t: 7 },
+      store: { ...defaultLook('f'), t: 2, h: 1 },
+      factory: { ...defaultLook('m'), t: 3, hc: 0 },
+      studio: { ...defaultLook('f'), t: 6, h: 2 },
+    }[id]),
+  });
   // guard booth outside the gate
   const b = kit(HOME, HOME_BOOTH[0], HOME_BOOTH[1]);
   b.box(1.0, 1.0, 0.85, 0xf3efe7, 0, 0.5, 0);
@@ -3153,7 +3179,10 @@ await slice();
   addObj(flowers);
 }
 
-W.update = t => { updateBoats(t); updateFountain(t); };
+W.update = t => {
+  updateBoats(t); updateFountain(t);
+  W.street.tick(t, avatarDir.dot(HOME.dir) > 0.96);
+};
 W.lines = LINES;
 // 西湖's overview: from anywhere round the lake, up and out over the water toward its middle
 W.overview = { s: LAKE, near: d => nearLake(d), centre: mp(1000, 760), label: '俯瞰西湖', zoom: 10, pitch: 1.22, ahead: 42 };
@@ -3665,7 +3694,7 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 
 const keys = new Set();
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input, button, summary')) return;
+  if (nanfeng.inStory() || (e.target.closest && e.target.closest('input, button, summary'))) return;
   const k = e.key.toLowerCase();
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); stopTravel(); e.preventDefault(); }
 });
@@ -3832,7 +3861,11 @@ function followRoute(dt) {
   const go = moveBody(toward, 1, dt);
   const last = autoWalk.i === autoWalk.route.length - 1, left = pose.p.angleTo(w) * R;
   if (left < (last ? 0.2 : 0.45)) {
-    if (last) autoWalk = null; else autoWalk.i++;
+    if (last) {
+      const entered = autoWalk.nanfeng;
+      autoWalk = null;
+      if (entered) nanfeng.play(true);
+    } else autoWalk.i++;
   } else {
     const toEnd = pose.p.angleTo(autoWalk.route[autoWalk.route.length - 1]) * R;    // give up if no progress for a while
     if (toEnd < autoWalk.best - 0.05) { autoWalk.best = toEnd; autoWalk.bestT = elapsed; }
@@ -3846,8 +3879,46 @@ const labels = document.getElementById('labels');
 let zoneButtons = [];
 // Stops have no menu: people find them by walking round. Each stop's label (except those marked noTag)
 // still floats over it and takes you there when clicked.
+// A street marker follows the next scene. An interrupted walk never triggers a later arrival.
+function attachStory() {
+  if (!W.street) { nanfeng.connectStreet(null); return; }
+  const s = sites[0];
+  const tag = document.createElement('button');
+  tag.type = 'button';
+  tag.className = 'tag nf-waypoint';
+  tag.tabIndex = -1; // Projected map label. #nf-launch is the keyboard-accessible entrance.
+  labels.appendChild(tag);
+  const point = W.nextScene = { tag, tagLocal: null };
+  let door;
+  const approach = () => {
+    if (building || myRide || !door || avatarLocalDir().angleTo(door) * R < .7) return false;
+    if (!walkTo(door)) return false;
+    autoWalk.nanfeng = true;
+    return true;
+  };
+  tag.addEventListener('click', () => {
+    tag.blur();
+    if (!approach()) nanfeng.play(true);
+  });
+  nanfeng.connectStreet({
+    walk: approach,
+    update(id, action, life) {
+      const lot = streetLots.find(v => v.id === id);
+      door = L(s, lot.x, 4.42);
+      const d = L(s, lot.x, 2.51);
+      point.tagLocal = d.clone().multiplyScalar(R + terrainH(d) + 3.02);
+      tag.textContent = action;
+      W.street.update(life);
+    },
+    pause() {
+      keys.clear(); gestures.reset(); stopTravel(); busIntent = null;
+      if (company.sayOpen) company.closeSay();
+    },
+  });
+}
 function buildHud() {
   labels.innerHTML = '';
+  attachStory();
   zones.forEach((z, i) => {
     z.tag = null;
     if (z.noTag) return;
@@ -4541,7 +4612,7 @@ function updateCut() {
 }
 function frame() {
   requestAnimationFrame(frame);
-  if (building) { clock.getDelta(); return; }
+  if (building || nanfeng.inStory()) { clock.getDelta(); return; }
   const dt = Math.min(0.05, clock.getDelta());
   elapsed += dt;
 
@@ -4691,6 +4762,7 @@ function frame() {
     const up0 = Math.cos(Math.acos(W.tagCos[0]) * reach), up1 = Math.cos(Math.acos(W.tagCos[1]) * reach);
     zones.forEach(z => z.tag && placeTag(z, up0));
     LANDMARKS.forEach(m => placeTag(m, up1));
+    if (W.nextScene) placeTag(W.nextScene, up1);
   }
 
   company.placeTags();
@@ -4708,6 +4780,7 @@ function frame() {
 }
 // boot: build the first planet behind the veil, then walk to its first stop
 {
+  await nanfeng.readyForWorld();
   const start = /[?&]planet=ski\b/.test(location.search) ? 'ski' : 'hangzhou';
   loadWorld(start).then(() => {
     requestAnimationFrame(() => veil.classList.remove('on'));
@@ -4833,6 +4906,7 @@ function frame() {
     setTimeout(() => { if (!W.spawn && !travel && activeZone === null) travelTo(0); }, 700);
   });
   frame();
+}
 }
 </script>
 </body>
