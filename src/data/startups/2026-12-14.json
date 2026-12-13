@@ -77,5 +77,31 @@
     "summary": "让编辑在页面上改内容，让开发者用熟悉的框架搭建网站。",
     "story": "两位创始人把在线客服里反复出现的问题写成教程，分别说明怎样接入 React、Angular 等框架。据 Dominik 回忆，在 2019 年末引入风险投资前，两个人已把年度经常性收入做到一百万美元。",
     "takeaway": "翻出最近十条咨询，找出用户尝试接入时卡住的那一步。为它写一个可直接运行的例子，再看读者能否独立发布第一篇内容。"
+  },
+  {
+    "slug": "lancer",
+    "name": "Lancer",
+    "url": "https://lancer.app/",
+    "founders": [
+      "Ivan Nedelkovski"
+    ],
+    "team": "2–5 人",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-07-29",
+        "usd": 20000,
+        "source": "https://www.indiehackers.com/post/tech/exiting-his-agency-and-hitting-10k-mrr-within-60-days-of-launching-his-saas-sTo5m9qfhxXbruvhBIyH"
+      }
+    ],
+    "summary": "帮自由职业者和小型服务团队筛选 Upwork 项目，并自动生成和提交有针对性的申请。",
+    "story": "Ivan 先用原型解决自己服务公司的获客问题，再让几位已经使用 Upwork 的朋友试用。产品上线两个月时约有 30 名付费用户，客单价约 300 美元，MRR 达到一万美元；访谈时由两人运营，MRR 已达到两万美元。",
+    "takeaway": "先选一个熟悉的自由职业细分方向，连续一周记录五十个公开需求。比较人工筛选和自动筛选留下的项目、申请速度及回复率，再决定自动化是否真正减少了无效申请。",
+    "topics": [
+      "第一桶金"
+    ]
   }
 ]
