@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
+import { releaseGuard, verifyVisibility } from './lib/release-guard.mjs';
 import { verifyDist, verifyExport } from './lib/verify-site.mjs';
 import { readInventory } from './lib/inventory.mjs';
 
@@ -21,7 +22,7 @@ const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error('Site verification requires SUPABASE_URL and SUPABASE_BUILD_KEY');
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const { data, error } = await client.from('display_items').select('snapshot_date')
+const { data, error } = await client.from('published_edition_items').select('snapshot_date')
   .order('snapshot_date', { ascending: false }).limit(1).abortSignal(AbortSignal.timeout(20_000));
 if (error) throw new Error(`Could not verify the latest database edition: ${error.code} ${error.message}`);
 const latestDate = data?.[0]?.snapshot_date;
@@ -36,3 +37,6 @@ if (values.export) {
   if (mode === 'daily' && !values.inventory) throw new Error('Verifying a daily export needs --inventory');
   console.log(`Export verified: ${JSON.stringify(await verifyExport(path.resolve(values.export), dist, { latestDate, inventory, previousDir: values.previous && path.resolve(values.previous) }))}`);
 }
+
+const blocked = await releaseGuard(client, process.env.DAILY_BATCH || '');
+await verifyVisibility(blocked, dist, ...(values.export ? [path.resolve(values.export)] : []));

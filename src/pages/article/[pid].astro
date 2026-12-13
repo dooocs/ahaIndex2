@@ -1,6 +1,6 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getAllArticleRouteItems, getArticleRouteItemsFor, getBuildDates, getItemsByDate } from '../../lib/data';
+import { getAllArticleRouteItems, getArticleRouteItemsFor, getBuildDates, getArticleItems, getItemsByDate } from '../../lib/data';
 import { isDailyBuild } from '../../lib/build-scope';
 import { uniqueArticleItems } from '../../lib/sitemap';
 
@@ -10,7 +10,7 @@ export async function getStaticPaths() {
   let routes;
   if (isDailyBuild()) {
     const dates = await getBuildDates();
-    const pids = (await Promise.all(dates.map(getItemsByDate))).flat().map(item => item.processed_item_id);
+    const pids = (await Promise.all(dates.map(getArticleItems))).flat().map(item => item.processed_item_id);
     const inScope = new Set(dates);
     routes = uniqueArticleItems(await getArticleRouteItemsFor(pids)).filter(item => inScope.has(item.snapshot_date));
   } else {
@@ -24,7 +24,8 @@ export async function getStaticPaths() {
 
 const { pid } = Astro.params;
 const { snapshotDate: date } = Astro.props;
-const items = await getItemsByDate(date);
+const items = await getArticleItems(date);
+const hasEdition = (await getItemsByDate(date)).length > 0;
 const currentIndex = items.findIndex(i => i.processed_item_id === pid);
 const item = items[currentIndex];
 if (!item) throw new Error(`Missing article ${pid} in snapshot ${date}`);
@@ -33,6 +34,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 ---
 
 <ArticleLayout
+  hasEdition={hasEdition}
   item={item}
   date={date}
   items={items}

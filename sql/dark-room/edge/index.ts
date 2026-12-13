@@ -272,9 +272,40 @@ export async function handlePeoplePhotos(request: Request, env: (name: string) =
   }
 }
 
+export async function handleDailyReview(request: Request, env: (name: string) => string | undefined, fetcher = fetch) {
+  const origin = request.headers.get('origin');
+  const headers = new Headers({
+    'Vary': 'Origin', 'Cache-Control': 'no-store',
+    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-community-authorization, x-client-info',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  });
+  const reply = (body: unknown, status = 200) => Response.json(body, { status, headers });
+  if (origin && origin !== 'https://admin.amazingindex.com') return reply({error:'origin_denied'}, 403);
+  if (origin) headers.set('Access-Control-Allow-Origin', origin);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') return reply({error:'method_not_allowed'}, 405);
+  try {
+    const owner = await authorizeSiteOwner(request, env, fetcher);
+    if ('error' in owner) return reply({error: owner.error}, owner.status);
+    const {op, payload = {}} = await request.json();
+    if (!['report','approve','restore','cancel'].includes(op) || JSON.stringify(payload).length > 1024)
+      return reply({error:'invalid_request'}, 400);
+    const res = await fetcher(owner.url + '/rest/v1/rpc/daily_owner_action', {
+      method: 'POST', signal: AbortSignal.timeout(30000),
+      headers: {apikey: owner.key, Authorization: 'Bearer ' + owner.key, 'Content-Type':'application/json'},
+      body: JSON.stringify({p_actor: owner.id, op, payload}),
+    });
+    if (!res.ok) return reply({error:'review_unavailable_or_stale'}, 409);
+    return reply(await res.json());
+  } catch {
+    return reply({error:'service_unavailable'}, 503);
+  }
+}
+
 if (typeof Deno !== 'undefined') Deno.serve(request => {
   const path = new URL(request.url).pathname;
   const env = (name: string) => Deno.env.get(name);
+  if (path.endsWith('/daily-review')) return handleDailyReview(request, env);
   if (path.endsWith('/blog')) return handleBlog(request, env, authorizeSiteOwner);
   if (path.endsWith('/people-photos')) return handlePeoplePhotos(request, env);
   return path.endsWith('/dark-room') ? handleDarkRoom(request, env) : handleCommunity(request, env);

@@ -79,5 +79,11 @@ DEPLOY_INVENTORY="$WORK/remote.json" npm run build
 "${NODE_TS[@]}" scripts/export-site-data.ts --dist dist --out export --mode "$BUILD_MODE" --inventory "$WORK/remote.json" --previous "$WORK/previous"
 node scripts/verify-site.mjs --dist dist --export export --inventory "$WORK/remote.json" --previous "$WORK/previous"
 
+# A reviewed batch uses the narrow uploader and rollback journal in daily_release.py.
+if [[ -n "${DAILY_BATCH:-}" ]]; then
+  [[ "$MODE" == full ]] || exit 1
+  exit 0
+fi
+
 # 7. Upload what changed (daily) or everything (full).
 INVENTORY="$WORK/remote.json" DEPLOY_TARGET="$TARGET" bash scripts/deploy-oss.sh

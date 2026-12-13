@@ -302,7 +302,7 @@ if (mode === 'full') {
   }
 } else {
   // The articles this run built, each dated by the newest edition it appears in.
-  const builtPids = (await Promise.all(built.map(itemsOf))).flat().map((item) => item.processed_item_id);
+  const builtPids = (await Promise.all(built.map(date => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
   const builtSet = new Set(built);
   const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => builtSet.has(r.snapshot_date));
   for (const year of [...new Set(routes.map((r) => r.snapshot_date.slice(0, 4)))]) {

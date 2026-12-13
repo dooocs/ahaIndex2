@@ -42,6 +42,7 @@ export const getPeopleSyncSeenAt = () => memo('peopleSync', () => q.getPeopleSyn
 
 export const getLatestDate = () => memo('latestDate', () => q.getLatestDate(db()));
 export const getAllDates = () => memo('allDates', () => q.getAllDates(db()));
+export const getArticleItems = (date: string) => memo(`articleItems:${date}`, () => q.getItemsByDate(db(), date, true));
 export const getItemsByDate = (date: string) => memo(`itemsByDate:${date}`, () => q.getItemsByDate(db(), date));
 export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, async () => {
   if (!isDailyBuild()) {

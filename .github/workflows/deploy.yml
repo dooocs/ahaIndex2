@@ -7,6 +7,10 @@ name: Deploy (reusable)
 on:
   workflow_call:
     inputs:
+      daily_batch:
+        description: Approved daily lifecycle batch UUID (leave blank for ordinary builds)
+        type: string
+        default: ''
       mode:
         description: daily or full
         type: string
@@ -23,7 +27,7 @@ on:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       AHA_DB_TARGET: ${{ vars.AHA_DB_TARGET }}
       SUPABASE_URL: ${{ (vars.AHA_DB_TARGET == 'consolidated' && vars.CONSOLIDATED_SUPABASE_URL) || (vars.AHA_DB_TARGET != 'consolidated' && (secrets.SUPABASE_URL)) }}
@@ -58,6 +62,7 @@ jobs:
       - run: npm ci
 
       - run: npm test
+      - run: python3 -m unittest discover tests -p test_daily_release.py
 
       - run: npm run verify:community:service
 
@@ -70,6 +75,7 @@ jobs:
           pip install alibabacloud_cdn20180510 --quiet
 
       - name: Remove the staging copy
+        if: inputs.daily_batch == ''
         run: |
           ossutil rm oss://amazingindex/__test__/ --recursive --force \
             --endpoint https://oss-cn-hangzhou.aliyuncs.com --access-key-id "$OSS_ACCESS_KEY_ID" \
@@ -81,4 +87,18 @@ jobs:
           MODE: ${{ inputs.mode }}
           BACKFILL: ${{ inputs.backfill }}
           CLEANUP: ${{ inputs.cleanup }}
-        run: bash scripts/run-deploy.sh
+          DAILY_BATCH: ${{ inputs.daily_batch }}
+        run: |
+          if [[ -n "$DAILY_BATCH" ]]; then
+            pip install oss2 requests --quiet
+            python3 scripts/daily_release.py
+          else
+            bash scripts/run-deploy.sh
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure() && inputs.daily_batch != ''
+        with:
+          name: daily-rollback-${{ github.run_id }}
+          path: .deploy/rollback
+          include-hidden-files: true
+          retention-days: 7
