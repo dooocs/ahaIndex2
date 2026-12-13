@@ -1,22 +1,20 @@
 ---
-interface Props { date: string }
-const { date } = Astro.props;
-const term = `AI 日报 · ${date}`;
+interface Props { articleId: string }
+const { articleId } = Astro.props;
+// A story can appear in multiple editions. Its ID stays fixed even when its title or date changes.
+const term = `日报文章 · ${articleId}`;
 const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
   + encodeURIComponent(`category:日报评论 in:title "${term}"`);
 ---
 
 <section id="comments" aria-labelledby="comments-heading" tabindex="-1" data-term={term}>
-  <header>
-    <h2 id="comments-heading">本期评论</h2>
-    <time datetime={date}>{date}</time>
-  </header>
+  <h2 id="comments-heading">文章评论</h2>
   <p>用 GitHub 登录后即可留言，评论将公开显示。</p>
   <div data-thread></div>
   <p role="status" data-loading hidden>正在加载评论…</p>
   <p data-fallback hidden>
     评论暂时无法加载。<button type="button">重试</button>
-    <a href={search} target="_blank" rel="noopener noreferrer">在 GitHub 查看本期讨论 ↗</a>
+    <a href={search} target="_blank" rel="noopener noreferrer">在 GitHub 查看本文讨论 ↗</a>
   </p>
   <noscript><a href={search}>启用 JavaScript 后可在此评论，或前往 GitHub 查看讨论。</a></noscript>
 </section>
@@ -88,18 +86,17 @@ const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
 
 <style>
   #comments {
-    margin-top: 30px;
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
     scroll-margin-top: 20px;
     color: var(--ink);
     font: 13px/1.7 var(--fd);
   }
   /* Reserve the editor's space so jumping here doesn't land above a moving footer. */
   #comments:has([data-fallback][hidden]) { min-height: 340px; }
-  header { display: flex; align-items: baseline; gap: 12px; }
   h2 { font: 700 20px/1.5 var(--fs); }
-  time { font: 12px var(--fm); }
-  p, time { color: #6a584b; }
-  p { margin: 5px 0 16px; }
+  p { color: #6a584b; margin: 5px 0 16px; }
   a, button { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   button { cursor: pointer; margin-right: 12px; }
   [data-thread] :global(giscus-widget) { display: block; }

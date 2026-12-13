@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ArticleComments from '../components/ArticleComments.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import type { ProcessedItem } from '../lib/types';
@@ -143,6 +144,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
   title={siteTitle(titleText)}
   description={metaDescription}
   canonicalUrl={articleUrl}
+  giscusBacklink={articleUrl + '#comments'}
   ogType="article"
   ogDescription={metaDescription}
   ogUrl={articleUrl}
@@ -180,6 +182,12 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
             <span>{contentTypeLabel}</span>
             <span>{sourceName}</span>
             <span>{dateText}</span>
+            <a class="article-comments-link" href="#comments" aria-label="查看文章评论">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-5a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z" />
+              </svg>
+              评论
+            </a>
           </div>
         </header>
 
@@ -367,6 +375,8 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           </section>
         )}
 
+        <ArticleComments articleId={item.processed_item_id} />
+
         <nav class="snapshot-same-day" aria-label="同日精选导航">
           <div class="snapshot-section-label">同日精选</div>
           <div class="snapshot-day-nav">
@@ -466,3 +476,21 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
 
   <Footer showArchiveBanner={true} date={date} />
 </BaseLayout>
+
+<style>
+  .article-comments-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 12px/1.4 var(--fd);
+    color: var(--accent);
+    letter-spacing: normal;
+    text-decoration: none;
+    padding-block: 9px;
+    margin-block: -9px;
+  }
+  .article-comments-link:hover, .article-comments-link:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

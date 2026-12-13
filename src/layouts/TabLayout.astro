@@ -64,9 +64,7 @@ const hasMobileSummary = Astro.slots.has('mobile-summary');
 
 <BaseLayout {...base}>
   <Wrap {...(wrap ?? {})}>
-    <Masthead date={date} items={items} showScore={showScore} tab={tab}>
-      <slot name="tools" slot="tools" />
-    </Masthead>
+    <Masthead date={date} items={items} showScore={showScore} tab={tab} />
 
     <div class:list={['layout', { 'is-single': !hasSide }]}>
       <main class={`main-col ${mainClass}`.trim()}>

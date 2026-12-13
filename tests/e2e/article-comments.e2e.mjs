@@ -4,7 +4,7 @@ import { dev } from 'astro';
 import { chromium } from 'playwright';
 import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-test('daily comments follow the edition across homepage, history and GitHub return', async (t) => {
+test('only article details have comments, scoped by article ID across navigation and GitHub return', async (t) => {
   const db = await startMockSupabase({ port: 0, latestDate: '2026-02-20' });
   t.after(() => new Promise(resolve => db.close(resolve)));
   Object.assign(process.env, {
@@ -42,7 +42,7 @@ test('daily comments follow the edition across homepage, history and GitHub retu
       '<script>parent.postMessage({giscus:{resizeHeight:280}}, "*")</script>' });
   });
 
-  const checkThread = async (date) => {
+  const checkThread = async (id) => {
     const frame = page.locator('#comments iframe');
     await frame.waitFor();
     await page.locator('#comments [data-loading]').waitFor({ state: 'hidden' });
@@ -54,56 +54,65 @@ test('daily comments follow the edition across homepage, history and GitHub retu
     assert.equal(q.get('repo'), 'dooocs/ahaIndex2');
     assert.equal(q.get('category'), '日报评论');
     assert.equal(q.get('categoryId'), 'DIC_kwDOR_pnTM4DNWLg');
-    assert.equal(q.get('term'), 'AI 日报 · ' + date);
+    assert.equal(q.get('term'), '日报文章 · ' + id);
     assert.equal(q.get('strict'), '1');
     assert.equal(q.get('inputPosition'), 'top');
-    assert.equal(q.get('backLink'), 'https://www.amazingindex.com/daily/' + date + '#comments');
+    assert.equal(q.get('backLink'), 'https://www.amazingindex.com/article/' + id + '#comments');
     assert.equal((await frame.boundingBox()).height, 280);
     return q;
   };
-  const jump = page.getByRole('link', { name: '查看本期评论' });
-  await page.goto(origin + '/');
-  await jump.waitFor();
+  const jump = page.getByRole('link', { name: '查看文章评论' });
+  const assertNoThread = async () => {
+    assert.equal(await page.locator('#comments, [href="#comments"], [name="giscus:backlink"], giscus-widget').count(), 0);
+  };
+  const first = 'p-20260220-01';
+  const second = 'p-20260220-02';
+  for (const path of ['/', '/daily/2026-02-20']) {
+    await page.goto(origin + path);
+    await page.locator('a.article').first().waitFor();
+    await assertNoThread();
+  }
   assert.equal(widgets.length, 0);
+  // Cards open in a new tab. Load the href directly to retain the network fixtures.
+  const href = await page.locator('a.article').first().getAttribute('href');
+  assert.equal(href, '/article/' + first);
+  await page.goto(origin + href);
   await jump.click();
-  const home = await checkThread('2026-02-20');
-  assert.equal(home.get('session'), '');
-  // Leave room for the longer account label without signing a user in.
-  await page.locator('[data-community-account]').evaluate(link => { link.textContent = '个人中心'; });
-  for (const width of [1280, 961, 841, 768, 390, 320]) {
+  const initial = await checkThread(first);
+  assert.equal(initial.get('session'), '');
+  assert.equal(await page.locator('article.snapshot-main .snapshot-editor-note ~ #comments ~ nav.snapshot-same-day').count(), 1);
+  for (const width of [1280, 841, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px');
+    const editor = await page.locator('#comments iframe').boundingBox();
+    assert.ok(editor.width > 240 && editor.x + editor.width <= width, 'editor fits at ' + width);
     assert.ok((await jump.boundingBox()).width > 0);
-    const brand = await page.locator('.logo').boundingBox();
-    assert.ok(brand.x + brand.width <= (await page.locator('.masthead-meta').boundingBox()).x, 'logo has room at ' + width);
-    if (width > 840) assert.ok((await page.locator('.site-nav').boundingBox()).height <= 64, 'one navigation row at ' + width);
   }
 
-  await page.locator('[rel=prev]').click();
-  await page.waitForURL('**/daily/2026-02-19');
+  await page.locator('.snapshot-day-link').filter({ hasText: '下一篇' }).click();
+  await page.waitForURL('**/article/' + second);
   await jump.click();
-  await checkThread('2026-02-19');
-  await page.locator('[data-next-edition]').click();
+  await checkThread(second);
+  await page.locator('.snapshot-back').click();
   await page.waitForURL('**/daily/2026-02-20');
-  await jump.click();
-  assert.equal((await checkThread('2026-02-20')).get('term'), home.get('term'));
-
-  await page.goto(origin + '/daily/2026-02-20/?from=mail&giscus=example-session');
+  await assertNoThread();
+  await page.goto(origin + '/article/' + first + '/?from=mail&giscus=example-session');
   await page.waitForURL('**/?from=mail#comments');
-  const returned = await checkThread('2026-02-20');
+  const returned = await checkThread(first);
+  assert.equal(returned.get('term'), initial.get('term'));
   assert.equal(returned.get('session'), 'example-session');
   assert.ok(!returned.get('origin').includes('example-session'));
   assert.ok(!returned.get('backLink').includes('example-session'));
 
   block = true;
-  await page.goto(origin + '/daily/2026-02-19#comments');
+  await page.goto(origin + '/article/' + second + '#comments');
   await page.locator('#comments iframe').waitFor();
   const retry = page.getByRole('button', { name: '重试', exact: true });
   await retry.waitFor({ timeout: 20000 });
   block = false;
   await retry.click();
-  await checkThread('2026-02-19');
+  await checkThread(second);
   await page.goto(origin + '/feed');
-  assert.equal(await page.locator('#comments, [name="giscus:backlink"]').count(), 0);
+  await assertNoThread();
   assert.deepEqual(errors, []);
 });
