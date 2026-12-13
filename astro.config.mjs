@@ -41,7 +41,8 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss(), devSiteData()],
     optimizeDeps: {
-      include: ['@supabase/supabase-js', 'lucide'],
+      // Pre-bundle the lazy comment widget so its first dev request survives a cold cache.
+      include: ['@supabase/supabase-js', 'lucide', 'giscus'],
     },
   },
   build: {
