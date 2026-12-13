@@ -7,6 +7,10 @@ name: Full Build & Deploy
 on:
   workflow_dispatch:
     inputs:
+      daily_batch:
+        description: Approved daily lifecycle batch UUID (leave blank for ordinary builds)
+        type: string
+        default: ''
       cleanup:
         description: 'List or delete OSS objects that no deploy writes any more (old asset hashes, removed pages)'
         type: choice
@@ -22,5 +26,6 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       mode: full
+      daily_batch: ${{ inputs.daily_batch }}
       cleanup: ${{ inputs.cleanup }}
     secrets: inherit

@@ -6,6 +6,7 @@ import type { ProcessedItem } from '../lib/types';
 import { SITE_NAME, siteTitle } from '../lib/site';
 
 interface Props {
+  hasEdition?: boolean;
   item: ProcessedItem;
   date: string;
   items: ProcessedItem[];
@@ -82,7 +83,7 @@ const rankText = String(item.rank || 0).padStart(3, '0');
 const ahaScore = ((Number(item.aha_index) || 0) * 100).toFixed(1);
 const articleUrl = `https://www.amazingindex.com/article/${item.processed_item_id}`;
 const dailyUrl = `https://www.amazingindex.com/daily/${date}`;
-const backUrl = `/daily/${date}`;
+const backUrl = Astro.props.hasEdition === false ? "/daily" : `/daily/${date}`;
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
 const contentTypeLabel = item.content_type ? `#${item.content_type.toUpperCase()}` : '#SNAPSHOT';
@@ -168,7 +169,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
       <article class="snapshot-main">
         <header class="snapshot-header">
           <div class="snapshot-prelude">
-            <a href={backUrl} class="snapshot-back">← 返回 {dateText} 日报</a>
+            <a href={backUrl} class="snapshot-back">← {Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`}</a>
             <div class="snapshot-kicker">日报快照 · Daily Snapshot</div>
             <div class="snapshot-rank-line">
               <span>NO. {rankText}</span>
@@ -395,7 +396,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
               </span>
             )}
           </div>
-          <a href={backUrl} class="snapshot-return-link">返回 {dateText} 日报 →</a>
+          <a href={backUrl} class="snapshot-return-link">{Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`} →</a>
         </nav>
 
         {originalUrl && (

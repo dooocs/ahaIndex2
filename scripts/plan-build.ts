@@ -52,6 +52,8 @@ if (values.mode === 'full') {
     console.log(`[plan] editions in the database but not on OSS: ${backfill.length ? backfill.join(', ') : 'none'}`);
   } else if (request) {
     backfill = request.split(',').map((d) => d.trim()).filter(Boolean);
+    const visible = new Set(await getAllDates(db));
+    if (backfill.some(d => !visible.has(d))) throw new Error("Cannot backfill an unpublished edition");
     after = (await Promise.all(backfill.map((d) => getNeighborDates(db, d)))).map((n) => n.next).filter((d): d is string => Boolean(d));
   }
   // The edition after a restored one is rebuilt too, so its 上一期 links to it.

@@ -30,3 +30,6 @@ supabase/.temp/
 # deploy working files (scripts/deploy-oss.sh, scripts/export-site-data.ts)
 .deploy/
 export/
+
+# Python release tests
+__pycache__/

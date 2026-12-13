@@ -14,7 +14,9 @@ import type {
 
 export type Db = SupabaseClient;
 
-const TABLE = 'display_items';
+// Server-side views are mandatory. Never retry against the raw table.
+const TABLE = 'published_edition_items';
+const ARTICLES = 'published_display_items';
 /** Hosted Supabase returns at most this many rows per request. */
 export const PAGE_SIZE = 1000;
 
@@ -73,9 +75,9 @@ export async function getAllDates(db: Db): Promise<string[]> {
   return [...new Set(data.map((r) => r.snapshot_date))];
 }
 
-export async function getItemsByDate(db: Db, date: string): Promise<ProcessedItem[]> {
+export async function getItemsByDate(db: Db, date: string, details = false): Promise<ProcessedItem[]> {
   return fetchAllRows<ProcessedItem>((from, to) =>
-    db.from(TABLE)
+    db.from(details ? ARTICLES : TABLE)
       .select('*')
       .eq('snapshot_date', date)
       .order('rank', { ascending: true })
@@ -104,7 +106,7 @@ export interface ArticleRouteItem {
 /** Every (article, date) pair, newest date first. */
 export async function getAllArticleRouteItems(db: Db): Promise<ArticleRouteItem[]> {
   return fetchAllRows<ArticleRouteItem>((from, to) =>
-    db.from(TABLE)
+    db.from(ARTICLES)
       .select('id, processed_item_id, snapshot_date')
       .order('snapshot_date', { ascending: false })
       .order('processed_item_id', { ascending: true })
@@ -117,7 +119,7 @@ export async function getArticleRouteItemsFor(db: Db, pids: string[]): Promise<A
   const rows: ArticleRouteItem[] = [];
   for (const batch of chunkValues([...new Set(pids)], 100)) {
     rows.push(...await fetchAllRows<ArticleRouteItem>((from, to) =>
-      db.from(TABLE)
+      db.from(ARTICLES)
         .select('id, processed_item_id, snapshot_date')
         .in('processed_item_id', batch)
         .order('snapshot_date', { ascending: false })
@@ -177,7 +179,7 @@ export async function getScoreRowsForDates(db: Db, dates: string[]): Promise<Sco
 /** (article, date) pairs of editions in [from, to], newest date first. */
 export async function getArticleRouteItemsBetween(db: Db, from: string, to: string): Promise<ArticleRouteItem[]> {
   return fetchAllRows<ArticleRouteItem>((start, end) =>
-    db.from(TABLE)
+    db.from(ARTICLES)
       .select('id, processed_item_id, snapshot_date')
       .gte('snapshot_date', from)
       .lte('snapshot_date', to)
