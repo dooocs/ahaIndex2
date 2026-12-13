@@ -9,6 +9,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
+from xml.etree import ElementTree
 
 SITE = "https://www.amazingindex.com"
 SLUG = r"[A-Za-z0-9_-]{1,128}"
@@ -86,6 +87,56 @@ def plan(manifest, current, built):
                 remove.add(key)
     require("index.html" in built and "data/summary.json" in built, "missing homepage or ledger")
     return remove
+
+
+def published_pages(read):
+    """Read the public article and edition inventory, excluding month indexes."""
+    def paths(key, tag):
+        root = ElementTree.fromstring(read(key))
+        require(root.tag == f"{{http://www.sitemaps.org/schemas/sitemap/0.9}}{tag}", "invalid sitemap")
+        for loc in root.iterfind(".//{*}loc"):
+            url = loc.text or ""
+            if key == "sitemap-pages.xml" and url == SITE:
+                continue
+            require(url.startswith(SITE + "/"), "unexpected sitemap origin")
+            yield url[len(SITE) + 1:]
+
+    files = list(paths("sitemap.xml", "sitemapindex"))
+    years = [key for key in files if re.fullmatch(r"sitemap-articles-\d{4}\.xml", key)]
+    require(years and files.count("sitemap-pages.xml") == 1, "missing release sitemaps")
+    routes = set()
+    for key in ["sitemap-pages.xml", *years]:
+        for path in paths(key, "urlset"):
+            if key == "sitemap-pages.xml":
+                if not path.startswith("daily/") or re.fullmatch(r"daily/\d{4}-\d\d", path):
+                    continue
+                require(re.fullmatch("daily/" + DATE, path), "invalid edition route")
+            else:
+                require(re.fullmatch("article/" + SLUG, path), "invalid article route")
+            require(path not in routes, "duplicate sitemap route")
+            routes.add(path)
+    require(any(p.startswith("article/") for p in routes) and any(p.startswith("daily/") for p in routes),
+            "empty release sitemap")
+    return routes
+
+
+def verified_plan(manifest, bucket, current, built):
+    def existing(key):
+        require(key in current, "missing deployed sitemap")
+        raw = bucket.get_object(key).read()
+        require(hashlib.md5(raw).hexdigest() == current[key], "sitemap changed since listing")
+        return raw
+
+    published = published_pages(existing)
+    generated = published_pages(lambda key: built[key].read_bytes())
+    require(all(p + "/index.html" in current for p in published), "listed page missing on OSS")
+    require({m[1] for k in built if (m := re.fullmatch(PAGE, k))} == generated,
+            "build and sitemap disagree")
+    # A full deploy with cleanup=none can leave older unlisted objects on OSS.
+    # Never include those in the removal set or overwrite them on a restore.
+    live = {k for k in current if not (m := re.fullmatch(PAGE, k)) or m[1] in published}
+    require(not (built.keys() & (current.keys() - live)), "unexpected unlisted page collision")
+    return plan(manifest, live, built)
 
 
 def files():
@@ -230,7 +281,7 @@ def main():
         subprocess.run(["bash", "scripts/run-deploy.sh"], check=True)
         current = json.loads(Path(".deploy/remote.json").read_text())["objects"]
         built = files()
-        remove = plan(manifest, current, built)
+        remove = verified_plan(manifest, bucket, current, built)
 
         def validate():
             require(rpc(batch, "check") == manifest, "batch changed")
