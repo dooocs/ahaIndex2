@@ -54,6 +54,9 @@ export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, asyn
   return q.getNeighborDates(db(), date);
 });
 export const getAllArticleRouteItems = () => memo('allArticleRouteItems', () => q.getAllArticleRouteItems(db()));
+export const getPublishedArticleIds = () => memo('publishedArticleIds', async () =>
+  new Set((await getAllArticleRouteItems()).map(row => row.processed_item_id)),
+);
 export const getArticleRouteItemsFor = (pids: string[]) => q.getArticleRouteItemsFor(db(), pids);
 export const getLatestDailyArchive = () => memo('latestDailyArchive', () => q.getLatestDailyArchive(db()));
 export const getDailyArchiveByDate = (date: string): Promise<DailyArchive | null> => q.getDailyArchiveByDate(db(), date);
