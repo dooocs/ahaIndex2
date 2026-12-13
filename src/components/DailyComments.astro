@@ -22,6 +22,7 @@ const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
 </section>
 
 <script>
+  import { GiscusWidget } from 'giscus';
   import { onPage } from '../scripts/site-data.ts';
 
   onPage('#comments[data-term]', (section) => {
@@ -38,15 +39,14 @@ const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
       fallback.hidden = false;
     }
 
-    async function load() {
+    function load() {
+      if (signal.aborted) return;
       thread.replaceChildren();
       fallback.hidden = true;
       loading.hidden = false;
       clearTimeout(timeout);
       timeout = window.setTimeout(showFallback, 15000);
       try {
-        const { GiscusWidget } = await import('giscus');
-        if (signal.aborted) return;
         // Giscus removes its own message listener when Astro disconnects the widget.
         const widget = new GiscusWidget();
         Object.assign(widget, {
@@ -75,7 +75,7 @@ const search = 'https://github.com/dooocs/ahaIndex2/discussions?discussions_q='
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      void load();
+      load();
     }, { rootMargin: '400px 0px' });
     observer.observe(section);
     document.addEventListener('astro:before-swap', () => {
