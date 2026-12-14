@@ -25,9 +25,9 @@ const day = String(displayDate.getDate()).padStart(2, '0');
 const editionDate = `${year}-${month}-${day}`;
 const shortDate = `${month}.${day}`;
 
-const score = items.length ? items.reduce((sum, item) => sum + (Number(item.aha_index) || 0), 0) / items.length * 100 : 0;
-const ahaScore = score.toFixed(1);
-const showDailyScore = showScore && Number(ahaScore) > 0 && (Astro.url.pathname.startsWith('/daily/') || Astro.url.pathname.startsWith('/shell/daily-year'));
+const ahaScore = items.length > 0
+  ? (items.reduce((sum, item) => sum + (item.aha_index || 0), 0) / items.length * 100).toFixed(1)
+  : '0.0';
 ---
 
 <header class:list={["masthead", { "masthead--overlay": overlay }]}>
@@ -45,7 +45,7 @@ const showDailyScore = showScore && Number(ahaScore) > 0 && (Astro.url.pathname.
     <SiteNav tab={tab} />
 
     <div class="masthead-meta">
-      {showDailyScore && <span class="aha-score-mobile" title="推荐指数"><span class="sr-only">推荐指数 </span><span class="score-trigger">{ahaScore}</span></span>}
+      {showScore && <span class="aha-score-mobile" title="推荐指数"><span class="sr-only">推荐指数 </span><span class="score-trigger">{ahaScore}</span></span>}
       <slot name="tools" />
       <time class="masthead-vol" datetime={editionDate}><span class="sr-only">{year}.</span>{shortDate}</time>
       {community && <a href="/login" class="masthead-account" data-community-account data-astro-reload>登录</a>}

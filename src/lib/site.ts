@@ -1,8 +1,6 @@
 // Site-wide brand copy. Change names here, not in individual pages.
 export const SITE_NAME = '向上研究所';
-export const HOME_TAB_TITLE = '向上研究所 · OPC 一人公司实战案例与 AI 机会索引 | AmazingIndex';
-export const HOME_DESCRIPTION = '专为一人公司（OPC）与独立开发者打造的实战情报库：真实盈利产品拆解、高信号 AI 机会日报、国内免费 AI 算力与工具省钱清单。';
-export const DAILY_HOME_TITLE = 'AI 机会日报 · 每日 OPC 高信号精选 | 向上研究所';
+export const HOME_TAB_TITLE = `${SITE_NAME} · 天天向上`;
 export const SITE_SLOGAN = '遇见最好的自己';
 export const SITE_INTRO = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
 export const SITE_DESCRIPTION = SITE_INTRO;
@@ -18,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room' | 'search' | 'pricing';
+export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -46,11 +44,11 @@ export interface Shelf {
 export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
-    tab: 'AI 机会日报', tabHref: '/daily', paths: ['/daily', '/article', '/history'],
+    tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'deals', href: '/deals', name: '省钱清单', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
-    tab: '省钱清单', tabHref: '/deals', paths: ['/deals'],
+    id: 'deals', href: '/deals', name: '耗羊毛', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    tab: '耗羊毛', tabHref: '/deals', paths: ['/deals'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
@@ -58,7 +56,7 @@ export const SHELVES: Shelf[] = [
   },
   {
     id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
-    tab: '创业案例', tabHref: '/startups', paths: ['/startups'],
+    tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
   {
     id: 'people', href: '/people', name: '人物', desc: '以人为镜：他们做成了什么，在风口浪尖上怎么选择',
@@ -86,15 +84,6 @@ export const SHELVES: Shelf[] = [
   },
 ];
 
-export const MAIN_NAV = [
-  { id: 'startups', label: '创业案例', href: '/startups' },
-  { id: 'daily', label: 'AI 机会日报', href: '/daily' },
-  { id: 'deals', label: '省钱清单', href: '/deals' },
-  { id: 'search', label: '搜索', href: '/search' },
-  { id: 'pricing', label: '创始会员', href: '/pricing' },
-] as const;
-export const labShelves = SHELVES.filter(s => ['race', 'dark-room', 'dream'].includes(s.id));
-
 /** The sections a visitor can see: hidden ones never, community-only ones need the community service. */
 export function visibleShelves(communityEnabled: boolean): Shelf[] {
   return SHELVES.filter((shelf) => !shelf.hidden && (!shelf.needsCommunity || communityEnabled));
@@ -105,7 +94,5 @@ const underPath = (pathname: string, base: string) =>
 
 /** The section a path belongs to, for the active tab; null for about, legal and other site pages. */
 export function sectionForPath(pathname: string): SectionId | null {
-  if (underPath(pathname, '/search')) return 'search';
-  if (underPath(pathname, '/pricing')) return 'pricing';
   return SHELVES.find((shelf) => shelf.paths.some((base) => underPath(pathname, base)))?.id ?? null;
 }

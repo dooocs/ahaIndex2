@@ -1,5 +1,4 @@
 ---
-import CitationButton from '../../components/CitationButton.astro';
 import { ArrowLeft, ArrowUpRight, UserRound } from 'lucide';
 import TabLayout from '../../layouts/TabLayout.astro';
 import SidePanel from '../../components/panel/SidePanel.astro';
@@ -77,7 +76,6 @@ const series = p.history.length > 1;
     {topics(p).length > 0 && <div class="v-collections">
       {topics(p).map(t => <a href={'/startups?topic=' + encodeURIComponent(t)} data-astro-reload>#{t}</a>)}
     </div>}
-    <CitationButton title={p.name} url={url} />
     <div class="v-reading"><Related cases={related} /></div>
   </article>
   <SidePanel slot="side" class="v-panel">

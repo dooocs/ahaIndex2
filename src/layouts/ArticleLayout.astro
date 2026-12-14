@@ -1,7 +1,4 @@
 ---
-import CitationButton from '../components/CitationButton.astro';
-import { getTopicCatalog } from '../lib/data';
-import { topicKey } from '../lib/topics';
 import BaseLayout from './BaseLayout.astro';
 import ArticleComments from '../components/ArticleComments.astro';
 import Masthead from '../components/Masthead.astro';
@@ -86,8 +83,6 @@ const tweets = Array.isArray(extra.tweets)
 
 const titleText = item.processed_title || item.title || '无标题';
 const summaryText = item.summary || '';
-const { byTag } = await getTopicCatalog();
-const articleTags = [...new Map((item.tags ?? []).filter(tag => tag.trim()).map(tag => [topicKey(tag), tag])).entries()];
 const dateText = formatDate(item.snapshot_date || date);
 const rankText = String(item.rank || 0).padStart(3, '0');
 const ahaScore = ((Number(item.aha_index) || 0) * 100).toFixed(1);
@@ -385,12 +380,6 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           </section>
         )}
 
-        {articleTags.length > 0 && <div class="article-topics" aria-label="文章主题">
-          {articleTags.map(([key, label]) => byTag.has(key)
-            ? <a class="tag" href={'/topics/' + byTag.get(key)!.slug}>{label}</a>
-            : <span class="tag">{label}</span>)}
-        </div>}
-        <CitationButton title={titleText} url={articleUrl} />
         <ArticleComments articleId={item.processed_item_id} />
 
         <nav class="snapshot-same-day" aria-label="同日精选导航">

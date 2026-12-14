@@ -27,14 +27,6 @@ export function scopeDatesFromEnv(): string[] {
 }
 
 let deployed: Set<string> | null | undefined;
-let objects: Set<string> | null | undefined;
-export function deployedKeys(): Set<string> | null {
-  if (objects !== undefined) return objects;
-  const file = process.env.DEPLOY_INVENTORY;
-  if (!file) return (objects = null);
-  const data = JSON.parse(readFileSync(file, 'utf8'));
-  return (objects = new Set(Object.keys(data.objects)));
-}
 
 /**
  * Edition dates whose page is on the bucket, from the inventory file named by
@@ -43,8 +35,9 @@ export function deployedKeys(): Set<string> | null {
  */
 export function deployedEditionDates(): Set<string> | null {
   if (deployed !== undefined) return deployed;
-  const keys = deployedKeys();
-  if (!keys) return (deployed = null);
-  deployed = new Set([...keys].map((key) => key.match(EDITION_KEY)?.[1]).filter((d): d is string => Boolean(d)));
+  const file = process.env.DEPLOY_INVENTORY;
+  if (!file) return (deployed = null);
+  const { objects } = JSON.parse(readFileSync(file, 'utf8'));
+  deployed = new Set(Object.keys(objects).map((key) => key.match(EDITION_KEY)?.[1]).filter((d): d is string => Boolean(d)));
   return deployed;
 }
