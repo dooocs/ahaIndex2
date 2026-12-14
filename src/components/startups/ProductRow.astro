@@ -1,0 +1,38 @@
+---
+import { ArrowUpRight, UserRound } from 'lucide';
+import { founderPath, last, metrics, pathOf, topics, type Entry } from '../../lib/startups/model';
+import Mark from './Mark.astro';
+import Summary from './Summary.astro';
+import Amount from './Amount.astro';
+import Icon from './Icon.astro';
+
+interface Props { product: Entry; owner?: string }
+const { product: p, owner } = Astro.props;
+const h = last(p);
+const names = p.founders.filter(name => name !== owner);
+---
+<li data-slug={p.slug} data-team={p.team || '未披露'} data-category={p.category}
+  data-kind={p.kind} data-model={p.model} data-metric={p.metric} data-value={h.usd}
+  data-topics={topics(p).join('|')} data-story={owner ? undefined : p.story}
+  data-rankable={metrics.includes(p.metric) && !h.qualifier ? 'yes' : 'no'}>
+  <span class="v-ordinal" aria-hidden="true"></span>
+  <Mark product={p} />
+  <div class="v-title">
+    <a class="v-product" href={pathOf(p)} data-astro-reload><h2>{p.name}</h2></a>
+    <span class="v-category">{p.category}</span>
+  </div>
+  <div class="v-amount"><small>{p.metric}</small> <Amount record={h} /></div>
+  <p class="v-summary"><Summary text={p.summary}/></p>
+  <div class="v-meta">
+    {names.length > 0 && <div class="v-byline">
+      {owner ? <span>合作</span> : <Icon icon={UserRound} size={13} />}
+      {names.map(name => <a class="v-creator" href={founderPath(name)} data-astro-reload>{name}</a>)}
+      {names.length > 1 && <span class="v-others">等 {names.length} 人</span>}
+    </div>}
+    <span class="v-model">{p.model}</span>
+    <span class="v-mobile-category">{p.category}</span>
+    <a class="v-source" href={h.source} target="_blank" rel="noopener noreferrer" aria-label={p.name + ' ' + h.date + ' ' + p.kind + '，查看原文'}>
+      <time datetime={h.date}>{h.date}</time> · {p.kind}<Icon icon={ArrowUpRight} size={13} />
+    </a>
+  </div>
+</li>

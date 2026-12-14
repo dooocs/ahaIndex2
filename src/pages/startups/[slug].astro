@@ -1,11 +1,13 @@
 ---
-import { ArrowLeft, ArrowUpRight, UserRound } from 'lucide';
+import { ArrowLeft, ArrowUpRight } from 'lucide';
 import TabLayout from '../../layouts/TabLayout.astro';
 import SidePanel from '../../components/panel/SidePanel.astro';
 import Summary from '../../components/startups/Summary.astro';
 import Mark from '../../components/startups/Mark.astro';
 import Icon from '../../components/startups/Icon.astro';
 import Amount from '../../components/startups/Amount.astro';
+import Trend from '../../components/startups/Trend.astro';
+import Founder from '../../components/startups/Founder.astro';
 import Related from '../../components/startups/Related.astro';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import { entries, today } from '../../lib/startups/data';
@@ -22,8 +24,8 @@ const h = last(p);
 const max = Math.max(1,...p.history.map(t => t.usd));
 const url = SITE_URL + pathOf(p);
 const detail = p.summary + ' ' + h.date + ' 披露的' + p.metric + '为' + amount(h) + '。';
-const related = entries.filter(a => a.slug !== p.slug && (a.category === p.category || a.founders.some(n => p.founders.includes(n))))
-  .sort((a,b) => Number(b.founders.includes(p.founders[0])) - Number(a.founders.includes(p.founders[0]))).slice(0,4);
+const otherWorks = entries.filter(a => a.slug !== p.slug && a.founders.some(n => p.founders.includes(n)));
+const related = entries.filter(a => a.slug !== p.slug && a.category === p.category && !otherWorks.includes(a)).slice(0,4);
 const metricLabels: Record<string,string> = {
   MRR:'月度经常性收入', ARR:'年度经常性收入', 月营收:'月营收', 月度估算:'按短期高点估算的月收入', 阶段收入:'原文所述期间的收入',
 };
@@ -45,12 +47,12 @@ const series = p.history.length > 1;
       </div>
     </header>
     <p class="v-intro"><Summary text={p.summary}/></p>
-    <div class="v-makers">
-      <span><Icon icon={UserRound} size={14}/>{p.role || '创业者'}</span>
-      {p.founders.map(n => <a href={'/startups?view=people&q=' + encodeURIComponent(n)} data-astro-reload>{n}</a>)}
-    </div>
+    <section class="v-makers" aria-label="创业者介绍">
+      {p.founders.map(name => <Founder name={name} role={p.role || (p.founders.length > 1 ? '联合创始人' : '创业者')}/>)}
+    </section>
     <section class="v-ledger">
       <h2>收入记录 <small>{p.metric} · 美元</small></h2>
+      <Trend product={p} />
       <ol class:list={['v-history', {'v-series':series}]}>
         {p.history.map(t => <li>
           <time datetime={t.date}>{t.date}</time>
@@ -66,16 +68,17 @@ const series = p.history.length > 1;
       <p class="v-note">日期指统计期或披露时间。金额未经本站支付核验，不代表利润、个人所得或当前业绩。</p>
     </section>
     <section class="v-narrative">
-      <h2>这门生意怎么做</h2>
+      <h2>创业故事</h2>
       <p>{p.story}</p>
     </section>
     <section class="v-insight">
-      <h2>向上研究所观察</h2>
+      <h2>值得借鉴</h2>
       <p>{p.takeaway}</p>
     </section>
     {topics(p).length > 0 && <div class="v-collections">
       {topics(p).map(t => <a href={'/startups?topic=' + encodeURIComponent(t)} data-astro-reload>#{t}</a>)}
     </div>}
+    <Related cases={otherWorks} works />
     <div class="v-reading"><Related cases={related} /></div>
   </article>
   <SidePanel slot="side" class="v-panel">
