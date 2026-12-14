@@ -14,8 +14,8 @@ jobs:
       - run: pip install -q alibabacloud_cdn20180510==9.2.0 alibabacloud-oss-v2==1.4.2
       - name: Verify deployed certificate access and HTTP-01 routing
         env:
-          ALIBABA_CLOUD_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
-          ALIBABA_CLOUD_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         run: |
           python3 -u - <<'PY'
           import os, secrets, urllib.request, sys, re
@@ -26,14 +26,21 @@ jobs:
           def report(action, exc):
               code = str(getattr(exc, 'code', ''))
               print(action, type(exc).__name__, code if re.fullmatch('[a-zA-Z0-9.:-]{1,100}', code) else 'unknown')
-          cdn=Client(Config(access_key_id=os.environ['ALIBABA_CLOUD_ACCESS_KEY_ID'],access_key_secret=os.environ['ALIBABA_CLOUD_ACCESS_KEY_SECRET'],endpoint='cdn.aliyuncs.com'))
+          cdn=Client(Config(access_key_id=os.environ['OSS_ACCESS_KEY_ID'],access_key_secret=os.environ['OSS_ACCESS_KEY_SECRET'],endpoint='cdn.aliyuncs.com'))
           hosts=('amazingindex.com', 'www.amazingindex.com')
+          import hashlib,ssl
+          from alibabacloud_tea_openapi import models as api
+          from alibabacloud_tea_util.models import RuntimeOptions
           failed=False
           for host in hosts:
               try:
                   resp=cdn.describe_domain_certificate_info(models.DescribeDomainCertificateInfoRequest(domain_name=host))
                   for x in resp.body.cert_infos.cert_info:
                       print(host, x.cert_name, x.cert_type, x.cert_expire_time, x.cert_region, bool(x.cert_id), len(x.server_certificate or ''))
+                      leaf=x.server_certificate.split("-----END CERTIFICATE-----")[0]+"-----END CERTIFICATE-----"
+                      if hashlib.sha256(ssl.PEM_cert_to_DER_cert(leaf)).hexdigest()!='cf79fc34d2c73274570fee254daae53a2ea8bb89a57ef03199f14007cee74fb7' or not x.cert_id or x.cert_region!='cn-hangzhou': raise ValueError('mismatch')
+                      cdn.call_api(api.Params(action='SetCdnDomainSSLCertificate',version='2018-05-10',protocol='HTTPS',pathname='/',method='POST',auth_type='AK',style='RPC',req_body_type='formData',body_type='json'),api.OpenApiRequest(body=dict(CertType='cas',CertId=x.cert_id,CertRegion=x.cert_region,DomainName=host,SSLProtocol='on')),RuntimeOptions())
+                      print(host, 'same existing certificate applied')
               except Exception as e:
                   report(host,e)
                   failed=True
