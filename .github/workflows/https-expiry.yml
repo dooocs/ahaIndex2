@@ -1,0 +1,77 @@
+name: HTTPS 证书到期告警
+
+on:
+  schedule:
+    - cron: '47 3,15 * * *' # 11:47 and 23:47 Asia/Shanghai
+  repository_dispatch:
+    types: [pipeline-done]
+  workflow_dispatch:
+    inputs:
+      drill:
+        type: boolean
+        description: '模拟剩余 7 天，验证去重，不发送到期告警'
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amazingindex-https-expiry-alert
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.repository == 'dooocs/ahaIndex2' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [amazingindex.com, www.amazingindex.com]
+    name: HTTPS · ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test thresholds and retry handling
+        run: python3 -m unittest discover tests -p test_https_expiry.py -v
+      - name: Check live TLS certificate
+        id: tls
+        env:
+          HOST: ${{ matrix.host }}
+          DRILL: ${{ github.event_name == 'workflow_dispatch' && inputs.drill }}
+        run: |
+          args=()
+          if [[ "$DRILL" == true ]]; then args+=(--drill); fi
+          python3 scripts/check_https_expiry.py "$HOST" "${args[@]}"
+      - name: Check for an earlier alert
+        if: steps.tls.outputs.key != ''
+        id: seen
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tls-alert-marker
+          key: tls-alert-v1-${{ steps.tls.outputs.key }}
+          lookup-only: true
+      - name: Already reported this threshold
+        if: steps.seen.outputs.cache-hit == 'true'
+        run: echo 'Already reported this threshold. No repeat alert.'
+      - name: Report a new HTTPS alert
+        id: notify
+        if: steps.tls.outputs.key != '' && steps.seen.outputs.cache-hit != 'true'
+        env:
+          MESSAGE: ${{ steps.tls.outputs.message }}
+          KEY: ${{ steps.tls.outputs.key }}
+        run: |
+          touch .tls-alert-marker
+          if [[ "$KEY" == drill-* ]]; then
+            echo "::notice::$MESSAGE"
+          else
+            echo "::error::$MESSAGE"
+            exit 1
+          fi
+      - name: Remember this threshold
+        if: "!cancelled() && (steps.notify.outcome == 'failure' || steps.notify.outcome == 'success')"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tls-alert-marker
+          key: tls-alert-v1-${{ steps.tls.outputs.key }}
