@@ -283,20 +283,28 @@ const yearOf = (year: string) => {
   if (!articleYears.has(year)) articleYears.set(year, new Map());
   return articleYears.get(year)!;
 };
+// An article can appear on both sides of New Year. Assign it to its newest date
+// across the entire public archive, even when just one year needs to be recovered.
+let publicRoutes: Promise<q.ArticleRouteItem[]> | undefined;
+const canonicalRoutes = () => publicRoutes ??= q.getAllArticleRouteItems(db).then(uniqueArticleItems);
 async function addFromDatabase(year: string) {
-  for (const item of uniqueArticleItems(await q.getArticleRouteItemsBetween(db, `${year}-01-01`, `${year}-12-31`))) {
-    if (isListed(articleKey(item.processed_item_id))) yearOf(year).set(item.processed_item_id, item.snapshot_date);
+  const entries = yearOf(year);
+  for (const item of await canonicalRoutes()) {
+    if (item.snapshot_date.startsWith(year + '-') && isListed(articleKey(item.processed_item_id))) {
+      entries.set(item.processed_item_id, item.snapshot_date);
+    }
   }
 }
 
 if (mode === 'full') {
-  for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
+  for (const item of await canonicalRoutes()) {
     if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
   }
 } else {
   // Includes historical articles rebuilt after a topic crossed the publication threshold.
   const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids));
-  for (const year of [...new Set(routes.map((r) => r.snapshot_date.slice(0, 4)))]) {
+  // Keep prior entries and allow a newly re-dated article to move out of its old year.
+  for (const year of allYears) {
     const published = await previous(getArticleSitemapPath(year).slice(1));
     if (published === null) {
       await addFromDatabase(year);
