@@ -6,6 +6,7 @@ import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
+import { feedAuthorProfiles } from './feed-authors.ts';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
@@ -28,8 +29,9 @@ const db = () => getSupabase();
 // ─── 动态 ───────────────────────────────────────────
 
 /** Posts from the latest batch for the people pages. */
-export const getFeed = () => memo('feed', () => getFeedPosts(db()));
-export const getFeedOverview = () => memo('feed-overview', () => getOverviewPosts(db()));
+export const getFeed = () => memo('feed', async () => getFeedPosts(db(), await getFeedProfiles()));
+export const getFeedOverview = () => memo('feed-overview', async () => getOverviewPosts(db(), Date.now(), await getFeedProfiles()));
+export const getFeedProfiles = () => memo('feed-profiles', async () => feedAuthorProfiles(await getPeopleSnapshots()));
 
 // ─── 人物 ───────────────────────────────────────────
 
