@@ -1,0 +1,34 @@
+---
+import TabLayout from '../layouts/TabLayout.astro';
+import { community } from '../lib/community-config';
+import { labGroups, visibleShelves, SITE_URL, siteTitle } from '../lib/site';
+
+const groups = labGroups(visibleShelves(Boolean(community)));
+---
+<TabLayout tab="lab" title={siteTitle('Lab · 向上实验室')} description="向上研究所的互动游戏与社区实验。"
+  canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
+  <div class="lab-directory">
+    <h1>Lab <span>向上实验室</span></h1>
+    {groups.map(group => <section aria-label={group.label}>
+      <h2>{group.label}</h2>
+      <ul>{group.items.map(s => <li><a href={s.tabHref} data-astro-reload>
+        <strong>{s.tab}{s.beta && <sup>beta</sup>}</strong>
+        <span>{s.desc}</span>
+      </a></li>)}</ul>
+    </section>)}
+  </div>
+</TabLayout>
+<style>
+  .lab-directory { max-width: 780px; margin: 0 auto 32px; color: var(--ink); }
+  h1 { display: flex; gap: 12px; align-items: baseline; margin: 0 0 24px; font: 700 30px/1.25 var(--fs); }
+  h1 span, h2 { color: var(--ink2); font: 500 14px/1.5 var(--fd); }
+  section { margin: 20px 0; }
+  ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  li { border-top: 1px solid var(--border); }
+  li a { display: grid; grid-template-columns: minmax(108px, 1fr) 3fr; gap: 16px; align-items: baseline; padding: 14px 0; text-decoration: none; color: inherit; }
+  li a:hover strong, li a:focus-visible strong { color: var(--accent); }
+  strong { font: 650 18px/1.5 var(--fs); }
+  sup { margin-inline-start: 3px; color: var(--ink2); font: 10px var(--fd); }
+  li span { color: var(--ink2); font: 14px/1.7 var(--fd); }
+  @media (max-width: 520px) { li a { grid-template-columns: 1fr; gap: 3px; } }
+</style>

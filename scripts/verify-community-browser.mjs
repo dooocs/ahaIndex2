@@ -114,7 +114,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/feed','/people','/blog','/meet','/dream','/race','/dark-room'];
+   const paths = ['/','/deals','/feed','/startups','/people','/blog'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -125,9 +125,16 @@ try {
    for (const width of [1365,375,320]) {
      await page.setViewportSize({width,height:812});
      const visible = await nav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
-     assert.deepEqual(visible.filter(href=>paths.includes(href)),paths);
+     assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
-     assert.equal(await masthead.locator('details').count(),0);
+     const menu = nav.locator('[data-lab-menu]');
+     await menu.locator('summary').click();
+     assert.deepEqual(await menu.getByRole('link').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+       ['/dream','/race','/dark-room','/meet','/lab']);
+     const panel = await menu.locator('.lab-panel').boundingBox();
+     assert.ok(panel.x >= 0 && panel.x + panel.width <= width + 1);
+     await page.keyboard.press('Escape');
+     assert.equal(await menu.getAttribute('open'), null);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
      const fits = await nav.getByRole('link').evaluateAll(links => {
        return links.every(link=>{
@@ -147,10 +154,11 @@ try {
      }
    }
    for (const path of ['/feed','/people','/meet']) {
+     if (path === '/meet') await nav.locator('[data-lab-menu] summary').click();
      await nav.locator(`a[href="${path}"]`).click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
-     await nav.getByRole('link',{name:'小黑屋',exact:true}).waitFor();
+     await nav.locator('[data-lab-menu] summary').waitFor();
    }
    await page.setViewportSize({width:1365,height:900});
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();

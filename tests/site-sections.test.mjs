@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SHELVES, sectionForPath, visibleShelves } from '../src/lib/site.ts';
+import { SHELVES, labGroups, sectionForPath, visibleShelves } from '../src/lib/site.ts';
 
 test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/'), 'daily');
@@ -19,6 +19,7 @@ test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/people/sam-altman'), 'people');
   assert.equal(sectionForPath('/blog/post'), 'blog');
   assert.equal(sectionForPath('/subjects/company:xiaomi'), null);
+  assert.equal(sectionForPath('/lab'), 'lab');
   assert.equal(sectionForPath('/meet/new'), 'meet');
   assert.equal(sectionForPath('/dream'), 'dream');
   assert.equal(sectionForPath('/dream/app.html'), 'dream');
@@ -33,7 +34,7 @@ test('site pages outside a section have no active tab', () => {
 });
 
 test('community-only sections are hidden until community is enabled', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'deals', 'feed', 'startups', 'people', 'blog', 'dream', 'race', 'dark-room']);
+  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'deals', 'feed', 'startups', 'people', 'blog', 'lab', 'dream', 'race', 'dark-room']);
   assert.deepEqual(visibleShelves(true).map((s) => s.id), SHELVES.filter((s) => !s.hidden).map((s) => s.id));
 });
 
@@ -48,4 +49,9 @@ test('hidden sections stay out of navigation even with community enabled', () =>
 
 test('section ids are unique', () => {
   assert.equal(new Set(SHELVES.map((s) => s.id)).size, SHELVES.length);
+});
+
+test('Lab groups published games and shows the community group only when enabled', () => {
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['meet']]);
+  assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.label), ['游戏']);
 });
