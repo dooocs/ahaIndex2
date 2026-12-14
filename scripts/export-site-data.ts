@@ -54,6 +54,8 @@ import {
   monthShellMeta,
   parseDataFile,
   retiredSubjectPage,
+  retiredPage,
+  retiredPortalRoutes,
   summaryJson,
   type ArchiveIndexJson,
   type ArchiveMonthJson,
@@ -229,6 +231,17 @@ for (const key of inventory.keys()) {
   retired += 1;
 }
 log(`people: ${people.length + gridSnapshots.length} published (${gridSnapshots.length} life grid), ${indexedPeople.length} in the sitemap; ${retired} retired subject page(s) redirected`);
+
+// Old HTML survives a normal OSS upload. A reintroduced, actively built
+// section owns its own URLs again, including details omitted by daily builds.
+let portalRedirects = 0;
+for (const [key, target] of retiredPortalRoutes(inventory.keys())) {
+  const sectionIndex = path.join(dist, key.split('/')[0], 'index.html');
+  if (await isFile(sectionIndex) || await isFile(path.join(dist, key))) continue;
+  await write(key, retiredPage(target, SITE_URL, '返回原栏目', '网站已恢复原栏目。'));
+  portalRedirects++;
+}
+if (portalRedirects) log(`redirected ${portalRedirects} withdrawn portal page(s)`);
 
 // ─── Archive pages, rendered into the HTML ──────────
 // /daily and every /daily/<YYYY-MM> are written on every run, daily and full,

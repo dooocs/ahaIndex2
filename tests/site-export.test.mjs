@@ -11,6 +11,7 @@ import {
   parseDataFile,
   planDaily,
   retiredSubjectPage,
+  retiredPortalRoutes,
   summaryJson,
 } from '../src/lib/site-export.ts';
 import { editionRecord, monthlyArchive } from '../src/lib/edition-ledger.ts';
@@ -102,4 +103,15 @@ test('published pages missing from the listing stop the export instead of being 
     () => assertStillDeployed(['daily/2026-10-13/index.html', 'daily/2026-10-01/index.html'], (k) => listed.has(k), 'previously published editions are'),
     /1 previously published editions are missing from the OSS listing .*daily\/2026-10-01.*Refusing to publish/,
   );
+});
+
+
+test('only uploaded portal URLs receive a fallback, including bare-only and index-only copies', () => {
+  const routes = retiredPortalRoutes(['topics', 'topics/index.html', 'topics/tag-abc/index.html', 'pricing',
+    'lab/index.html', 'search', 'subjects/x/index.html', 'topics/folder/img.svg', 'topics/../people', 'daily/2026-12-14']);
+  assert.deepEqual(Object.fromEntries(routes), {
+    'topics/index.html': '/daily', 'topics/tag-abc/index.html': '/daily', 'pricing/index.html': '/',
+    'lab/index.html': '/about', 'search/index.html': '/history',
+  });
+  assert.equal(retiredPortalRoutes([]).size, 0);
 });
