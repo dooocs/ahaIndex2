@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "launch-fast",
+    "name": "Launch Fast",
+    "url": "https://launchfastlegacyx.com/",
+    "founders": [
+      "Hasaam Bhatti"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-06-02",
+        "usd": 30000,
+        "source": "https://www.indiehackers.com/post/tech/building-a-product-in-48-hours-and-hitting-30k-mrr-as-a-non-technical-founder-wWtWIH5tmwASUbxKaLT9"
+      }
+    ],
+    "topics": [
+      "第一桶金"
+    ],
+    "summary": "帮 Amazon 卖家在进货前研究市场、核算利润，并用 AI 管理商品、广告和选品流程。",
+    "story": "Hasaam 自己经营 Amazon 品牌时，每个选品要花 20 至 30 小时整理数据。他先把 Legacy X 卖家社群已有的工作流和数据结构画清楚，再用 48 小时做出可演示版本。访谈披露，产品第 30 天达到 10,000 美元 MRR，第 90 天达到 21,800 美元；到 2026 年 6 月披露时为 30,000 美元 MRR。",
+    "takeaway": "找一个已经聚集目标客户的培训社群或服务商，先把他们现用的表格和操作步骤画成流程图，只实现最费时的一段。用两天交付可操作演示，并以是否有人愿意把真实选品任务交给它作为继续开发的门槛。"
+  },
+  {
+    "slug": "blogtopin",
+    "name": "BlogToPin",
+    "url": "https://www.blogtopin.com/",
+    "founders": [
+      "Mykola Polotnianko"
+    ],
+    "team": "独立开发",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-06-11",
+        "usd": 15000,
+        "qualifier": "约",
+        "source": "https://www.indiehackers.com/post/tech/hitting-16k-mrr-after-years-of-failed-products-h5lM0xJmVrRZM0B23MT6"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "替博客和内容网站生成 Pinterest 图片、标题与描述，并自动选择看板和排期发布。",
+    "story": "Mykola 先运营一个靠广告每月约赚 500 美元的博客，发现 Pinterest 能稳定带来访问后，才把自己的发布流程做成工具。初版用一两个月完成，又花约半年改善可靠性。2026 年 6 月访谈时，BlogToPin 约为 15,000 美元 MRR，订阅档位为每月 39、79 和 179 美元。",
+    "takeaway": "先选自己网站的 20 篇旧内容，连续两周比较人工发布和自动生成的点击量、耗时与退订反馈。只有当自动化能省下明确时间且没有明显拉低点击率时，再把流程包装成订阅产品。"
+  },
+  {
+    "slug": "rightblogger",
+    "name": "RightBlogger",
+    "url": "https://rightblogger.com/",
+    "founders": [
+      "Ryan Robinson",
+      "Andy Feliciotti"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-07-01",
+        "usd": 29000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-29k-mrr-by-building-an-audience-first-KxUy5Zjfn1hJTTGYrl47"
+      }
+    ],
+    "summary": "让博主、内容团队和营销机构在一个系统内完成选题研究、写作、优化和发布。",
+    "story": "Ryan 长期经营博客、YouTube 和内容机构，反复遇到团队要拼接多款关键词、写作和发布工具的问题。他与 Andy 在 2023 年把这套工作流做成产品，先借 Ryan 的既有读者获得首批客户，再根据支持工单逐步扩展功能。2026 年 7 月访谈披露，RightBlogger 已有 50,000 多名用户，MRR 为 29,000 美元。",
+    "takeaway": "不要先做完整内容平台。挑现有受众反复询问的一条流程，做出从输入到发布都能跑通的单一路径，向十位真实用户收费；再按工单出现频率决定下一项功能，而不是按功能清单扩张。"
+  }
+]
