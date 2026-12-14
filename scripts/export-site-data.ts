@@ -146,7 +146,8 @@ function indexToRecords(rows: q.ScoreRow[]): EditionRecord[] {
 // inventory or built now. Nothing is silently dropped from published data.
 const deployedKeys = new Set(inventory.keys());
 for (const date of built) deployedKeys.add(editionKey(date));
-for (const pid of await readdir(path.join(dist, 'article')).catch(() => [])) deployedKeys.add(articleKey(pid));
+const builtPids = await readdir(path.join(dist, 'article')).catch(() => [] as string[]);
+for (const pid of builtPids) deployedKeys.add(articleKey(pid));
 const isListed = (key: string) => deployedKeys.has(key);
 
 if (previousSummary) {
@@ -293,10 +294,8 @@ if (mode === 'full') {
     if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
   }
 } else {
-  // The articles this run built, each dated by the newest edition it appears in.
-  const builtPids = (await Promise.all(built.map(date => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
-  const builtSet = new Set(built);
-  const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => builtSet.has(r.snapshot_date));
+  // Includes historical articles rebuilt after a topic crossed the publication threshold.
+  const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids));
   for (const year of [...new Set(routes.map((r) => r.snapshot_date.slice(0, 4)))]) {
     const published = await previous(getArticleSitemapPath(year).slice(1));
     if (published === null) {

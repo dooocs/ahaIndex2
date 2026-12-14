@@ -171,9 +171,15 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
   for (const sitemap of sitemaps) {
     const rel = sitePath(sitemap).slice(1);
     assert.ok(await deployed(rel), `Sitemap index lists a file that is not deployed: ${sitemap}`);
-    // Sitemaps this run did not regenerate are already on the bucket.
-    if (!(await isFile(path.join(exportDir, rel)))) continue;
-    const locs = xmlValues(await readFile(path.join(exportDir, rel), 'utf8')).get('urlset/url/loc') ?? [];
+    // Astro also writes sitemap files (topics, startups, blog). A daily run may reuse a published year.
+    const roots = [exportDir, dist, previousDir].filter(Boolean);
+    let file;
+    for (const root of roots) {
+      const candidate = path.join(root, rel);
+      if (await isFile(candidate)) { file = candidate; break; }
+    }
+    if (!file) continue;
+    const locs = xmlValues(await readFile(file, 'utf8')).get('urlset/url/loc') ?? [];
     assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
     entries.push(...locs);
   }

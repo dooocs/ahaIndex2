@@ -9,6 +9,8 @@ test('eight distinct public article IDs qualify, sorted by score with stable slu
   const older = { ...rows[0], snapshot_date: '2026-12-13', tags: ['七篇'], aha_index: 1 };
   const {topics, byTag} = topicCatalog([...rows, older]);
   assert.equal(topics.length, 2);
+  // A missing newest edition cannot accidentally publish an older copy of the same PID.
+  assert.equal(topicCatalog([...rows, older], a => a.snapshot_date === older.snapshot_date).articles.length, 0);
   const { articles } = topicCatalog([...rows, older]);
   const unchanged = new Set(topics.map(t => t.slug));
   assert.equal(articlesWithChangedTopicLinks(articles, topics, unchanged).length, 0);

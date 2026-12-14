@@ -180,6 +180,8 @@ test('reference: full builds into empty buckets', async () => {
 test('multi-day gap: links skip missing editions, backfill restores them and the edition after', async () => {
   const bucket = bucketDir('gap');
   await ok(bucket, '2026-02-15', 'full');
+  const historicalArticle = 'article/p-20251220-04/index.html';
+  assert.doesNotMatch(read(bucket, historicalArticle), /href="\/topics\/archive-test"/);
   const retiredKeys = [
     'projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html',
     'sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml', 'ai-timeline', 'ai-timeline/index.html',
@@ -190,6 +192,8 @@ test('multi-day gap: links skip missing editions, backfill restores them and the
   // 02-16 and 02-17: the pipeline ran, both deploys failed.
   const output = await ok(bucket, '2026-02-18', 'daily');
   for (const key of retiredKeys) assert.ok(!objects(bucket).has(key), key);
+  assert.ok(objects(bucket).has('topics/archive-test/index.html'));
+  assert.match(read(bucket, historicalArticle), /href="\/topics\/archive-test"/);
   assert.match(output, /edition 2026-02-16 is not on OSS/);
   assert.equal(prevLink(bucket, '2026-02-17'), '2026-02-15', '上一期 skips the missing 02-16');
   assert.ok(!JSON.parse(read(bucket, 'data/summary.json')).editions.some((e) => e.date === '2026-02-16'));

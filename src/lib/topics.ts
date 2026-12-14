@@ -28,13 +28,14 @@ export function articlesWithChangedTopicLinks(articles: TopicArticle[], topics: 
 }
 
 /** Rows arrive newest first, just like the article route selection. */
-export function topicCatalog(rows: TopicArticle[]) {
+export function topicCatalog(rows: TopicArticle[], published = (_row: TopicArticle) => true) {
   const seen = new Set<string>();
   const groups = new Map<string, Topic>();
   const articles: TopicArticle[] = [];
   for (const row of rows) {
     if (!row.processed_item_id || seen.has(row.processed_item_id)) continue;
     seen.add(row.processed_item_id);
+    if (!published(row)) continue;
     articles.push(row);
     const used = new Set<string>();
     for (const label of row.tags ?? []) {

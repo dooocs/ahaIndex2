@@ -159,6 +159,8 @@ test('rejects an export that drops previously published editions or articles', a
   await mkdir(path.join(previousDir, 'data'), { recursive: true });
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: OLD }] }));
   await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/older', OLD]]));
+  await writeFile(path.join(previousDir, 'sitemap-articles-2025.xml'), urlset([['/article/archived', '2025-12-31']]));
+  inventory.set('article/archived/index.html', 'remote');
   await verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir });
 
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: '2026-10-01' }] }));

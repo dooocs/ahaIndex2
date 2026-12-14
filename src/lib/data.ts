@@ -87,7 +87,7 @@ export const getTopicCatalog = () => memo('topics', async () => {
   const inventory = isDailyBuild() ? deployedKeys() : null;
   if (!inventory) return topicCatalog(rows);
   const dates = new Set(await getBuildDates());
-  return topicCatalog(rows.filter(r => dates.has(r.snapshot_date) || inventory.has('article/' + r.processed_item_id + '/index.html')));
+  return topicCatalog(rows, r => dates.has(r.snapshot_date) || inventory.has('article/' + r.processed_item_id + '/index.html'));
 });
 
 export const getArticleBuildRoutes = () => memo('articleBuildRoutes', async () => {
