@@ -246,15 +246,36 @@ export function monthShellMeta(month: string): ShellMeta {
  * refresh and the canonical link carry the move.
  */
 export function retiredSubjectPage(target: string, siteUrl: string): string {
+  return retiredPage(target, siteUrl, '专题已下线', '专题已经下线，内容搬到了「人物」。');
+}
+
+// Only replace public URLs which the short-lived portal actually uploaded.
+// OSS can contain either the bare object or the directory index, or both.
+export function retiredPortalRoutes(keys: Iterable<string>): Map<string, string> {
+  const routes = new Map<string, string>();
+  for (const key of keys) {
+    const route = key.replace(/\/index\.html$/, '');
+    let target: string;
+    if (/^topics(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(route)) target = '/daily';
+    else if (route === 'pricing') target = '/';
+    else if (route === 'lab') target = '/about';
+    else if (route === 'search') target = '/history';
+    else continue;
+    routes.set(route + '/index.html', target);
+  }
+  return routes;
+}
+
+export function retiredPage(target: string, siteUrl: string, title: string, message: string): string {
   const href = escapeHtml(target);
   const absolute = escapeHtml(`${siteUrl}${target}`);
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">`
     + `<meta name="viewport" content="width=device-width, initial-scale=1">`
     + `<meta name="robots" content="noindex, follow">`
-    + `<title>${escapeHtml(siteTitle('专题已下线'))}</title>`
+    + `<title>${escapeHtml(siteTitle(title))}</title>`
     + `<link rel="canonical" href="${absolute}">`
     + `<meta http-equiv="refresh" content="0; url=${href}">`
     + `</head><body style="margin:0;background:#f0ebe0;color:#1a1612;font:15px/1.8 'Noto Serif SC',serif">`
-    + `<p style="max-width:560px;margin:80px auto;padding:0 20px">专题已经下线，内容搬到了「人物」。正在前往 <a href="${href}" style="color:#c0392b">${href}</a>…</p>`
+    + `<p style="max-width:560px;margin:80px auto;padding:0 20px">${escapeHtml(message)}正在前往 <a href="${href}" style="color:#c0392b">${href}</a>…</p>`
     + `</body></html>`;
 }
