@@ -1,0 +1,7 @@
+acme==5.11.0
+alibabacloud-cdn20180510==9.2.0
+alibabacloud-oss-v2==1.4.2
+alibabacloud-tea-openapi==0.4.8
+alibabacloud-tea-util==0.3.15
+cryptography==50.0.2
+josepy==2.3.0

@@ -1,67 +1,45 @@
 name: Renew HTTPS
+
 on:
   push:
     branches: [codex/renew-amazingindex-https]
-    paths: ['.github/workflows/renew-https.yml']
+  schedule:
+    - cron: '17 2 * * *' # 10:17 Asia/Shanghai
+  repository_dispatch:
+    types: [pipeline-done]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto checks expiry, staging tests ACME only, rotate replaces the live certificate early'
+        type: choice
+        options: [auto, staging, rotate]
+        default: auto
+
 permissions:
   contents: read
+
+concurrency:
+  group: amazingindex-production-https
+  cancel-in-progress: false
+
 jobs:
-  preflight:
-    if: github.repository == 'dooocs/ahaIndex2'
+  renew:
+    if: github.repository == 'dooocs/ahaIndex2' && github.ref == 'refs/heads/codex/renew-amazingindex-https'
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
-      - run: pip install -q alibabacloud_cdn20180510==9.2.0 alibabacloud-oss-v2==1.4.2
-      - name: Verify deployed certificate access and HTTP-01 routing
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install renewal tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/https"
+          "$RUNNER_TEMP/https/bin/pip" install -q --only-binary=:all: -r scripts/requirements-https.txt
+      - name: Test renewal safeguards
+        run: "$RUNNER_TEMP/https/bin/python -m unittest discover tests -p test_renew_https.py -v"
+      - name: Check certificate and renew if needed
         env:
+          MODE: staging
           OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
           OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
-        run: |
-          python3 -u - <<'PY'
-          import os, secrets, urllib.request, sys, re
-          import alibabacloud_oss_v2 as oss
-          from alibabacloud_cdn20180510 import models
-          from alibabacloud_cdn20180510.client import Client
-          from alibabacloud_tea_openapi.models import Config
-          def report(action, exc):
-              code = str(getattr(exc, 'code', ''))
-              print(action, type(exc).__name__, code if re.fullmatch('[a-zA-Z0-9.:-]{1,100}', code) else 'unknown')
-          cdn=Client(Config(access_key_id=os.environ['OSS_ACCESS_KEY_ID'],access_key_secret=os.environ['OSS_ACCESS_KEY_SECRET'],endpoint='cdn.aliyuncs.com'))
-          hosts=('amazingindex.com', 'www.amazingindex.com')
-          import hashlib,ssl
-          from alibabacloud_tea_openapi import models as api
-          from alibabacloud_tea_util.models import RuntimeOptions
-          failed=False
-          for host in hosts:
-              try:
-                  resp=cdn.describe_domain_certificate_info(models.DescribeDomainCertificateInfoRequest(domain_name=host))
-                  for x in resp.body.cert_infos.cert_info:
-                      print(host, x.cert_name, x.cert_type, x.cert_expire_time, x.cert_region, bool(x.cert_id), len(x.server_certificate or ''))
-                      leaf=x.server_certificate.split("-----END CERTIFICATE-----")[0]+"-----END CERTIFICATE-----"
-                      if hashlib.sha256(ssl.PEM_cert_to_DER_cert(leaf)).hexdigest()!='cf79fc34d2c73274570fee254daae53a2ea8bb89a57ef03199f14007cee74fb7' or not x.cert_id or x.cert_region!='cn-hangzhou': raise ValueError('mismatch')
-                      cdn.call_api(api.Params(action='SetCdnDomainSSLCertificate',version='2018-05-10',protocol='HTTPS',pathname='/',method='POST',auth_type='AK',style='RPC',req_body_type='formData',body_type='json'),api.OpenApiRequest(body=dict(CertType='cas',CertId=x.cert_id,CertRegion=x.cert_region,DomainName=host,SSLProtocol='on')),RuntimeOptions())
-                      print(host, 'same existing certificate applied')
-              except Exception as e:
-                  report(host,e)
-                  failed=True
-          cfg=oss.config.load_default()
-          cfg.credentials_provider=oss.credentials.EnvironmentVariableCredentialsProvider()
-          cfg.region='cn-hangzhou'
-          cl=oss.Client(cfg)
-          key='.well-known/acme-challenge/'+secrets.token_urlsafe(24)
-          payload=secrets.token_urlsafe(24).encode()
-          try:
-              cl.put_object(oss.PutObjectRequest(bucket='amazingindex', key=key, body=payload, content_type='text/plain', cache_control='no-store', forbid_overwrite=True))
-              try:
-                  for host in hosts:
-                      with urllib.request.urlopen('http://'+host+'/'+key, timeout=20) as r:
-                          print(host, r.status, r.geturl().split('/')[2])
-                          if r.read()!=payload: raise ValueError('wrong response')
-              finally:
-                  cl.delete_object(oss.DeleteObjectRequest(bucket='amazingindex',key=key))
-                  print('OSS test object removed')
-          except Exception as e:
-              report('HTTP-01',e)
-              failed=True
-          sys.exit(int(failed))
-          PY
+        run: '"$RUNNER_TEMP/https/bin/python" -u scripts/renew_https.py --mode "$MODE"'
