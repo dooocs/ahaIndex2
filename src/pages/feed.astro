@@ -4,16 +4,16 @@ import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from '../components/panel/SidePanel.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
-import { getFeedOverview, getPeopleSnapshots } from '../lib/data';
+import { getFeedOverview, getFeedProfiles } from '../lib/data';
 import FeedPost from '../components/feed/FeedPost.astro';
 import { getPeople } from '../lib/people-data';
 import { PEOPLE_PATH } from '../lib/people';
 import { FEED_PATH, FEED_WINDOW_HOURS, rankFeedAuthors } from '../lib/feed.ts';
-import { FEED_AUTHOR_TYPES, feedAuthorProfiles } from '../lib/feed-authors';
+import { FEED_AUTHOR_TYPES } from '../lib/feed-authors';
 import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/feed.css';
 
-const [posts, { people, grids }, snapshots] = await Promise.all([getFeedOverview(), getPeople(), getPeopleSnapshots()]);
+const [posts, { people, grids }, authorProfiles] = await Promise.all([getFeedOverview(), getPeople(), getFeedProfiles()]);
 
 const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
 const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。只展示最近 24 小时发表的原帖，运动图文每天检查一次。';
@@ -23,7 +23,7 @@ const personHref = new Map([
   ...people.filter((x) => x.x_handle).map((x) => [x.x_handle!.toLowerCase(), `${PEOPLE_PATH}/${x.slug}`] as const),
   ...grids.filter((g) => g.xHandle).map((g) => [g.xHandle!.toLowerCase(), `${PEOPLE_PATH}/${g.slug}`] as const),
 ]);
-const profiles = feedAuthorProfiles(snapshots);
+const profiles = new Map(authorProfiles);
 for (const post of posts) {
   if (post.fitness) profiles.set(post.author.toLowerCase(), { tag: post.fitness.tag, types: ['fitness'] });
 }

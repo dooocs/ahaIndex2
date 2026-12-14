@@ -38,6 +38,11 @@ posts and update the author counts as readers view them. Only media archived on 
 shown. The build reads `proc_feed_posts` with `SUPABASE_BUILD_KEY`, so the
 table must be readable by that key (Octopus `sql/013` grants anon read).
 
+The [feed keyword list](../src/lib/feed-blocklist.ts) applies to both the feed
+and the recent posts on people pages. A match in the original, translation,
+author name or handle, displayed author tag or media description excludes the whole
+post before generating HTML and counting authors.
+
 ### Deployed = on the bucket
 
 Each run starts with one listing of the bucket (`ossutil ls --recursive`,

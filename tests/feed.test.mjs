@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createClient } from '@supabase/supabase-js';
 import { queryRows } from '../scripts/dev/mock-supabase.mjs';
 import { feedAuthorProfiles } from '../src/lib/feed-authors.ts';
+import { containsBlockedFeedTerm } from '../src/lib/feed-blocklist.ts';
 import { beijingTime, durationLabel, getFeedPosts, getOverviewPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText } from '../src/lib/feed.ts';
 
 const post = (author, updated, extra = {}) => normalizePost({
@@ -127,6 +128,38 @@ function overviewDatabase(rows) {
   });
 }
 
+test('feed keywords match normalized literals while preserving ordinary AI, fitness and health language', () => {
+  for (const text of [
+    '打造人们使用的东西是世上最好的毒品', 'building something that people use is the BEST DRUG ON EARTH',
+    '毒\u200b·品', '網路賭場', '刷 單 返 利', '有人发来裸聊邀请', '去死吧', '请看ＣＯＣＡＩＮＥ相关',
+    'An online-casino bonus', '違法薬物', '온라인 카지노에서',
+  ]) assert.equal(containsBlockedFeedTerm(text), true, text);
+  for (const text of [
+    '', '这个产品让人上头，运动后多巴胺也会上升', '给器材消毒。品质检查完成。',
+    'AI for drug discovery', 'The best drug for this condition', 'The heroine tested the drugstore app',
+    'The best. Drug on earth is a separate heading.', 'best 产品发布 drug on earth', '違法ではない新薬の研究',
+  ]) assert.equal(containsBlockedFeedTerm(text), false, text);
+});
+
+test('feed and people queries omit the entire post before ranking, even when only its original or photo caption matches', async () => {
+  const end = '2026-12-14T04:00:00.000Z';
+  const db = overviewDatabase([
+    post('maker', end, { id: 'visible', text_zh: '发布了新版本' }),
+    post('maker', end, { id: 'translation', text_original: 'New release', text_zh: '打造人们使用的东西是世上最好的毒品' }),
+    post('other', end, { id: 'original', text_original: 'The best drug on earth', text_zh: '做产品让人开心' }),
+    post('other', end, { id: 'no-translation', text_original: '刷单返利', text_zh: '' }),
+    post('other', end, { id: 'image', media: [{ type: 'photo', url: 'https://www.amazingindex.com/media/x/photo.jpg', alt: '博彩开户' }] }),
+    post('other', end, { id: 'name', display_name: '裸聊' }),
+    post('online_casino', end, { id: 'handle', display_name: 'Viewer' }),
+    post('Tagged', end, { id: 'nickname' }),
+  ]);
+  const profiles = new Map([['tagged', { tag: '刷单返利' }]]);
+  for (const posts of [await getOverviewPosts(db, Date.parse(end), profiles), await getFeedPosts(db, profiles)]) {
+    assert.deepEqual(posts.map(p => p.id), ['visible']);
+    assert.deepEqual(rankFeedAuthors(posts).map(a => [a.handle, a.posts]), [['maker', 1]]);
+  }
+});
+
 test('the public feed uses publication time, excludes the exact handle and goes empty after a pause', async () => {
   const end = '2026-12-11T03:00:00.000Z';
   const now = Date.parse(end);
@@ -196,6 +229,12 @@ test('the fitness feed shows a recent original once and omits archived selection
   assert.equal(result[0].media.length, 2);
   assert.equal(result[0].text_original, text);
   assert.equal(result[0].text_zh, '大家好！');
+  for (const [blocked, clean] of [[newer, event], [event, newer]]) {
+    const tagged = { ...blocked, media: [{ ...blocked.media[0], tag: '线上赌场' }, ...blocked.media.slice(1)] };
+    const db = overviewDatabase([tagged, clean]);
+    assert.deepEqual(await getOverviewPosts(db, Date.parse('2026-12-10T09:59:59Z')), []);
+    assert.deepEqual(await getFeedPosts(db), []);
+  }
   assert.equal(normalizePost({ ...newer, text_original: '今天训练', text_zh: '' }).text_original, '今天训练');
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });

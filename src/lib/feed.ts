@@ -5,6 +5,7 @@
 // links/media): the page shows the original. Otherwise the page shows the
 // translation, and the original in a dialog (查看原文).
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isBlockedFeedPost } from './feed-blocklist.ts';
 
 export const FEED_WINDOW_HOURS = 24;
 export const FEED_WINDOW_MS = FEED_WINDOW_HOURS * 3_600_000;
@@ -51,11 +52,12 @@ export interface FeedAuthor {
 const COLUMNS = 'id,author,display_name,avatar_url,published_at,updated_at,url,text_original,text_zh,media,prompt_version';
 // Earlier fitness rows had no language decision, and some contained an editorial caption.
 const FITNESS_TRANSLATION_VERSION = 3;
+type ProfileTags = ReadonlyMap<string, { tag: string }>;
 
 /**
  * People pages use the latest batch of updates, including during collection pauses.
  */
-export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
+export async function getFeedPosts(db: SupabaseClient, profiles?: ProfileTags): Promise<FeedPost[]> {
   const newest = await db.from('proc_feed_posts').select('updated_at').order('updated_at', { ascending: false }).limit(1);
   if (newest.error) throw new Error(`Failed to read proc_feed_posts: ${newest.error.message}`);
   const end = newest.data?.[0]?.updated_at;
@@ -68,11 +70,11 @@ export async function getFeedPosts(db: SupabaseClient): Promise<FeedPost[]> {
     .order('updated_at', { ascending: false })
     .limit(MAX_POSTS);
   if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
-  return normalizeFeedRows(data ?? []);
+  return normalizeFeedRows(data ?? [], profiles);
 }
 
 /** The public timeline and its ranking share the same original-publication window. */
-export async function getOverviewPosts(db: SupabaseClient, now = Date.now()): Promise<FeedPost[]> {
+export async function getOverviewPosts(db: SupabaseClient, now = Date.now(), profiles?: ProfileTags): Promise<FeedPost[]> {
   const { data, error } = await db.from('proc_feed_posts').select(COLUMNS)
     .gt('published_at', new Date(now - FEED_WINDOW_MS).toISOString())
     .lte('published_at', new Date(now).toISOString())
@@ -81,22 +83,24 @@ export async function getOverviewPosts(db: SupabaseClient, now = Date.now()): Pr
     .order('id', { ascending: true })
     .limit(MAX_POSTS);
   if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
-  return normalizeFeedRows(data ?? []);
+  return normalizeFeedRows(data ?? [], profiles);
 }
 
 function isFitnessRow(id: string): boolean {
   return id.startsWith('fitness:') || id.startsWith('fitness-post:');
 }
 
-function normalizeFeedRows(rows: Record<string, any>[]): FeedPost[] {
-  const seen = new Set<string>();
-  return rows.map(normalizePost).filter((post) => {
-    if (isFitnessRow(post.id) && !post.fitness) return false;
+function normalizeFeedRows(rows: Record<string, any>[], profiles?: ProfileTags): FeedPost[] {
+  const posts = new Map<string, FeedPost | null>();
+  for (const row of rows) {
+    const post = normalizePost(row);
+    if (isFitnessRow(post.id) && !post.fitness) continue;
     const identity = post.fitness ? post.url : post.id;
-    if (seen.has(identity)) return false;
-    seen.add(identity);
-    return true;
-  });
+    // A second copy of a blocked original must not restore its card or author count.
+    if (isBlockedFeedPost(post, profiles?.get(post.author.toLowerCase())?.tag)) posts.set(identity, null);
+    else if (!posts.has(identity)) posts.set(identity, post);
+  }
+  return [...posts.values()].filter(post => post !== null);
 }
 
 function int(value: unknown): number | null {

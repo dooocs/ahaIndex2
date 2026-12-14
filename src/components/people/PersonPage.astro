@@ -132,7 +132,7 @@ const others = [...new Map(p.stances.flatMap((s) => s.others ?? []).map((o) => [
         <a href="/feed">在动态里看全部 →</a>
       </div>
       {recent.length === 0 ? (
-        <p class="people-note">最近 24 小时没有在 X 上发原创帖。</p>
+        <p class="people-note">最近没有可展示的动态。</p>
       ) : (
         <ol class="feed-stream">
           {recent.map((post) => <FeedPost post={post} />)}
