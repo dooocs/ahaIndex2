@@ -120,7 +120,7 @@ try {
   await closeSaves.waitFor();
   for (const width of [1365, 375]) {
     await page.setViewportSize({ width, height: 568 });
-    const visibleClose = await page.locator('dialog').evaluate(dialog => {
+    const visibleClose = await page.locator('#dark-room-saves').evaluate(dialog => {
       dialog.scrollTop = dialog.scrollHeight;
       const bounds = dialog.getBoundingClientRect();
       const close = dialog.querySelector('.dark-room-dialog-close').getBoundingClientRect();
@@ -131,12 +131,12 @@ try {
   }
   const restores = calls.filter(call => call.action === 'restore').length;
   await closeSaves.click();
-  assert.equal(await page.locator('dialog').isVisible(), false, 'header close returns to game');
+  assert.equal(await page.locator('#dark-room-saves').isVisible(), false, 'header close returns to game');
   assert.equal(await wood(), 84, 'closing leaves current game progress intact');
   assert.equal(calls.filter(call => call.action === 'restore').length, restores, 'closing never restores a save');
   await page.setViewportSize({ width: 1365, height: 900 });
   await page.locator('#dark-room-load').click();
-  await page.locator('dialog').getByRole('button', { name: /^手动存档/ }).click();
+  await page.locator('#dark-room-saves').getByRole('button', { name: /^手动存档/ }).click();
   await page.waitForFunction(() => document.querySelector('iframe').contentWindow.State?.stores?.wood === 82);
   assert.equal(await page.locator('#dark-room-settings-host .game-settings').count(), 1, 'one working settings menu after restore');
   assert.equal(latest.state.stores.wood, 82, 'manual restore creates latest');
