@@ -155,7 +155,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     {/* A full navigation ends the active recorder before an opted-out page renders. */}
     {(!clarityProjectId || analytics) && <ClientRouter />}
   </head>
-  <body>
+  <body data-analytics-disabled={analytics ? undefined : ''}>
     <slot />
     {analytics && <script src="../scripts/tracking.ts"></script>}
   </body>

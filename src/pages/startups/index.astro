@@ -44,7 +44,7 @@ const people = [...new Set(entries.flatMap(p => p.founders))].map(name => ({
     <form class="v-filter" role="search">
       <div class="v-search">
         <Icon icon={Search} size={17} />
-        <input name="q" type="search" placeholder="搜产品、创业者或需求" aria-label="搜索创业案例" autocomplete="off" />
+        <input name="q" type="search" data-site-search="startups" placeholder="搜产品、创业者或需求" aria-label="搜索创业案例" autocomplete="off" />
         <kbd aria-hidden="true">/</kbd>
         <button data-clear-search type="button" aria-label="清空搜索" hidden><Icon icon={X} size={16} /></button>
       </div>
