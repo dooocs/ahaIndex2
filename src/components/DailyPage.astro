@@ -1,6 +1,5 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
-import Spotlight from './startups/Spotlight.astro';
 import BriefingCard from './BriefingCard.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
@@ -59,7 +58,6 @@ const isHome = sidebarMode === 'intro';
       <div class="loading-state">今日暂无更新</div>
     )}
   </div>
-  <Spotlight date={isHome ? undefined : snapshotDate} />
   <nav class="edition-nav" aria-label="往期导航" data-edition-nav hidden={!prevDate}>
     {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
     <a data-next-edition rel="next" hidden></a>

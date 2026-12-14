@@ -14,10 +14,11 @@ const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', mont
 const url = SITE_URL + '/deals';
 const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
 ---
-<TabLayout tab="deals" title={siteTitle('耗羊毛')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
+<TabLayout tab="deals" title={siteTitle('折扣信息')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
   <section class="deals" data-catalog data-checked={checked ?? ''} data-until={until}>
     <header>
-      <div><h1>耗羊毛</h1><p>中国大陆用户能领取的优惠，逐项核对权益和门槛。</p></div>
+      <h1 class="sr-only">折扣信息</h1>
+      <p>中国大陆用户能领取的优惠，逐项核对权益和门槛。</p>
       {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项可领</span></div>}
     </header>
     <p class="empty" data-empty hidden={offers.length > 0} role="status">{emptyMessage(checked, until, now)}</p>
@@ -66,10 +67,8 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
 </script>
 <style>
   .deals { max-width: 900px; margin: 0 auto 40px; color: var(--ink); }
-  header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; padding: 10px 0 22px; border-bottom: 2px solid var(--ink); }
-  h1 { font: 750 clamp(32px, 6vw, 50px)/1.2 var(--fs); }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 4px 0; }
   header p, .reviewed { color: #625b51; font: 14px/1.7 var(--fd); }
-  header p { margin-top: 10px; }
   .reviewed { display: flex; gap: 10px; font-size: 12px; }
   article { padding: 24px 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
   .offer-head, .links { display: flex; gap: 16px; align-items: baseline; font: 13px/1.6 var(--fd); }

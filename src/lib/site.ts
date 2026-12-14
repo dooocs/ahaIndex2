@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -32,6 +32,7 @@ export interface Shelf {
   tabHref: string;
   /** Small "beta" mark after the tab label. */
   beta?: boolean;
+  labGroup?: '游戏' | '社区';
   /** Shown only when the community (login) service is enabled. */
   needsCommunity?: boolean;
   /** Taken out of navigation and shelf lists; its pages still work by direct URL. */
@@ -47,8 +48,8 @@ export const SHELVES: Shelf[] = [
     tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'deals', href: '/deals', name: '耗羊毛', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
-    tab: '耗羊毛', tabHref: '/deals', paths: ['/deals'],
+    id: 'deals', href: '/deals', name: '折扣信息', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    tab: '折扣信息', tabHref: '/deals', paths: ['/deals'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
@@ -67,19 +68,23 @@ export const SHELVES: Shelf[] = [
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
-    id: 'meet', href: '/meet', name: '相亲贴', desc: '别等遇见。去找，找一个喜欢的人',
+    id: 'lab', href: '/lab', name: 'Lab', desc: '互动游戏与社区实验',
+    tab: 'Lab', tabHref: '/lab', paths: ['/lab'],
+  },
+  {
+    id: 'meet', labGroup: '社区', href: '/meet', name: '相亲贴', desc: '别等遇见。去找，找一个喜欢的人',
     tab: '相亲贴', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
   },
   {
-    id: 'dream', href: '/dream', name: '梦想人生', desc: '在小星球上逛逛你想要的生活：杭州的家和西湖，北海道和崇礼的雪场',
+    id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在小星球上逛逛你想要的生活：杭州的家和西湖，北海道和崇礼的雪场',
     tab: '梦想人生', tabHref: '/dream', beta: true, paths: ['/dream'],
   },
   {
-    id: 'race', href: '/race', name: '西湖飞车', desc: '绕西湖一圈的卡通赛车：断桥、白堤、孤山，杨公堤六连跳，三台山发卡弯，雷峰塔',
+    id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '绕西湖一圈的卡通赛车：断桥、白堤、孤山，杨公堤六连跳，三台山发卡弯，雷峰塔',
     tab: '西湖飞车', tabHref: '/race', paths: ['/race'],
   },
   {
-    id: 'dark-room', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
+    id: 'dark-room', labGroup: '游戏', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
     tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
   },
 ];
@@ -87,6 +92,12 @@ export const SHELVES: Shelf[] = [
 /** The sections a visitor can see: hidden ones never, community-only ones need the community service. */
 export function visibleShelves(communityEnabled: boolean): Shelf[] {
   return SHELVES.filter((shelf) => !shelf.hidden && (!shelf.needsCommunity || communityEnabled));
+}
+
+export function labGroups(shelves: Shelf[]) {
+  return (['游戏', '社区'] as const)
+    .map(label => ({ label, items: shelves.filter(s => s.labGroup === label) }))
+    .filter(group => group.items.length > 0);
 }
 
 const underPath = (pathname: string, base: string) =>
