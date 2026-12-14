@@ -19,7 +19,8 @@ PAGE = rf"(article/{SLUG}|daily/{DATE})(?:/index\.html)?"
 INDEX = (
     r"index\.html|daily(?:/index\.html|/\d{4}-\d\d(?:/index\.html)?)?|"
     r"data/(?:summary|history|archive/(?:index|\d{4}-\d\d))\.json|"
-    r"(?:rss|sitemap(?:-pages|-articles-\d{4})?)\.xml|robots\.txt"
+    r"topics(?:/index\.html|/[a-z0-9-]+(?:/index\.html)?)?|data/search-titles\.json|"
+    r"(?:rss|sitemap(?:-pages|-topics|-articles-\d{4})?)\.xml|robots\.txt"
 )
 
 

@@ -28,7 +28,7 @@ async function fixture(t) {
   const e = (file, content) => write(exportDir, file, content);
   await d('index.html', '<div class="masthead-vol">VOL. 2026.10<br>2026.10.07</div><a class="article" href="/article/a">A</a>');
   await d('article/a/index.html', `<meta name="giscus:backlink" content="${SITE}/article/a#comments"><section id="comments" data-term="日报文章 · a"></section>`);
-  await d(`daily/${DATE}/index.html`);
+  await d(`daily/${DATE}/index.html`, '<a class="article" href="/article/a">A</a>');
   for (const page of ['about', 'contact', 'history', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
   await d('shell/daily-year/index.html', SHELL);
   await d('shell/daily-month/index.html', SHELL);
@@ -39,7 +39,7 @@ async function fixture(t) {
   await e('data/archive/2026-10.json', month([DATE, OLD]));
   await e('rss.xml', `<rss><channel><lastBuildDate>Wed, 07 Oct 2026 00:00:00 GMT</lastBuildDate><item><link>${SITE}/article/a</link></item></channel></rss>`);
   await e('data/history.json', data());
-  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a>');
+  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a><a class="article" href="/article/a">A</a>');
   await e('daily/2026-10/index.html', `<title>October</title><a href="/daily/${DATE}">10.07</a><a href="/daily/${OLD}">10.06</a>`);
   await e('subjects/person:ada/index.html', retiredSubjectPage('/people/ada', SITE));
   await e('subjects/index.html', retiredSubjectPage('/people', SITE));
@@ -61,7 +61,7 @@ test('rejects a comment link on a daily list and an article reusing another thre
   const verify = () => verifyDist(dist, { latestDate: DATE, mode: 'full' });
   await d(`daily/${DATE}/index.html`, '<a href="#comments">评论</a>');
   await assert.rejects(verify(), /Unexpected article comments on listing/);
-  await d(`daily/${DATE}/index.html`);
+  await d(`daily/${DATE}/index.html`, '<a class="article" href="/article/a">A</a>');
   await d('article/a/index.html', '<section id="comments" data-term="日报文章 · b"></section>');
   await assert.rejects(verify(), /Wrong comments for article a/);
 });
@@ -74,11 +74,11 @@ test('rejects robots.txt when a historical URL set is only reachable through the
 
 test('rejects archive pages exported without their content or links', async (t) => {
   const { dist, exportDir, e, inventory } = await fixture(t);
-  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a><p class="loading-state" data-loading>正在加载归档…</p>');
+  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a><a class="article" href="/article/a">A</a><p class="loading-state" data-loading>正在加载归档…</p>');
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /daily\/index.html was exported without its content/);
   await e('daily/index.html', '<title>Archive</title>');
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /\/daily does not link 2026-10/);
-  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a>');
+  await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a><a class="article" href="/article/a">A</a>');
   await e('daily/2026-10/index.html', `<title>October</title><a href="/daily/${DATE}">10.07</a>`);
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /does not link the edition 2026-10-06/);
 });
@@ -102,10 +102,10 @@ test('rejects a homepage linking to an article that was not built', async (t) =>
   await assert.rejects(verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE] }), /not built: .*missing/);
 });
 
-test('rejects an RSS feed that differs from the homepage', async (t) => {
+test('rejects an RSS feed that differs from the dated edition', async (t) => {
   const { dist, exportDir, e, inventory } = await fixture(t);
   await e('rss.xml', `<rss><channel><lastBuildDate>Wed, 07 Oct 2026 00:00:00 GMT</lastBuildDate><item><link>${SITE}/article/b</link></item></channel></rss>`);
-  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /Homepage and RSS article links differ/);
+  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /Dated edition and RSS article links differ/);
 });
 
 test('rejects data and sitemaps that reference pages which are not deployed', async (t) => {

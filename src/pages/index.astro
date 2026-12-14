@@ -1,30 +1,61 @@
 ---
-import DailyPage from '../components/DailyPage.astro';
-import { HOME_TAB_TITLE, SITE_NAME, SITE_SLOGAN } from '../lib/site';
-import { getLatestDate, getItemsByDate, getDailyArchiveByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+import Mark from '../components/startups/Mark.astro';
+import { HOME_TAB_TITLE, HOME_DESCRIPTION, SITE_URL } from '../lib/site';
+import { entries } from '../lib/startups/data';
+import { last, pathOf, amount } from '../lib/startups/model';
+import { selectDailyItems } from '../lib/daily-items';
+import { getItemsByDate, getPublicEditionDates } from '../lib/data';
+import { currentDeals } from '../lib/deal-catalog';
+import { emptyMessage } from '../lib/deals';
 
-const latestDate = await getLatestDate();
-const items = latestDate ? await getItemsByDate(latestDate) : [];
-const dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
-const prev = latestDate ? await getPreviousPublished(latestDate) : null;
-
-// Stored metric labels can include emoji or plain star and triangle symbols.
-const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
-const homeItems = items.map(item => {
-  if (!item.display_metrics?.items?.length) return item;
-  const metrics = item.display_metrics.items
-    .map(metric => ({ ...metric, label: metric.label.replace(metricIcons, '').trim() }))
-    .filter(metric => metric.label !== '来源');
-  return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
-});
+const dates = await getPublicEditionDates();
+const latest = dates[0];
+const stories = latest ? selectDailyItems(await getItemsByDate(latest)).slice(0, 8) : [];
+const catalog = currentDeals();
+const cases = entries.slice(0, 6);
 ---
+<BaseLayout title={HOME_TAB_TITLE} description={HOME_DESCRIPTION} canonicalUrl={SITE_URL + '/'}>
+  <Masthead date={latest} showScore={false} />
+  <main class="opc opc-home">
+    <header class="opc-hero">
+      <h1>一人公司实战情报库</h1>
+      <p>看创业者如何找到客户、做出收入；读最新 AI 机会，查国内可用的工具优惠。</p>
+      <div class="opc-actions">
+        <form action="/search" role="search" class="opc-search-form"><input type="search" name="q" data-site-search="首页" aria-label="搜索案例、文章和专题" placeholder="搜索案例、文章和专题" required/><button type="submit">搜索</button></form>
+        <a href="/rss.xml" data-portal-event="subscribe_click">订阅日报 RSS ↗</a>
+      </div>
+    </header>
 
-<DailyPage
-  items={homeItems}
-  dailyArchive={dailyArchive}
-  prevDate={prev}
-  heading={SITE_NAME}
-  sidebarMode="intro"
-  title={HOME_TAB_TITLE}
-  ogTitle={`${SITE_NAME} · ${SITE_SLOGAN}`}
-/>
+    <section aria-labelledby="cases-title">
+      <header class="opc-section-head"><h2 id="cases-title">精选创业案例</h2><a href="/startups">全部案例 →</a></header>
+      <ul class="opc-grid">{cases.map(p => <li><a href={pathOf(p)}>
+        <span class="opc-case-name"><Mark product={p} /><strong>{p.name}</strong></span><p>{p.summary}</p>
+        <small>{last(p).date} · {p.metric} {amount(last(p))} · {p.kind}</small>
+      </a></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="daily-title">
+      <header class="opc-section-head"><h2 id="daily-title">今日 AI 机会精选</h2><a href="/daily">阅读完整日报 →</a></header>
+      {latest && <p class="opc-caption"><time datetime={latest}>{latest}</time> · <a href="/daily">全部 {dates.length} 期日报 →</a></p>}
+      <ol class="opc-list" id="article-list">{stories.map(item => <li><a class="article opc-story" href={'/article/' + item.processed_item_id}
+        data-item-id={item.processed_item_id} data-snapshot-date={item.snapshot_date} data-event="click_article" data-track-impression="true">
+        <strong>{item.processed_title || item.title || '查看文章'}</strong>{item.summary && <p>{Array.from(item.summary).length > 80 ? Array.from(item.summary).slice(0, 79).join('') + '…' : item.summary}</p>}
+      </a></li>)}</ol>
+      {stories.length === 0 && <p>暂无已发布的精选。</p>}
+    </section>
+
+    <section aria-labelledby="deals-title" data-catalog data-checked={catalog.checked ?? ''} data-until={catalog.until}>
+      <header class="opc-section-head"><h2 id="deals-title">OPC 省钱清单精选</h2><a href="/deals">查看省钱清单 →</a></header>
+      <ul class="opc-list">{catalog.offers.slice(0, 6).map(o => <li data-offer data-end={o.endsAt ?? ''}>
+        <strong>{o.title}</strong><p>{o.benefit}</p><small>{o.eligibility} · {o.source}</small>
+      </li>)}</ul>
+      <p data-empty hidden={catalog.offers.length > 0}>{emptyMessage(catalog.checked, catalog.until, Date.now())}</p>
+    </section>
+    <section class="opc-membership"><div><h2>创始 OPC 会员</h2><p>了解创业案例深度拆解与会员权益的开放计划。</p></div><a href="/pricing" data-portal-event="membership_cta_click">查看创始会员 →</a></section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script src="../scripts/deal-expiry.ts"></script>

@@ -17,7 +17,7 @@ import type {
   ProcessedItem,
   WeeklyArchive,
 } from './types.ts';
-import { siteTitle } from './site.ts';
+import { DAILY_HOME_TITLE, siteTitle } from './site.ts';
 
 export const DATA_VERSION = 1;
 export const MONTH_NAMES = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
@@ -222,8 +222,8 @@ export function fillSlots(html: string, slots: Record<string, string>): string {
 export function yearShellMeta(): ShellMeta {
   return {
     path: '/daily',
-    title: siteTitle('历史归档'),
-    description: '深入探索 AmazingIndex 过去 AI 行业动态的综合数据库，经过评分和分类，方便您发现。',
+    title: DAILY_HOME_TITLE,
+    description: '阅读最新一期 AI 机会日报，按日期和月份回看一人公司与独立开发者值得关注的变化。',
   };
 }
 

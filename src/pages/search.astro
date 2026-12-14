@@ -1,0 +1,64 @@
+---
+import TabLayout from '../layouts/TabLayout.astro';
+import { SITE_URL, siteTitle } from '../lib/site';
+---
+<TabLayout tab="search" title={siteTitle('站内搜索')} description="查找公开文章标题、案例与专题。" canonicalUrl={SITE_URL + '/search'} showScore={false} noindex>
+  <section class="opc" data-title-search>
+    <header class="opc-heading"><h1>站内搜索</h1><p>按文章标题、标签、案例名或创始人查找。</p></header>
+    <form class="opc-search-form" action="/search" role="search"><input type="search" name="q" aria-label="搜索关键词" placeholder="输入关键词" data-site-search="搜索页" required/><button>搜索</button></form>
+    <p role="status" class="opc-caption" data-search-status></p><ol data-search-results class="opc-list"></ol>
+    <button type="button" data-search-more hidden>更多结果</button>
+    <p><a href="/topics">按专题浏览</a> · <a href="/daily">往期日报</a> · <a href="/startups">创业案例</a></p>
+  </section>
+</TabLayout>
+<script>
+  interface Hit { title: string; section: string; url: string; tags?: string[] }
+  let cache: Promise<Hit[]> | undefined;
+  function loadTitles() {
+    cache ??= fetch('/data/search-titles.json').then(async r => {
+      if (!r.ok) throw Error('titles unavailable');
+      return await r.json() as Hit[];
+    }).catch(error => { cache = undefined; throw error; });
+    return cache;
+  }
+  async function show(root: HTMLElement) {
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const term = new URL(location.href).searchParams.get('q')?.trim() || '';
+    input.value = term;
+    if (!term) return;
+    const status = root.querySelector<HTMLElement>('[data-search-status]')!;
+    const list = root.querySelector<HTMLOListElement>('[data-search-results]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-search-more]')!;
+    status.textContent = '正在查找…';
+    try {
+      const words = term.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      const hits = (await loadTitles()).filter(h => {
+        const text = [h.title, ...(h.tags ?? [])].join(' ').toLocaleLowerCase();
+        return words.every(w => text.includes(w));
+      });
+      let offset = 0;
+      const append = () => {
+        for (const h of hits.slice(offset, offset + 30)) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = h.url; a.textContent = h.title;
+          const section = document.createElement('small'); section.textContent = h.section;
+          li.append(a, section); list.append(li);
+        }
+        offset += 30; more.hidden = offset >= hits.length;
+      };
+      list.replaceChildren(); append();
+      more.onclick = append;
+      status.textContent = hits.length ? '找到 ' + hits.length + ' 条结果' : '没有找到相关内容，可以换个关键词。';
+    } catch {
+      status.textContent = '搜索目录暂时无法加载，可以使用下方栏目继续浏览。';
+    }
+  }
+  const bound = new WeakSet<HTMLElement>();
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-title-search]');
+    if (root && !bound.has(root)) { bound.add(root); void show(root); }
+  }
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

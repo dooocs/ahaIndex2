@@ -168,11 +168,11 @@ try {
   await owner.page.screenshot({ path: join(tmpdir(), 'community-live-feed.png'), fullPage: true });
   if (process.env.COMMUNITY_TEST_HOMEPAGE === 'true') {
     stage = 'real homepage navigation';
-    for (const selector of ['nav a[href="/"]', '.masthead .logo']) {
+    for (const selector of ['.masthead .logo']) {
       const response = owner.page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`, { timeout: 180000 });
       await owner.page.locator(selector).click({ noWaitAfter: true });
       assert.equal((await response).status(), 200);
-      await owner.page.getByRole('heading', { name: '向上研究所', level: 1, exact: true }).waitFor();
+      await owner.page.getByRole('heading', { name: '一人公司实战情报库', level: 1, exact: true }).waitFor();
       assert.ok(await owner.page.locator('#article-list a.article').count());
       // 相亲贴 is hidden from the tab bar; its pages are reached by direct URL.
       await owner.page.goto(`${origin}/meet`);

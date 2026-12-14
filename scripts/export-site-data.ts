@@ -63,14 +63,12 @@ import {
 import {
   esc,
   monthLabel,
-  renderDistribution,
   renderGlobalStats,
   renderMonthCount,
-  renderMonthGrid,
-  renderMonthIndex,
   renderMonthNav,
   renderMonthWeeks,
-  renderYearRail,
+  renderFoldedMonths,
+  renderRecentEditions,
 } from '../src/lib/archive-render.ts';
 import type { MonthlyArchive } from '../src/lib/types.ts';
 import { readInventory } from './lib/inventory.mjs';
@@ -238,9 +236,6 @@ log(`people: ${people.length + gridSnapshots.length} published (${gridSnapshots.
 // fetches every month file into --previous); a month file it cannot read is
 // recomputed from the database and published again.
 const publishedMonths = [...new Set(summary.editions.map((e) => e.date.slice(0, 7)))].sort(byNewest);
-const latest = summary.latest_date!;
-const now = { year: Number(latest.slice(0, 4)), month: Number(latest.slice(5, 7)) };
-const archiveIndex = archiveIndexJson(monthSummaries, summary);
 const globalStatsHtml = renderGlobalStats(summary.stats);
 
 async function monthData(month: string): Promise<ArchiveMonthJson> {
@@ -269,13 +264,10 @@ for (const month of publishedMonths) {
 }
 
 const yearShell = await readFile(path.join(dist, 'shell/daily-year/index.html'), 'utf8');
-const newestYear = archiveIndex.years[0];
+const editionDates = summary.editions.map(e => e.date);
 await write('daily/index.html', fillSlots(fillShell(yearShell, yearShellMeta()), {
-  'year-rail': renderYearRail(archiveIndex.years.map((y) => y.year), newestYear.year),
-  'month-grid': renderMonthGrid(newestYear.year, newestYear.months, now),
-  'month-index': renderMonthIndex(archiveIndex.years.flatMap((y) => y.months)),
-  'global-stats': globalStatsHtml,
-  distribution: renderDistribution(newestYear.months),
+  'recent-editions': renderRecentEditions(editionDates),
+  'folded-months': renderFoldedMonths(editionDates),
 }));
 log(`archive pages: /daily and ${publishedMonths.length} month page(s) rendered`);
 

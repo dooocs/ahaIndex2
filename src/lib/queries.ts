@@ -114,6 +114,18 @@ export async function getAllArticleRouteItems(db: Db): Promise<ArticleRouteItem[
   );
 }
 
+/** The public article projection used by topic pages and title search. */
+export function getTopicArticleRows(db: Db) {
+  return fetchAllRows<ArticleRouteItem & import('./topics.ts').TopicArticle>((from, to) =>
+    db.from(ARTICLES)
+      .select('id, processed_item_id, snapshot_date, processed_title, aha_index, tags')
+      .order('snapshot_date', { ascending: false })
+      .order('processed_item_id', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to),
+  );
+}
+
 /** Every date on which the given articles appear, newest first. */
 export async function getArticleRouteItemsFor(db: Db, pids: string[]): Promise<ArticleRouteItem[]> {
   const rows: ArticleRouteItem[] = [];

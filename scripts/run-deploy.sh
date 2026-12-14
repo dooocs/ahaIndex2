@@ -58,7 +58,7 @@ export BUILD_MODE BUILD_DATES
 if [[ "$BUILD_MODE" == daily ]]; then
   previous_files=$(node -e '
     const dates = process.env.BUILD_DATES.split(",");
-    const files = ["data/summary.json", "data/archive/index.json"];
+    const files = ["data/summary.json", "data/archive/index.json", "sitemap-topics.xml"];
     // Every month file: the built months are merged into, the others render their /daily/<YYYY-MM> page.
     const published = Object.keys(require("./'"$WORK"'/remote.json").objects).filter((k) => /^data\/archive\/\d{4}-\d{2}\.json$/.test(k)).map((k) => k.slice(13, 20));
     for (const m of new Set([...dates.map((d) => d.slice(0, 7)), ...published])) files.push(`data/archive/${m}.json`);
@@ -75,7 +75,7 @@ if [[ "$BUILD_MODE" == daily ]]; then
 fi
 
 # 4–6. Build, export, verify: nothing is uploaded unless all three pass.
-DEPLOY_INVENTORY="$WORK/remote.json" npm run build
+PREVIOUS_TOPICS_SITEMAP="$WORK/previous/sitemap-topics.xml" DEPLOY_INVENTORY="$WORK/remote.json" npm run build
 "${NODE_TS[@]}" scripts/export-site-data.ts --dist dist --out export --mode "$BUILD_MODE" --inventory "$WORK/remote.json" --previous "$WORK/previous"
 node scripts/verify-site.mjs --dist dist --export export --inventory "$WORK/remote.json" --previous "$WORK/previous"
 

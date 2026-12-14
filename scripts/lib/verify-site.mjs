@@ -44,8 +44,8 @@ function sitePath(value) {
   return decodeURIComponent(url.pathname);
 }
 
-async function homepage(dist) {
-  const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
+async function pageStories(root, file = 'index.html') {
+  const nodes = [...elements(parse(await readFile(path.join(root, file), 'utf8')))];
   const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
   const vol = nodes.find((node) => hasClass(node, 'masthead-vol'));
@@ -66,7 +66,7 @@ function assertNoArticleComments(nodes, page) {
  * `inventory`: what is on the bucket, for links to pages this run did not build.
  */
 export async function verifyDist(dist, { latestDate, mode, dates = [], inventory = new Map() }) {
-  const home = await homepage(dist);
+  const home = await pageStories(dist);
   assert.ok(home.links.length > 0, 'Homepage lists no articles');
   assert.ok(home.volText.includes(latestDate.replaceAll('-', '.')), 'Homepage masthead is not using the latest database edition');
   for (const link of home.links) {
@@ -132,12 +132,14 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
   const indexMonths = index.years.flatMap((y) => y.months.map((m) => m.month.slice(0, 7)));
   assert.deepEqual([...new Set(dates.map((d) => d.slice(0, 7)))].sort(), [...indexMonths].sort(), 'archive/index.json months differ from the published editions');
 
-  const home = await homepage(dist);
+  const home = await pageStories(dist);
   const feed = xmlValues(await readFile(path.join(exportDir, 'rss.xml'), 'utf8'));
   const feedLinks = feed.get('rss/channel/item/link') ?? [];
   assert.ok(feedLinks.length > 0, 'RSS must not be empty');
   assert.equal(new Set(feedLinks).size, feedLinks.length, 'RSS contains duplicate articles');
-  assert.deepEqual([...feedLinks].sort(), [...home.links].sort(), 'Homepage and RSS article links differ');
+  const edition = await pageStories(dist, 'daily/' + latestDate + '/index.html');
+  assert.deepEqual(feedLinks, edition.links, 'Dated edition and RSS article links differ');
+  assert.deepEqual(home.links, edition.links.slice(0, 8), 'Homepage selection differs from the latest edition');
   const feedDate = new Date(feed.get('rss/channel/lastBuildDate')?.[0]).toISOString().slice(0, 10);
   assert.equal(feedDate, latestDate, 'RSS is not using the latest database edition');
 
@@ -235,5 +237,7 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
       assert.ok(links.has(`/daily/${date}`), `/daily/${month} does not link the edition ${date}`);
     }
   }
+  const hub = await pageStories(exportDir, 'daily/index.html');
+  assert.deepEqual(hub.links, edition.links, '/daily does not contain the full latest edition');
   return { latestDate, published: dates.length, rssItems: feedLinks.length, sitemapUrls: entries.length, builtArticles: builtArticles.length };
 }

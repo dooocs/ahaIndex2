@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import { SITE_NAME, SITE_SLOGAN, SITE_INTRO, SITE_DESCRIPTION, visibleShelves, siteTitle } from '../lib/site';
 import { community } from '../lib/community-config';
 
-const shelves = visibleShelves(Boolean(community));
+const shelves = visibleShelves(Boolean(community)).filter(s => !['race', 'dream', 'dark-room', 'meet'].includes(s.id));
 ---
 
 <BaseLayout
@@ -39,7 +39,7 @@ const shelves = visibleShelves(Boolean(community));
           <li><a href={shelf.href} data-astro-reload><strong>{shelf.name}</strong></a> — {shelf.desc}</li>
         ))}
       </ul>
-      <p>这里会一直长出新东西。新栏目上线时，会出现在导航和首页里。</p>
+      <p><a href="/lab"><strong>向上实验室</strong></a>收录西湖飞车、小黑屋和梦想人生。也可以按<a href="/topics">文章专题</a>阅读往期内容。</p>
     </div>
 
     <div class="static-section">

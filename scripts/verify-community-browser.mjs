@@ -100,21 +100,14 @@ try {
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
  if (checkHomepage) {
-   for (const link of [page.getByRole('link',{name:'AI 日报',exact:true}),page.locator('.masthead .logo')]) {
-     const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
-     await link.click({noWaitAfter:true});
-     assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
-     await page.getByRole('heading',{name:'向上研究所',level:1,exact:true}).waitFor();
-     assert.ok(await page.locator('#article-list a.article').count(),'Homepage must contain real news articles');
-     await page.goto(origin+'/meet');
-     await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
-     assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
-   }
+   await page.locator('.masthead .logo').click();
+   await page.getByRole('heading',{name:'一人公司实战情报库',level:1}).waitFor();
+   assert.ok(await page.locator('#article-list a.article').count());
 
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/feed','/people','/blog','/meet','/dream','/race','/dark-room'];
+   const paths = ['/startups','/daily','/deals','/search','/pricing'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -125,8 +118,9 @@ try {
    for (const width of [1365,375,320]) {
      await page.setViewportSize({width,height:812});
      const visible = await nav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
-     assert.deepEqual(visible.filter(href=>paths.includes(href)),paths);
-     assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
+     assert.deepEqual(visible,paths);
+     await page.goto(origin+'/');
+     assert.equal(await nav.locator('[aria-current="page"]').count(),0);
      assert.equal(await masthead.locator('details').count(),0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
      const fits = await nav.getByRole('link').evaluateAll(links => {
@@ -138,7 +132,7 @@ try {
      assert.ok(fits,`Site navigation overflow at ${width}px`);
 
      const dailyBounds = await tabBounds();
-     for (const path of ['/feed','/']) {
+     for (const path of ['/deals','/startups']) {
        await nav.locator(`a[href="${path}"]`).click();
        await page.waitForURL(url=>(url.pathname.replace(/\/$/,'') || '/')===path);
        const selected = nav.locator(`a[href="${path}"][aria-current="page"]`);
@@ -146,12 +140,11 @@ try {
        assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
      }
    }
-   for (const path of ['/feed','/people','/meet']) {
-     await nav.locator(`a[href="${path}"]`).click();
+   for (const path of ['/feed','/people','/blog','/lab']) {
+     await page.locator('footer a[href="'+path+'"]').click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
-     assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
-     await nav.getByRole('link',{name:'小黑屋',exact:true}).waitFor();
    }
+   await page.goto(origin+'/meet');
    await page.setViewportSize({width:1365,height:900});
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }

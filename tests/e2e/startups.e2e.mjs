@@ -29,7 +29,7 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.screenshot({path:process.env.STARTUP_DIAGNOSTICS+'/'+width+'-'+view+'.png'});
   };
   await page.goto(origin);
-  assert.equal(await page.locator('.startup-spot').count(),1);
+  assert.equal(await page.locator('[aria-labelledby="cases-title"] .opc-grid li').count(), 6);
   await page.locator('.site-nav a[href="/startups"]').click();
   await page.waitForSelector('[data-ventures][data-ready]');
   const size = await rows.count();

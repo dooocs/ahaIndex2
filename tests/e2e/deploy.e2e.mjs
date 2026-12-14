@@ -165,17 +165,13 @@ test('reference: full builds into empty buckets', async () => {
   }
   assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
   assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
-  assert.match(home, /<title>向上研究所 · 天天向上<\/title>/);
-  assert.match(home, /<meta property="og:title" content="向上研究所 · 遇见最好的自己"/);
-  assert.doesNotMatch(home.slice(home.indexOf('<body')), /天天(?:<span[^>]*>)?向上/);
-  assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
-  assert.match(home, /<span class="home-intro-name"[^>]*>向上研究所<\/span>/);
+  assert.match(home, /<title>向上研究所 · OPC 一人公司实战案例与 AI 机会索引 \| AmazingIndex<\/title>/);
+  const sections = ['精选创业案例', '今日 AI 机会精选', 'OPC 省钱清单精选', '创始 OPC 会员'];
+  const positions = sections.map(s => home.indexOf(s));
+  assert.ok(positions.every((n, i) => n >= 0 && (i === 0 || positions[i - 1] < n)));
+  assert.doesNotMatch(home, /adsbygoogle|href="\/meet"/);
+  assert.match(read(reference['2026-02-18'], 'history/index.html'), /content="0;url=\/daily"/);
   const intro = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
-  assert.match(home, new RegExp(`<p class="panel-text"[^>]*>${intro}</p>`));
-  assert.doesNotMatch(home, /所里在做什么|In the lab/i);
-  assert.match(home, /class="sidebar-archive-title"[^>]*>Archive</);
-  assert.match(home, /class="metric-label"[^>]*>Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
-  assert.doesNotMatch(home, /⭐\s*Stars/);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');
