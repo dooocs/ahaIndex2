@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'meet' | 'dream' | 'race' | 'dark-room';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -45,6 +45,10 @@ export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
     tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
+  },
+  {
+    id: 'deals', href: '/deals', name: '耗羊毛', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    tab: '耗羊毛', tabHref: '/deals', paths: ['/deals'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',

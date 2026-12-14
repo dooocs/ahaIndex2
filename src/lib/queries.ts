@@ -189,7 +189,7 @@ export async function getArticleRouteItemsBetween(db: Db, from: string, to: stri
   );
 }
 
-const DAILY_ARCHIVE_COLUMNS = 'snapshot_date, aha_score, aha_delta, item_count, top_story_title, top_story_source, top_tags, rarity_score, timeliness_score, impact_score, percentile_90d, percentile_tier, sample_size_90d, deal_picks';
+const DAILY_ARCHIVE_COLUMNS = 'snapshot_date, aha_score, aha_delta, item_count, top_story_title, top_story_source, top_tags, rarity_score, timeliness_score, impact_score, percentile_90d, percentile_tier, sample_size_90d';
 
 export async function getLatestDailyArchive(db: Db): Promise<DailyArchive | null> {
   const { data, error } = await db.from('daily_archives').select(DAILY_ARCHIVE_COLUMNS).order('snapshot_date', { ascending: false }).limit(1);
