@@ -63,10 +63,10 @@ test('blog shares the masthead and filters published articles on desktop and mob
     await page.setViewportSize({ width, height: 850 });
     await page.goto(origin + '/feed');
     const header = await headerBounds();
-    await page.locator('footer a[href="/blog"]').click();
+    await page.locator('.site-nav a[href="/blog"]').click();
     await articles.first().waitFor();
     assert.deepEqual(await headerBounds(), header, `shared header at ${width}px`);
-    assert.equal(await page.locator('.site-nav [aria-current="page"]').count(), 0);
+    assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'), '/blog');
     assert.deepEqual(await articles.allTextContents(), titles);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 

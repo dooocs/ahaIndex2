@@ -16,7 +16,7 @@ function devSiteData() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://localhost');
-        if (url.pathname !== '/data/search-titles.json' && url.pathname.startsWith('/data/') && url.pathname.endsWith('.json')) {
+        if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.json')) {
           const file = path.join(exportDir, path.normalize(url.pathname));
           if (!file.startsWith(exportDir)) return next();
           try {

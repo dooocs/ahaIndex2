@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MAIN_NAV, SHELVES, sectionForPath, visibleShelves } from '../src/lib/site.ts';
-
-test('the primary navigation has five destinations', () => {
-  assert.deepEqual(MAIN_NAV.map(n => n.href), ['/startups', '/daily', '/deals', '/search', '/pricing']);
-});
+import { SHELVES, sectionForPath, visibleShelves } from '../src/lib/site.ts';
 
 test('every path lights the tab of its section', () => {
-  assert.equal(sectionForPath('/'), null);
+  assert.equal(sectionForPath('/'), 'daily');
   assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');
   assert.equal(sectionForPath('/article/abc'), 'daily');
   assert.equal(sectionForPath('/history'), 'daily');

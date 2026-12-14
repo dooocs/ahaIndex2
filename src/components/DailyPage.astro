@@ -1,13 +1,15 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
 import Spotlight from './startups/Spotlight.astro';
-import EditionStories from './EditionStories.astro';
+import BriefingCard from './BriefingCard.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
+import { SITE_NAME } from '../lib/site';
+import { selectDailyItems } from '../lib/daily-items';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
 
-/** A permanent dated edition. */
+/** A daily edition (homepage or /daily/<date>); page metadata goes straight to TabLayout. */
 interface Props extends LayoutProps {
   items: ProcessedItem[];
   dailyArchive?: DailyArchive | null;
@@ -21,6 +23,7 @@ interface Props extends LayoutProps {
   prevDate?: string | null;
   showArchiveBanner?: boolean;
   heading?: string;
+  sidebarMode?: 'score' | 'intro';
 }
 
 const {
@@ -30,21 +33,38 @@ const {
   prevDate = null,
   showArchiveBanner = true,
   heading,
+  sidebarMode = 'score',
   ...layout
 } = Astro.props;
 
 const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefined);
+const displayItems = selectDailyItems(items);
+const isHome = sidebarMode === 'intro';
 ---
 
 <TabLayout {...layout} tab="daily" items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
   {heading && <h1 class="sr-only">{heading}</h1>}
-  <EditionStories items={items} date={snapshotDate} />
-  <Spotlight date={snapshotDate} />
+  {isHome && (
+    <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
+      <span class="home-intro-name">{SITE_NAME}</span>
+      <span class="home-intro-more" aria-hidden="true">关于本站 →</span>
+    </a>
+  )}
+  <div class="article-list" id="article-list">
+    {displayItems.length > 0 ? (
+      displayItems.map((item, index) => (
+        <BriefingCard item={item} index={index} date={snapshotDate} />
+      ))
+    ) : (
+      <div class="loading-state">今日暂无更新</div>
+    )}
+  </div>
+  <Spotlight date={isHome ? undefined : snapshotDate} />
   <nav class="edition-nav" aria-label="往期导航" data-edition-nav hidden={!prevDate}>
     {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
     <a data-next-edition rel="next" hidden></a>
   </nav>
-  <Sidebar slot="side" items={items} dailyArchive={dailyArchive} mode="score" date={snapshotDate} />
+  <Sidebar slot="side" items={items} dailyArchive={dailyArchive} mode={sidebarMode} date={snapshotDate} />
 </TabLayout>
 
 <style>
@@ -74,4 +94,31 @@ const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefi
     color: var(--ink);
   }
 
+  /* Phones only: it sits in TabLayout's mobile-summary slot. */
+  @media (max-width: 768px) {
+    .home-intro-mobile {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin: 0 0 22px;
+      padding: 12px 14px;
+      background: var(--paper-dark);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .home-intro-name {
+      font-family: var(--fs);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .home-intro-more {
+      margin-left: auto;
+      font-family: var(--fm);
+      font-size: 10px;
+      color: var(--accent);
+    }
+  }
 </style>

@@ -83,9 +83,6 @@ export function buildFixture() {
         created_at: `${date}T01:00:00Z`,
       });
     }
-    // Seven historical articles qualify for a topic when the following year's eighth one appears.
-    if (date === '2025-12-20') for (const row of rows.slice(3, 10)) row.tags.push('archive-test');
-    if (date === '2026-02-18') rows[3].tags.push('archive-test');
     displayItems.push(...rows);
     reused.push(rows[2].processed_item_id); // reappears as tomorrow's last story
     const score = rows.reduce((s, r) => s + r.aha_index, 0) / rows.length * 100;

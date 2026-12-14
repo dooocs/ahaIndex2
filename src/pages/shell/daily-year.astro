@@ -1,27 +1,74 @@
 ---
+// Template for /daily. Not published itself: the export script writes it to
+// /daily/index.html on every run (daily and full), with the year rail, month
+// grid, month index and statistics filled in from the published archive data
+// (fillSlots in src/lib/site-export.ts). Each data-ssr-slot element's default
+// content is what the dev server shows until src/scripts/archive-pages.ts
+// renders it; it must not contain an element of the slot's own tag.
 import TabLayout from '../../layouts/TabLayout.astro';
-import EditionStories from '../../components/EditionStories.astro';
 import { SITE_URL } from '../../lib/site';
-import { SHELL_TOKENS, yearShellMeta } from '../../lib/site-export';
-import { renderFoldedMonths, renderRecentEditions } from '../../lib/archive-render';
-import { getLatestDate, getItemsByDate, getPublicEditionDates } from '../../lib/data';
-import { isFeedBuild } from '../../lib/build-scope';
-
-const latest = isFeedBuild() ? null : await getLatestDate();
-const items = latest ? await getItemsByDate(latest) : [];
-const dates = import.meta.env.DEV ? await getPublicEditionDates() : [];
-const meta = import.meta.env.DEV ? yearShellMeta() : SHELL_TOKENS;
+import { SHELL_TOKENS } from '../../lib/site-export';
 ---
-<TabLayout tab="daily" title={meta.title} description={meta.description} canonicalUrl={SITE_URL + meta.path}
-  ogUrl={SITE_URL + meta.path} date={latest ?? undefined} items={items}>
-  <div class="opc opc-daily">
-    <header class="opc-heading"><h1>AI 机会日报</h1>
-      {latest && <p><time datetime={latest}>{latest}</time> · <a href={'/daily/' + latest}>本期永久链接</a></p>}
-    </header>
-    <nav aria-label="最近 14 天日报" class="opc-dates" data-ssr-slot="recent-editions" set:html={renderRecentEditions(dates)}></nav>
-    <EditionStories items={items} date={latest ?? undefined} />
-    <section class="opc-archive"><h2>按月归档</h2>
-      <div data-ssr-slot="folded-months" set:html={renderFoldedMonths(dates)}></div>
-    </section>
+
+<TabLayout
+  tab="daily"
+  wrap={{ class: 'archive-page', 'data-archive-year': '' }}
+  title={SHELL_TOKENS.title}
+  description={SHELL_TOKENS.description}
+  canonicalUrl={`${SITE_URL}${SHELL_TOKENS.path}`}
+  ogTitle={SHELL_TOKENS.title}
+  ogDescription={SHELL_TOKENS.description}
+  ogUrl={`${SITE_URL}${SHELL_TOKENS.path}`}
+  jsonLd={{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": SHELL_TOKENS.title,
+    "description": SHELL_TOKENS.description,
+    "url": `${SITE_URL}${SHELL_TOKENS.path}`
+  }}
+>
+  <div class="breadcrumb">
+    <a href="/" data-astro-reload>首页</a><span class="sep">/</span>历史归档
   </div>
+
+  <div class="page-header page-header--archive-year">
+    <h1>历史归档</h1>
+  </div>
+
+  <div class="archive-year-rail" data-year-rail data-ssr-slot="year-rail"></div>
+
+  <div class="month-grid" data-month-grid data-ssr-slot="month-grid">
+    <p class="loading-state" data-loading>正在加载归档…</p>
+  </div>
+
+  <section class="month-index">
+    <h2 class="month-index-title">全部月份</h2>
+    <div class="month-index-list" data-month-index data-ssr-slot="month-index"></div>
+  </section>
+<Fragment slot="side">
+  <div class="side-section">
+    <div class="side-title">全局统计</div>
+    <div class="side-stats" data-global-stats data-ssr-slot="global-stats"></div>
+  </div>
+
+  <div class="side-section">
+    <div class="side-title">分数分布</div>
+    <div data-distribution data-ssr-slot="distribution"></div>
+  </div>
+
+  <div class="side-section">
+    <div class="side-title">关于归档</div>
+    <div class="about-box">
+      AmazingIndex 历史归档保存了 AI 行业的每日演进。
+      每一期都是最具影响力新闻的快照，由我们的 <strong>Aha Index</strong> 算法进行评分，以在噪音中凸显真正的突破。
+    </div>
+  </div>
+
+  <div class="side-footer">
+    <span>AmazingIndex</span>
+    <span>始于 2024</span>
+  </div>
+</Fragment>
 </TabLayout>
+
+<script src="../../scripts/archive-pages.ts"></script>

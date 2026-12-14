@@ -3,10 +3,7 @@
 // /feed pages read the database at build time; everything else is published
 // by the export.
 import { getSupabase } from './supabase';
-import { readFile } from 'node:fs/promises';
-import { articlesWithChangedTopicLinks, topicCatalog } from './topics';
-import { parseUrlset, SITE_URL } from './sitemap';
-import { deployedKeys, deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
+import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import { feedAuthorProfiles } from './feed-authors.ts';
@@ -58,10 +55,11 @@ export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, asyn
   }
   return q.getNeighborDates(db(), date);
 });
-export const getAllArticleRouteItems = () => memo('allArticleRouteItems', () => q.getTopicArticleRows(db()));
+export const getAllArticleRouteItems = () => memo('allArticleRouteItems', () => q.getAllArticleRouteItems(db()));
 export const getPublishedArticleIds = () => memo('publishedArticleIds', async () =>
   new Set((await getAllArticleRouteItems()).map(row => row.processed_item_id)),
 );
+export const getArticleRouteItemsFor = (pids: string[]) => q.getArticleRouteItemsFor(db(), pids);
 export const getLatestDailyArchive = () => memo('latestDailyArchive', () => q.getLatestDailyArchive(db()));
 export const getDailyArchiveByDate = (date: string): Promise<DailyArchive | null> => q.getDailyArchiveByDate(db(), date);
 
@@ -79,45 +77,6 @@ export const getBuildDates = () => memo('buildDates', async (): Promise<string[]
   if (!latest) return [];
   const { prev } = await getNeighborDates(latest);
   return prev ? [latest, prev] : [latest];
-});
-
-export const getTopicCatalog = () => memo('topics', async () => {
-  if (isFeedBuild()) return topicCatalog([]);
-  const rows = await getAllArticleRouteItems();
-  const inventory = isDailyBuild() ? deployedKeys() : null;
-  if (!inventory) return topicCatalog(rows);
-  const dates = new Set(await getBuildDates());
-  return topicCatalog(rows, r => dates.has(r.snapshot_date) || inventory.has('article/' + r.processed_item_id + '/index.html'));
-});
-
-export const getArticleBuildRoutes = () => memo('articleBuildRoutes', async () => {
-  const { articles, topics } = await getTopicCatalog();
-  if (!isDailyBuild()) return articles;
-  const dates = new Set(await getBuildDates());
-  const sitemap = process.env.PREVIOUS_TOPICS_SITEMAP;
-  const inScope = articles.filter(a => dates.has(a.snapshot_date));
-  if (!sitemap || isFeedBuild()) return inScope;
-  let previous: Set<string>;
-  const prefix = SITE_URL + '/topics/';
-  try {
-    const xml = await readFile(sitemap, 'utf8');
-    previous = new Set(parseUrlset(xml).map(e => e.url).filter(url => url.startsWith(prefix)).map(url => url.slice(prefix.length)));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    // If an existing sitemap could not be downloaded, rebuild all published article links.
-    if (deployedKeys()?.has('sitemap-topics.xml')) return articles;
-    previous = new Set();
-  }
-  return [...inScope, ...articlesWithChangedTopicLinks(articles, topics, previous).filter(a => !dates.has(a.snapshot_date))];
-});
-
-export const getPublicEditionDates = () => memo('publicEditionDates', async () => {
-  if (isFeedBuild()) return [];
-  const dates = await getAllDates();
-  const existing = isDailyBuild() ? deployedEditionDates() : null;
-  if (!existing) return dates;
-  const building = new Set(await getBuildDates());
-  return dates.filter(d => building.has(d) || existing.has(d));
 });
 
 /** How far back 上一期 looks for a published edition before it is left out. */

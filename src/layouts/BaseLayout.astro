@@ -1,11 +1,8 @@
 ---
-import { opc } from '../config/opc';
-import SearchModal from '../components/SearchModal.astro';
 import { ClientRouter } from 'astro:transitions';
 import { trackingSupabase } from '../lib/consolidated-supabase';
 import '../styles/fonts.css';
 import '../styles/global.css';
-import '../styles/portal.css';
 import '../styles/archive.css';
 import '../styles/projects.css';
 import { SITE_NAME, SITE_SLOGAN, SITE_DESCRIPTION, DAILY_NAME, DAILY_TAGLINE, SITE_URL } from '../lib/site';
@@ -124,7 +121,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
       "description": SITE_DESCRIPTION,
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://www.amazingindex.com/search?q={search_term_string}",
+        "target": "https://www.amazingindex.com/?q={search_term_string}",
         "query-input": "required name=search_term_string"
       }
     }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
@@ -133,7 +130,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {opc.enableAdsense && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158" crossorigin="anonymous"></script>}
+    <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158" crossorigin="anonymous"></script>
 
     {analytics && <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXX784QFN0"></script>}
     {analytics && <script is:inline>
@@ -160,7 +157,6 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
   </head>
   <body data-analytics-disabled={analytics ? undefined : ''}>
     <slot />
-    <SearchModal />
     {analytics && <script src="../scripts/tracking.ts"></script>}
   </body>
 </html>

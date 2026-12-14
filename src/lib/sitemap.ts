@@ -5,7 +5,7 @@ import { selectDailyItems } from './daily-items.ts';
 import type { ArticleRouteItem } from './queries.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/pricing', '/privacy', '/race', '/race/multiplayer', '/terms'];
+export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/privacy', '/race', '/race/multiplayer', '/terms'];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 export type SitemapIndexEntry = { url: string; lastmod?: string };
@@ -116,7 +116,6 @@ export function getSitemapIndexEntries(datesNewestFirst: string[], years: string
       lastmod: datesNewestFirst.find((date) => date.startsWith(`${year}-`)),
     })),
     { url: absoluteUrl('/sitemap-startups.xml') },
-    { url: absoluteUrl('/sitemap-topics.xml') },
   ];
 }
 
@@ -140,7 +139,7 @@ function renderRssItem(item: ProcessedItem): string {
   ].join('');
 }
 
-/** The feed of one edition: the same items, in the same order, as the dated edition. */
+/** The feed of one edition: the same items, in the same order, as the homepage. */
 export function renderRss(items: ProcessedItem[], latestDate: string | null): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
