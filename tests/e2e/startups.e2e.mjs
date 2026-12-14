@@ -21,6 +21,7 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
   page.on('pageerror', e => errors.push(e.message));
   const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
   const rows = page.locator('li[data-slug]:visible');
+  const query = page.getByRole('searchbox', {name:'搜索创业案例'});
   const toggle = page.getByRole('button', {name: /^筛选/});
   const snapshot = async (width, view = 'list') => {
     await fit();
@@ -29,7 +30,7 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.screenshot({path:process.env.STARTUP_DIAGNOSTICS+'/'+width+'-'+view+'.png'});
   };
   await page.goto(origin);
-  assert.equal(await page.locator('.startup-spot').count(),1);
+  assert.equal(await page.locator('[aria-labelledby="cases-title"] .opc-grid li').count(), 6);
   await page.locator('.site-nav a[href="/startups"]').click();
   await page.waitForSelector('[data-ventures][data-ready]');
   const size = await rows.count();
@@ -52,8 +53,8 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.getByRole('button',{name:'移除筛选 开发工具'}).click();
     assert.equal(await page.locator('[data-clear-field]').count(),1);
     await page.keyboard.press('/');
-    assert.ok(await page.locator('[name=q]').evaluate(el => el === document.activeElement));
-    await page.fill('[name=q]', 'ScreenshotOne');
+    assert.ok(await query.evaluate(el => el === document.activeElement));
+    await query.fill('ScreenshotOne');
     assert.equal(await rows.count(), 1);
     await rows.first().locator('.v-product').click();
     await page.waitForURL('**/startups/screenshotone*');
@@ -62,7 +63,7 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.goBack();
     await page.waitForSelector('[data-ventures][data-ready]');
     assert.equal(await rows.count(), 1);
-    await page.fill('[name=q]', 'zzz-no-match');
+    await query.fill('zzz-no-match');
     await page.click('[data-clear]');
     await page.locator('[data-slug="bannerbear"]').waitFor();
     assert.equal(await rows.count(),size);
@@ -76,7 +77,7 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.selectOption('[data-window]', '30');
     assert.ok(await page.locator('[data-slug="simple-analytics"] .v-growth').isVisible());
     await page.click('[data-view=people]');
-    await page.fill('[name=q]', 'Marc Lou');
+    await query.fill('Marc Lou');
     await snapshot(width,'people');
     assert.ok(await page.locator('[data-work]:visible').count() >= 3);
     await page.getByRole('button', {name:'清空搜索'}).click();

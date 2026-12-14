@@ -1,21 +1,10 @@
 ---
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getAllArticleRouteItems, getArticleRouteItemsFor, getBuildDates, getArticleItems, getItemsByDate } from '../../lib/data';
-import { isDailyBuild } from '../../lib/build-scope';
-import { uniqueArticleItems } from '../../lib/sitemap';
+import { getArticleBuildRoutes, getArticleItems, getItemsByDate } from '../../lib/data';
 
-// One page per article, dated by the newest edition it appears in. A daily
-// build renders the articles whose newest edition is one it renders.
+// One page per public article, dated by the newest edition it appears in.
 export async function getStaticPaths() {
-  let routes;
-  if (isDailyBuild()) {
-    const dates = await getBuildDates();
-    const pids = (await Promise.all(dates.map(getArticleItems))).flat().map(item => item.processed_item_id);
-    const inScope = new Set(dates);
-    routes = uniqueArticleItems(await getArticleRouteItemsFor(pids)).filter(item => inScope.has(item.snapshot_date));
-  } else {
-    routes = uniqueArticleItems(await getAllArticleRouteItems());
-  }
+  const routes = await getArticleBuildRoutes();
   return routes.map(item => ({
     params: { pid: item.processed_item_id },
     props: { snapshotDate: item.snapshot_date },

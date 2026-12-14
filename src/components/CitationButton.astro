@@ -1,0 +1,28 @@
+---
+interface Props { title: string; url: string }
+const { title, url } = Astro.props;
+const label = title.replace(/[\\[\]\\]/g, c => '\\' + c).replace(/\s+/g, ' ').trim();
+const citation = '[' + label + '](' + url + ') · 向上研究所';
+---
+<span class="citation" data-pagefind-ignore>
+  <button type="button" data-copy-citation={citation}>复制 Markdown 引用</button>
+  <span role="status" aria-live="polite"></span>
+</span>
+<script>
+  document.addEventListener('click', async event => {
+    const button = (event.target as Element)?.closest<HTMLButtonElement>('[data-copy-citation]');
+    if (!button) return;
+    const status = button.nextElementSibling;
+    const citation = button.dataset.copyCitation!;
+    try {
+      await navigator.clipboard.writeText(citation);
+      if (status) status.textContent = '已复制';
+    } catch {
+      if (status) status.textContent = citation;
+    }
+  });
+</script>
+<style>
+  .citation { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-block: 1rem; font: 13px/1.6 var(--fd); overflow-wrap: anywhere; }
+  button { background: transparent; color: var(--accent); border: 1px solid var(--border-strong); padding: 6px 12px; cursor: pointer; font: inherit; }
+</style>

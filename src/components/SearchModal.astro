@@ -1,0 +1,41 @@
+<dialog id="site-search" aria-labelledby="site-search-title" data-pagefind-ignore>
+  <div class="search-head"><h2 id="site-search-title">站内搜索</h2><form method="dialog"><button aria-label="关闭搜索">关闭</button></form></div>
+  <form class="opc-search-form" action="/search" role="search">
+    <input type="search" name="q" aria-label="搜索关键词" placeholder="输入文章标题、案例名或专题" data-site-search="搜索弹窗" required/>
+    <button>搜索</button>
+  </form>
+</dialog>
+<script>
+  function openSearch(query = '') {
+    const dialog = document.querySelector<HTMLDialogElement>('#site-search');
+    const input = dialog?.querySelector<HTMLInputElement>('input');
+    if (!dialog?.showModal || !input) return false;
+    if (!dialog.open) dialog.showModal();
+    input.value = query;
+    input.focus();
+    return true;
+  }
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (target.closest('[data-open-site-search]') && openSearch()) event.preventDefault();
+  });
+  document.addEventListener('keydown', event => {
+    if (!event.defaultPrevented && !event.isComposing && (event.metaKey || event.ctrlKey)
+      && event.key.toLowerCase() === 'k' && openSearch()) event.preventDefault();
+  });
+  document.addEventListener('astro:before-swap', () => document.querySelector<HTMLDialogElement>('#site-search[open]')?.close());
+  function readHomeQuery() {
+    const q = new URL(location.href).searchParams.get('q');
+    if (q && location.pathname === '/') openSearch(q);
+  }
+  document.addEventListener('astro:page-load', readHomeQuery);
+  readHomeQuery();
+</script>
+<style>
+  dialog { width: min(490px, calc(100% - 32px)); margin: min(18vh, 140px) auto auto; padding: clamp(18px,4vw,28px); color: var(--ink); background: var(--paper); border: 1px solid var(--border-strong); box-shadow: 0 15px 50px #241c1733; }
+  dialog::backdrop { background: #211d1780; }
+  .search-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  h2 { font: 700 22px var(--fs); }
+  .search-head button { background: none; border: 0; color: var(--ink2); cursor: pointer; font: 14px var(--fd); }
+</style>

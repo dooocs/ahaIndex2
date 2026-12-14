@@ -59,6 +59,13 @@ function handleDiagnosticInteraction(event: Event) {
   diagnosticInteractionSent = trackGaDiagnosticEvent('ai_human_interaction', { interaction_type: event.type });
 }
 
+document.addEventListener('click', event => {
+  const link = (event.target as Element)?.closest<HTMLElement>('[data-portal-event]');
+  const type = link?.dataset.portalEvent;
+  if (type === 'subscribe_click') trackSiteEvent(type, { channel: 'rss', placement: location.pathname });
+  if (type === 'membership_cta_click') trackSiteEvent(type, { placement: location.pathname });
+});
+
 function handleSearchInput(event: Event) {
   const input = event.target;
   if (!activePage || !(input instanceof HTMLInputElement) || !input.hasAttribute('data-site-search')) return;

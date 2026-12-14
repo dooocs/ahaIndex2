@@ -63,14 +63,12 @@ import {
 import {
   esc,
   monthLabel,
-  renderDistribution,
   renderGlobalStats,
   renderMonthCount,
-  renderMonthGrid,
-  renderMonthIndex,
   renderMonthNav,
   renderMonthWeeks,
-  renderYearRail,
+  renderFoldedMonths,
+  renderRecentEditions,
 } from '../src/lib/archive-render.ts';
 import type { MonthlyArchive } from '../src/lib/types.ts';
 import { readInventory } from './lib/inventory.mjs';
@@ -148,7 +146,8 @@ function indexToRecords(rows: q.ScoreRow[]): EditionRecord[] {
 // inventory or built now. Nothing is silently dropped from published data.
 const deployedKeys = new Set(inventory.keys());
 for (const date of built) deployedKeys.add(editionKey(date));
-for (const pid of await readdir(path.join(dist, 'article')).catch(() => [])) deployedKeys.add(articleKey(pid));
+const builtPids = await readdir(path.join(dist, 'article')).catch(() => [] as string[]);
+for (const pid of builtPids) deployedKeys.add(articleKey(pid));
 const isListed = (key: string) => deployedKeys.has(key);
 
 if (previousSummary) {
@@ -238,9 +237,6 @@ log(`people: ${people.length + gridSnapshots.length} published (${gridSnapshots.
 // fetches every month file into --previous); a month file it cannot read is
 // recomputed from the database and published again.
 const publishedMonths = [...new Set(summary.editions.map((e) => e.date.slice(0, 7)))].sort(byNewest);
-const latest = summary.latest_date!;
-const now = { year: Number(latest.slice(0, 4)), month: Number(latest.slice(5, 7)) };
-const archiveIndex = archiveIndexJson(monthSummaries, summary);
 const globalStatsHtml = renderGlobalStats(summary.stats);
 
 async function monthData(month: string): Promise<ArchiveMonthJson> {
@@ -269,13 +265,10 @@ for (const month of publishedMonths) {
 }
 
 const yearShell = await readFile(path.join(dist, 'shell/daily-year/index.html'), 'utf8');
-const newestYear = archiveIndex.years[0];
+const editionDates = summary.editions.map(e => e.date);
 await write('daily/index.html', fillSlots(fillShell(yearShell, yearShellMeta()), {
-  'year-rail': renderYearRail(archiveIndex.years.map((y) => y.year), newestYear.year),
-  'month-grid': renderMonthGrid(newestYear.year, newestYear.months, now),
-  'month-index': renderMonthIndex(archiveIndex.years.flatMap((y) => y.months)),
-  'global-stats': globalStatsHtml,
-  distribution: renderDistribution(newestYear.months),
+  'recent-editions': renderRecentEditions(editionDates),
+  'folded-months': renderFoldedMonths(editionDates),
 }));
 log(`archive pages: /daily and ${publishedMonths.length} month page(s) rendered`);
 
@@ -290,22 +283,28 @@ const yearOf = (year: string) => {
   if (!articleYears.has(year)) articleYears.set(year, new Map());
   return articleYears.get(year)!;
 };
+// An article can appear on both sides of New Year. Assign it to its newest date
+// across the entire public archive, even when just one year needs to be recovered.
+let publicRoutes: Promise<q.ArticleRouteItem[]> | undefined;
+const canonicalRoutes = () => publicRoutes ??= q.getAllArticleRouteItems(db).then(uniqueArticleItems);
 async function addFromDatabase(year: string) {
-  for (const item of uniqueArticleItems(await q.getArticleRouteItemsBetween(db, `${year}-01-01`, `${year}-12-31`))) {
-    if (isListed(articleKey(item.processed_item_id))) yearOf(year).set(item.processed_item_id, item.snapshot_date);
+  const entries = yearOf(year);
+  for (const item of await canonicalRoutes()) {
+    if (item.snapshot_date.startsWith(year + '-') && isListed(articleKey(item.processed_item_id))) {
+      entries.set(item.processed_item_id, item.snapshot_date);
+    }
   }
 }
 
 if (mode === 'full') {
-  for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
+  for (const item of await canonicalRoutes()) {
     if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
   }
 } else {
-  // The articles this run built, each dated by the newest edition it appears in.
-  const builtPids = (await Promise.all(built.map(date => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
-  const builtSet = new Set(built);
-  const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => builtSet.has(r.snapshot_date));
-  for (const year of [...new Set(routes.map((r) => r.snapshot_date.slice(0, 4)))]) {
+  // Includes historical articles rebuilt after a topic crossed the publication threshold.
+  const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids));
+  // Keep prior entries and allow a newly re-dated article to move out of its old year.
+  for (const year of allYears) {
     const published = await previous(getArticleSitemapPath(year).slice(1));
     if (published === null) {
       await addFromDatabase(year);

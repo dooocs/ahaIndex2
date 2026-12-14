@@ -77,6 +77,28 @@ export function renderGlobalStats(stats: GlobalStats): string {
 
 // ─── /daily: year view ──────────────────────────────
 
+/** Dates are the public archive ledger, newest first. Skip unissued days. */
+export function renderRecentEditions(dates: string[]) {
+  if (!dates.length) return '';
+  const start = new Date(Date.parse(dates[0]) - 13 * 86400000).toISOString().slice(0, 10);
+  return dates.filter(d => d >= start && /^\d{4}-\d\d-\d\d$/.test(d)).map(d =>
+    '<a href="/daily/' + d + '"><time datetime="' + d + '">' + d.slice(5) + '</time></a>').join('');
+}
+
+export function renderFoldedMonths(dates: string[]) {
+  const months = new Map<string, string[]>();
+  for (const d of dates) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(d)) continue;
+    const month = d.slice(0, 7);
+    const entries = months.get(month) ?? [];
+    entries.push(d); months.set(month, entries);
+  }
+  return [...months].map(([month, days]) =>
+    '<details><summary>' + monthLabel(month) + ' · ' + days.length + ' 期</summary><p><a href="/daily/' + month
+    + '">查看整月归档 →</a></p><div class="opc-dates">' + days.map(d =>
+      '<a href="/daily/' + d + '">' + d.slice(5) + '</a>').join('') + '</div></details>').join('');
+}
+
 export function renderYearRail(years: number[], year: number): string {
   return years.map((y) => y === year
     ? `<span class="archive-year-rail-year" data-current-year="${y}">${y}</span>`
@@ -182,7 +204,7 @@ export function renderMonthWeeks(data: MonthData): string {
         <span class="week-stats">平均分: ${week.avg_aha_score.toFixed(1)}</span>
       </div>
       ${days.map((day) => dayBlock(day, data.top_items[day.snapshot_date] || [])).join('')}
-      <div class="back-to-overview"> <a href="/daily" class="lnk">返回年度归档 ↑</a> </div>
+      <div class="back-to-overview"> <a href="/daily" class="lnk">返回日报主页 ↑</a> </div>
     </div>`;
   }).join('');
 }

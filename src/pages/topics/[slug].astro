@@ -1,0 +1,30 @@
+---
+import TabLayout from '../../layouts/TabLayout.astro';
+import { getTopicCatalog } from '../../lib/data';
+import { deployedKeys, isFeedBuild } from '../../lib/build-scope';
+import type { Topic } from '../../lib/topics';
+import { SITE_URL, siteTitle } from '../../lib/site';
+
+export async function getStaticPaths() {
+  if (isFeedBuild()) return [];
+  const { topics } = await getTopicCatalog();
+  const current = new Map(topics.map(topic => [topic.slug, topic]));
+  const slugs = new Set(current.keys());
+  for (const key of deployedKeys() ?? []) {
+    const slug = /^topics\/([a-z0-9-]+)\/index\.html$/.exec(key)?.[1];
+    if (slug) slugs.add(slug);
+  }
+  return [...slugs].map(slug => ({ params: { slug }, props: { topic: current.get(slug) ?? null } }));
+}
+interface Props { topic: Topic | null }
+const { topic } = Astro.props;
+---
+{topic ? <TabLayout tab="daily" title={siteTitle(topic.label + ' · 文章专题')} canonicalUrl={SITE_URL + '/topics/' + topic.slug}
+  description={topic.label + '相关的 ' + topic.articles.length + ' 篇公开文章，按推荐指数排列。'} showScore={false}>
+  <div class="opc">
+    <a href="/topics">← 全部专题</a>
+    <header class="opc-heading"><h1>{topic.label}</h1><p>{topic.articles.length} 篇文章 · 按推荐指数排序</p></header>
+    <ol class="opc-list">{topic.articles.map(a => <li><a href={'/article/' + a.processed_item_id}>{a.processed_title || '查看文章'}</a>
+      <small><time datetime={a.snapshot_date}>{a.snapshot_date}</time>{typeof a.aha_index === 'number' && ' · ' + (a.aha_index * 100).toFixed(1) + ' 分'}</small></li>)}</ol>
+  </div>
+</TabLayout> : <html lang="zh-CN"><head><meta charset="utf-8"/><title>文章专题</title><meta name="robots" content="noindex, follow"/><meta http-equiv="refresh" content="0;url=/topics"/><link rel="canonical" href={SITE_URL + '/topics'}/></head><body><a href="/topics">查看现有专题</a></body></html>}
