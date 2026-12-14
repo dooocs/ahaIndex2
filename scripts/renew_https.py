@@ -145,6 +145,7 @@ def publish(bucket, stack, host, path, value):
 
 
 def issue(staging):
+    print('Starting ACME order on', 'staging' if staging else 'production')
     config = oss.config.load_default()
     config.region = 'cn-hangzhou'
     config.credentials_provider = oss.credentials.EnvironmentVariableCredentialsProvider()
@@ -178,7 +179,7 @@ def issue(staging):
 
 
 def renew(cdn, mode):
-    apex, www = HOSTS
+    apex = HOSTS[0]
     current = {h: binding(cdn, h) for h in HOSTS}
     newest = max(current.values(), key=lambda b: b.cert.not_valid_after_utc)
     now = datetime.now(timezone.utc)
@@ -198,11 +199,11 @@ def renew(cdn, mode):
         current[apex] = newest
     else:
         print('Outside renewal window. No production order needed.')
+        for host, active in current.items():
+            if fingerprint(active.cert) == fingerprint(newest.cert):
+                verify_live(host, newest.cert)
 
     # If a run stopped between domains, reuse the verified newer binding.
-    for host, active in current.items():
-        if fingerprint(active.cert) == fingerprint(newest.cert):
-            verify_live(host, newest.cert)
     for host, active in current.items():
         if fingerprint(active.cert) != fingerprint(newest.cert):
             if not newest.name.startswith('amazingindex-le-'):
@@ -232,5 +233,10 @@ if __name__ == '__main__':
         code = str(getattr(exc, 'code', ''))
         if not re.fullmatch(r'[a-zA-Z0-9.:-]{1,100}', code):
             code = ''
-        print(f'::error::HTTPS renewal failed in {type(exc).__name__} {code}', file=sys.stderr)
+        trace = exc.__traceback__
+        while trace.tb_next and trace.tb_next.tb_frame.f_code.co_filename == __file__:
+            trace = trace.tb_next
+        location = f'{trace.tb_frame.f_code.co_name} line {trace.tb_lineno}'
+        print(f'::error::HTTPS renewal failed at {location} ({type(exc).__name__} {code})',
+              file=sys.stderr)
         sys.exit(1)

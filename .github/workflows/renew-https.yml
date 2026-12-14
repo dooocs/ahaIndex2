@@ -1,8 +1,6 @@
 name: Renew HTTPS
 
 on:
-  push:
-    branches: [codex/renew-amazingindex-https]
   schedule:
     - cron: '17 2 * * *' # 10:17 Asia/Shanghai
   repository_dispatch:
@@ -24,7 +22,7 @@ concurrency:
 
 jobs:
   renew:
-    if: github.repository == 'dooocs/ahaIndex2' && github.ref == 'refs/heads/codex/renew-amazingindex-https'
+    if: github.repository == 'dooocs/ahaIndex2' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -39,7 +37,7 @@ jobs:
         run: "$RUNNER_TEMP/https/bin/python -m unittest discover tests -p test_renew_https.py -v"
       - name: Check certificate and renew if needed
         env:
-          MODE: staging
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
           OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
           OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         run: '"$RUNNER_TEMP/https/bin/python" -u scripts/renew_https.py --mode "$MODE"'

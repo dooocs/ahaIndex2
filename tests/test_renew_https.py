@@ -78,6 +78,14 @@ class RenewalTests(unittest.TestCase):
         self.verify_live.assert_called_once_with(APEX, new.cert)
         self.bind_existing.assert_called_once_with(self.cdn, WWW, new)
 
+    def test_bad_newer_live_certificate_blocks_recovery(self):
+        self.binding.side_effect = [binding(80, b'new'), binding(15)]
+        self.verify_live.side_effect = RuntimeError()
+        with self.assertRaises(RuntimeError):
+            https.renew(self.cdn, 'auto')
+        self.bind_existing.assert_not_called()
+        self.issue.assert_not_called()
+
     def test_never_replace_with_shorter_validity(self):
         self.binding.return_value = binding(80)
         self.issue.return_value = [binding(64).cert], 'key'
@@ -98,6 +106,13 @@ class CloudTests(unittest.TestCase):
         self.assertTrue(put.forbid_overwrite)
         self.assertEqual(put.key, path[1:])
         self.assertEqual(bucket.delete_object.call_args.args[0].key, put.key)
+
+    def test_do_not_clean_up_preexisting_object(self):
+        bucket = Mock()
+        bucket.put_object.side_effect = RuntimeError()
+        with self.assertRaises(RuntimeError), ExitStack() as stack:
+            https.publish(bucket, stack, APEX, '/.well-known/acme-challenge/test', b'x')
+        bucket.delete_object.assert_not_called()
 
     def test_cannot_write_outside_challenge_path(self):
         bucket = Mock()
