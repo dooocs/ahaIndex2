@@ -1,0 +1,25 @@
+---
+import { growth, type Entry } from '../../lib/startups/model';
+interface Props { product: Entry }
+const {product} = Astro.props;
+const change = growth(product);
+const exact = product.history.filter(o => !o.qualifier);
+const max = Math.max(1, ...exact.map(o => o.usd));
+const start = Date.parse(exact[0]?.date ?? '');
+const duration = Date.parse(exact.at(-1)?.date ?? '') - start;
+const points = change && duration > 0 ? exact.map(o => ({
+  x: 4 + 142 * (Date.parse(o.date) - start) / duration,
+  y: 43 - 39 * o.usd / max,
+})) : [];
+---
+{change && <div class="v-trend">
+  <span>
+    <b>{change.percent > 0 ? '+' : ''}{change.percent.toLocaleString('zh-CN', {maximumFractionDigits: 1})}%</b>
+    {change.start.date} 至 {change.end.date}
+  </span>
+  {points.length > 1 && <svg viewBox="0 0 150 48" aria-hidden="true">
+    <path d="M4 43H146" stroke="var(--v-rule)" />
+    <polyline points={points.map(p => p.x + ',' + p.y).join(' ')} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    {points.map(p => <circle cx={p.x} cy={p.y} r="2.8" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>)}
+  </svg>}
+</div>}

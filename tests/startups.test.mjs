@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { catalog, pick, topics, growth, shanghaiDate, amount } from '../src/lib/startups/model.ts';
+import { catalog, pick, topics, growth, shanghaiDate, amount, founderSlug, founderPath, groupFounders } from '../src/lib/startups/model.ts';
 import { getSitemapIndexEntries } from '../src/lib/sitemap.ts';
 
 const folder = new URL('../src/data/startups/', import.meta.url);
@@ -74,4 +74,36 @@ test('optional startup marks have a source, a matching case and a local WebP', (
     assert.equal(new URL(source).protocol, 'https:');
     assert.equal(readFileSync(new URL(slug+'.webp', images)).toString('ascii', 8, 12), 'WEBP', slug);
   }
+});
+
+test('founder URLs are stable and co-founded works belong to each participant exactly once', () => {
+  const people = groupFounders(rows);
+  assert.equal(founderPath('Pieter Levels'), '/startups/founders/pieter-levels');
+  assert.equal(founderSlug('Uku Täht'), 'uku-taht');
+  assert.equal(founderSlug('John O’Nolan'), 'john-onolan');
+  assert.notEqual(founderSlug('李明'), founderSlug('李华'));
+  assert.ok(people.get('Pieter Levels').length >= 5);
+  assert.ok(people.get('Marc Lou').length >= 4);
+  assert.ok(people.get('Alexander Feiglstorfer').some(p => p.slug === 'storyblok'));
+  assert.equal(new Set([...people.keys()].map(founderPath)).size, people.size);
+  assert.throws(() => groupFounders([{founders:['A.B','A B']}]), /Ambiguous/);
+});
+
+test('founder profiles use sourced bios, HTTPS links and local compressed portraits', () => {
+  const profiles = JSON.parse(readFileSync(new URL('../src/lib/startups/profiles.json', import.meta.url), 'utf8'));
+  const people = groupFounders(rows);
+  const images = new URL('../public/startup-founders/', import.meta.url);
+  const used = [];
+  for (const [name, info] of Object.entries(profiles)) {
+    assert.ok(people.has(name), name);
+    assert.ok(info.bio?.trim() && info.source, name);
+    for (const ref of [info.source, ...Object.values(info.links || {}), info.portraitSource].filter(Boolean)) {
+      assert.equal(new URL(ref).protocol,'https:');
+    }
+    if (!info.portraitSource) continue;
+    const file = founderSlug(name) + '.webp';
+    used.push(file);
+    assert.equal(readFileSync(new URL(file, images)).toString('ascii', 8, 12), 'WEBP');
+  }
+  assert.deepEqual(readdirSync(images).filter(f => f.endsWith('.webp')).sort(), used.sort());
 });

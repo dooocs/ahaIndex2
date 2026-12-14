@@ -1,0 +1,24 @@
+---
+import { ArrowRight, ArrowUpRight } from 'lucide';
+import Icon from './Icon.astro';
+import { founderInfo } from '../../lib/startups/founders';
+import { founderPath } from '../../lib/startups/model';
+
+interface Props { name: string; role?: string; page?: boolean }
+const { name, role, page = false } = Astro.props;
+const { initials, portrait, bio, source, links, works } = founderInfo(name);
+if (page && source && !links.some(([, url]) => url === source)) links.push(['资料来源', source]);
+---
+<div class:list={['v-founder', {'v-founder-page':page}]}>
+  <span class="v-portrait" aria-hidden="true">
+    {portrait ? <img src={portrait} width="80" height="80" alt="" decoding="async"/> : initials}
+  </span>
+  {page ? <h1 class="v-founder-name">{name}</h1> :
+    <a class="v-founder-name" href={founderPath(name)} data-astro-reload>{name}<Icon icon={ArrowRight} size={14}/></a>}
+  <span class="v-role">{role || '创业者'}</span>
+  {links.length > 0 && <div class="v-links">
+    {links.map(([title, url]) => <a href={url} target="_blank" rel="noopener noreferrer">{title}<Icon icon={ArrowUpRight} size={12}/></a>)}
+  </div>}
+  {bio && <p>{bio}</p>}
+  {!bio && page && <p>本站收录了 {name} 参与的 {works.length} 款产品。</p>}
+</div>

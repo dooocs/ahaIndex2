@@ -1,0 +1,424 @@
+{
+  "Luke Thomas": {
+    "bio": "创办 Friday，做了六年远程团队协作工具。后来在 Zapier 负责新产品，带队推出了 Tables、Interfaces 等工具。",
+    "source": "https://www.lukethomas.com/",
+    "links": {
+      "个人主页": "https://www.lukethomas.com/",
+      "X": "https://x.com/lukethomas14"
+    },
+    "portraitSource": "https://www.lukethomas.com/img/headshot.jpeg"
+  },
+  "Krista Aoki": {
+    "bio": "从一本免费的电子书起步，用邮件分享自由职业经验，把读者引向自己用过的工具和服务。",
+    "source": "https://www.failory.com/interview/reroute-lifestyle",
+    "links": {
+      "个人主页": "https://www.kristaaoki.com/"
+    },
+    "portraitSource": "https://p9hrvc3hnid3jlgq.public.blob.vercel-storage.com/img/r/60536c2bb99ddee914e07073_5c6f20eeb8591848b648dd78_5b2c456e775232dc4229-757a97c8-w150.webp"
+  },
+  "Dominik Angerer": {
+    "bio": "曾在多家代理公司做全栈开发。创办 Storyblok 后，继续参与开源项目。",
+    "source": "https://www.storyblok.com/authors/dominik-angerer",
+    "links": {
+      "GitHub": "https://github.com/dominikangerer",
+      "X": "https://x.com/domangerer"
+    },
+    "portraitSource": "https://a.storyblok.com/f/88751/960x960/a112736677/dominik-angerer-ceo-blue.png/m/320x320/"
+  },
+  "Alexander Feiglstorfer": {
+    "bio": "做了 13 年网站和软件开发，希望让团队自由选择前端技术，于是参与创办了 Storyblok。",
+    "source": "https://www.storyblok.com/authors/alexander-feiglstorfer",
+    "links": {
+      "GitHub": "https://github.com/onefriendaday",
+      "X": "https://x.com/feiglstorfer"
+    },
+    "portraitSource": "https://a.storyblok.com/f/88751/960x960/186b0fec93/alexander-feiglstorfer-cto-blue.png/m/320x320/"
+  },
+  "Dmytro Krasun": {
+    "bio": "做了十多年后端和分布式系统开发，后来把网页渲染做成了开发者可以直接调用的服务。",
+    "source": "https://screenshotone.com/about/",
+    "links": {
+      "个人主页": "https://dmytrokrasun.com/",
+      "X": "https://x.com/DmytroKrasun"
+    },
+    "portraitSource": "https://github.com/krasun.png?size=192"
+  },
+  "Uku Täht": {
+    "bio": "2018 年底开始独自开发 Plausible，想做一款更轻、更注重隐私的网站统计工具。",
+    "source": "https://plausible.io/about",
+    "links": {
+      "GitHub": "https://github.com/ukutaht"
+    },
+    "portraitSource": "https://avatars.githubusercontent.com/u/3731516?v=4"
+  },
+  "Marko Saric": {
+    "bio": "2020 年加入 Plausible，负责市场推广和对外沟通，写文章解答站长迁移统计工具时遇到的问题。",
+    "source": "https://plausible.io/about",
+    "links": {
+      "个人主页": "https://markosaric.com/",
+      "X": "https://x.com/markosaric"
+    },
+    "portraitSource": "https://markosaric.com/wp-content/uploads/marko-saric-1.jpg"
+  },
+  "Jon Yongfook": {
+    "bio": "从开发 Shopify 插件做起，后来围绕图片自动化做模板和 API，也持续公开自己的创业进度。",
+    "source": "https://www.bannerbear.com/journey-to-10k-mrr/",
+    "links": {
+      "X": "https://x.com/yongfook"
+    },
+    "portraitSource": "https://www.bannerbear.com/images/about/-04-2020-17-00-12.JPG"
+  },
+  "Pēteris Caune": {
+    "bio": "2015 年开始经营 Healthchecks.io，独立维护面向开发者的定时任务监测服务。",
+    "source": "https://blog.healthchecks.io/2024/07/running-one-man-saas-9-years-in/",
+    "links": {
+      "GitHub": "https://github.com/cuu508"
+    },
+    "portraitSource": "https://github.com/cuu508.png?size=192"
+  },
+  "Marie Martens": {
+    "bio": "从 2020 年开始自筹资金做 Tally，在博客里记录产品发布、客户支持和团队成长。",
+    "source": "https://blog.tally.so/author/marie/",
+    "links": {
+      "作者专栏": "https://blog.tally.so/author/marie/",
+      "X": "https://x.com/MarieMartens"
+    },
+    "portraitSource": "https://storage.ghost.io/c/9b/69/9b690678-5ade-4239-85b2-ce978138acae/content/images/2024/11/240611-Anete-Lusina-Photography-Tally-19.jpg"
+  },
+  "Filip Minev": {
+    "bio": "兼做编程和产品设计。此前做过连接酒店与旅行创作者的 Hotspot，后来与 Marie 一起做表单。",
+    "source": "https://filipminev.com/",
+    "links": {
+      "个人主页": "https://filipminev.com/",
+      "X": "https://x.com/filipminev"
+    },
+    "portraitSource": "https://avatars.githubusercontent.com/u/1281059?v=4"
+  },
+  "Adriaan van Rossum": {
+    "bio": "通过 Simple Analytics 探索网站统计的另一种收费方式，让站长为保护访客隐私付费。",
+    "source": "https://www.simpleanalytics.com/blog/may-2020-all-stripe-data-explained-and-we-just-hit-6000-usd-mrr",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/adriaanvanrossum/",
+      "X": "https://x.com/adriaandotcom"
+    },
+    "portraitSource": "https://assets.simpleanalytics.com/images/people/adriaan.jpg"
+  },
+  "Pat Walls": {
+    "bio": "2017 年创办 Starter Story，长期采访创业者，追问他们如何找到第一批顾客。",
+    "source": "https://www.starterstory.com/about",
+    "links": {
+      "个人主页": "https://patwalls.com/",
+      "X": "https://x.com/thepatwalls"
+    }
+  },
+  "Nathan Barry": {
+    "bio": "从服务独立作者入手做邮件产品，早期亲自帮博主迁移订阅名单。",
+    "source": "https://nathanbarry.com/30k/",
+    "links": {
+      "个人主页": "https://nathanbarry.com/",
+      "X": "https://x.com/nathanbarry"
+    },
+    "portraitSource": "https://nathanbarry.com/wp-content/uploads/2025/05/NathanBarry-8.30.24-111-crop.jpg"
+  },
+  "Kevin Sahin": {
+    "bio": "曾为银行和电商网站做数据项目，后来在 ScrapingBee 负责市场推广。",
+    "source": "https://www.scrapingbee.com/journey-to-one-million-arr/",
+    "portraitSource": "https://www.scrapingbee.com/images/team/kevin.png"
+  },
+  "Pierre de Wulf": {
+    "bio": "数据工程师，与高中同学 Kevin 一起创业，在 ScrapingBee 负责产品和技术。",
+    "source": "https://www.scrapingbee.com/journey-to-one-million-arr/",
+    "portraitSource": "https://www.scrapingbee.com/images/team/pierre.png"
+  },
+  "Josh Pigford": {
+    "bio": "创办 Baremetrics，把订阅业务的收入和流失情况整理成报表，并公开复盘自家公司的经营数据。",
+    "source": "https://baremetrics.com/blog/inside-baremetrics-april-2014",
+    "portraitSource": "https://baremetrics.com/hubfs/Josh%20Pigford.jpg"
+  },
+  "Samy Dindane": {
+    "bio": "经营健身副业时需要给系列推文排期，这个日常难题催生了 Hypefury。",
+    "source": "https://baremetrics.com/blog/hypefury-growth",
+    "links": {
+      "X": "https://x.com/SamyDindane"
+    }
+  },
+  "Yannick Veys": {
+    "bio": "参与创办 Hypefury，在访谈里分享了团队如何找到首批用户，再通过老用户推荐扩大客群。",
+    "source": "https://baremetrics.com/blog/hypefury-growth",
+    "links": {
+      "X": "https://x.com/Yannick_Veys"
+    }
+  },
+  "John O’Nolan": {
+    "bio": "2013 年与 Hannah 创办 Ghost，负责这家开源出版平台的经营。",
+    "source": "https://ghost.org/about",
+    "links": {
+      "X": "https://x.com/johnonolan"
+    },
+    "portraitSource": "https://ghost.org/images/about/john_hu86ab5be8eb5671b09b08a697cdc02c50_67779_300x0_resize_q100_h2_box.webp"
+  },
+  "Hannah Wolfe": {
+    "bio": "Ghost 的联合创始人兼技术负责人，致力于为独立记者和作者开发开源出版工具。",
+    "source": "https://ghost.org/about",
+    "links": {
+      "GitHub": "https://github.com/erisds"
+    },
+    "portraitSource": "https://ghost.org/images/about/hannah_hu7b27312b463ba638a1cf90a0a87e6b76_14704_300x0_resize_q100_h2_box.webp"
+  },
+  "AJ": {
+    "bio": "设计师和开发者，早年制作网站模板，后来把建站工具的范围收窄到单个页面。",
+    "source": "https://www.indiehackers.com/post/tech/growing-carrd-to-2m-arr-in-a-crowded-market-with-zero-marketing-by-limiting-features-dbeoP4bDlEL3zzsivdgj",
+    "links": {
+      "个人主页": "https://aj.lkn.io/",
+      "X": "https://x.com/ajlkn"
+    }
+  },
+  "Doni": {
+    "bio": "以联合创始人身份加入 Carrd，和 AJ 一起经营单页建站服务。",
+    "source": "https://www.indiehackers.com/post/tech/growing-carrd-to-2m-arr-in-a-crowded-market-with-zero-marketing-by-limiting-features-dbeoP4bDlEL3zzsivdgj"
+  },
+  "Sarah Hum": {
+    "bio": "曾在 Meta 做产品设计，创办 Canny 后负责产品，也经常代表团队与外界交流。",
+    "source": "https://canny.io/about",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/sarahhum/"
+    },
+    "portraitSource": "https://assets.canny.io/01457e67f852962ff99394c686a220d83922083c/sarah-e362e7fc8787791f3534aa7994f73af5.avif"
+  },
+  "Andrew Rasmussen": {
+    "bio": "在 Canny 负责工程和数据工作，和 Sarah 一起把收集客户反馈做成了独立产品。",
+    "source": "https://canny.io/about",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/andrew-rasmussen-21b09518/"
+    },
+    "portraitSource": "https://assets.canny.io/01457e67f852962ff99394c686a220d83922083c/andrew-f430866aa8d018f82d8ab04c3798d7b9.avif"
+  },
+  "Mike Slaats": {
+    "bio": "为了解决自己团队管理用户反馈的问题，在 2019 年推出了 Upvoty。",
+    "source": "https://www.failory.com/interview/upvoty",
+    "links": {
+      "YouTube": "https://www.youtube.com/@mikestrives",
+      "X": "https://x.com/mikestrives"
+    },
+    "portraitSource": "https://p9hrvc3hnid3jlgq.public.blob.vercel-storage.com/img/r/61a7586777d90a2fd377126b_mike-d1e88461-005482c5-w150.webp"
+  },
+  "Sagar Patil": {
+    "bio": "围绕 WordPress 站长安装和续期证书的需求开发 SSL Zen，通过付费自动化功能获得收入。",
+    "source": "https://freemius.com/blog/success-story-ssl-zen-sagar-patil/",
+    "links": {
+      "X": "https://x.com/sagarpatil"
+    }
+  },
+  "Jason Zigelbaum": {
+    "bio": "做电商服务时发现，商家能追踪点击，却很难知道顾客为什么下单，于是开发了 Zigpoll。",
+    "source": "https://www.indiehackers.com/post/tech/hitting-125k-mrr-as-a-solo-founder-by-doubling-down-on-the-right-segment-c4o2Tfs6mjdpip5yZhaO"
+  },
+  "Shaun Donnelly": {
+    "bio": "2020 年把个人兴趣做成运动记录应用，同时继续接自由职业项目，维持开发期间的生活。",
+    "source": "https://www.indiehackers.com/post/tech/building-a-5k-mrr-app-while-freelancing-to-keep-the-lights-on-JhX6p14De0nagI0j1Xg1"
+  },
+  "Rod": {
+    "bio": "在 Stack Overflow Jobs 关闭后，用五小时做出了一份细分招聘网站目录。",
+    "source": "https://www.indiehackers.com/post/passed-7k-in-a-month-with-my-boring-directory-of-job-boards-a094454cb1",
+    "links": {
+      "X": "https://x.com/rrmdp"
+    }
+  },
+  "Jakub Mužík": {
+    "bio": "曾做八年 Salesforce 开发，多次尝试业余项目后，开始为团队解决寻找潜在客户的问题。",
+    "source": "https://www.indiehackers.com/post/tech/launching-countless-apps-until-one-gained-momentum-and-hit-3-3-k-mrr-U9btJ44RYRcAaukCqHoj"
+  },
+  "Francesco D’Alessio": {
+    "bio": "从营销和销售转向软件评测，创办 Tool Finder，帮助读者比较效率工具。",
+    "source": "https://toolfinder.co/about",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/francescodalessio1",
+      "X": "https://x.com/FrancescoD_Ales"
+    },
+    "portraitSource": "https://toolfinder.co/_next/image?url=%2Fimages%2Ffrancesco-profile.png&w=384&q=80"
+  },
+  "Saeed Ezzati": {
+    "bio": "从整理自己的长对话入手，用浏览器扩展给 ChatGPT 增加搜索、分类和复用功能。",
+    "source": "https://www.indiehackers.com/post/building-a-free-chrome-extension-in-3-days-and-turning-it-into-a-5-figure-mrr-ecosystem-3rIbjigZxiFsrgqJjJYp",
+    "links": {
+      "X": "https://x.com/eeeziii"
+    }
+  },
+  "Mattia Pomelli": {
+    "bio": "和两位朋友一起试过多款设计工具，最后把重点放在手机应用的界面设计上。",
+    "source": "https://www.indiehackers.com/post/tech/hitting-10k-mrr-in-six-weeks-with-an-ai-design-tool-pEvmU5qkWS6ny0AR9SUv"
+  },
+  "Umberto Mezzadra": {
+    "bio": "从瑜伽练习用的实体产品起步，后来把课程编排和练习指导带到手机上。",
+    "source": "https://floga.io/pages/about",
+    "portraitSource": "https://floga.io/cdn/shop/files/floga-al-team-umbe.jpg?v=1791229780&width=800"
+  },
+  "Andrew Fennell": {
+    "bio": "从求职服务转向写简历范文，靠搜索积累读者后，又做了可在线编辑的简历工具。",
+    "source": "https://www.indiehackers.com/post/tech/this-founder-grew-his-sites-monthly-traffic-to-120k-before-building-a-30k-mrr-product-aE5g33gZxYTwu0lYhMnK"
+  },
+  "Matt Brown": {
+    "bio": "离开上一份工作后创办体育通讯 Extra Points，专门写大学体育背后的生意和政策。",
+    "source": "https://www.indiehackers.com/post/creators/crossing-25k-mrr-on-a-newsletter-that-he-launched-72-hours-after-getting-laid-off-kvfqKOe3nwxkWntdALEN"
+  },
+  "Lukas Hermann": {
+    "bio": "从一次远程计时需求出发，为活动后台和台上的演讲者开发了一套共用的倒计时工具。",
+    "source": "https://www.indiehackers.com/post/tech/turning-a-simple-b2b-solution-into-a-15k-mrr-saas-by-exploiting-a-market-niche-xIxrVwn24DVsN8b3PYD3"
+  },
+  "Jack Friks": {
+    "bio": "在多次尝试线上创业后自学编程，后来开发了面向创作者的社交媒体排期工具。",
+    "source": "https://www.indiehackers.com/post/tech/hitting-35k-mrr-after-struggling-to-make-money-online-for-four-years-CNVpxrwIVqxcsfZ4fERw",
+    "links": {
+      "个人主页": "https://jackfriks.com/",
+      "X": "https://x.com/jackfriks"
+    },
+    "portraitSource": "https://jackfriks.com/images/jack.jpg"
+  },
+  "Grant McConnaughey": {
+    "bio": "曾经迟迟不敢为自己的作品定价，后来把目标定为先在网上赚到第一美元，逐步找到付费客户。",
+    "source": "https://www.indiehackers.com/post/tech/from-refusing-to-charge-for-his-products-to-making-500k-arr-dd4SOjLOETxBST1TweuX"
+  },
+  "Jonathan Wilke": {
+    "bio": "创办 supastarter，维护 Next.js 版本，把不同项目反复需要的基础功能整理成开发模板。",
+    "source": "https://supastarter.dev/",
+    "links": {
+      "X": "https://x.com/jonathan_wilke"
+    },
+    "portraitSource": "https://supastarter.dev/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fjonathan-wilke.10kl0e55jgrkx.png&w=3840&q=75"
+  },
+  "Joseph Lee": {
+    "bio": "在创业时反复录制产品演示，2023 年和 Koushik 一起创办 Supademo，负责公司经营。",
+    "source": "https://supademo.com/about",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/jhylee/"
+    },
+    "portraitSource": "https://supademo.com/_next/image?url=%2Fimages%2Fteam%2Fjoseph.avif&w=2048&q=75&dpl=dpl_3ZwwzNuJPhc5Qby9236SwfqbyEKg"
+  },
+  "Koushik Marka": {
+    "bio": "Supademo 的联合创始人兼技术负责人，做了一套可以让客户自己动手试用的演示工具。",
+    "source": "https://supademo.com/about",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/koushikmarka/"
+    },
+    "portraitSource": "https://supademo.com/_next/image?url=%2Fimages%2Fteam%2Fkoushik.avif&w=2048&q=75&dpl=dpl_3ZwwzNuJPhc5Qby9236SwfqbyEKg"
+  },
+  "Vasco Monteiro": {
+    "bio": "经营过搜索优化服务交易平台，后来通过视频演示推广面向网站运营者的写作工具。",
+    "source": "https://www.indiehackers.com/post/tech/growing-an-ai-product-to-70k-mrr-within-a-year-via-youtube-VPdRsMbHabCFfRXrzLPU",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/vascoamonteiro/",
+      "X": "https://x.com/vascoabm"
+    },
+    "portraitSource": "https://www.tryjournalist.com/assets/3fdc3a00dbe27fee85faa44caee6bcd882858bee5555dacd1a2e47160215a909.png"
+  },
+  "Lane Wagner": {
+    "bio": "觉得现有课程缺少实际编程练习，于是尝试把后端开发课做成能动手闯关的游戏。",
+    "source": "https://www.indiehackers.com/post/creators/hitting-10m-arr-with-rpg-style-programming-courses-b1JEom0xSuVU4EIvPfdf"
+  },
+  "Ania Wysocka": {
+    "bio": "从自己的经历出发开发 Rootd，把情绪记录和日常练习放进随时可以打开的手机应用。",
+    "source": "https://www.indiehackers.com/post/tech/building-an-app-with-zero-experience-and-growing-it-to-3m-downloads-631uqYhZjlqT77hstusp"
+  },
+  "Sanjana": {
+    "bio": "收购 CopyCopter 后尝试针对不同行业做内容推广和广告投放，随后又将产品出售。",
+    "source": "https://blog.acquire.com/how-sanjana-grew-copycopter-30x-in-less-than-a-year/"
+  },
+  "Marc Lou": {
+    "bio": "独立开发者，做过门店营销工具、建站模板和编程课，也在个人网站公开各个项目的经营进展。",
+    "source": "https://marclou.com/",
+    "links": {
+      "个人主页": "https://marclou.com/",
+      "X": "https://x.com/marclou"
+    },
+    "portraitSource": "https://marclou.com/_next/image?url=%2Fauthors%2Fmarc-lou.jpg&w=256&q=75&dpl=dpl_9nxpzbjxhSCbbJhPDbhGTko9wvH5"
+  },
+  "Pieter Levels": {
+    "bio": "独立开发者，从远程工作的城市指南和招聘网站，做到人像生成与室内设计工具。他在博客里持续记录这些实验。",
+    "source": "https://levels.io/contact-me",
+    "links": {
+      "个人博客": "https://levels.io/",
+      "X": "https://x.com/levelsio"
+    },
+    "portraitSource": "https://levels.io/favicon.jpg"
+  },
+  "Joel Gascoigne": {
+    "bio": "创办 Buffer，把自己给推文安排发布时间的需求做成了面向创作者的产品。",
+    "source": "https://buffer.com/resources/kicking-buffer-into-a-higher-gear-leo-is-coo/",
+    "links": {
+      "个人主页": "https://joel.is/",
+      "X": "https://x.com/joelgascoigne"
+    },
+    "portraitSource": "https://buffer.com/cdn-cgi/image/width=128,quality=75,format=auto/https://storage.ghost.io/c/6d/21/6d217297-aa70-41fe-b68d-e29e411dd3ed/content/images/2020/06/Joel-Gascoigne.png"
+  },
+  "Leo Widrich": {
+    "bio": "早期从维护社交账号和推广 Buffer 做起，后来担任公司的首席运营官。",
+    "source": "https://buffer.com/resources/kicking-buffer-into-a-higher-gear-leo-is-coo/",
+    "links": {
+      "X": "https://x.com/leowid"
+    },
+    "portraitSource": "https://buffer.com/cdn-cgi/image/width=128,quality=75,format=auto/https://storage.ghost.io/c/6d/21/6d217297-aa70-41fe-b68d-e29e411dd3ed/content/images/avatar/6a3f639cbbdd78bf333d09b73bcdca3c.jpeg"
+  },
+  "Dmytro Gerasymenko": {
+    "bio": "创办 Ahrefs，围绕外链、关键词和竞争页面数据，为网站运营者提供搜索分析工具。",
+    "source": "https://ahrefs.com/blog/b2b-saas-marketing/"
+  },
+  "Grant Lee": {
+    "bio": "参与创办 Gamma，带领团队在已有演示工具的基础上引入 AI，重新设计从提纲到成稿的流程。",
+    "source": "https://gamma.app/insights/how-we-built-a-usd100m-business-differently"
+  },
+  "Anton Osika": {
+    "bio": "Lovable 的联合创始人兼首席执行官，和团队一起探索用自然语言创建应用。",
+    "source": "https://lovable.dev/brand",
+    "portraitSource": "https://lovable.dev/cdn-cgi/image/width=3840,f=auto,fit=scale-down/https://assets.lovable.dev/img/marketing-content/brand/press-photo-anton-osika.webp"
+  },
+  "Fabian Hedin": {
+    "bio": "Lovable 的联合创始人兼技术负责人，参与开发面向非专业开发者的应用搭建工具。",
+    "source": "https://lovable.dev/brand",
+    "portraitSource": "https://lovable.dev/cdn-cgi/image/width=3840,f=auto,fit=scale-down/https://assets.lovable.dev/img/marketing-content/brand/press-photo-fabian-hedin.webp"
+  },
+  "Michael Truell": {
+    "bio": "曾在 Google 和 Two Sigma 实习。与三位麻省理工学院同学创办 Cursor，负责公司经营。",
+    "source": "https://research.contrary.com/report/cursor",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/michael-t-5b1bbb122"
+    }
+  },
+  "Aman Sanger": {
+    "bio": "在医疗 AI 和企业机器学习领域工作过，创办 Cursor 前还经营过一家 AI 咨询公司。",
+    "source": "https://research.contrary.com/report/cursor",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/aman-sanger-482243171"
+    }
+  },
+  "Arvid Lunnemark": {
+    "bio": "曾获国际信息学奥林匹克竞赛奖牌，有在 Stripe 和 Jane Street 工作的经历。",
+    "source": "https://research.contrary.com/report/cursor",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/arvid-lunnemark"
+    }
+  },
+  "Sualeh Asif": {
+    "bio": "曾代表巴基斯坦参加国际数学奥林匹克竞赛，在 IBM 实习时研究过机器翻译。",
+    "source": "https://research.contrary.com/report/cursor",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/sualeh-a-1a4a97116"
+    }
+  },
+  "Mati Staniszewski": {
+    "bio": "曾在 Palantir 工作，后来和高中好友 Piotr 一起创办了语音技术公司 ElevenLabs。",
+    "source": "https://elevenlabs.io/press",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/matiii/",
+      "X": "https://x.com/matiii"
+    },
+    "portraitSource": "https://elevenlabs.io/_next/image?url=https%3A%2F%2Feleven-public-cdn.elevenlabs.io%2Fpayloadcms%2Fenyau7i97oe-IMG_7485.webp&w=3840&q=80"
+  },
+  "Piotr Dąbkowski": {
+    "bio": "曾在 Google 工作，创办 ElevenLabs 后担任技术负责人，专注语音技术。",
+    "source": "https://elevenlabs.io/press",
+    "links": {
+      "LinkedIn": "https://www.linkedin.com/in/piotr-dabkowski-50222bba",
+      "X": "https://x.com/dabkowski_piotr"
+    }
+  }
+}

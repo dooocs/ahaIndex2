@@ -4,7 +4,7 @@ import { dev } from 'astro';
 import { chromium } from 'playwright';
 import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-test('创业 filters, rankings, sources and mobile navigation', async t => {
+test('创业 product search, income sort, founder pages, disclosure history and mobile navigation', async t => {
   const db = await startMockSupabase({port:0});
   t.after(() => new Promise(resolve => db.close(resolve)));
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + db.address().port;
@@ -41,7 +41,10 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await snapshot(width);
     assert.equal(await page.locator('[name=team]').isVisible(),false);
     assert.equal(await page.locator('[name=category]').isVisible(),width===1280 || width===768);
-    assert.ok((await rows.first().boundingBox()).y < 325);
+    assert.equal(await page.locator('.v-tabs, [data-view]').count(), 0);
+    const masthead = await page.locator('.masthead').boundingBox();
+    assert.ok((await rows.first().boundingBox()).y - (masthead.y + masthead.height) < 115);
+    const initialOrder = await rows.evaluateAll(all => all.map(r => r.dataset.slug));
     await toggle.click();
     await snapshot(width,'filters');
     await page.selectOption('[name=team]', '独立开发');
@@ -59,6 +62,9 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.waitForURL('**/startups/screenshotone*');
     await snapshot(width,'detail');
     assert.ok(await page.locator('.v-history a').count() >= 2);
+    assert.ok(await page.locator('.v-trend svg').isVisible());
+    assert.ok(await page.locator('.v-narrative p').isVisible());
+    assert.ok(await page.locator('.v-insight p').isVisible());
     await page.goBack();
     await page.waitForSelector('[data-ventures][data-ready]');
     assert.equal(await rows.count(), 1);
@@ -66,27 +72,53 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
     await page.click('[data-clear]');
     await page.locator('[data-slug="bannerbear"]').waitFor();
     assert.equal(await rows.count(),size);
-    await page.click('[data-view=income]');
+    for (const metric of ['MRR', '月营收', 'ARR']) {
+      await page.selectOption('[data-sort]', metric);
+      const values = await rows.evaluateAll(all => all.map(r => [r.dataset.metric, +r.dataset.value, r.dataset.rankable]));
+      assert.ok(values.length && values.every(([m,value,eligible],i) => m === metric && eligible === 'yes' && (!i || values[i-1][1]>=value)));
+      assert.equal(new URL(page.url()).searchParams.get('sort'), metric);
+      await fit();
+    }
     await snapshot(width,'income');
-    await page.selectOption('[data-income]', 'ARR');
-    const values = await rows.evaluateAll(all => all.map(r => [r.dataset.metric,+r.dataset.value]));
-    assert.ok(values.length && values.every(([metric,value],i) => metric === 'ARR' && (!i || values[i-1][1]>=value)));
-    await page.click('[data-view=growth]');
-    await snapshot(width,'growth');
-    await page.selectOption('[data-window]', '30');
-    assert.ok(await page.locator('[data-slug="simple-analytics"] .v-growth').isVisible());
-    await page.click('[data-view=people]');
+    await page.reload();
+    await page.waitForSelector('[data-ventures][data-ready]');
+    assert.equal(await page.inputValue('[data-sort]'), 'ARR');
+    await page.selectOption('[data-sort]', '');
+    assert.deepEqual(await rows.evaluateAll(all => all.map(r => r.dataset.slug)), initialOrder);
+    await page.fill('[name=q]', 'Alexander Feiglstorfer');
+    assert.ok(await page.locator('[data-slug=storyblok]').isVisible());
+    await page.locator('[data-slug=storyblok] .v-product').click();
+    await page.locator('.v-makers .v-founder-name').nth(1).click();
+    await page.waitForURL('**/startups/founders/alexander-feiglstorfer*');
+    assert.ok(await page.locator('[data-slug=storyblok]').isVisible());
+    await snapshot(width,'cofounder');
+    await page.goto(origin+'/startups');
+    await page.waitForSelector('[data-ventures][data-ready]');
     await page.fill('[name=q]', 'Marc Lou');
-    await snapshot(width,'people');
-    assert.ok(await page.locator('[data-work]:visible').count() >= 3);
-    await page.getByRole('button', {name:'清空搜索'}).click();
-    await page.locator('[data-person="Dmytro Krasun"]').waitFor();
-    await page.click('[data-view=stories]');
+    assert.ok(await rows.count() >= 4);
+    await rows.first().locator('.v-creator').first().click();
+    await page.waitForURL('**/startups/founders/marc-lou*');
+    await snapshot(width,'founder');
+    assert.ok(await rows.count() >= 4);
+    assert.equal(await page.locator('.v-founder-page h1').innerText(), 'Marc Lou');
+    await page.locator('[data-slug=shipfast] .v-product').click();
+    await page.waitForURL('**/startups/shipfast*');
+    assert.ok(await page.locator('.v-other-works a').count() >= 3);
+    assert.equal(await page.locator('.v-other-works a[href="/startups/shipfast"]').count(),0);
+    assert.equal(await page.locator('.v-trend').count(),0);
+    await page.goto(origin+'/startups?view=income&metric=ARR');
+    await page.waitForSelector('[data-ventures][data-ready]');
+    assert.equal(await page.inputValue('[data-sort]'), 'ARR');
     await toggle.click();
+    await page.selectOption('[name=range]','低于 $100');
+    assert.equal(await page.inputValue('[data-sort]'), 'MRR');
+    await page.selectOption('[data-sort]', '月营收');
+    assert.equal(await page.inputValue('[name=range]'), '');
+    await page.selectOption('[data-sort]', '');
     await page.selectOption('[name=topic]', '小而美的网站');
     await toggle.click();
-    assert.ok(await page.locator('.v-story:visible').count() > 2);
-    await snapshot(width,'stories');
+    assert.ok(await rows.count() > 2);
+    await snapshot(width,'topic');
     await page.click('[type=reset]');
     await page.waitForSelector('[data-chips] button', {state:'detached'});
     assert.equal(await rows.count(),size);
@@ -103,5 +135,8 @@ test('创业 filters, rankings, sources and mobile navigation', async t => {
       }
     }
   }
+  await page.goto(origin+'/startups?view=people&q=Pieter+Levels');
+  await page.waitForURL('**/startups/founders/pieter-levels*');
+  assert.ok(await rows.count() >= 5);
   assert.deepEqual(errors, []);
 });

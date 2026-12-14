@@ -4,11 +4,11 @@ import Mark from './Mark.astro';
 import Icon from './Icon.astro';
 import { pathOf, type Entry } from '../../lib/startups/model';
 
-interface Props { cases: Entry[] }
-const { cases } = Astro.props;
+interface Props { cases: Entry[]; works?: boolean }
+const { cases, works } = Astro.props;
 ---
-{cases.length > 0 && <section class="v-related">
-  <h2 class="v-kicker">相关案例 <small>RELATED</small></h2>
+{cases.length > 0 && <section class:list={['v-related', {'v-other-works':works}]}>
+  <h2 class="v-kicker">{works ? '创业者的其他作品' : '相关案例'} <small>{works ? 'MORE WORK' : 'RELATED'}</small></h2>
   {cases.map(item => <a href={pathOf(item)} data-astro-reload>
     <Mark product={item} />
     <strong>{item.name}</strong>

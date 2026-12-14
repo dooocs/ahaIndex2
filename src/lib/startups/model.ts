@@ -115,3 +115,27 @@ export function topics(p: Startup) {
   if (p.model.includes('赞助')) tags.push('靠广告赚钱');
   return collections.filter(t => tags.includes(t));
 }
+
+export function founderSlug(name: string): string {
+  const latin = name.toLowerCase().normalize('NFKD').replace(/\p{M}|[’']/gu,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return latin || 'id-' + Array.from(name, c => c.codePointAt(0)!.toString(16)).join('-');
+}
+export const founderPath = (name: string) => '/startups/founders/' + founderSlug(name);
+
+export function groupFounders(entries: Entry[]) {
+  const grouped = new Map<string, Entry[]>();
+  const slugs = new Set<string>();
+  for (const p of entries) {
+    for (const name of new Set(p.founders)) {
+      if (!grouped.has(name)) {
+        const slug = founderSlug(name);
+        if (slugs.has(slug)) throw Error('Ambiguous founder URL for ' + name);
+        slugs.add(slug);
+        grouped.set(name, []);
+      }
+      grouped.get(name)!.push(p);
+    }
+  }
+  return grouped;
+}
