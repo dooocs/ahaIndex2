@@ -1,144 +1,75 @@
-import { trackingSupabase } from '../lib/consolidated-supabase.ts';
+import { analyticsEnabled, getSiteSession, saveSiteSession, trackArticleEvent, trackSiteEvent } from '../lib/site-analytics.ts';
 
-const UID_KEY = 'aha_briefing_uid';
-
-function setCookie(name: string, value: string, days: number) {
-  const expires = new Date();
-  expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
-  document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/;SameSite=None;Secure`;
-}
-
-function getCookie(name: string) {
-  const nameEQ = name + '=';
-  const ca = document.cookie.split(';');
-  for (let c of ca) {
-    c = c.trim();
-    if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length);
-  }
-  return null;
-}
-
-function getUserId() {
-  let uid = getCookie(UID_KEY);
-  if (!uid) {
-    uid = crypto.randomUUID();
-    setCookie(UID_KEY, uid, 365);
-  }
-  return uid;
-}
-
+const VISIBLE_TARGET_MS = 15_000;
 const trackedImpressions = new Set<string>();
-let globalListenersAttached = false;
-let diagnosticPath = '';
+let activePage = false;
+let transitionReferrer: string | undefined;
 let diagnosticInteractionSent = false;
-let diagnosticVisible15sSent = false;
-let diagnosticVisibleStartedAt = 0;
-let diagnosticVisibleMs = 0;
-let diagnosticVisibleTimer: number | undefined;
+let visibleStartedAt: number | undefined;
+let visibleTimer: number | undefined;
+let searchTimer: number | undefined;
 
-function getGtag() {
-  if (document.querySelector('[data-community]')) return undefined;
-  return (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
-}
-
-function trackGaDiagnosticEvent(eventName: 'ai_human_interaction' | 'ai_visible_15s', params: Record<string, string | number | boolean> = {}) {
-  const gtag = getGtag();
-  if (!gtag) return;
-
-  gtag('event', eventName, {
-    page_path: window.location.pathname,
-    page_location: window.location.href,
-    ...params,
-  });
-}
-
-function stopVisible15sTimer() {
-  if (diagnosticVisibleTimer !== undefined) {
-    window.clearTimeout(diagnosticVisibleTimer);
-    diagnosticVisibleTimer = undefined;
-  }
-}
-
-function scheduleVisible15sTimer() {
-  stopVisible15sTimer();
-  if (diagnosticVisible15sSent || document.visibilityState !== 'visible') return;
-
-  const remainingMs = Math.max(0, 15000 - diagnosticVisibleMs);
-  diagnosticVisibleStartedAt = Date.now();
-  diagnosticVisibleTimer = window.setTimeout(() => {
-    if (document.visibilityState !== 'visible') return;
-
-    diagnosticVisibleMs += Date.now() - diagnosticVisibleStartedAt;
-    if (diagnosticVisibleMs < 15000 || diagnosticVisible15sSent) return;
-
-    diagnosticVisible15sSent = true;
-    trackGaDiagnosticEvent('ai_visible_15s', {
-      visible_seconds: Math.round(diagnosticVisibleMs / 1000),
+function trackGaDiagnosticEvent(eventName: 'ai_human_interaction' | 'ai_visible_15s', params: Record<string, string | number>) {
+  const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+  if (!analyticsEnabled() || !gtag) return false;
+  try {
+    gtag('event', eventName, {
+      page_path: window.location.pathname,
+      page_location: window.location.href,
+      ...params,
     });
-  }, remainingMs);
+    return true;
+  } catch { return false; }
 }
 
-function pauseVisible15sTimer() {
-  stopVisible15sTimer();
-  if (diagnosticVisibleStartedAt > 0) {
-    diagnosticVisibleMs += Date.now() - diagnosticVisibleStartedAt;
-    diagnosticVisibleStartedAt = 0;
+function flushVisibleTime() {
+  window.clearTimeout(visibleTimer);
+  visibleTimer = undefined;
+  if (visibleStartedAt === undefined) return;
+  const elapsed = Math.max(0, performance.now() - visibleStartedAt);
+  visibleStartedAt = undefined;
+  const session = getSiteSession();
+  if (session.visibleSent) return;
+  session.visibleMs = Math.min(VISIBLE_TARGET_MS, session.visibleMs + elapsed);
+  if (session.visibleMs >= VISIBLE_TARGET_MS) {
+    session.visibleSent = trackGaDiagnosticEvent('ai_visible_15s', { visible_seconds: 15 });
   }
+  saveSiteSession(session);
 }
 
-function initGaDiagnosticTracking() {
-  const nextPath = `${window.location.pathname}${window.location.search}`;
-  if (diagnosticPath === nextPath) return;
-
-  pauseVisible15sTimer();
-  diagnosticPath = nextPath;
-  diagnosticInteractionSent = false;
-  diagnosticVisible15sSent = false;
-  diagnosticVisibleMs = 0;
-  diagnosticVisibleStartedAt = 0;
-  scheduleVisible15sTimer();
-}
-
-function handleDiagnosticInteraction(e: Event) {
-  if (diagnosticInteractionSent) return;
-
-  diagnosticInteractionSent = true;
-  trackGaDiagnosticEvent('ai_human_interaction', {
-    interaction_type: e.type,
-  });
-}
-
-function handleDiagnosticVisibilityChange() {
-  if (document.visibilityState === 'visible') {
-    scheduleVisible15sTimer();
-  } else {
-    pauseVisible15sTimer();
+function resumeVisibleTime() {
+  if (!activePage || document.visibilityState !== 'visible' || visibleStartedAt !== undefined) return;
+  const session = getSiteSession();
+  if (session.visibleSent) return;
+  visibleStartedAt = performance.now();
+  const remaining = VISIBLE_TARGET_MS - session.visibleMs;
+  if (remaining <= 0) {
+    flushVisibleTime();
+    return;
   }
+  visibleTimer = window.setTimeout(() => {
+    flushVisibleTime();
+    // Browsers may run a timer just before its deadline.
+    if (getSiteSession().visibleMs < VISIBLE_TARGET_MS) resumeVisibleTime();
+  }, Math.ceil(remaining));
 }
 
-function trackEvent(
-  itemId: string,
-  snapshotDate: string,
-  eventType: 'impression' | 'click' | 'click_original',
-) {
-  const userId = getUserId();
-  if (!userId || !itemId || !snapshotDate) return;
-  const tracking = trackingSupabase(
-    document.querySelector<HTMLMetaElement>('meta[name="aha-supabase-tracking-origin"]')?.content,
-    document.querySelector<HTMLMetaElement>('meta[name="aha-supabase-tracking-key"]')?.content,
-  );
-  if (!tracking) return;
-  fetch(`${tracking.origin}/rest/v1/user_events`, {
-    method: 'POST',
-    keepalive: true,
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': tracking.key,
-      ...(!tracking.key.startsWith('sb_publishable_') ? { Authorization: 'Bearer ' + tracking.key } : {}),
-      'Prefer': 'return=minimal',
-    },
-    body: JSON.stringify({ item_id: itemId, snapshot_date: snapshotDate, event_type: eventType, user_id: userId }),
-  }).catch(() => {});
+function handleDiagnosticInteraction(event: Event) {
+  if (!activePage || diagnosticInteractionSent) return;
+  diagnosticInteractionSent = trackGaDiagnosticEvent('ai_human_interaction', { interaction_type: event.type });
+}
+
+function handleSearchInput(event: Event) {
+  const input = event.target;
+  if (!activePage || !(input instanceof HTMLInputElement) || !input.hasAttribute('data-site-search')) return;
+  window.clearTimeout(searchTimer);
+  const query = input.value.trim();
+  if (!query || (event as InputEvent).isComposing) return;
+  searchTimer = window.setTimeout(() => {
+    if (activePage && input.isConnected && input.value.trim() === query) {
+      trackSiteEvent('search_query', { query, section: input.dataset.siteSearch });
+    }
+  }, 800);
 }
 
 // An impression is recorded only after a card has stayed >= 50% in the
@@ -174,7 +105,7 @@ function schedulePendingImpression(el: HTMLElement) {
     if (!visibleCards.has(el) || document.visibilityState !== 'visible') return;
     if (trackedImpressions.has(key)) return;
     trackedImpressions.add(key);
-    trackEvent(el.dataset.itemId!, el.dataset.snapshotDate!, 'impression');
+    trackArticleEvent(el.dataset.itemId!, el.dataset.snapshotDate!, 'impression');
     visibleCards.delete(el);
     impressionObserver?.unobserve(el);
   }, IMPRESSION_DWELL_MS);
@@ -189,11 +120,15 @@ function handleImpressionVisibilityChange() {
   }
 }
 
-function initImpressionTracking() {
+function clearImpressionTracking() {
   impressionObserver?.disconnect();
   pendingImpressions.forEach((_, el) => cancelPendingImpression(el));
   visibleCards.clear();
+}
 
+function initImpressionTracking() {
+  clearImpressionTracking();
+  if (!('IntersectionObserver' in window)) return;
   const cards = document.querySelectorAll<HTMLElement>('[data-track-impression="true"][data-item-id][data-snapshot-date]');
 
   impressionObserver = new IntersectionObserver(
@@ -224,7 +159,7 @@ function initClickOriginalTracking() {
     const itemId = el.dataset.itemId;
     const snapshotDate = el.dataset.snapshotDate;
     if (itemId && snapshotDate) {
-      trackEvent(itemId, snapshotDate, 'click_original');
+      trackArticleEvent(itemId, snapshotDate, 'click_original');
     }
   });
 }
@@ -236,36 +171,56 @@ function initClickTracking() {
     const itemId = el.dataset.itemId;
     const snapshotDate = el.dataset.snapshotDate;
     if (itemId && snapshotDate) {
-      trackEvent(itemId, snapshotDate, 'click');
+      trackArticleEvent(itemId, snapshotDate, 'click');
     }
   });
 
   document.addEventListener('aha:modal-opened', ((e: CustomEvent) => {
     const { item_id, snapshot_date } = e.detail;
     if (item_id && snapshot_date) {
-      trackEvent(item_id, snapshot_date, 'click');
+      trackArticleEvent(item_id, snapshot_date, 'click');
     }
   }) as EventListener);
 }
 
-// Pages that render cards in the browser (history) announce them once they are in the DOM.
-document.addEventListener('aha:content-rendered', () => {
-  if (!document.querySelector('[data-community]')) initImpressionTracking();
-});
+function leavePage() {
+  flushVisibleTime();
+  activePage = false;
+  window.clearTimeout(searchTimer);
+  clearImpressionTracking();
+}
 
-document.addEventListener('astro:page-load', () => {
-  if (document.querySelector('[data-community]')) { pauseVisible15sTimer(); return; }
-  initGaDiagnosticTracking();
+function enterPage() {
+  if (activePage || !analyticsEnabled()) return;
+  activePage = true;
+  diagnosticInteractionSent = false;
+  trackSiteEvent('page_view', { referrer: transitionReferrer ?? document.referrer });
+  transitionReferrer = undefined;
+  resumeVisibleTime();
   initImpressionTracking();
-  if (!globalListenersAttached) {
-    globalListenersAttached = true;
-    document.addEventListener('pointerdown', handleDiagnosticInteraction, { passive: true });
-    document.addEventListener('touchstart', handleDiagnosticInteraction, { passive: true });
-    document.addEventListener('wheel', handleDiagnosticInteraction, { passive: true });
-    document.addEventListener('keydown', handleDiagnosticInteraction);
-    document.addEventListener('visibilitychange', handleDiagnosticVisibilityChange);
-    document.addEventListener('visibilitychange', handleImpressionVisibilityChange);
-    initClickOriginalTracking();
-    initClickTracking();
-  }
+}
+
+document.addEventListener('astro:before-swap', () => {
+  transitionReferrer = analyticsEnabled() ? window.location.href : '';
+  leavePage();
 });
+document.addEventListener('astro:page-load', enterPage);
+window.addEventListener('pagehide', leavePage);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) enterPage();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') resumeVisibleTime();
+  else flushVisibleTime();
+  if (activePage) handleImpressionVisibilityChange();
+});
+document.addEventListener('aha:content-rendered', () => {
+  if (activePage) initImpressionTracking();
+});
+for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+  document.addEventListener(type, handleDiagnosticInteraction, { passive: true });
+}
+document.addEventListener('input', handleSearchInput);
+document.addEventListener('compositionend', handleSearchInput);
+initClickOriginalTracking();
+initClickTracking();

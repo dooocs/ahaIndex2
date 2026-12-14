@@ -86,6 +86,10 @@ function setup() {
     updateFilters(values);
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     const state = new URLSearchParams();
+    for (const name of ['utm_source', 'utm_medium']) {
+      const value = query.get(name);
+      if (value) state.set(name, value);
+    }
     if (view !== 'discover') state.set('view', view);
     if (ranking) state.set('metric', income.value);
     if (growth && interval.value) state.set('days', interval.value);
