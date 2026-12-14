@@ -1,0 +1,85 @@
+---
+import TabLayout from '../layouts/TabLayout.astro';
+import { SITE_URL, siteTitle } from '../lib/site';
+import { emptyMessage, isCurrent, reviewWindow, type DealCatalog } from '../lib/deals';
+
+const snapshots = import.meta.glob<DealCatalog>('../data/deals.json', { eager: true, import: 'default' });
+const catalog = snapshots['../data/deals.json'];
+const checked = catalog?.version === 1 ? catalog.checkedAt : null;
+const until = reviewWindow(checked);
+const now = Date.now();
+const offers = (catalog?.offers ?? []).filter(o => isCurrent(until, o.endsAt, now));
+const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' });
+const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const url = SITE_URL + '/deals';
+const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
+---
+<TabLayout tab="deals" title={siteTitle('耗羊毛')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
+  <section class="deals" data-catalog data-checked={checked ?? ''} data-until={until}>
+    <header>
+      <div><h1>耗羊毛</h1><p>中国大陆用户能领取的优惠，逐项核对权益和门槛。</p></div>
+      {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项可领</span></div>}
+    </header>
+    <p class="empty" data-empty hidden={offers.length > 0} role="status">{emptyMessage(checked, until, now)}</p>
+    {offers.map(o => (
+      <article data-offer data-end={o.endsAt ?? ''}>
+        <div class="offer-head"><span>{o.category}</span><span>{o.source}</span></div>
+        <h2>{o.title}</h2>
+        <p class="benefit">{o.benefit}</p>
+        <dl>
+          <dt>谁能领</dt><dd>{o.eligibility}</dd>
+          <dt>领取条件</dt><dd>{o.terms}</dd>
+          {o.endsAt && <><dt>领取截止</dt><dd><time datetime={o.endsAt}>{clock.format(new Date(o.endsAt))}（北京时间）</time></dd></>}
+        </dl>
+        <div class="links">
+          <a href={o.url} target="_blank" rel="noopener noreferrer">查看官方活动 <span aria-hidden="true">↗</span></a>
+          {o.evidenceUrl !== o.url && <a href={o.evidenceUrl} target="_blank" rel="noopener noreferrer">核验依据</a>}
+        </div>
+      </article>
+    ))}
+  </section>
+</TabLayout>
+<script>
+  import { emptyMessage, isCurrent } from '../lib/deals';
+  function refreshDeals() {
+    const root = document.querySelector<HTMLElement>('[data-catalog]');
+    if (!root) return;
+    const until = Number(root.dataset.until);
+    const now = Date.now();
+    let count = 0;
+    for (const el of root.querySelectorAll<HTMLElement>('[data-offer]')) {
+      el.hidden = !isCurrent(until, el.dataset.end || null, now);
+      if (!el.hidden) count++;
+    }
+    const summary = root.querySelector<HTMLElement>('[data-count]');
+    if (summary) summary.textContent = count + ' 项可领';
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    if (empty) {
+      empty.hidden = count > 0;
+      empty.textContent = emptyMessage(root.dataset.checked || null, until, now);
+    }
+  }
+  refreshDeals();
+  window.addEventListener('pageshow', refreshDeals);
+  document.addEventListener('visibilitychange', refreshDeals);
+  window.setInterval(refreshDeals, 60000);
+</script>
+<style>
+  .deals { max-width: 900px; margin: 0 auto 40px; color: var(--ink); }
+  header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; padding: 10px 0 22px; border-bottom: 2px solid var(--ink); }
+  h1 { font: 750 clamp(32px, 6vw, 50px)/1.2 var(--fs); }
+  header p, .reviewed { color: #625b51; font: 14px/1.7 var(--fd); }
+  header p { margin-top: 10px; }
+  .reviewed { display: flex; gap: 10px; font-size: 12px; }
+  article { padding: 24px 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
+  .offer-head, .links { display: flex; gap: 16px; align-items: baseline; font: 13px/1.6 var(--fd); }
+  .offer-head { color: #61574b; }
+  .offer-head span:first-child { color: #923528; font-weight: 650; }
+  h2 { margin: 8px 0; font: 700 clamp(22px, 4vw, 29px)/1.4 var(--fs); }
+  .benefit { font: 600 17px/1.6 var(--fd); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0; font: 14px/1.7 var(--fd); }
+  dt { color: #625b51; }
+  .links a { color: #913426; text-underline-offset: 3px; }
+  .empty { margin: 30px 0; font: 16px/1.8 var(--fs); }
+  [hidden] { display: none; }
+</style>
