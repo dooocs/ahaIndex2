@@ -3,6 +3,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
+import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
 import { PEOPLE_PATH, PRACTICE_GROUPS, initialOf } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/people.css';
@@ -14,7 +15,6 @@ const cards = directoryCards(featured, people);
 const categories = PRACTICE_GROUPS.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
 const practices = categories.length > 0;
 
-const headline = practices ? '看看比你早出发几年的人' : '以人为镜，可以明得失';
 const pageTitle = siteTitle(practices ? '人物 · 个人实践' : '人物 · 以人为镜');
 const metaIntro = practices ? '从独立开发、业余创作到转行，读他们的起点、尝试和取舍。' : '以人为镜，可以明得失。';
 const pageDesc = cards.length > 0
@@ -25,10 +25,12 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
 
 <TabLayout tab="people" showScore={false} mainClass="people-page people-home" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
   <header class:list={["pd-head", { "practice-head": practices }]}>
-    <div>
-      <div class="people-k">人物 / People</div>
-      <h1 class="pd-title">{headline}</h1>
-    </div>
+    {practices ? <h1 class="people-k">人物 / People</h1> : (
+      <div>
+        <div class="people-k">人物 / People</div>
+        <h1 class="pd-title">以人为镜，可以明得失</h1>
+      </div>
+    )}
     <div class="pd-count"><b data-practice-count aria-live="polite">{cards.length}</b><span>{practices ? '人' : `/ ${FEATURED_LIMIT} 人`}</span></div>
   </header>
 
@@ -47,9 +49,9 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
   {cards.length === 0 ? (
     <p class="people-empty">名单还在整理，很快上线。</p>
   ) : (
-    <ol class:list={["pd-grid", { "practice-grid": practices }]} data-practice-list>
+    <ol class:list={["pd-grid", { "practice-grid": practices }]} data-practice-list tabindex="-1" aria-label="人物列表">
       {cards.map((c, index) => (
-        <li data-category={c.category ?? ''}>
+        <li data-category={c.category ?? ''} data-later={practices && index >= PEOPLE_PAGE_SIZE ? '' : undefined}>
           {c.category ? (
             <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`}>
               <span class="practice-card-head">
@@ -76,6 +78,13 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
         </li>
       ))}
     </ol>
+  )}
+  {practices && (
+    <nav class="practice-pager" aria-label="人物分页" hidden>
+      <button type="button" data-prev aria-label="上一页"><span aria-hidden="true">←</span><span>上一页</span></button>
+      <div class="practice-pages"></div>
+      <button type="button" data-next aria-label="下一页"><span>下一页</span><span aria-hidden="true">→</span></button>
+    </nav>
   )}
   {cards.some((c) => c.credit || c.reasonSource) && (
     <details class="pd-credits">
@@ -105,40 +114,76 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
 
 
 <script>
-  // Keep the filter in the URL so returning from a profile restores the same list.
+  import { directoryPage } from '../../lib/people-pagination';
+
+  // Restore the same page of filtered results when returning from a profile.
   function setupPracticeDirectory() {
     const tools = document.querySelector<HTMLElement>('[data-practice-tools]');
     if (!tools || tools.dataset.ready) return;
     const input = tools.querySelector('input')!;
     const buttons = [...tools.querySelectorAll<HTMLButtonElement>('button[data-group]')];
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-practice-list] > li')].map((li) => ({
+    const list = document.querySelector<HTMLOListElement>('[data-practice-list]')!;
+    const rows = [...list.querySelectorAll('li')].map((li) => ({
       li, text: (li.querySelector('a')?.textContent || '').toLowerCase(), group: li.dataset.category,
     }));
     const count = document.querySelector<HTMLElement>('[data-practice-count]')!;
     const empty = document.querySelector<HTMLElement>('[data-practice-empty]')!;
+    const pager = document.querySelector<HTMLElement>('.practice-pager')!;
+    const numbers = pager.querySelector<HTMLElement>('.practice-pages')!;
+    const prev = pager.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = pager.querySelector<HTMLButtonElement>('[data-next]')!;
     const url = new URL(location.href);
     const initial = url.searchParams.get('group') || '';
     let group = buttons.some((b) => b.dataset.group === initial) ? initial : '';
     input.value = url.searchParams.get('q') || '';
-    function apply(save = true) {
+    let page = 1;
+    function apply(requested = 1) {
       const query = input.value.trim().toLowerCase();
-      let total = 0;
-      for (const row of rows) {
-        const match = (!group || row.group === group) && row.text.includes(query);
-        row.li.hidden = !match;
-        if (match) total++;
-      }
+      const matches = rows.filter((row) => (!group || row.group === group) && row.text.includes(query));
+      const total = matches.length;
+      const result = directoryPage(total, requested);
+      page = result.page;
+      const visible = new Set(matches.slice(result.start, result.end));
+      for (const row of rows) row.li.hidden = !visible.has(row);
+      list.dataset.ready = 'true';
+      list.setAttribute('aria-label', total ? `人物列表，第 ${page} 页，共 ${result.pages} 页` : '人物列表');
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.group === group));
       count.textContent = String(total);
       empty.hidden = total !== 0;
-      if (save) {
-        if (group) url.searchParams.set('group', group);
-        else url.searchParams.delete('group');
-        if (query) url.searchParams.set('q', input.value.trim());
-        else url.searchParams.delete('q');
-        history.replaceState(history.state, '', url);
-      }
+      pager.hidden = result.pages <= 1;
+      prev.disabled = page === 1;
+      next.disabled = page >= result.pages;
+      numbers.replaceChildren(...result.numbers.map((n) => {
+        if (n === null) {
+          const gap = document.createElement('span');
+          gap.textContent = '…';
+          gap.setAttribute('aria-hidden', 'true');
+          return gap;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = String(n);
+        button.setAttribute('aria-label', `第 ${n} 页`);
+        if (n === page) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => goTo(n));
+        return button;
+      }));
+      if (group) url.searchParams.set('group', group);
+      else url.searchParams.delete('group');
+      if (query) url.searchParams.set('q', input.value.trim());
+      else url.searchParams.delete('q');
+      if (page > 1) url.searchParams.set('page', String(page));
+      else url.searchParams.delete('page');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
     }
+    function goTo(target: number) {
+      if (target === page) return;
+      apply(target);
+      list.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    prev.addEventListener('click', () => goTo(page - 1));
+    next.addEventListener('click', () => goTo(page + 1));
     for (const b of buttons) b.addEventListener('click', () => { group = b.dataset.group || ''; apply(); });
     input.addEventListener('input', () => apply());
     empty.querySelector('button')!.addEventListener('click', () => {
@@ -149,7 +194,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     });
     tools.hidden = false;
     tools.dataset.ready = 'true';
-    apply(false);
+    apply(Number(url.searchParams.get('page')));
   }
   document.addEventListener('astro:page-load', setupPracticeDirectory);
   setupPracticeDirectory();
