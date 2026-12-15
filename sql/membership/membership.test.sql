@@ -41,6 +41,16 @@ begin
   assert public.membership_api('verified_order',user_a,result)->>'error'='order_mismatch';
   stamp := (public.membership_api('verified_order',null,result)->>'expiresAt')::timestamptz;
   assert (public.membership_api('verified_order',user_b,result)->>'expiresAt')::timestamptz=stamp;
+  assert public.membership_api('purchase_checkout',user_b,'{}')->>'reference'=binding;
+  result := jsonb_build_object('reference',binding,'order','209912122300000000000002','years',2);
+  assert public.membership_api('verified_purchase',user_a,result)->>'error'='order_mismatch';
+  assert public.membership_api('verified_purchase',user_b,result || '{"years":4}') ->>'error'='order_mismatch';
+  assert (public.membership_api('verified_purchase',user_b,result)->>'expiresAt')::timestamptz=stamp+interval '17520 hours';
+  assert (public.membership_api('verified_purchase',null,result)->>'expiresAt')::timestamptz=stamp+interval '17520 hours';
+  assert public.membership_api('verified_purchase',user_b,result || '{"years":3}')->>'error'='order_mismatch';
+  result := jsonb_build_object('reference',binding,'order','209912122300000000000003','years',3);
+  assert (public.membership_api('verified_purchase',null,result)->>'expiresAt')::timestamptz=stamp+interval '43800 hours';
+  assert (select term_years from public.membership_orders where order_no=result->>'order')=3;
   assert jsonb_array_length(public.membership_api('wallet',user_b,'{}')->'cards')=0;
   assert public.membership_api('reveal',user_b,jsonb_build_object('id',perk_id))->>'code'='QA-CODE';
   assert public.membership_api('retire',user_b,jsonb_build_object('id',perk_id))->>'error'='owner_required';

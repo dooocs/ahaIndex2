@@ -178,6 +178,9 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   const membership = read(reference['2026-02-18'], 'membership/index.html');
   assert.match(membership.replace(/<[^>]+>/g, ''), /独立个体的全年\s*AI 情报、工具与算力补给/);
+  for (const price of ['¥199','¥298','¥398']) assert.ok(membership.includes(price));
+  assert.match(membership, /手动续费/);
+  assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /clarity.ms|googletagmanager|pagead2|AFDIAN_API_TOKEN/);
   assert.match(home, /class="metric-label"[^>]*>Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
   assert.doesNotMatch(home, /⭐\s*Stars/);

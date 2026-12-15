@@ -1,3 +1,4 @@
+import { membershipTerms } from '../lib/membership-terms';
 import { communityClient } from '../lib/community-client';
 import { memberRequest } from '../lib/membership-client';
 import { formatDay, memberError, type Membership, type WalletItem } from '../lib/membership';
@@ -29,8 +30,6 @@ function display(state?: Membership, ready = true) {
   if (!active) {
     ++walletRequest;
     one('[data-wallet-items]')?.replaceChildren();
-  } else {
-    one<HTMLDialogElement>('[data-checkout-dialog][open]')?.close();
   }
   if (!ready) return;
   document.body.dataset.memberState = active ? 'active' : 'visitor';
@@ -50,6 +49,18 @@ function clearPrivate() {
   delete document.body.dataset.memberState;
 }
 
+// The tab remembers only when it opened checkout. Account binding and
+// payment verification always happen in the Function.
+const pendingKey = 'membership:checkout-started';
+function takePendingCheckout() {
+  if (!one('[data-membership-page]') || document.hidden) return false;
+  try {
+    const started = Number(sessionStorage.getItem(pendingKey));
+    sessionStorage.removeItem(pendingKey);
+    return started > 0 && Date.now() - started < 60 * 60 * 1000;
+  } catch { return false; }
+}
+
 async function refresh() {
   const version = ++revision;
   const session = (await communityClient?.auth.getSession())?.data.session;
@@ -62,9 +73,24 @@ async function refresh() {
   const note = one('[data-membership-status]');
   if (note) note.hidden = true;
   try {
-    const state = token ? await memberRequest<Membership>('status', token) : undefined;
+    const returning = token && takePendingCheckout();
+    const message = one('[data-checkout-message]');
+    if (returning && message) message.textContent = '正在核对爱发电订单…';
+    const previousExpiry = one<HTMLTimeElement>('[data-member] [data-expires]')?.dateTime;
+    const state = token ? await memberRequest<Membership>(returning ? 'reconcile' : 'status', token)
+      .catch(err => {
+        if (!returning) throw err;
+        return memberRequest<Membership>('status', token);
+      }) : undefined;
     if (version !== revision) return;
     display(state);
+    if (returning && message) {
+      if (state?.active && state.expiresAt && state.expiresAt !== previousExpiry) {
+        one<HTMLDialogElement>('[data-checkout-dialog][open]')?.close();
+      } else {
+        message.textContent = '暂未核对到新付款。如已支付，请用订单号核对。';
+      }
+    }
   } catch (e) {
     if (version !== revision) return;
     display();
@@ -127,9 +153,22 @@ async function loadWallet() {
   } catch (e) { if (valid()) msg.textContent = memberError(e); }
 }
 
+type CheckoutOption = {years:number; checkout:string};
+let options: CheckoutOption[] = [];
+function chooseTerm() {
+  const link = one<HTMLAnchorElement>('[data-checkout-link]')!;
+  const selected = Number(one<HTMLInputElement>('[name=term]:checked')?.value);
+  const offer = options.find(t => t.years === selected);
+  const term = membershipTerms.find(t => t.years === selected);
+  if (!offer || !term) { link.removeAttribute('href'); return; }
+  link.href = offer.checkout;
+  link.textContent = '前往爱发电支付 ¥' + term.price + ' ↗';
+}
+
 let checkoutRequest = 0;
 function clearCheckout() {
   ++checkoutRequest;
+  options = [];
   one('[data-checkout-info]')?.setAttribute('hidden','');
   one('[data-checkout-link]')?.removeAttribute('href');
   one('[data-reference]')?.replaceChildren();
@@ -144,10 +183,13 @@ async function prepareCheckout() {
   const id = ++checkoutRequest;
   message.textContent = '正在获取识别码…';
   try {
-    const data = await memberRequest<{reference: string; checkout: string}>('checkout',token);
+    const data = await memberRequest<{reference: string; checkout: string; options?: CheckoutOption[]}>('checkout',token);
     if (id !== checkoutRequest) return;
     one('[data-reference]')!.textContent = data.reference;
-    one<HTMLAnchorElement>('[data-checkout-link]')!.href = data.checkout;
+    options = data.options ?? [{years:1,checkout:data.checkout}];
+    all('[data-term]').forEach(el => el.hidden = !options.some(t => t.years === Number(el.dataset.term)));
+    one<HTMLInputElement>('[name=term][value="1"]')!.checked = true;
+    chooseTerm();
     one('[data-checkout-info]')!.hidden = false;
     message.textContent = '';
   } catch (e) { if (id === checkoutRequest) message.textContent = memberError(e); }
@@ -165,7 +207,6 @@ const dialogNames = {activate:'activation',wallet:'wallet',checkout:'checkout'};
 function openDialog(kind: Dialog, order = false) {
   const dialog = one<HTMLDialogElement>('[data-' + dialogNames[kind] + '-dialog]');
   if (!dialog || dialog.open) return;
-  if (kind === 'checkout' && document.body.dataset.memberState === 'active') return;
   if (kind === 'checkout' && document.body.dataset.payment !== 'on') {
     if (document.body.dataset.payment === 'off') openDialog('activate');
     return;
@@ -190,8 +231,13 @@ function bindPage() {
   all('[data-activate]').forEach(btn => btn.addEventListener('click', () => openDialog('activate')));
   all('[data-wallet]').forEach(btn => btn.addEventListener('click', event => { event.preventDefault(); openDialog('wallet'); }));
   all('[data-mode]').forEach(btn => btn.addEventListener('click', () => chooseMode(btn.dataset.mode === 'order')));
-  one('[data-checkout]')!.addEventListener('click', () => openDialog('checkout'));
+  all('[data-checkout]').forEach(el => el.addEventListener('click', () => openDialog('checkout')));
+  all('[name=term]').forEach(el => el.addEventListener('change', chooseTerm));
+  one('[data-verify-renewal]')!.addEventListener('click', () => openDialog('activate', true));
   one('[data-check-order]')!.addEventListener('click', () => openDialog('activate',true));
+  one('[data-checkout-link]')!.addEventListener('click', () => {
+    try { sessionStorage.setItem(pendingKey, String(Date.now())); } catch { /* Manual order checks remain available. */ }
+  });
   const copy = one('[data-copy-reference]')!;
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(one('[data-reference]')!.textContent || ''); copy.textContent = '已复制'; }
@@ -229,7 +275,7 @@ function bindPage() {
         display(state);
         form.closest('dialog')?.close();
         const note = one('[data-membership-status]')!;
-        note.textContent = state.alreadyUsed ? '该兑换码已在当前账号使用过。' : '年卡已激活。';
+        note.textContent = order ? '订单已核对，请查看会员到期日。' : state.alreadyUsed ? '该兑换码已在当前账号使用过。' : '年卡已激活。';
         note.hidden = false;
       } catch (e) { if (current === token) msg.textContent = memberError(e); }
       finally { button.disabled = false; }
