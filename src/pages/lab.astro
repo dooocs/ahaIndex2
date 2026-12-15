@@ -1,34 +1,112 @@
 ---
+import type { ImageMetadata } from 'astro';
 import TabLayout from '../layouts/TabLayout.astro';
 import { community } from '../lib/community-config';
-import { labGroups, visibleShelves, SITE_URL, siteTitle } from '../lib/site';
+import { labGroups, visibleShelves, SITE_URL, siteTitle, type SectionId } from '../lib/site';
+import dream from '../assets/lab/dream.webp';
+import race from '../assets/lab/race.webp';
+import darkRoom from '../assets/lab/dark-room.webp';
+import meet from '../assets/lab/meet.webp';
 
 const groups = labGroups(visibleShelves(Boolean(community)));
+const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, meet };
 ---
 <TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏与社区实验。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
   <div class="lab-directory">
     <h1>实验室 <span>LAB</span></h1>
-    {groups.map(group => <section aria-label={group.label}>
-      <h2>{group.label}</h2>
-      <ul>{group.items.map(s => <li><a href={s.tabHref} data-astro-reload>
-        <strong>{s.tab}{s.beta && <sup>beta</sup>}</strong>
-        <span>{s.desc}</span>
-      </a></li>)}</ul>
-    </section>)}
+    {groups.map(group => (
+      <section aria-label={group.label}>
+        <h2>{group.label}</h2>
+        <ul>
+          {group.items.map(item => {
+            const cover = covers[item.id];
+            return (
+              <li>
+                <a href={item.tabHref} data-astro-reload>
+                  {cover && (
+                    <span class="cover">
+                      <img src={cover.src} width={cover.width} height={cover.height} alt="" decoding="async" />
+                    </span>
+                  )}
+                  <span class="details">
+                    <strong>
+                      {item.tab}{item.beta && <sup>beta</sup>}
+                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M2 10h15m-6-6 6 6-6 6" />
+                      </svg>
+                    </strong>
+                    <span class="summary">{item.desc}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
   </div>
 </TabLayout>
+
 <style>
-  .lab-directory { max-width: 780px; margin: 0 auto 32px; color: var(--ink); }
-  h1 { display: flex; gap: 12px; align-items: baseline; margin: 0 0 24px; font: 700 30px/1.25 var(--fs); }
-  h1 span, h2 { color: var(--ink2); font: 500 14px/1.5 var(--fd); }
-  section { margin: 20px 0; }
-  ul { list-style: none; margin: 6px 0 0; padding: 0; }
-  li { border-top: 1px solid var(--border); }
-  li a { display: grid; grid-template-columns: minmax(108px, 1fr) 3fr; gap: 16px; align-items: baseline; padding: 14px 0; text-decoration: none; color: inherit; }
-  li a:hover strong, li a:focus-visible strong { color: var(--accent); }
-  strong { font: 650 18px/1.5 var(--fs); }
-  sup { margin-inline-start: 3px; color: var(--ink2); font: 10px var(--fd); }
-  li span { color: var(--ink2); font: 14px/1.7 var(--fd); }
-  @media (max-width: 520px) { li a { grid-template-columns: 1fr; gap: 3px; } }
+  .lab-directory { color: var(--ink); }
+  h1 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 20px; font: 700 30px/1.25 var(--fs); }
+  h1 span { color: #6c6257; font: 500 13px/1.5 var(--fm); letter-spacing: .1em; }
+  section + section { margin-top: 32px; }
+  h2 { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font: 600 15px/1.5 var(--fd); }
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); list-style: none; }
+  a { display: grid; gap: 12px; text-decoration: none; color: inherit; }
+  .details:only-child { grid-column: 1 / -1; }
+  .cover { display: block; overflow: hidden; border-radius: 6px; background: var(--paper-dark); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  strong { display: flex; align-items: center; font: 700 21px/1.4 var(--fs); }
+  sup { margin-left: 5px; color: #6c6257; font: 400 10px/1 var(--fm); }
+  svg { flex: none; margin-left: auto; color: #a33124; }
+  .summary {
+    display: block;
+    margin-top: 5px;
+    color: #5c5349;
+    font: 14px/1.7 var(--fd);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+  a:is(:hover, :focus-visible) strong { color: #a33124; }
+
+  @media (min-width: 721px) {
+    li:only-child { grid-column: 1 / -1; }
+    li:only-child a {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 0;
+      background: #f5e0c8;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    li:only-child .cover {
+      grid-column: 2;
+      grid-row: 1;
+      border-radius: 0;
+      mask-image: linear-gradient(to right, transparent, black 26%);
+    }
+    li:only-child img { aspect-ratio: 5 / 2; object-position: 50% 14%; }
+    li:only-child .details { padding: 24px clamp(28px, 4vw, 56px); }
+    li:only-child svg { margin-left: 12px; }
+  }
+  @media (max-width: 720px) {
+    h1 { margin-bottom: 16px; font-size: 25px; }
+    section + section { margin-top: 24px; }
+    h2 { margin-bottom: 12px; font-size: 14px; }
+    ul { grid-template-columns: 1fr; }
+    a { grid-template-columns: min(38%, 200px) 1fr; align-items: center; gap: 14px; }
+    img { aspect-ratio: 4 / 3; max-height: 112px; }
+    strong { font-size: 18px; }
+    .summary { font-size: 13px; line-height: 1.6; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    img { transition: transform .25s ease-out; }
+    a:hover img { transform: scale(1.035); }
+  }
 </style>
