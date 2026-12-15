@@ -1,13 +1,14 @@
 ---
 import PerkDialog from './PerkDialog.astro';
+import { dealUntil } from '../lib/deals';
 import { checked, until, publicDeals } from '../lib/public-deals';
 const offers = publicDeals(Date.now());
 ---
 <div class="perk-preview" data-perk-preview data-checked={checked} data-until={until}>
   <div data-perk-list>
     {offers.map((o, i) => (
-      <a class="perk-line" href={'/deals#offer-' + (i + 1)} data-public-perk data-end={o.endsAt} hidden={i > 2} data-astro-reload>
-        <span title={o.title}>{o.title}</span><small>免费</small>
+      <a class="perk-line" href={'/deals#offer-' + (i + 1)} data-public-perk data-until={dealUntil(o, until)} data-end={o.endsAt} hidden={i > 2} data-astro-reload>
+        <span title={o.title}>{o.title}</span><small>{o.category}</small>
       </a>
     ))}
   </div>

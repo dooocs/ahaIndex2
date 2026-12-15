@@ -83,7 +83,7 @@ function renderPerks() {
     const until = Number(preview.dataset.until);
     const checked = Date.parse(preview.dataset.checked || '') || 0;
     const rows = [...list.querySelectorAll<HTMLElement>('[data-public-perk]')].map(el => ({
-      el, at: checked, valid: isCurrent(until, el.dataset.end || null, now),
+      el, at: checked, valid: isCurrent(Number(el.dataset.until ?? until), el.dataset.end || null, now),
     }));
     for (const perk of offers) {
       rows.push({ el: offerButton(perk, true), at: Date.parse(perk.publishedAt), valid: true });

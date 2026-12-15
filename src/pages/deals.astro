@@ -2,12 +2,12 @@
 import PerkDialog from '../components/PerkDialog.astro';
 import TabLayout from '../layouts/TabLayout.astro';
 import { SITE_URL, siteTitle } from '../lib/site';
-import { emptyMessage, isCurrent } from '../lib/deals';
+import { dealUntil, emptyMessage, isCurrent } from '../lib/deals';
 import { checked, until, publicDeals } from '../lib/public-deals';
 const now = Date.now();
 const offers = publicDeals(now);
 const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' });
-const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const url = SITE_URL + '/deals';
 const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
 ---
@@ -15,7 +15,7 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
   <section class="deals" data-catalog data-checked={checked ?? ''} data-until={until}>
     <header>
       <h1 class="sr-only">福利</h1>
-      <p>中国大陆用户能领取的优惠，逐项核对权益和门槛。</p>
+      <p>面向中国大陆用户，逐项核对申请资格、使用限制和领取方式。</p>
       {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项公开福利</span></div>}
     </header>
     <section class="member-perks" data-pro-catalog hidden>
@@ -24,18 +24,35 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
     </section>
     <p class="empty" data-empty hidden={offers.length > 0} role="status">{emptyMessage(checked, until, now)}</p>
     {offers.map((o, i) => (
-      <article id={'offer-' + (i + 1)} data-offer data-end={o.endsAt ?? ''}>
-        <div class="offer-head"><span>{o.category}</span><span>{o.source}</span></div>
+      <article id={'offer-' + (i + 1)} data-offer data-until={dealUntil(o, until)} data-end={o.endsAt ?? ''}>
+        <div class="offer-head"><span>{o.category}</span><span>{o.source}</span>
+          {o.research && <span class="rating">推荐度 {o.research.score} / 100</span>}
+        </div>
         <h2>{o.title}</h2>
-        <p class="benefit">{o.benefit}</p>
+        {o.source === 'Apple 中国' && o.benefit.split('；').every(line => /^.+ 普通价 ¥[0-9,]+ 起，教育价 ¥[0-9,]+ 起$/.test(line)) ?
+          <table aria-label={o.title + '起售价对照'}>
+            <thead><tr><th>机型</th><th>普通起价</th><th>教育起价</th></tr></thead>
+            <tbody>{o.benefit.split('；').map(line => {
+              const [name, regular, education] = line.split(/ 普通价 | 起，教育价 /);
+              return <tr><th scope="row">{name}</th><td>{regular}</td><td>{education.replace(/ 起$/, '')}</td></tr>;
+            })}</tbody>
+          </table> : <p class="benefit">{o.benefit}</p>}
+        {o.research && <p class="why">{o.research.why}</p>}
         <dl>
           <dt>谁能领</dt><dd>{o.eligibility}</dd>
           <dt>领取条件</dt><dd>{o.terms}</dd>
           {o.endsAt && <><dt>领取截止</dt><dd><time datetime={o.endsAt}>{clock.format(new Date(o.endsAt))}（北京时间）</time></dd></>}
+          {o.research && <><dt>注意事项</dt><dd>{o.research.caution}</dd></>}
         </dl>
+        {o.research && <details>
+          <summary>领取步骤与替代方案</summary>
+          <ol>{o.research.steps.map(step => <li>{step}</li>)}</ol>
+          <p>{o.research.alternative}</p>
+        </details>}
         <div class="links">
-          <a href={o.url} target="_blank" rel="noopener noreferrer">查看官方活动 <span aria-hidden="true">↗</span></a>
+          <a href={o.url} target="_blank" rel="noopener noreferrer">查看活动说明 <span aria-hidden="true">↗</span></a>
           {o.evidenceUrl !== o.url && <a href={o.evidenceUrl} target="_blank" rel="noopener noreferrer">核验依据</a>}
+          {o.reviewedAt && <time datetime={o.reviewedAt}>{date.format(new Date(o.reviewedAt))}核验</time>}
         </div>
       </article>
     ))}
@@ -51,7 +68,7 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
     const now = Date.now();
     let count = 0;
     for (const el of root.querySelectorAll<HTMLElement>('[data-offer]')) {
-      el.hidden = !isCurrent(until, el.dataset.end || null, now);
+      el.hidden = !isCurrent(Number(el.dataset.until ?? until), el.dataset.end || null, now);
       if (!el.hidden) count++;
     }
     const summary = root.querySelector<HTMLElement>('[data-count]');
@@ -75,6 +92,20 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
   article { padding: 24px 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
   .offer-head, .links { display: flex; gap: 16px; align-items: baseline; font: 13px/1.6 var(--fd); }
   .offer-head { color: #61574b; }
+  .offer-head, .links { flex-wrap: wrap; row-gap: 6px; }
+  .rating, .links time { margin-inline-start: auto; color: #625b51; font-size: 12px; }
+  table { width: 100%; max-width: 34rem; margin: 14px 0 10px; font: 14px/1.6 var(--fd); font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  th:first-child { text-align: left; font-weight: 500; }
+  thead th { font-size: 13px; font-weight: 500; color: #625b51; }
+  td:last-child { font-weight: 600; }
+  .why, details { font: 14px/1.7 var(--fd); }
+  .why { margin-top: 5px; }
+  details { margin: 0 0 14px; }
+  summary { cursor: pointer; color: #913426; width: fit-content; }
+  ol { list-style: decimal; padding-left: 1.5em; margin: 8px 0; }
+  details p { color: #625b51; }
+  @media (max-width: 540px) { .rating, .links time { margin-inline-start: 0; } }
   .offer-head span:first-child { color: #923528; font-weight: 650; }
   h2 { margin: 8px 0; font: 700 clamp(22px, 4vw, 29px)/1.4 var(--fs); }
   .benefit { font: 600 17px/1.6 var(--fd); }
