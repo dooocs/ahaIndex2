@@ -1,0 +1,35 @@
+name: Check research cards in Chrome
+on:
+  push:
+    branches: [codex/check-public-deal-cards-dec16]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test > /tmp/tests.log || (tail -70 /tmp/tests.log; exit 1)
+      - run: npm run astro -- check
+      - name: Desktop and mobile rendering with actual reviewed data
+        run: |
+          cp check-offers.json src/data/deals.json
+          npm run dev -- --host 127.0.0.1 --port 4328 > /tmp/dev.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; tail -50 /tmp/dev.log' EXIT
+          curl -f --retry-all-errors --retry 8 --retry-delay 3 http://127.0.0.1:4328/deals >/dev/null
+          node check-offers.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: ./deal-*.png
+          retention-days: 2
