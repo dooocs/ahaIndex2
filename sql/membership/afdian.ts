@@ -2,6 +2,8 @@
 import { md5 } from '@noble/hashes/legacy';
 import { bytesToHex } from '@noble/hashes/utils';
 
+import { membershipTerms } from '../../src/lib/membership-terms.ts';
+
 type Env = (name: string) => string | undefined;
 export function afdianConfig(env: Env) {
   if (env('AFDIAN_ENABLED') !== 'true') return null;
@@ -16,7 +18,15 @@ export function afdianConfig(env: Env) {
     const url = new URL(env('AFDIAN_CHECKOUT_URL') || '');
     if (!['https://afdian.com','https://www.afdian.com','https://afdian.net'].includes(url.origin)
       || url.username || url.password || url.pathname === '/') return null;
-    return { user, token, plan, secret, months, checkout: url.href };
+    const product = env('AFDIAN_PRODUCT_ID')?.trim();
+    const offers = membershipTerms.map(term => ({
+      ...term, sku: env('AFDIAN_SKU_' + term.years + 'Y')?.trim(),
+    }));
+    const hasProduct = Boolean(product || offers.some(t => t.sku));
+    if (hasProduct && (!product || !/^[a-f0-9]{32}$/.test(product) || product === plan ||
+      offers.some(t => !t.sku || !/^[a-f0-9]{32}$/.test(t.sku)) ||
+      new Set(offers.map(t => t.sku)).size !== offers.length)) return null;
+    return { user, token, plan, secret, months, checkout: url.href, product, offers };
   } catch { return null; }
 }
 export function signAfdian(token: string, user: string, params: string, ts: number) {
@@ -26,6 +36,17 @@ export const isOrderId = (id: unknown): id is string => typeof id === 'string' &
 
 type Config = NonNullable<ReturnType<typeof afdianConfig>>;
 type Order = Record<string, unknown>;
+
+export function checkoutOptions(config: Config) {
+  if (!config.product) return [{years:1, checkout:config.checkout}];
+  return config.offers.map(({years,sku}) => {
+    const link = new URL('https://afdian.com/order/create');
+    link.searchParams.set('product_type','1');
+    link.searchParams.set('plan_id',config.product!);
+    link.searchParams.set('sku',JSON.stringify([{sku_id:sku,count:1}]));
+    return {years, checkout:link.href};
+  });
+}
 
 async function queryOrders(config: Config, query: {page: 1} | {out_trade_no: string}, fetcher: typeof fetch): Promise<Order[]> {
   const ts = Math.floor(Date.now()/1000);
@@ -45,12 +66,22 @@ async function queryOrders(config: Config, query: {page: 1} | {out_trade_no: str
 // status or user reference from a notification or a browser.
 function verified(config: Config, order: Order) {
   if (!isOrderId(order?.out_trade_no)) return null;
-  if (order.status !== 2 || order.plan_id !== config.plan || order.month !== config.months
-    || order.product_type !== 0 || order.redeem_id || !/^199(?:\.0{1,2})?$/.test(String(order.total_amount))
-    || typeof order.remark !== 'string') return null;
+  if (order.status !== 2 || order.redeem_id || typeof order.remark !== 'string') return null;
   const reference = order.remark.trim().toUpperCase();
   if (!/^UP[A-F0-9]{24}$/.test(reference)) return null;
-  return { order: order.out_trade_no, reference };
+  const paid = String(order.total_amount);
+  if (!/^\d+(?:\.0{1,2})?$/.test(paid)) return null;
+  if (order.product_type === 0 && order.plan_id === config.plan && order.month === config.months
+    && Number(paid) === membershipTerms[0].price) {
+    return { order: order.out_trade_no, reference };
+  }
+  if (!config.product || order.product_type !== 1 || order.plan_id !== config.product
+    || !Array.isArray(order.sku_detail) || order.sku_detail.length !== 1) return null;
+  const sku = order.sku_detail[0];
+  if (sku?.count !== 1) return null;
+  const term = config.offers.find(t => t.sku === sku.sku_id);
+  if (!term || term.price !== Number(paid)) return null;
+  return { order:order.out_trade_no, reference, years:term.years };
 }
 
 export async function verifyOrder(config: Config, id: string, fetcher: typeof fetch) {

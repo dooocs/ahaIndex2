@@ -4,6 +4,7 @@ import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import MembershipAdmin from '../components/MembershipAdmin.astro';
 import PerksPreview from '../components/PerksPreview.astro';
+import { membershipTerms } from '../lib/membership-terms';
 import { SITE_URL, siteTitle } from '../lib/site';
 
 const description = '面向独立个体的实用会员计划——整合高价值 API 优惠券、云服务 Credits 渠道、实验室全量工具与深度创业案例。成为有价值的独立个体。';
@@ -25,7 +26,7 @@ const steps = [
   ['保存福利', '查看通用优惠码，按需保存到「我的卡券」，在活动有效期内使用。'],
 ];
 const faq = [
-  ['年卡会自动续费吗？', '不会。每张年卡有效期为 365 天，网站不会自动扣款。'],
+  ['年卡会自动续费吗？', '不会。每年按 365 天计算，提前续费会从原到期日顺延。网站不会自动扣款。'],
   ['支付后没有自动开通怎么办？', '用付款前登录的账号核对爱发电订单号。如果付款时漏填或填错了识别码，请通过页面下方的「联系我们」处理。'],
   ['会员可以领取所有福利吗？', '不同活动有各自的适用地区、名额和期限，领取前请查看具体条件。公开福利不要求开通会员。'],
   ['保存的卡券在哪里？', '从个人中心进入「我的卡券」。年卡和活动都在有效期内时，可以查看和复制已保存的优惠码。'],
@@ -42,8 +43,11 @@ const faq = [
       </div>
       <div class="pro-plan">
         <div data-nonmember>
-          <div class="price"><strong>¥199</strong> / 年</div>
-          <p class="pro-term"><span>365 天有效 · 单次付费无自动续费</span><span data-payment-enabled hidden><span class="term-dot"> · </span>爱发电安全支付</span></p>
+          <div data-payment-disabled class="price"><strong>¥199</strong> / 年</div>
+          <div data-payment-enabled hidden class="term-prices">
+            {membershipTerms.map(t => <div>{t.years} 年<strong>¥{t.price}</strong></div>)}
+          </div>
+          <p class="pro-term"><span>每年 365 天 · 不自动续费</span><span data-payment-enabled hidden><span class="term-dot"> · </span>爱发电支付</span></p>
           <div data-payment-disabled>
             <button class="pro-primary" type="button" data-activate>兑换码激活 →</button>
             <p class="plan-note">爱发电开通暂未开放</p>
@@ -57,6 +61,10 @@ const faq = [
           <h2>年度会员生效中</h2>
           <p>有效期至 <time data-expires></time></p>
           <a class="pro-primary" href="/deals" data-astro-reload>去领最新福利 →</a>
+          <div data-payment-enabled hidden>
+            <button class="plan-note" type="button" data-checkout>手动续费 →</button>
+            <button class="plan-note" type="button" data-verify-renewal>核对续费订单</button>
+          </div>
           <a class="plan-note" href="#wallet" data-wallet>我的卡券</a>
         </div>
         <p data-membership-status role="status" hidden></p>
@@ -90,7 +98,7 @@ const faq = [
     <section class="pro-section" aria-labelledby="how">
       <h2 id="how">如何开通 <span>/ ACTIVATION</span></h2>
       <ol class="steps">
-        {steps.map(([name, detail], i) => <li><b>0{i+1}</b><div><h3>{name}</h3><p>{i === 1 ? <><span data-payment-disabled>{detail}</span><span data-payment-enabled hidden>在爱发电选择 1 年，将账号识别码填入订单留言。支付后回到本页自动核单，也可以使用兑换码激活。</span></> : detail}</p></div></li>)}
+        {steps.map(([name, detail], i) => <li><b>0{i+1}</b><div><h3>{name}</h3><p>{i === 1 ? <><span data-payment-disabled>{detail}</span><span data-payment-enabled hidden>选择会员期限，将账号识别码填入爱发电订单留言。支付后回到本页自动核单，也可以使用兑换码激活。</span></> : detail}</p></div></li>)}
       </ol>
     </section>
     <section class="pro-section faq" aria-labelledby="faq">
@@ -108,13 +116,23 @@ const faq = [
     <dialog class="pro-dialog" data-checkout-dialog aria-labelledby="checkout-title">
       <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
       <div class="eyebrow">NO. PRO · AFDIAN</div>
-      <h2 id="checkout-title">爱发电开通 · ¥199 / 年</h2>
+      <h2 id="checkout-title">选择会员期限</h2>
       <div data-guest>
         <p>先登录要开通会员的账号，获取专属识别码。</p>
         <a class="pro-primary" href="/login?next=%2Fmembership%23checkout" data-astro-reload>登录后开通 →</a>
       </div>
       <div data-checkout-info hidden>
-        <p>请保留已选的<strong>1 年（¥199）</strong>，将下方识别码单独粘贴到爱发电的<strong>订单留言</strong>中。其他年限无法自动开通。</p>
+        <fieldset class="term-options">
+          <legend class="sr-only">会员期限和一次性付款金额</legend>
+          {membershipTerms.map(t => (
+            <label data-term={t.years}>
+              <input type="radio" name="term" value={t.years} checked={t.years===1} />
+              <span>{t.years} 年<strong>¥{t.price}</strong><small>{t.days} 天</small></span>
+            </label>
+          ))}
+        </fieldset>
+        <p class="renew-note">一次付费，不自动扣款。有效期内续费从原到期日顺延。</p>
+        <p>请将下方识别码单独粘贴到爱发电的<strong>订单留言</strong>中，每次只购买一份。</p>
         <code data-reference></code>
         <button type="button" class="text-action" data-copy-reference>复制识别码</button>
         <a class="pro-primary" data-checkout-link rel="noreferrer noopener" target="_blank">前往爱发电支付 ↗</a>
@@ -223,10 +241,22 @@ const faq = [
   .pro-dialog h2 { margin: 8px 0 12px; }
   .pro-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; color: #665e54; font-size: 24px; }
   .pro-close:focus-visible { outline: 1px solid #a33124; outline-offset: -6px; }
-  .pro-dialog input { display: block; width: 100%; font: 15px/1.6 var(--fm); background: #f8f4eb; color: var(--ink); padding: 9px; border-radius: 2px; border: 1px solid #a49786; margin: 6px 0; }
+  .pro-dialog input:not([type=radio]) { display: block; width: 100%; font: 15px/1.6 var(--fm); background: #f8f4eb; color: var(--ink); padding: 9px; border-radius: 2px; border: 1px solid #a49786; margin: 6px 0; }
   .activation-mode { display: flex; gap: 22px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
   .activation-mode button { padding: 6px 0; }
   .activation-mode [aria-pressed=true] { border-bottom: 2px solid var(--red); color: var(--red); }
+  .term-prices, .term-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .term-prices { font-size: 13px; margin-bottom: 8px; color: var(--ink2); }
+  .term-prices > div + div { border-left: 1px solid var(--border); padding-left: 12px; }
+  .term-prices strong { display: block; color: var(--ink); font: 600 clamp(20px,2.1vw,26px)/1.3 var(--fd); }
+  .term-options { margin: 16px 0 8px; padding: 0; border: 0; gap: 8px; }
+  .term-options label { position: relative; cursor: pointer; }
+  .term-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .term-options span { display: grid; border: 1px solid var(--border-strong); border-radius: 4px; padding: 8px 0; text-align: center; }
+  .term-options strong { font: 600 20px/1.4 var(--fd); }
+  .term-options input:checked + span { background: var(--paper-warm); border-color: var(--red); color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+  .term-options input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pro-dialog .renew-note { margin-bottom: 12px; color: var(--ink2); }
   .pro-dialog code { display: block; margin: 16px 0 4px; user-select: all; background: var(--paper-dark); font: 14px/1.7 var(--fm); padding: 9px 10px; }
   .text-action, .pro-dialog p a { color: var(--red); font-size: 13px; padding-block: 5px; }
   .return-note { margin-top: 12px; }

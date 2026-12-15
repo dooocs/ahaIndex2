@@ -220,3 +220,74 @@ test('return lookup skips the merchant on rate limit or active membership, and f
     assert.doesNotMatch(await result.text(),/private/);
   }
 });
+
+
+const multi = {
+  AFDIAN_PRODUCT_ID:'a'.repeat(32), AFDIAN_SKU_1Y:'1'.repeat(32),
+  AFDIAN_SKU_2Y:'2'.repeat(32), AFDIAN_SKU_3Y:'3'.repeat(32),
+};
+const multiEnv = k => multi[k] ?? configured(k);
+const productOrder = years => ({
+  ...order, product_type:1, plan_id:multi.AFDIAN_PRODUCT_ID, month:0,
+  total_amount:['199.00','298.00','398.00'][years-1],
+  sku_detail:[{sku_id:String(years).repeat(32),count:1}],
+});
+
+test('product checkout links specify one unit of the exact SKU for each term', async () => {
+  for (const change of [{AFDIAN_PRODUCT_ID:''},{AFDIAN_SKU_2Y:''},{AFDIAN_SKU_3Y:multi.AFDIAN_SKU_1Y}]) {
+    assert.equal(afdianConfig(k=>change[k] ?? multiEnv(k)),null);
+  }
+  const response = await handleMembership(post({action:'checkout',years:99}),multiEnv,deny,async (url,opts)=>{
+    if (url.endsWith('/user')) return signedIn();
+    assert.deepEqual(JSON.parse(opts.body),{p_action:'purchase_checkout',p_actor:user,p_input:{}});
+    return Response.json({reference:order.remark});
+  });
+  const result = await response.json();
+  assert.equal(result.options.length,3);
+  assert.equal(result.checkout,result.options[0].checkout);
+  for (const [i,option] of result.options.entries()) {
+    assert.equal(option.years,i+1);
+    const link = new URL(option.checkout);
+    assert.equal(link.origin+link.pathname,'https://afdian.com/order/create');
+    assert.equal(link.searchParams.get('product_type'),'1');
+    assert.equal(link.searchParams.get('plan_id'),multi.AFDIAN_PRODUCT_ID);
+    assert.deepEqual(JSON.parse(link.searchParams.get('sku')),productOrder(i+1).sku_detail);
+    assert.equal(link.searchParams.has('remark'),false);
+  }
+});
+
+test('duration is derived only from a single verified SKU at the correct total', async()=>{
+  const verify = candidate => verifyOrder(afdianConfig(multiEnv),order.out_trade_no,async()=>orders(candidate));
+  for (const years of [1,2,3]) {
+    const sample = productOrder(years);
+    assert.deepEqual(await verify(sample),{order:order.out_trade_no,reference:order.remark,years});
+    const sku = sample.sku_detail[0];
+    for (const patch of [{sku_detail:[]},{sku_detail:[sku,sku]},{sku_detail:[{...sku,count:2}]},
+      {sku_detail:[{sku_id:'unknown',count:1}]},{total_amount:'0.00'},{plan_id:'another'},{status:1},
+      {redeem_id:'gift'},{remark:''},{product_type:0},{total_amount:years===1?'298.00':'199.00'}]) {
+      assert.equal(await verify({...sample,...patch}),null);
+    }
+  }
+  assert.equal(await verify({...order,month:24,total_amount:'398.00'}),null);
+  assert.deepEqual(await verify(order),{order:order.out_trade_no,reference:order.remark});
+});
+
+test('manual check, return and webhook credit the term from the merchant, never the request', async()=>{
+  for (const action of ['order','reconcile','webhook']) {
+    let granted;
+    const fetcher = async (url,opts)=>{
+      if (url.endsWith('/user')) return signedIn();
+      if (url.startsWith('https://afdian.com/')) return orders(productOrder(2));
+      const args=JSON.parse(opts.body);
+      if(args.p_action==='check_order')return Response.json({ok:true});
+      if(args.p_action==='purchase_checkout')return Response.json({reference:order.remark});
+      granted=args;
+      return Response.json({active:true,expiresAt:'2028-12-15'});
+    };
+    const res = action==='webhook' ? await handleAfdianWebhook(notify(),multiEnv,fetcher)
+      : await handleMembership(post({action,order:order.out_trade_no,years:3}),multiEnv,deny,fetcher);
+    assert.equal(res.status,200);
+    assert.deepEqual(granted,{p_action:'verified_purchase',p_actor:action==='webhook'?null:user,
+      p_input:{order:order.out_trade_no,reference:order.remark,years:2}});
+  }
+});
