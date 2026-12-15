@@ -14,6 +14,7 @@ const { people, featured } = await getPeople();
 const cards = directoryCards(featured, people);
 const categories = PRACTICE_GROUPS.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
 const practices = categories.length > 0;
+const filters = [{ name: '', count: cards.length }, ...categories];
 
 const pageTitle = siteTitle(practices ? '人物 · 个人实践' : '人物 · 以人为镜');
 const metaIntro = practices ? '从独立开发、业余创作到转行，读他们的起点、尝试和取舍。' : '以人为镜，可以明得失。';
@@ -24,26 +25,34 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
 ---
 
 <TabLayout tab="people" showScore={false} mainClass="people-page people-home" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
-  <header class:list={["pd-head", { "practice-head": practices }]}>
-    {practices ? <h1 class="people-k">人物 / People</h1> : (
+  {practices ? (
+    <h1 class="sr-only">人物</h1>
+  ) : (
+    <header class="pd-head">
       <div>
         <div class="people-k">人物 / People</div>
         <h1 class="pd-title">以人为镜，可以明得失</h1>
       </div>
-    )}
-    <div class="pd-count"><b data-practice-count aria-live="polite">{cards.length}</b><span>{practices ? '人' : `/ ${FEATURED_LIMIT} 人`}</span></div>
-  </header>
+      <div class="pd-count"><b>{cards.length}</b><span>/ {FEATURED_LIMIT} 人</span></div>
+    </header>
+  )}
 
   {practices && (
     <div class="practice-tools" data-practice-tools hidden>
       <div class="practice-filters" role="group" aria-label="按方向筛选">
-        <button type="button" data-group="" aria-pressed="true">全部 <small>{cards.length}</small></button>
-        {categories.map((g) => <button type="button" data-group={g.name} aria-pressed="false">{g.name} <small>{g.count}</small></button>)}
+        {filters.map((g) => <button type="button" data-group={g.name} aria-pressed={g.name === ''}>{g.name || '全部'} <small>{g.count}</small></button>)}
       </div>
+      <label class="practice-picker">
+        <select aria-label="按方向筛选">
+          {filters.map((g) => <option value={g.name}>{g.name || '全部'} {g.count}</option>)}
+        </select>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
       <label class="practice-search">
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m13.3 13.3 5 5" stroke="currentColor" stroke-width="1.6"/></svg>
-        <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="搜姓名、项目或关键词" />
+        <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="姓名、项目或关键词" />
       </label>
+      <span class="sr-only" role="status" data-practice-count></span>
     </div>
   )}
   {cards.length === 0 ? (
@@ -121,6 +130,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     const tools = document.querySelector<HTMLElement>('[data-practice-tools]');
     if (!tools || tools.dataset.ready) return;
     const input = tools.querySelector('input')!;
+    const picker = tools.querySelector('select')!;
     const buttons = [...tools.querySelectorAll<HTMLButtonElement>('button[data-group]')];
     const list = document.querySelector<HTMLOListElement>('[data-practice-list]')!;
     const rows = [...list.querySelectorAll('li')].map((li) => ({
@@ -139,7 +149,8 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     let page = 1;
     function apply(requested = 1) {
       const query = input.value.trim().toLowerCase();
-      const matches = rows.filter((row) => (!group || row.group === group) && row.text.includes(query));
+      const results = rows.filter((row) => row.text.includes(query));
+      const matches = group ? results.filter((row) => row.group === group) : results;
       const total = matches.length;
       const result = directoryPage(total, requested);
       page = result.page;
@@ -147,8 +158,15 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       for (const row of rows) row.li.hidden = !visible.has(row);
       list.dataset.ready = 'true';
       list.setAttribute('aria-label', total ? `人物列表，第 ${page} 页，共 ${result.pages} 页` : '人物列表');
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.group === group));
-      count.textContent = String(total);
+      buttons.forEach((button, i) => {
+        const name = button.dataset.group!;
+        const size = name ? results.filter((row) => row.group === name).length : results.length;
+        button.setAttribute('aria-pressed', String(name === group));
+        button.querySelector('small')!.textContent = String(size);
+        picker.options[i].text = `${name || '全部'} ${size}`;
+      });
+      picker.value = group;
+      count.textContent = `找到 ${total} 人`;
       empty.hidden = total !== 0;
       pager.hidden = result.pages <= 1;
       prev.disabled = page === 1;
@@ -185,6 +203,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     prev.addEventListener('click', () => goTo(page - 1));
     next.addEventListener('click', () => goTo(page + 1));
     for (const b of buttons) b.addEventListener('click', () => { group = b.dataset.group || ''; apply(); });
+    picker.addEventListener('change', () => { group = picker.value; apply(); });
     input.addEventListener('input', () => apply());
     empty.querySelector('button')!.addEventListener('click', () => {
       group = '';

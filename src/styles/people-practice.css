@@ -1,26 +1,32 @@
 /* The practice directory uses the paper, type and accent of the other tabs. */
 .practice-tools, .practice-grid, .practice-empty, .practice-story, .practice-pager { font-family: var(--fd); }
-.pd-head.practice-head { flex-direction: row; align-items: center; padding: 0; border: 0; }
-.practice-head .people-k { font-size: 11px; letter-spacing: .16em; font-weight: 500; }
-.practice-head .pd-count b { font-size: 18px; }
 .practice-tools:not([hidden]) {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 10px 18px; margin: 12px 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; margin-bottom: 18px;
 }
-.practice-filters { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.practice-filters { display: flex; gap: clamp(12px, 1.6vw, 18px); white-space: nowrap; }
+.practice-picker { display: none; }
 .practice-filters button, .practice-empty button {
   font: inherit; font-size: 13px; color: #605649; border: 0; background: transparent; cursor: pointer;
   padding: 8px 0; border-bottom: 2px solid transparent;
 }
-.practice-filters small { font: 11px var(--fm); }
+.practice-filters small { display: inline-block; min-width: 2ch; font: 11px var(--fm); text-align: left; }
+.practice-filters button:first-child small { min-width: 3ch; }
 .practice-filters button[aria-pressed=true] { color: var(--accent); border-bottom-color: currentColor; font-weight: 700; }
 .practice-search {
-  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-  border: 1px solid var(--border-strong); color: #665c50; border-radius: 3px;
+  display: flex; align-items: center; gap: 9px; min-width: 0; width: 214px;
+  min-height: 38px; color: #72685b; border-bottom: 1px solid var(--border-strong);
+  cursor: text; transition: border-color .15s, color .15s;
 }
-.practice-search input { width: 163px; color: var(--ink); background: transparent; font-size: 13px; outline: none; }
+.practice-search svg { flex: none; }
+.practice-search input {
+  flex: 1; min-width: 0; padding: 6px 0; color: var(--ink); font: 13px/1.5 var(--fd);
+  appearance: none; border: 0; border-radius: 0; background: transparent; outline: none;
+}
 .practice-search input::placeholder { color: #72685b; }
-.practice-search:focus-within, .practice-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.practice-search input::-webkit-search-cancel-button { cursor: pointer; filter: grayscale(1); }
+.practice-search:focus-within { color: var(--ink); border-color: currentColor; box-shadow: 0 1px currentColor; }
+.practice-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .practice-grid { gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .practice-grid:focus { outline: none; }
 /* Keep the initial grid compact while JS loads. Without JS all profiles are still linked. */
@@ -89,8 +95,25 @@
 @media (max-width: 930px) {
   .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 860px) {
+  .practice-filters { display: none; }
+  .practice-picker {
+    position: relative; display: flex; flex: 0 0 100px; align-items: center;
+    color: var(--accent); border-bottom: 2px solid currentColor;
+  }
+  .practice-picker select {
+    appearance: none; width: 100%; padding: 0 18px 0 0; height: 42px; font: 600 14px var(--fd);
+    color: inherit; background: transparent; border: 0; cursor: pointer;
+  }
+  .practice-picker svg { position: absolute; right: 1px; pointer-events: none; }
+  .practice-search { min-height: 44px; }
+  .practice-search input { font-size: 16px; }
+  .practice-search input::placeholder { font-size: 13px; }
+}
+@media (max-width: 768px) {
+  .main-col.people-home:has(.practice-tools) { padding-top: 0; }
+}
 @media (max-width: 640px) {
-  .practice-head .pd-count b { font-size: 16px; }
   .practice-pager:not([hidden]), .practice-pages { gap: 2px; }
   .practice-pager:not([hidden]) { margin-top: 18px; }
   .practice-pager > button span:not([aria-hidden]) { display: none; }
@@ -99,13 +122,7 @@
   .practice-pages > span { width: 18px; }
   .practice-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .practice-card { padding: 15px 16px; min-height: 0; gap: 12px; }
-  .practice-tools:not([hidden]) { margin: 10px 0 14px; }
-  .practice-search { width: 100%; }
-  .practice-search input { width: 100%; font-size: 16px; }
-  .practice-filters { display: grid; grid-template-columns: auto repeat(3, 1fr); width: 100%; column-gap: clamp(6px, 3vw, 16px); }
-  .practice-filters button { font-size: clamp(12px, 3.4vw, 13px); white-space: nowrap; justify-self: start; }
-  .practice-filters small { font-size: 10px; }
-  .practice-filters button:nth-child(5) { grid-column: 2; }
+  .practice-tools:not([hidden]) { gap: 14px; margin-bottom: 14px; }
   .practice-story { padding-bottom: 12px; }
   .practice-related a { display: block; }
   .practice-related small { display: block; max-width: none; text-align: left; margin-top: 4px; }
