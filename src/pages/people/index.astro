@@ -3,6 +3,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
+import { practiceHighlight } from '../../lib/people-highlights';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
 import { PEOPLE_PATH, PRACTICE_GROUPS } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
@@ -43,12 +44,6 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       <div class="practice-filters" role="group" aria-label="按方向筛选">
         {filters.map((g) => <button type="button" data-group={g.name} aria-pressed={g.name === ''}>{g.name || '全部'} <small>{g.count}</small></button>)}
       </div>
-      <label class="practice-picker">
-        <select aria-label="按方向筛选">
-          {filters.map((g) => <option value={g.name}>{g.name || '全部'} {g.count}</option>)}
-        </select>
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </label>
       <label class="practice-search">
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m13.3 13.3 5 5" stroke="currentColor" stroke-width="1.6"/></svg>
         <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="姓名、项目或关键词" />
@@ -63,15 +58,17 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       {cards.map((c, index) => (
         <li data-category={c.category ?? ''} data-later={practices && index >= PEOPLE_PAGE_SIZE ? '' : undefined}>
           {c.category ? (
-            <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`}>
-              <span class="practice-card-head">
-                <span class="practice-category">{c.category}</span>
-                <span class="practice-number" aria-hidden="true">{String(c.rank).padStart(3, '0')}</span>
-              </span>
-              <span class="practice-hook">{c.reason}</span>
+            <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason}>
               <span class="practice-signature">
                 <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 4 ? 'eager' : 'lazy'} />
                 <span><strong>{c.name}</strong><span class="practice-role">{c.role}</span></span>
+              </span>
+              <span class="practice-hook">{practiceHighlight(c.slug, c.reason).map(line => <span>{line}</span>)}</span>
+              <span class="practice-card-foot">
+                <span class="practice-category">{c.category}</span>
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </span>
             </a>
           ) : (
@@ -82,7 +79,6 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
             <span class="pd-reason">{c.reason}</span>
           </a>
           )}
-          <button type="button" class="portrait-entry" data-portrait-edit data-slug={c.slug} data-name={c.name} data-avatar={c.avatar || ''} hidden>{c.avatar ? '更换照片' : '添加照片'}</button>
         </li>
       ))}
     </ol>
@@ -117,6 +113,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       没找到符合条件的人物。<button type="button">清除筛选</button>
     </div>
   )}
+  {/* Keep live photo refresh here. Editing is available only on the profile. */}
   <PhotoManager />
 </TabLayout>
 
@@ -129,12 +126,15 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     const tools = document.querySelector<HTMLElement>('[data-practice-tools]');
     if (!tools || tools.dataset.ready) return;
     const input = tools.querySelector('input')!;
-    const picker = tools.querySelector('select')!;
     const buttons = [...tools.querySelectorAll<HTMLButtonElement>('button[data-group]')];
     const list = document.querySelector<HTMLOListElement>('[data-practice-list]')!;
-    const rows = [...list.querySelectorAll('li')].map((li) => ({
-      li, text: (li.querySelector('a')?.textContent || '').toLowerCase(), group: li.dataset.category,
-    }));
+    // Keep old headline searches working alongside the shorter card highlights.
+    const normalize = (text: string) => text.toLowerCase().replace(/[\s,，]/g, '');
+    const rows = [...list.querySelectorAll('li')].map((li) => {
+      const link = li.querySelector('a')!;
+      const text = normalize([link.textContent, link.dataset.headline].join(' '));
+      return { li, text, group: li.dataset.category };
+    });
     const count = document.querySelector<HTMLElement>('[data-practice-count]')!;
     const empty = document.querySelector<HTMLElement>('[data-practice-empty]')!;
     const pager = document.querySelector<HTMLElement>('.practice-pager')!;
@@ -147,7 +147,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     input.value = url.searchParams.get('q') || '';
     let page = 1;
     function apply(requested = 1) {
-      const query = input.value.trim().toLowerCase();
+      const query = normalize(input.value);
       const results = rows.filter((row) => row.text.includes(query));
       const matches = group ? results.filter((row) => row.group === group) : results;
       const total = matches.length;
@@ -157,14 +157,12 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       for (const row of rows) row.li.hidden = !visible.has(row);
       list.dataset.ready = 'true';
       list.setAttribute('aria-label', total ? `人物列表，第 ${page} 页，共 ${result.pages} 页` : '人物列表');
-      buttons.forEach((button, i) => {
+      buttons.forEach((button) => {
         const name = button.dataset.group!;
         const size = name ? results.filter((row) => row.group === name).length : results.length;
         button.setAttribute('aria-pressed', String(name === group));
         button.querySelector('small')!.textContent = String(size);
-        picker.options[i].text = `${name || '全部'} ${size}`;
       });
-      picker.value = group;
       count.textContent = `找到 ${total} 人`;
       empty.hidden = total !== 0;
       pager.hidden = result.pages <= 1;
@@ -202,7 +200,6 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     prev.addEventListener('click', () => goTo(page - 1));
     next.addEventListener('click', () => goTo(page + 1));
     for (const b of buttons) b.addEventListener('click', () => { group = b.dataset.group || ''; apply(); });
-    picker.addEventListener('change', () => { group = picker.value; apply(); });
     input.addEventListener('input', () => apply());
     empty.querySelector('button')!.addEventListener('click', () => {
       group = '';

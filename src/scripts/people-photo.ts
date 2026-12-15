@@ -85,6 +85,12 @@ function init() {
       for (const photo of result.photos || []) if (slugs.includes(photo.slug)) updatePhoto(photo.slug, photo.avatar_url);
     } catch { /* Keep the build-time image or initial when the service is unavailable. */ }
   }
+  // The directory only needs public portraits. Do not start the editor or check owner access.
+  if (!entries.length) {
+    cleanup = () => { disposed = true; controller.abort(); active = null; };
+    void loadPhotos();
+    return;
+  }
   function reset() {
     imageGeneration++; bitmap?.close(); bitmap = null; fileInput.value = '';
     editor.hidden = true; drop.hidden = false; save.disabled = true;
