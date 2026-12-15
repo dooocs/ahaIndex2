@@ -1,10 +1,12 @@
 ---
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
-import { PEOPLE_PATH, dotDate, initialOf, practiceText } from '../../lib/people';
+import { PEOPLE_PATH, dotDate, practiceText } from '../../lib/people';
 import { directoryCards } from '../../lib/people-home';
+import { accountAvatar } from '../../lib/people-account-avatars';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import PhotoManager from './PhotoManager.astro';
+import PracticeAvatar from './PracticeAvatar.astro';
 import '../../styles/people.css';
 import '../../styles/people-practice.css';
 
@@ -12,6 +14,7 @@ interface Props { slug: string }
 const { slug } = Astro.props;
 const { people, featured } = await getPeople();
 const p = people.find((person) => person.slug === slug)!;
+const account = accountAvatar(p.slug, p.avatar_url);
 const [headline, exercise] = practiceText(p.take?.text);
 const canonical = `${SITE_URL}${PEOPLE_PATH}/${p.slug}`;
 const categoryURL = `${PEOPLE_PATH}?group=${encodeURIComponent(p.group)}`;
@@ -29,9 +32,7 @@ const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     </nav>
     <header>
       <div class="practice-signature">
-        <div class="people-avatar" data-person-photo={p.slug} aria-hidden="true">
-          {p.avatar_url ? <img src={p.avatar_url} alt="" decoding="async" /> : initialOf(p.name)}
-        </div>
+        <PracticeAvatar slug={p.slug} name={p.name} src={p.avatar_url ?? account?.src} />
         <div><h1>{p.name}</h1><p class="practice-role">{p.role}</p></div>
         <button type="button" class="portrait-entry" data-portrait-edit data-slug={p.slug} data-name={p.name} data-avatar={p.avatar_url || ''} hidden>{p.avatar_url ? '更换照片' : '添加照片'}</button>
       </div>
@@ -49,6 +50,11 @@ const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
         {p.sources?.map((s) => (
           <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a> <small>{origin(s.url)}</small></li>
         ))}
+        {account && (
+          <li data-portrait-credit={p.slug} data-photo-url={account.src}>
+            头像来源 · <a href={account.source} target="_blank" rel="noopener noreferrer">{account.credit} ↗</a>
+          </li>
+        )}
       </ul>
       <p>经历据公开资料整理，反映分享时的情况。「可以试试」为本站建议。</p>
       <time datetime={p.updated_at}>更新于 {dotDate(p.updated_at)}</time>
