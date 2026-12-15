@@ -1,0 +1,38 @@
+---
+import PerkDialog from './PerkDialog.astro';
+import { checked, until, publicDeals } from '../lib/public-deals';
+const offers = publicDeals(Date.now());
+---
+<div class="perk-preview" data-perk-preview data-checked={checked} data-until={until}>
+  <div data-perk-list>
+    {offers.map((o, i) => (
+      <a class="perk-line" href={'/deals#offer-' + (i + 1)} data-public-perk data-end={o.endsAt} hidden={i > 2} data-astro-reload>
+        <span title={o.title}>{o.title}</span><small>免费</small>
+      </a>
+    ))}
+  </div>
+  <p data-perk-empty hidden={offers.length > 0}>暂无可领取的福利</p>
+  <a class="perk-more" href="/deals" data-astro-reload>查看全部福利 →</a>
+</div>
+<PerkDialog />
+
+<style is:global>
+  .perk-preview { min-width: 0; font: 13px/1.6 var(--fd); }
+  .perk-preview [hidden] { display: none; }
+  .perk-preview .perk-line {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; min-height: 34px; text-align: left; color: var(--ink); cursor: pointer;
+    text-decoration: none; border-bottom: 1px solid var(--border);
+  }
+  .perk-preview .perk-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .perk-preview .perk-line small {
+    flex: none; padding: 1px 5px; font: 11px/1.4 var(--fd); color: #665f57;
+    border: 1px solid #b6ac9c; border-radius: 2px;
+  }
+  .perk-preview .perk-line[data-pro-perk] small { color: #a13123; border-color: #b85d50; }
+  .perk-preview .perk-line:hover, .perk-preview .perk-more { color: #9f3023; }
+  .perk-preview .perk-more { display: inline-block; text-decoration: none; margin-top: 10px; font-size: 12px; }
+  .perk-preview .perk-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .perk-preview [data-perk-empty] { font-size: 13px; color: #675e54; }
+  @media (max-width: 768px) { .perk-preview .perk-line { min-height: 44px; } }
+</style>

@@ -5,10 +5,10 @@ import { labGroups, visibleShelves, SITE_URL, siteTitle } from '../lib/site';
 
 const groups = labGroups(visibleShelves(Boolean(community)));
 ---
-<TabLayout tab="lab" title={siteTitle('Lab · 向上实验室')} description="向上研究所的互动游戏与社区实验。"
+<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏与社区实验。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
   <div class="lab-directory">
-    <h1>Lab <span>向上实验室</span></h1>
+    <h1>实验室 <span>LAB</span></h1>
     {groups.map(group => <section aria-label={group.label}>
       <h2>{group.label}</h2>
       <ul>{group.items.map(s => <li><a href={s.tabHref} data-astro-reload>

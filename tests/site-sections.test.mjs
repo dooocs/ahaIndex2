@@ -34,7 +34,7 @@ test('site pages outside a section have no active tab', () => {
 });
 
 test('community-only sections are hidden until community is enabled', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'deals', 'feed', 'startups', 'people', 'blog', 'lab', 'dream', 'race', 'dark-room']);
+  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'feed', 'startups', 'people', 'blog', 'deals', 'lab', 'dream', 'race', 'dark-room']);
   assert.deepEqual(visibleShelves(true).map((s) => s.id), SHELVES.filter((s) => !s.hidden).map((s) => s.id));
 });
 

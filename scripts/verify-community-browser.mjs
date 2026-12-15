@@ -51,6 +51,10 @@ try {
      return ok({access_token:token,refresh_token:'test-refresh-token',expires_in:3600,token_type:'bearer',user});
    }
    if (url.pathname.endsWith('/user')) return ok(user);
+   if (url.pathname.endsWith('/functions/v1/meet-api/membership')) {
+     if (body?.action === 'catalog') return ok({offers:[]});
+     if (body?.action === 'status') return ok({active:false, expiresAt:null});
+   }
    if (url.pathname.endsWith('/functions/v1/meet-api/people-photos') && body?.action === 'list') return ok({photos:[]});
    if (url.pathname.endsWith('/logout')) return route.fulfill({status:204});
    if (url.pathname.endsWith('/functions/v1/meet-photos')) return ok({photos:[]});
@@ -114,7 +118,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/deals','/feed','/startups','/people','/blog'];
+   const paths = ['/','/feed','/startups','/people','/blog','/deals','/lab'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -127,14 +131,10 @@ try {
      const visible = await nav.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
-     const menu = nav.locator('[data-lab-menu]');
-     await menu.locator('summary').click();
-     assert.deepEqual(await menu.getByRole('link').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-       ['/dream','/race','/dark-room','/meet','/lab']);
-     const panel = await menu.locator('.lab-panel').boundingBox();
-     assert.ok(panel.x >= 0 && panel.x + panel.width <= width + 1);
-     await page.keyboard.press('Escape');
-     assert.equal(await menu.getAttribute('open'), null);
+     assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
+       ['AI 日报','动态','创业','人物','博客','福利','实验室']);
+     assert.equal(await nav.locator('details').count(), 0);
+     await masthead.locator('a[href="/membership"]').waitFor();
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
      const fits = await nav.getByRole('link').evaluateAll(links => {
        return links.every(link=>{
@@ -153,13 +153,16 @@ try {
        assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
      }
    }
-   for (const path of ['/feed','/people','/meet']) {
-     if (path === '/meet') await nav.locator('[data-lab-menu] summary').click();
+   for (const path of ['/feed','/people','/lab']) {
      await nav.locator(`a[href="${path}"]`).click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
-     await nav.locator('[data-lab-menu] summary').waitFor();
    }
+   assert.deepEqual(await page.locator('.lab-directory a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
+     ['/dream','/race','/dark-room','/meet']);
+   await page.locator('.lab-directory a[href="/meet"]').click();
+   await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
+   assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/lab');
    await page.setViewportSize({width:1365,height:900});
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }
@@ -323,7 +326,7 @@ try {
  // Exercise the actual OAuth button and callback with an isolated provider response.
  const next = '/meet/post?id=18#comments';
  await page.goto(origin + next);
- await page.getByRole('link', { name: '登录', exact: true }).click();
+ await page.getByRole('link', { name: '个人中心', exact: true }).click();
  await page.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === next);
  const github = page.getByRole('button', { name: 'GitHub 登录', exact: true });
  assert.equal(await page.getByLabel('邮箱', { exact: true }).isVisible(), false);

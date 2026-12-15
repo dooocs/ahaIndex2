@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+import MembershipAdmin from '../components/MembershipAdmin.astro';
+import PerksPreview from '../components/PerksPreview.astro';
+import { SITE_URL, siteTitle } from '../lib/site';
+
+const description = '面向独立个体的实用会员计划——整合高价值 API 优惠券、云服务 Credits 渠道、实验室全量工具与深度创业案例。成为有价值的独立个体。';
+const benefits = [
+  ['API 优惠券', '领取合作方的专属优惠券和补贴码，查看可用模型、抵扣范围和截止日期。'],
+  ['云服务额度', '按地区、身份和使用条件筛选云资源，申请前先了解资格和期限。'],
+  ['实验室工具', '使用陆续开放的 AI 工具。每项工具的用途和额度会在上线时说明。'],
+  ['创业与人物拆解', '从第一位付费客户到产品定价，跟进独立创业者的具体选择。'],
+];
+const comparison = [
+  ['AI 日报、动态与公开文章', '可阅读', '可阅读'],
+  ['公开福利与申请条件', '可查看', '可查看'],
+  ['会员专属卡券', '查看介绍', '查看并保存'],
+  ['会员工具与深度内容', '查看介绍', '陆续开放'],
+];
+const steps = [
+  ['登录账号', '用邮箱或 GitHub 登录，确认这是你要开通会员的账号。'],
+  ['激活年卡', '输入收到的年度会员兑换码，确认激活后查看到期日。'],
+  ['保存福利', '查看通用优惠码，按需保存到「我的卡券」，在活动有效期内使用。'],
+];
+const faq = [
+  ['年卡会自动续费吗？', '不会。每张年卡有效期为 365 天，网站不会自动扣款。'],
+  ['支付后没有自动开通怎么办？', '用付款前登录的账号核对爱发电订单号。如果付款时漏填或填错了识别码，请通过页面下方的「联系我们」处理。'],
+  ['会员可以领取所有福利吗？', '不同活动有各自的适用地区、名额和期限，领取前请查看具体条件。公开福利不要求开通会员。'],
+  ['保存的卡券在哪里？', '从个人中心进入「我的卡券」。年卡和活动都在有效期内时，可以查看和复制已保存的优惠码。'],
+];
+---
+<BaseLayout title={siteTitle('年度会员')} description={description} canonicalUrl={SITE_URL + '/membership'} analytics={false}>
+  <Masthead />
+  <main class="membership-page" data-membership-page>
+    <header class="pro-hero">
+      <div>
+        <div class="eyebrow">NO. PRO <i>·</i> 向上研究所年度会员 <span>/ MEMBERSHIP</span></div>
+        <h1>独立个体的全年 <span>AI 情报、工具与算力补给</span></h1>
+        <p>{description}</p>
+      </div>
+      <div class="pro-plan">
+        <div data-nonmember>
+          <div class="price"><strong>¥199</strong> / 年</div>
+          <p class="pro-term"><span>365 天有效 · 单次付费无自动续费</span><span data-payment-enabled hidden><span class="term-dot"> · </span>爱发电安全支付</span></p>
+          <div data-payment-disabled>
+            <button class="pro-primary" type="button" data-activate>兑换码激活 →</button>
+            <p class="plan-note">爱发电开通暂未开放</p>
+          </div>
+          <div data-payment-enabled hidden>
+            <button class="pro-primary" type="button" data-checkout>通过爱发电开通 →</button>
+            <button class="plan-note" type="button" data-activate>已有订单 / 兑换码？点此激活</button>
+          </div>
+        </div>
+        <div data-member hidden>
+          <h2>年度会员生效中</h2>
+          <p>有效期至 <time data-expires></time></p>
+          <a class="pro-primary" href="/deals" data-astro-reload>去领最新福利 →</a>
+          <a class="plan-note" href="#wallet" data-wallet>我的卡券</a>
+        </div>
+        <p data-membership-status role="status" hidden></p>
+      </div>
+    </header>
+
+    <section class="pro-section" aria-labelledby="benefits">
+      <h2 id="benefits">核心权益 <span>/ BENEFITS</span></h2>
+      <div class="benefit-grid">
+        {benefits.map(([name, detail], i) => (
+          <div><b>0{i + 1}</b><h3>{name}</h3><p>{detail}</p></div>
+        ))}
+      </div>
+      <p class="pro-note">会员权益陆续开放，当前可用项目以福利页和实验室为准。</p>
+    </section>
+
+    <div class="pro-columns">
+      <section class="pro-section" aria-labelledby="perks">
+        <h2 id="perks">福利预览 <span>/ PERKS</span></h2>
+        <PerksPreview />
+      </section>
+      <section class="pro-section" aria-labelledby="compare">
+        <h2 id="compare">权益对照 <span>/ COMPARE</span></h2>
+        <table aria-labelledby="compare">
+          <thead><tr><th scope="col">权益</th><th scope="col">普通用户</th><th scope="col">年度会员</th></tr></thead>
+          <tbody>{comparison.map(([name, visitor, pro]) => <tr><th scope="row">{name}</th><td>{visitor}</td><td>{pro}</td></tr>)}</tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="pro-section" aria-labelledby="how">
+      <h2 id="how">如何开通 <span>/ ACTIVATION</span></h2>
+      <ol class="steps">
+        {steps.map(([name, detail], i) => <li><b>0{i+1}</b><div><h3>{name}</h3><p>{i === 1 ? <><span data-payment-disabled>{detail}</span><span data-payment-enabled hidden>将账号识别码填入爱发电订单留言，支付后自动开通。也可以使用兑换码激活。</span></> : detail}</p></div></li>)}
+      </ol>
+    </section>
+    <section class="pro-section faq" aria-labelledby="faq">
+      <h2 id="faq">常见问题 <span>/ FAQ</span></h2>
+      {faq.map(([question, answer], i) => (
+        <details data-payment-enabled={i === 1 ? true : undefined} hidden={i === 1}><summary>{question}</summary><p>{answer}</p></details>
+      ))}
+      <div class="pro-links"><button type="button" data-activate data-nonmember>已有<span data-payment-enabled hidden>订单 / </span>兑换码？点此激活 →</button>
+        <a href="#wallet" data-wallet data-member hidden>我的卡券</a>
+        <a href="/contact" data-astro-reload>联系我们</a></div>
+    </section>
+
+    <MembershipAdmin />
+
+    <dialog class="pro-dialog" data-checkout-dialog aria-labelledby="checkout-title">
+      <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
+      <div class="eyebrow">NO. PRO · AFDIAN</div>
+      <h2 id="checkout-title">爱发电开通 · ¥199 / 年</h2>
+      <div data-guest>
+        <p>先登录要开通会员的账号，获取专属识别码。</p>
+        <a class="pro-primary" href="/login?next=%2Fmembership%23checkout" data-astro-reload>登录后开通 →</a>
+      </div>
+      <div data-checkout-info hidden>
+        <p>复制下方识别码，在爱发电下单时粘贴到<strong>订单留言</strong>中。请只填写这串字符，方便把年卡开通到当前账号。</p>
+        <code data-reference></code>
+        <button type="button" class="text-action" data-copy-reference>复制识别码</button>
+        <a class="pro-primary" data-checkout-link rel="noreferrer noopener" target="_blank">前往爱发电支付 ↗</a>
+        <p class="return-note">支付后回到本站即可查看会员状态。</p>
+        <button type="button" class="text-action" data-check-order>已支付，核对订单 →</button>
+      </div>
+      <p role="status" data-checkout-message></p>
+    </dialog>
+    <dialog class="pro-dialog" data-activation-dialog aria-labelledby="activate-title">
+      <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
+      <div class="eyebrow">NO. PRO · MEMBERSHIP</div>
+      <h2 id="activate-title">激活年度会员</h2>
+      <div data-guest>
+        <p>请先登录要开通会员的账号，再输入<span data-payment-enabled hidden>订单号或</span>兑换码。</p>
+        <a class="pro-primary" href="/login?next=%2Fmembership%23activate" data-astro-reload>登录后激活 →</a>
+      </div>
+      <div data-signed-in hidden>
+        <div class="activation-mode" data-payment-enabled hidden>
+          <button type="button" data-mode="code" aria-pressed="true">兑换码</button>
+          <button type="button" data-mode="order" aria-pressed="false">爱发电订单</button>
+        </div>
+      <form method="post" data-activation-form autocomplete="off">
+        <label for="activation-code">年度会员兑换码</label>
+        <input id="activation-code" name="code" maxlength="64" required autocomplete="off" spellcheck="false" placeholder="请输入兑换码" />
+        <p>激活后，年卡将绑定当前登录的账号。</p>
+        <button class="pro-primary" type="submit">确认激活</button>
+      </form>
+      <form method="post" data-order-form autocomplete="off" hidden>
+        <label for="order-no">爱发电订单号</label>
+        <input id="order-no" name="order" maxlength="48" required inputmode="numeric" autocomplete="off" placeholder="请输入订单号" />
+        <p>仅核对留言中填写了当前账号识别码的年卡订单。<a href="/contact" data-astro-reload>联系我们</a></p>
+        <button class="pro-primary" type="submit">核对并激活</button>
+      </form>
+      </div>
+      <p role="status" data-activation-message></p>
+    </dialog>
+    <dialog class="pro-dialog" data-wallet-dialog aria-labelledby="wallet-title">
+      <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
+      <div class="eyebrow">NO. PRO · WALLET</div>
+      <h2 id="wallet-title">我的卡券</h2>
+      <div data-guest><p>请登录保存卡券时使用的账号。</p>
+        <a class="pro-primary" href="/login?next=%2Fmembership%23wallet" data-astro-reload>登录后查看 →</a></div>
+      <div data-wallet-items></div>
+      <p data-wallet-message role="status"></p>
+    </dialog>
+    <noscript>请启用 JavaScript 后激活年卡和查看卡券。</noscript>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .membership-page {
+    max-width: 1088px; margin: 0 auto; background: var(--paper); color: var(--ink);
+    font: 14px/1.7 var(--fd); padding: 0 32px 30px; --red: #a33124;
+  }
+  .membership-page [hidden] { display: none; }
+  .membership-page a, .membership-page button { cursor: pointer; text-decoration: none; }
+  .membership-page button:disabled { cursor: wait; opacity: .65; }
+  .membership-page p { color: #564e44; }
+  .pro-hero { display: grid; grid-template-columns: minmax(0,1fr) clamp(274px, 32vw, 328px); gap: 48px; align-items: center; padding: 40px 0; }
+  .eyebrow, h2 span { color: #72685d; font: 11px/1.6 var(--fm); letter-spacing: .075em; }
+  .eyebrow { color: var(--red); }
+  .eyebrow i { margin-inline: 4px; font-style: normal; }
+  .eyebrow span { color: #71685d; }
+  h1, h2, h3 { font-family: var(--fs); font-weight: 700; }
+  h1 { margin: 15px 0 13px; max-width: 17em; font-size: clamp(30px, 3.35vw, 40px); line-height: 1.35; text-wrap: balance; }
+  h1 span { display: block; white-space: nowrap; }
+  .pro-hero p { font-size: 15px; max-width: 42em; line-height: 1.85; }
+  .pro-plan { border-left: 1px solid var(--border-strong); padding-left: 28px; }
+  .pro-plan p { font-size: 13px; }
+  .price { margin-bottom: 3px; font-size: 16px; }
+  .price strong { font: 600 36px/1.3 var(--font-sans); letter-spacing: -.04em; }
+  .pro-primary { display: block; width: 100%; margin-top: 16px; background: #ab3527; padding: 10px 14px; border-radius: 3px; font-weight: 550; text-align: center; color: #fffbf4; }
+  .pro-primary:hover { background: #952d21; }
+  .pro-plan .plan-note { display: block; color: #6c6154; text-align: center; margin-top: 8px; font-size: 12px; }
+  .pro-section { border-top: 1px solid var(--border-strong); padding: 24px 0 28px; min-width: 0; }
+  h2 { font-size: 20px; line-height: 1.5; margin-bottom: 18px; }
+  h2 span { margin-left: 6px; vertical-align: middle; }
+  h3 { font-size: 17px; line-height: 1.6; margin: 2px 0 6px; }
+  .benefit-grid, .steps, .pro-columns { display: grid; gap: 28px; }
+  .benefit-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  b { font: 500 13px var(--fm); color: var(--red); }
+  .benefit-grid p, .steps p { font-size: 13px; }
+  .pro-section .pro-note { margin-top: 16px; color: #6d6256; font-size: 12px; }
+  .pro-columns { grid-template-columns: 2fr 3fr; gap: 44px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+  th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  thead th { color: #62594d; background: var(--paper-warm); }
+  th:first-child { padding-left: 8px; }
+  tr > :last-child { color: var(--red); }
+  .steps { grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; }
+  .steps li { display: flex; gap: 12px; align-items: baseline; }
+  details { border-bottom: 1px solid var(--border); }
+  summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 500; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content: '+'; float: right; font-family: var(--fm); color: var(--red); }
+  details[open] summary::after { content: '−'; }
+  details p { padding: 0 0 14px; }
+  .pro-links { margin-top: 22px; display: flex; gap: 12px 24px; flex-wrap: wrap; color: var(--red); font-size: 13px; }
+  .pro-links > *:hover, .plan-note[href]:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pro-dialog {
+    width: min(440px, calc(100% - 32px)); max-height: 85dvh; margin: auto; padding: 28px; color: var(--ink);
+    background: var(--paper); border-radius: 4px; border: 1px solid var(--border-strong); overflow-wrap: anywhere;
+  }
+  .pro-dialog::backdrop { background: rgb(31 25 18 / 42%); }
+  .pro-dialog h2 { margin: 8px 0 12px; }
+  .pro-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; color: #665e54; font-size: 24px; }
+  .pro-close:focus-visible { outline: 1px solid #a33124; outline-offset: -6px; }
+  .pro-dialog input { display: block; width: 100%; font: 15px/1.6 var(--fm); background: #f8f4eb; color: var(--ink); padding: 9px; border-radius: 2px; border: 1px solid #a49786; margin: 6px 0; }
+  .activation-mode { display: flex; gap: 22px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .activation-mode button { padding: 6px 0; }
+  .activation-mode [aria-pressed=true] { border-bottom: 2px solid var(--red); color: var(--red); }
+  .pro-dialog code { display: block; margin: 16px 0 4px; user-select: all; background: var(--paper-dark); font: 14px/1.7 var(--fm); padding: 9px 10px; }
+  .text-action, .pro-dialog p a { color: var(--red); font-size: 13px; padding-block: 5px; }
+  .return-note { margin-top: 12px; }
+  .pro-plan button.plan-note { width: 100%; }
+  .pro-term { container-type: inline-size; }
+  .pro-term span { white-space: nowrap; }
+  @container (max-width: 295px) {
+    .pro-term span[data-payment-enabled]:not([hidden]) { display: block; }
+    .pro-term span.term-dot { display: none; }
+  }
+  .pro-dialog p { font-size: 13px; }
+  .pro-dialog [role=status]:not(:empty) { margin-top: 12px; color: var(--red); }
+  @media(max-width: 860px) {
+    .pro-hero { gap: 24px; }
+    .benefit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width: 720px) {
+    .membership-page { padding: 0 18px 10px; }
+    .pro-hero, .pro-columns, .steps { grid-template-columns: minmax(0,1fr); }
+    .pro-hero { padding: 25px 0; gap: 18px; }
+    .eyebrow { font-size: 10px; letter-spacing: .04em; }
+    h1 { margin: 12px 0; font-size: clamp(22px,7.2vw,32px); }
+    .pro-hero > div:first-child p { font-size: 14px; }
+    .pro-plan { border: 1px solid var(--border-strong); padding: 14px 16px 10px; border-radius: 3px; background: var(--paper-warm); }
+    .price strong { font-size: 28px; }
+    h2 { font-size: 18px; margin-bottom: 14px; }
+    h3 { font-size: 16px; }
+    .benefit-grid, .steps { gap: 16px; }
+    .pro-columns { gap: 0; }
+    .pro-section { padding: 20px 0; }
+    table { font-size: 12px; }
+    td { white-space: nowrap; }
+    .pro-dialog { padding: 22px 18px; }
+  }
+</style>
+<style is:global>
+  .pro-dialog [data-wallet-items] article { margin-block: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .pro-dialog [data-wallet-items] h3 { font: 600 16px/1.7 var(--fs); }
+  .pro-dialog [data-wallet-items] code { display: block; font: 14px/1.6 var(--fm); user-select: all; padding: 8px; background: var(--paper-dark); margin-block: 8px; }
+  .pro-dialog [data-wallet-items] :is(a, button) { margin-right: 18px; font-size: 13px; color: #9e3023; }
+</style>
