@@ -130,7 +130,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {!Astro.url.pathname.startsWith('/membership') && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158" crossorigin="anonymous"></script>}
+    {!/^\/(membership|login|auth\/callback)(?:\/|$)/.test(Astro.url.pathname) && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158" crossorigin="anonymous"></script>}
 
     {analytics && <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXX784QFN0"></script>}
     {analytics && <script is:inline>

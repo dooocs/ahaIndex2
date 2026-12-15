@@ -24,6 +24,44 @@ All are static shells. User data is fetched at runtime, never added to the daily
 build, RSS, sitemap, or analytics payload. Community pages are `noindex`; actual
 privacy is enforced by database privileges/RLS and RPC authorization, not robots.
 
+## Google, Microsoft and GitHub sign-in
+
+For the production Aliyun project, configure [Google Identity Services](https://developers.google.com/identity/gsi/web/guides/overview)
+with the authorized JavaScript origin `https://www.amazingindex.com`. Use the
+same Web client ID in the Google Auth provider, `community-oauth.ts` and
+`sql/google-login/edge.ts`. No client secret belongs in site code.
+
+1. Apply `sql/google-login/schema.sql` once in the project. It adds a private
+   key cache, a nonce ledger and bindings from Google subjects to GoTrue users.
+   The browser can only query its own linked status.
+2. Run `scripts/refresh-google-keys.mjs` in the trusted CI environment with
+   `GOOGLE_LOGIN_DB_KEY` set to the project's server credential. The separate
+   Google login keys workflow refreshes public verification keys twice an hour
+   and respects Google's cache expiry. No login data passes through CI.
+3. Deploy `sql/google-login/edge.ts` as the standalone `google-login` function
+   with gateway JWT validation on. The build needs a successful status check
+   with a matching client ID. Keep email Auth enabled.
+4. After the terms are accepted, Google's own button requests an ID token in
+   the browser. The function verifies the signature, issuer, audience, freshness,
+   one-time nonce and email. Only Google-hosted addresses are accepted directly.
+   Other domains use the separate mailbox verification flow.
+5. After verification the function exchanges a single-use link internally for
+   a normal GoTrue email session. It never sends the link or emails it. The
+   account page also reads the Google binding. Existing admin authorization,
+   email checks and owner UUID remain unchanged. If the Google keys expire,
+   run the refresh workflow and recheck the login page after a rebuild.
+
+The native OAuth redirect path is used for GitHub and other compatible
+projects. Register `<PUBLIC_COMMUNITY_SUPABASE_URL>/auth/v1/callback` at the
+provider. The site callback is `/auth/callback` with a sanitized `next` query.
+[Microsoft Entra](https://supabase.com/docs/guides/auth/social-sign-in/auth-azure)
+uses provider `azure`, the email scope and the `email` and `xms_edov` ID token
+claims. A disabled provider is omitted at build time.
+
+Test sign-in from a page with a query and fragment, the linked method on
+`/account`, and sign-out. A successful status check alone does not verify a
+Google account login.
+
 ## Separate project and closed-test rollout
 
 Do not reuse the news pipeline Supabase project. Its legacy permissions require

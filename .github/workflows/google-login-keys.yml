@@ -1,0 +1,30 @@
+name: Refresh Google login keys
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refresh-google-keys.mjs'
+      - '.github/workflows/google-login-keys.yml'
+permissions:
+  contents: read
+concurrency:
+  group: google-login-keys
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/refresh-google-keys.mjs
+        env:
+          GOOGLE_LOGIN_DB_KEY: ${{ secrets.CONSOLIDATED_SUPABASE_SERVICE_ROLE_KEY }}

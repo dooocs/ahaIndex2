@@ -1,4 +1,7 @@
 import { communityClient } from '../lib/community-client';
+import { googleLogin } from './google-login';
+import { community } from '../lib/community-config';
+import { OAUTH_PROVIDERS, oauthRequest, usesGoogleIdentity } from '../lib/community-oauth';
 import { communityRpc } from '../lib/community-api';
 import { emailCodeError, friendlyError, loginRetrySeconds, postRetrySeconds, safeReturnPath, STATUS_LABELS, validatePost, type MeetPost } from '../lib/community-model';
 import { photoEditor, photoViewer } from './community-photos';
@@ -123,17 +126,29 @@ async function init() {
       const resend = $<HTMLButtonElement>('#resend-code');
       const changeEmail = $<HTMLButtonElement>('#change-email');
       const terms = $<HTMLInputElement>('#login-terms');
-      const github = $<HTMLButtonElement>('#github-login');
       const redirect = new URL('/auth/callback', location.origin);
       redirect.searchParams.set('next', next);
-      github.disabled = false;
-      github.addEventListener('click', () => {
-        if (github.disabled || !terms.reportValidity()) return;
-        void busy(github, async () => {
-          const { error } = await client.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: redirect.href } });
-          if (error) throw error;
+      const oauthButtons = root.querySelectorAll<HTMLButtonElement>('.auth-provider');
+      let authorizing = false;
+      for (const { id, name } of OAUTH_PROVIDERS) {
+        const button = root.querySelector<HTMLButtonElement>(`#${id}-login`);
+        if (!button || button.dataset.googleClient) continue;
+        button.addEventListener('click', async () => {
+          if (disposed || authorizing || sendingCode || verifyingCode || verified || !terms.reportValidity()) return;
+          authorizing = true;
+          updateCountdown();
+          message(`正在前往 ${name}…`);
+          try {
+            const { error } = await client.auth.signInWithOAuth(oauthRequest(id, redirect.href));
+            if (error) throw error;
+          } catch {
+            if (disposed) return;
+            authorizing = false;
+            updateCountdown();
+            message(`暂时无法打开 ${name} 登录，请重试或使用其他方式。`, true);
+          }
         });
-      });
+      }
       const cooldownKey = 'amazingindex-community-login-retry-at';
       let email = '';
       let resendAt = 0;
@@ -184,7 +199,8 @@ async function init() {
           if (Number.isFinite(saved) && saved <= Date.now() + 3600000) resendAt = Math.max(resendAt, saved);
         } catch { /* In-memory cooldown still works when storage is unavailable. */ }
         const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
-        const busy = sendingCode || verifyingCode || verified;
+        const busy = authorizing || sendingCode || verifyingCode || verified;
+        oauthButtons.forEach(button => { button.disabled = busy; });
         const verifySeconds = Math.max(0, Math.ceil((verifyAt - Date.now()) / 1000));
         submit.disabled = busy || seconds > 0;
         resend.disabled = busy || seconds > 0;
@@ -205,9 +221,16 @@ async function init() {
       window.addEventListener('storage', onStorage);
       disposers.push(() => { clearInterval(timer); window.removeEventListener('storage', onStorage); });
       updateCountdown();
+      const googleButton = root.querySelector<HTMLButtonElement>('#google-login[data-google-client]');
+      if (googleButton) {
+        disposers.push(googleLogin(client, googleButton, terms, next, message, busy => {
+          authorizing = busy;
+          updateCountdown();
+        }));
+      }
       if (resendAt > Date.now()) message('请等待倒计时结束后再发送；如已收到邮件，请使用最新一封中的验证码。');
       async function sendCode() {
-        if (sendingCode || verifyingCode || verified || disposed || !terms.reportValidity()) return;
+        if (authorizing || sendingCode || verifyingCode || verified || disposed || !terms.reportValidity()) return;
         updateCountdown();
         if (Date.now() < resendAt) { message('请稍后再发送验证码。', true); return; }
         if (captcha && !captchaToken) { message('请先完成安全验证。', true); return; }
@@ -250,7 +273,7 @@ async function init() {
       });
       codeForm.addEventListener('submit', async event => {
         event.preventDefault();
-        if (disposed || sendingCode || verifyingCode || verified || sent.hidden) return;
+        if (disposed || authorizing || sendingCode || verifyingCode || verified || sent.hidden) return;
         if (Date.now() < verifyAt || !codeForm.reportValidity()) return;
         verifyingCode = true;
         updateCountdown();
@@ -284,7 +307,7 @@ async function init() {
       });
       resend.addEventListener('click', () => { void sendCode(); });
       changeEmail.addEventListener('click', () => {
-        if (sendingCode || verifyingCode || verified) return;
+        if (authorizing || sendingCode || verifyingCode || verified) return;
         sent.hidden = true; emailForm.hidden = false;
         codeInput.value = '';
         codeInput.removeAttribute('aria-invalid');
@@ -396,10 +419,19 @@ async function init() {
         ...(user.app_metadata.providers ?? []),
         user.app_metadata.provider,
       ]);
-      const methods = [providers.has('github') && 'GitHub', providers.has('email') && '邮箱验证码'].filter(Boolean);
-      if (methods.length) {
-        $('#account-providers').textContent = methods.join('、');
-        $('#account-providers-row').hidden = false;
+      const showMethods = () => {
+        const methods: string[] = OAUTH_PROVIDERS.filter(({ id }) => providers.has(id)).map(({ name }) => name);
+        if (providers.has('email')) methods.push('邮箱验证码');
+        if (methods.length) {
+          $('#account-providers').textContent = methods.join('、');
+          $('#account-providers-row').hidden = false;
+        }
+      };
+      showMethods();
+      if (community && usesGoogleIdentity(community.url) && !providers.has('google')) {
+        void client.rpc('google_login_linked').then(({ data }) => {
+          if (data === true && !disposed) { providers.add('google'); showMethods(); }
+        });
       }
       const createdAt = new Date(user.created_at);
       if (Number.isFinite(createdAt.getTime())) {

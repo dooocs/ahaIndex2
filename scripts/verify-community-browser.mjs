@@ -323,35 +323,46 @@ try {
      if(width===375) await page.screenshot({path:screenshot(`${path.startsWith('/login')?'login':path.includes('post')?'detail':'feed'}-mobile`),fullPage:true});
    }
  }
- // Exercise the actual OAuth button and callback with an isolated provider response.
+ // Drive each provider through consent, the real SDK and an isolated callback.
  const next = '/meet/post?id=18#comments';
- await page.goto(origin + next);
- await page.getByRole('link', { name: '个人中心', exact: true }).click();
- await page.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === next);
- const github = page.getByRole('button', { name: 'GitHub 登录', exact: true });
- assert.equal(await page.getByLabel('邮箱', { exact: true }).isVisible(), false);
- await github.click();
- assert.equal(await page.locator('#login-terms').evaluate(input => input.validity.valueMissing), true);
- assert.equal(new URL(page.url()).pathname, '/login');
- await page.locator('#login-terms').check();
- await page.route(`${supabaseOrigin}/auth/v1/authorize?**`, route => {
-   const request = new URL(route.request().url());
-   assert.equal(request.searchParams.get('provider'), 'github');
-   const callback = new URL(request.searchParams.get('redirect_to'));
-   assert.equal(callback.origin, origin);
-   assert.equal(callback.pathname, '/auth/callback');
-   assert.equal(callback.searchParams.get('next'), next);
-   callback.hash = new URLSearchParams({access_token: token, refresh_token: 'test-refresh-token', expires_in: '3600', token_type: 'bearer'}).toString();
-   return route.fulfill({ status: 302, headers: { location: callback.href } });
- });
- user.app_metadata.providers.push('github');
- await github.click();
- await page.waitForURL(origin + next);
- await page.goto(origin + '/account');
- await page.getByText('GitHub、邮箱验证码', { exact: true }).waitFor();
- assert.equal(await page.locator('#account-email').textContent(), user.email);
+ const linked = [];
+ for (const [provider, label] of [['google', 'Google'], ['azure', 'Microsoft'], ['github', 'GitHub']]) {
+   await page.goto(origin + next);
+   await page.getByRole('link', { name: '个人中心', exact: true }).click();
+   await page.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === next);
+   const button = page.getByRole('button', { name: label + ' 登录', exact: true });
+   assert.equal(await page.getByLabel('邮箱', { exact: true }).isVisible(), false);
+   await button.click();
+   assert.equal(await page.locator('#login-terms').evaluate(input => input.validity.valueMissing), true);
+   assert.equal(new URL(page.url()).pathname, '/login');
+   await page.locator('#login-terms').check();
+   await page.route(`${supabaseOrigin}/auth/v1/authorize?**`, route => {
+     const request = new URL(route.request().url());
+     assert.equal(request.searchParams.get('provider'), provider);
+     assert.equal(request.searchParams.get('scopes'), provider === 'azure' ? 'email' : null);
+     const callback = new URL(request.searchParams.get('redirect_to'));
+     assert.equal(callback.origin, origin);
+     assert.equal(callback.pathname, '/auth/callback');
+     assert.equal(callback.searchParams.get('next'), next);
+     callback.hash = new URLSearchParams({access_token: token, refresh_token: 'test-refresh-token', expires_in: '3600', token_type: 'bearer'}).toString();
+     return route.fulfill({ status: 302, headers: { location: callback.href } });
+   }, { times: 1 });
+   user.app_metadata.providers.push(provider);
+   linked.push(label);
+   await button.click();
+   await page.waitForURL(origin + next);
+   await page.goto(origin + '/account');
+   await page.getByText([...linked, '邮箱验证码'].join('、'), { exact: true }).waitFor();
+   assert.equal(await page.locator('#account-email').textContent(), user.email);
+   await page.getByRole('button', { name: '退出登录' }).click();
+   await page.waitForURL(origin + '/');
+ }
+ await page.goto(origin + '/auth/callback?next=%2Fmembership#error=access_denied&error_description=cancelled');
+ await page.getByText('授权未完成，请返回登录后重试。').waitFor();
+ assert.equal(new URL(page.url()).hash, '');
+ assert.equal(await page.locator('#retry-login').getAttribute('href'), '/login?next=%2Fmembership');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({result:'PASS',checks:[...(checkHomepage ? ['homepage navigation via daily tab and logo'] : []),'GitHub consent, OAuth callback and linked account', 'email link error/success','callback fragment cleanup','return path','no city filter/empty state','required city/age/gender','submit consent','post persistence','edit prefill','post cooldown on load and reload','server cooldown and form preservation','XSS rendering','public contact without login','general personal center','lazy post management with isolated error and retry','contextual post management after submit','withdraw','sign out to homepage and protected center','no analytics','320px/375px/1365px layout'],apiCalls:apiCalls.length}));
+ console.log(JSON.stringify({result:'PASS',checks:[...(checkHomepage ? ['homepage navigation via daily tab and logo'] : []),'Google, Microsoft and GitHub consent, OAuth callback, cancellation and linked account', 'email link error/success','callback fragment cleanup','return path','no city filter/empty state','required city/age/gender','submit consent','post persistence','edit prefill','post cooldown on load and reload','server cooldown and form preservation','XSS rendering','public contact without login','general personal center','lazy post management with isolated error and retry','contextual post management after submit','withdraw','sign out to homepage and protected center','no analytics','320px/375px/1365px layout'],apiCalls:apiCalls.length}));
 } catch(error) {
  if(testPage) {
    await testPage.screenshot({path:screenshot('mock-failure'),fullPage:true});

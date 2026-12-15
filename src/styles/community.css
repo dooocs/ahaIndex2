@@ -63,6 +63,13 @@
 .auth-section[data-view=login] { width: 100%; }
 .auth-terms { margin-bottom: 24px; }
 .auth-method { width: 100%; min-height: 44px; font-size: 15px; }
+.auth-providers { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.google-sign-in { display:flex; justify-content:center; align-items:center; min-height:44px; }
+.google-sign-in[inert] { opacity: .6; }
+.community-button.auth-provider { padding: 10px 12px; gap: 10px; background: #fff; color: #1f1f1f !important; border-color: #747775; font: 500 14px/20px "Google Sans", "Segoe UI", system-ui, sans-serif; }
+.community-button.auth-provider:hover:enabled { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+/* Show the centered mark from Google's 40px square sign-in asset. */
+.auth-provider img { width: 40px; height: 40px; margin: -10px; clip-path: inset(10px); }
 .auth-email { margin-top: 12px; }
 .auth-email summary { list-style: none; }
 .auth-email summary::-webkit-details-marker { display: none; }

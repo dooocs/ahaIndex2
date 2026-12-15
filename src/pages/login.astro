@@ -1,13 +1,37 @@
 ---
 import CommunityLayout from '../layouts/CommunityLayout.astro';
 import { community } from '../lib/community-config';
+import { enabledOAuthProviders, OAUTH_PROVIDERS, GOOGLE_WEB_ID, usesGoogleIdentity } from '../lib/community-oauth';
+import googleMark from '../assets/google-sign-in.png';
+
+const mock = import.meta.env.DEV && import.meta.env.PUBLIC_COMMUNITY_MOCK_TEST === 'true';
+const providers = !community ? [] : mock ? OAUTH_PROVIDERS : await enabledOAuthProviders(community);
 ---
 <CommunityLayout title="登录">
   <section class="auth-section" data-view="login">
     <a href="/" class="community-back" data-astro-reload>返回首页</a>
     <h1>登录</h1>
     <label class="check-row auth-terms"><input id="login-terms" name="terms" type="checkbox" form="email-form" required /><span>我已阅读并同意 <a href="/terms/" target="_blank" rel="noopener">服务条款</a> 与 <a href="/privacy/" target="_blank" rel="noopener">隐私政策</a>。首次登录将创建账号。</span></label>
-    <button type="button" id="github-login" class="community-button auth-method" disabled>GitHub 登录</button>
+    <div class="auth-providers">
+      {providers.map(({ id, name }) => (
+        <button type="button" id={`${id}-login`} class="community-button auth-method auth-provider"
+          data-google-client={id === 'google' && community && usesGoogleIdentity(community.url) ? GOOGLE_WEB_ID : undefined} disabled>
+          {id === 'google' && <img src={googleMark.src} width="20" height="20" alt="" />}
+          {id === 'azure' && (
+            <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true">
+              <path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/>
+              <path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/>
+            </svg>
+          )}
+          {id === 'github' && (
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.32c0 .22.15.46.55.38A8 8 0 0 0 8 0Z"/>
+            </svg>
+          )}
+          {name} 登录
+        </button>
+      ))}
+    </div>
     <details id="email-login" class="auth-email">
       <summary class="community-button secondary auth-method">邮箱登录</summary>
       <form id="email-form" class="community-form">
