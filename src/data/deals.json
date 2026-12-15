@@ -1,17 +1,128 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-14T18:45:39.432514+08:00",
+  "checkedAt": "2026-12-16T03:42:55.989986+08:00",
+  "collectedAt": "2026-12-16T00:49:34.902804+08:00",
   "offers": [
+    {
+      "title": "JetBrains 学生开发工具包",
+      "benefit": "在读学生可免费使用 IntelliJ IDEA Ultimate 等开发工具",
+      "eligibility": "中国大陆 · 符合资格的高校在校学生",
+      "terms": "需验证在读身份，授权到期后需重新核验资格。",
+      "source": "JetBrains",
+      "url": "https://sales.jetbrains.com/hc/zh-cn/articles/207154369-学生和教师授权申请方式",
+      "evidenceUrl": "https://sales.jetbrains.com/hc/zh-cn/articles/207241195-您们为学生和教师提供免费的教育授权许可证吗",
+      "endsAt": null,
+      "category": "开发工具",
+      "research": {
+        "why": "适合课程开发或毕业设计需要专业版功能的同学。",
+        "steps": [
+          "从申请说明进入新申请表，优先使用学校邮箱。",
+          "若改走官方文件审核，提交有效的学信网学籍验证报告。",
+          "收到确认邮件后绑定 JetBrains 账号，在 IDE 中登录激活。"
+        ],
+        "caution": "仅限教育用途，不能用来接商业项目或完成公司的工作。",
+        "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
+        "score": 82
+      },
+      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
+      "validUntil": "2026-12-23T03:42:55.989986+08:00",
+      "origin": "b017afba7513614203e27b74"
+    },
+    {
+      "title": "Mac 教育优惠",
+      "benefit": "Mac Studio 普通价 ¥19,999 起，教育价 ¥18,399 起；Mac mini 普通价 ¥6,999 起，教育价 ¥6,199 起；MacBook Air 普通价 ¥9,999 起，教育价 ¥9,249 起；MacBook Neo 普通价 ¥5,499 起，教育价 ¥5,099 起；iMac 普通价 ¥12,499 起，教育价 ¥12,099 起",
+      "eligibility": "中国大陆 · 符合条件的高校学生、教职员工等",
+      "terms": "通过 Apple 教育商店核验资格后购买，适用机型以商店为准。",
+      "source": "Apple 中国",
+      "url": "https://www.apple.com.cn/cn-edu/shop/buy-mac",
+      "evidenceUrl": "https://www.apple.com.cn/shop/buy-mac",
+      "endsAt": null,
+      "category": "教育优惠",
+      "research": {
+        "why": "近期计划购买 Mac 时，可以先用教育商店的报价作比较。",
+        "steps": [
+          "进入教育商店，选择需要的机型并确认教育资格。",
+          "对齐芯片、容量、屏幕等配置后比较普通商店与教育商店的结算价。"
+        ],
+        "caution": "这里只比较同系列的起售价，不同配置的实际差价可能不同。",
+        "alternative": "也可对比授权渠道同期活动，按相同配置和保修条件比较。",
+        "score": 81
+      },
+      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
+      "validUntil": "2026-12-19T03:42:55.989986+08:00",
+      "origin": "afbe3654654d292e5824c4f5"
+    },
+    {
+      "title": "iPad 教育优惠",
+      "benefit": "iPad 普通价 ¥3,799 起，教育价 ¥3,599 起；iPad Air 普通价 ¥5,999 起，教育价 ¥5,599 起；iPad Pro 普通价 ¥10,799 起，教育价 ¥9,899 起；iPad mini 普通价 ¥5,499 起，教育价 ¥5,099 起",
+      "eligibility": "中国大陆 · 符合条件的高校学生、教职员工等",
+      "terms": "通过 Apple 教育商店核验资格后购买，适用机型以商店为准。",
+      "source": "Apple 中国",
+      "url": "https://www.apple.com.cn/cn-edu/shop/buy-ipad",
+      "evidenceUrl": "https://www.apple.com.cn/shop/buy-ipad",
+      "endsAt": null,
+      "category": "教育优惠",
+      "research": {
+        "why": "近期计划购买 iPad 时，可以先用教育商店的报价作比较。",
+        "steps": [
+          "进入教育商店，选择需要的机型并确认教育资格。",
+          "对齐芯片、容量、屏幕等配置后比较普通商店与教育商店的结算价。"
+        ],
+        "caution": "这里只比较同系列的起售价，不同配置的实际差价可能不同。",
+        "alternative": "也可对比授权渠道同期活动，按相同配置和保修条件比较。",
+        "score": 79
+      },
+      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
+      "validUntil": "2026-12-19T03:42:55.989986+08:00",
+      "origin": "218db581008a4cdbee4fb8b3"
+    },
     {
       "title": "Azure 学生云服务额度",
       "benefit": "100 美元云服务额度，激活后 12 个月内可用",
       "eligibility": "中国大陆 · 符合资格的高校学生",
       "terms": "年满 18 岁，在认可的两年制或四年制高校全日制就读。使用学校邮箱验证，申请无需信用卡。",
       "source": "Microsoft Azure",
-      "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p/",
+      "url": "https://azure.microsoft.com/zh-cn/free/students/",
       "evidenceUrl": "https://learn.microsoft.com/en-us/answers/questions/2113393/i-cant-register-for-a-student-account-is-it-still",
       "endsAt": null,
-      "category": "长期权益"
+      "category": "长期权益",
+      "research": {
+        "why": "适合用学校项目练习部署服务和数据库，已有免费用量就够时不用急着激活。",
+        "steps": [
+          "在官方学生页选择免费开始，登录微软账户。",
+          "使用学校邮箱验证在读资格，激活后在门户查看剩余额度。"
+        ],
+        "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
+        "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
+        "score": 74
+      },
+      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
+      "validUntil": "2026-12-23T03:42:55.989986+08:00",
+      "origin": "0c506cf8085df9644d47f6f7"
+    },
+    {
+      "title": "杭州千岛湖景区免大门票",
+      "benefit": "中心湖区、东南湖区免大门票，参与活动的游船艇交通费打七折",
+      "eligibility": "前往浙江淳安千岛湖景区这两个湖区的游客",
+      "terms": "游览日期需在2026年11月1日至2027年3月31日之间。具体班次和适用船型以景区当日安排为准。",
+      "source": "杭州发布 · 千旅集团",
+      "url": "https://hznews.hangzhou.com.cn/chengshi/content/2026-10/27/content_9356490.htm",
+      "evidenceUrl": "https://www.qdhnews.com.cn/news/content/2026-11/26/content_9947549.html",
+      "endsAt": "2027-03-31T23:59:59+08:00",
+      "category": "出行优惠",
+      "research": {
+        "why": "适合本就打算上岛游玩的人，计算预算时仍要计入乘船费用。",
+        "steps": [
+          "在活动说明中选择湖区，查看对应线路与班次。",
+          "通过景区售票渠道核对当天船票、项目和套餐费用后再决定是否购买。"
+        ],
+        "caution": "免票仅覆盖大门票，游船和岛上收费项目另计。",
+        "alternative": "只想沿湖看风景，可以先比较湖畔步行路线和上岛行程的总成本。",
+        "score": 71
+      },
+      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
+      "validUntil": "2026-12-17T03:42:55.989986+08:00",
+      "origin": "66b51133c2918542403b9911"
     }
   ]
 }
