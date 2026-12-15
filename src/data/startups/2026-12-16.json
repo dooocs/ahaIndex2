@@ -1,0 +1,117 @@
+[
+  {
+    "slug": "polotno",
+    "name": "Polotno",
+    "url": "https://polotno.com/",
+    "founders": [
+      "Anton Lavrenov"
+    ],
+    "team": "3 人",
+    "category": "开发工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-09-29",
+        "usd": 60000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-60k-mrr-by-building-an-sdk-instead-of-an-app-0B3bsTvvOG0wqf8cAx1v"
+      }
+    ],
+    "topics": [
+      "第一桶金",
+      "靠 API 赚钱",
+      "从开源到商业化"
+    ],
+    "summary": "向软件公司销售可嵌入的白标设计编辑器和渲染 API，省去自建画布、导出与视频生成能力。",
+    "story": "Anton 维护开源画布库 Konva.js 多年，从社区提问中发现企业并不缺另一款 Canva，而是需要在自己的产品里嵌入编辑器。他在 2020 年把 Polotno 作为业余项目上线，首位商业客户每月支付 186 美元。到 2026 年 9 月，三人团队服务 200 多家付费客户，MRR 为 60,000 美元。",
+    "takeaway": "整理开源项目最近三个月最重复的十类提问，选一个企业反复自行拼装的能力做成可运行示例和文档。先向三家团队销售商业授权；只有当它们愿意把示例接进真实产品，再扩展完整 SDK。"
+  },
+  {
+    "slug": "bulk-mockup",
+    "name": "Bulk Mockup",
+    "url": "https://www.bulkmockup.com/",
+    "founders": [
+      "Vikash Kumar Prajapati"
+    ],
+    "team": "2–5 人",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-09-24",
+        "usd": 150000,
+        "qualifier": "约",
+        "source": "https://www.indiehackers.com/post/tech/turning-a-freelance-gig-into-a-150k-yr-product-tDdZGZyiyNTztPfI2wkY"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "让 Etsy、Shopify 和按需印刷卖家批量替换 Photoshop 智能对象，几分钟生成成百上千张商品样机图。",
+    "story": "Vikash 做 Photoshop 自由职业时，接到一笔需要制作 1,800 张样机图的订单；他临时写脚本把原本预计两三天的工作压缩到 30 分钟。这个脚本后来成为插件，再逐步补上授权、订阅、Web 应用和 Shopify 应用。2026 年 9 月访谈披露，Bulk Mockup 的 ARR 约为 150,000 美元。",
+    "takeaway": "回看最近十笔服务订单，找出客户反复付钱但执行步骤高度相同的一项。先用脚本完成一次并记录节省时间，再把它卖给三位同类客户；需求成立后才补账号、授权和订阅系统。"
+  },
+  {
+    "slug": "buttondown",
+    "name": "Buttondown",
+    "url": "https://buttondown.com/",
+    "founders": [
+      "Justin Duke"
+    ],
+    "team": "2–5 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-09-17",
+        "usd": 1000000,
+        "qualifier": "超过",
+        "source": "https://www.indiehackers.com/post/tech/growing-a-side-project-in-a-crowded-market-to-1m-arr-by-playing-the-long-game-eL15KZvm2ax20BtiM5i8"
+      }
+    ],
+    "topics": [
+      "小而美的网站"
+    ],
+    "summary": "为写作者和公司提供简洁的邮件订阅、发送、自动化和数据分析服务，不从付费订阅者收入中抽成。",
+    "story": "Justin 在 2017 年先为自己做出只包含 Markdown 输入框、订阅表单和发送按钮的版本，并以每月 5 美元收费，直到陌生用户真的付钱。项目长期依靠口碑、公开写作和人工支持增长。2026 年 9 月访谈时，Buttondown 已服务数万名写作者，年度经常性收入超过 1,000,000 美元。",
+    "takeaway": "把首版限制为写一封、订阅和发送三个动作，当天就设一个小额价格。每周统计有多少新用户来自现有客户推荐，并亲自回复前二十封支持邮件；若推荐和留存增长，再增加自动化功能。"
+  },
+  {
+    "slug": "virlo",
+    "name": "Virlo",
+    "url": "https://virlo.ai/",
+    "founders": [
+      "Nicolas Mauro",
+      "Deniz Sancar",
+      "Jaife Esienna",
+      "Andres Rodriguez",
+      "Asif Kabir",
+      "Austin Westbury"
+    ],
+    "team": "6 人",
+    "category": "AI 应用",
+    "model": "订阅与用量",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-09-30",
+        "usd": 31000,
+        "qualifier": "约",
+        "source": "https://www.indiehackers.com/post/tech/using-custom-infrastructure-as-a-competitive-advantage-and-hitting-31k-mrr-KgfHz813vyyWeszqJMIi"
+      }
+    ],
+    "topics": [
+      "第一桶金"
+    ],
+    "summary": "让品牌和代理商搜索 TikTok、Instagram Reels 与 Shorts 的热门视频、创作者和趋势，并通过 API 接入内部工作流。",
+    "story": "团队先解决短视频数据分散、刷新慢的问题，再发现代理商会持续为多位客户做市场研究、选题和报告，于是把产品聚焦到团队工作流。Virlo 通过平台订阅、API 和额外用量收费。2026 年 9 月访谈披露，其 MRR 约为 31,000 美元，高于 2025 年 3 月约 1,000 美元的水平。",
+    "takeaway": "分别访谈五位个人创作者和五位代理商，记录他们每周重复查询的对象、交付物和频率。先为一个代理商手工产出两周报告；若对方愿意持续付费，再把采集、筛选和导出做成可重复任务。"
+  }
+]
