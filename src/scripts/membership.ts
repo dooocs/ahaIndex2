@@ -50,6 +50,18 @@ function clearPrivate() {
   delete document.body.dataset.memberState;
 }
 
+// The tab remembers only when it opened checkout. Account binding and
+// payment verification always happen in the Function.
+const pendingKey = 'membership:checkout-started';
+function takePendingCheckout() {
+  if (!one('[data-membership-page]') || document.hidden) return false;
+  try {
+    const started = Number(sessionStorage.getItem(pendingKey));
+    sessionStorage.removeItem(pendingKey);
+    return started > 0 && Date.now() - started < 60 * 60 * 1000;
+  } catch { return false; }
+}
+
 async function refresh() {
   const version = ++revision;
   const session = (await communityClient?.auth.getSession())?.data.session;
@@ -62,7 +74,17 @@ async function refresh() {
   const note = one('[data-membership-status]');
   if (note) note.hidden = true;
   try {
-    const state = token ? await memberRequest<Membership>('status', token) : undefined;
+    const returning = token && takePendingCheckout();
+    const message = one('[data-checkout-message]');
+    if (returning && message) message.textContent = '正在核对爱发电订单…';
+    const state = token ? await memberRequest<Membership>(returning ? 'reconcile' : 'status', token)
+      .catch(err => {
+        if (!returning) throw err;
+        return memberRequest<Membership>('status', token);
+      }) : undefined;
+    if (returning && message && version === revision && !state?.active) {
+      message.textContent = '暂未核对到付款。如已支付，请用订单号核对。';
+    }
     if (version !== revision) return;
     display(state);
   } catch (e) {
@@ -192,6 +214,9 @@ function bindPage() {
   all('[data-mode]').forEach(btn => btn.addEventListener('click', () => chooseMode(btn.dataset.mode === 'order')));
   one('[data-checkout]')!.addEventListener('click', () => openDialog('checkout'));
   one('[data-check-order]')!.addEventListener('click', () => openDialog('activate',true));
+  one('[data-checkout-link]')!.addEventListener('click', () => {
+    try { sessionStorage.setItem(pendingKey, String(Date.now())); } catch { /* Manual order checks remain available. */ }
+  });
   const copy = one('[data-copy-reference]')!;
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(one('[data-reference]')!.textContent || ''); copy.textContent = '已复制'; }

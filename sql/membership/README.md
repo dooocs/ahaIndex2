@@ -14,7 +14,7 @@ npm ci
 ./node_modules/.bin/esbuild sql/dark-room/edge/index.ts --bundle --platform=neutral --format=esm --target=es2022 --outfile=/tmp/meet-api/index.js
 ~~~
 
-## 爱发电预留配置
+## 爱发电收款配置
 
 全部配置仅写入 Function 的服务端环境。API 令牌和回调密钥不要放进前端变量、静态文件、仓库或工单。配置不完整或开关关闭时，保留兑换码激活，隐藏支付入口和订单核对，停止处理支付通知。
 
@@ -28,7 +28,9 @@ npm ci
 | AFDIAN_CHECKOUT_URL | 直接进入该方案的爱发电 HTTPS 链接，需核对金额、单次付费和订单留言能力 |
 | AFDIAN_WEBHOOK_SECRET | 独立生成的 32 至 128 位随机串，仅使用英文字母、数字、短横线和下划线 |
 
-在[爱发电开发者后台](https://afdian.com/dashboard/dev)设置以下通知地址。替换项目域名和随机串，限制回调访问日志中路径的可见范围。详见[订单和通知文档](https://guide.afdian.com/creator/developer)。
+下单链接可用参数 month=12 预选一年。用户从本站打开支付页后，一小时内回到原会员页时，本站仅用当前登录账号的服务端识别码核对最新一页订单，匹配后按订单号幂等开通。浏览器只暂存跳转时间。未找到、错过返回或接口不可用时，可凭订单号手动核对。两种查单共用次数限制。
+
+创作者认证通过后可额外接收订单通知。在[爱发电开发者后台](https://afdian.com/dashboard/dev)设置以下通知地址。替换项目域名和随机串，限制回调访问日志中路径的可见范围。详见[订单和通知文档](https://guide.afdian.com/creator/developer)。
 
 ~~~text
 https://<账号项目域名>/functions/v1/meet-api/afdian/<AFDIAN_WEBHOOK_SECRET>

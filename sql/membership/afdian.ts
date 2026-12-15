@@ -24,12 +24,12 @@ export function signAfdian(token: string, user: string, params: string, ts: numb
 }
 export const isOrderId = (id: unknown): id is string => typeof id === 'string' && /^[0-9]{12,48}$/.test(id);
 
-// Do not rely on a notification's amount, status, remark or user. Only use the
-// order number, then re-read the merchant's actual record from the fixed origin.
-export async function verifyOrder(config: NonNullable<ReturnType<typeof afdianConfig>>, id: string, fetcher: typeof fetch) {
-  if (!isOrderId(id)) return null;
+type Config = NonNullable<ReturnType<typeof afdianConfig>>;
+type Order = Record<string, unknown>;
+
+async function queryOrders(config: Config, query: {page: 1} | {out_trade_no: string}, fetcher: typeof fetch): Promise<Order[]> {
   const ts = Math.floor(Date.now()/1000);
-  const params = JSON.stringify({out_trade_no: id});
+  const params = JSON.stringify(query);
   const sign = signAfdian(config.token, config.user, params, ts);
   const response = await fetcher('https://afdian.com/api/open/query-order', {
     method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store', redirect:'error',
@@ -38,13 +38,38 @@ export async function verifyOrder(config: NonNullable<ReturnType<typeof afdianCo
   if (!response.ok) throw Error('order_api_unavailable');
   const result = await response.json();
   if (result?.ec !== 200 || !Array.isArray(result?.data?.list)) throw Error('order_api_unavailable');
-  const matches = result.data.list.filter((entry: {out_trade_no?: unknown}) => entry?.out_trade_no === id);
-  if (matches.length !== 1) return null;
-  const order = matches[0];
+  return result.data.list;
+}
+
+// Only signed API results can supply payment details. Never use an amount,
+// status or user reference from a notification or a browser.
+function verified(config: Config, order: Order) {
+  if (!isOrderId(order?.out_trade_no)) return null;
   if (order.status !== 2 || order.plan_id !== config.plan || order.month !== config.months
     || order.product_type !== 0 || order.redeem_id || !/^199(?:\.0{1,2})?$/.test(String(order.total_amount))
     || typeof order.remark !== 'string') return null;
   const reference = order.remark.trim().toUpperCase();
   if (!/^UP[A-F0-9]{24}$/.test(reference)) return null;
-  return { order: id, reference };
+  return { order: order.out_trade_no, reference };
+}
+
+export async function verifyOrder(config: Config, id: string, fetcher: typeof fetch) {
+  if (!isOrderId(id)) return null;
+  const orders = await queryOrders(config, {out_trade_no:id}, fetcher);
+  const matches = orders.filter(order => order?.out_trade_no === id);
+  return matches.length === 1 ? verified(config, matches[0]) : null;
+}
+
+// One bounded lookup when a buyer returns. Keep all other order data in this
+// function. Older or ambiguous purchases can still be checked by order number.
+export async function recentOrder(config: Config, reference: string, fetcher: typeof fetch) {
+  if (!/^UP[A-F0-9]{24}$/.test(reference)) return null;
+  const orders = await queryOrders(config, {page:1}, fetcher);
+  for (const order of orders) {
+    const match = verified(config, order);
+    if (match?.reference !== reference) continue;
+    if (orders.filter(item => item?.out_trade_no === match.order).length !== 1) return null;
+    return match;
+  }
+  return null;
 }

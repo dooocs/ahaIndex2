@@ -50,7 +50,7 @@ test('catalog is public but its caller cannot supply a user id or parameters', a
   assert.deepEqual(await response.json(),{offers:[],paymentEnabled:false});
 });
 test('wallet and member operations reject missing, anonymous, unverified and suspended users', async () => {
-  for (const action of ['reveal','save','wallet','status','activate','order','checkout']) {
+  for (const action of ['reveal','save','wallet','status','activate','order','checkout','reconcile']) {
     assert.equal((await handleMembership(post({action,id:user},false),env,deny)).status,401);
     for (const candidate of [{id:user}, {id:user,email_confirmed_at:'1',is_anonymous:true},
       {id:user,email_confirmed_at:'1',banned_until:'2999-12-15'}]) {
@@ -90,6 +90,7 @@ test('disabled, partial or untrusted checkout configuration will not start payme
     const settings = k => values[k] ?? env(k);
     assert.equal(afdianConfig(settings),null);
     assert.equal((await handleMembership(post({action:'checkout'}),settings,deny,signedIn)).status,503);
+    assert.equal((await handleMembership(post({action:'reconcile'}),settings,deny,signedIn)).status,503);
     assert.equal((await handleAfdianWebhook(notify(),settings)).status,404);
   }
   const res = await handleMembership(post({action:'catalog'},false),configured,deny,async()=>Response.json({offers:[]}));
@@ -160,4 +161,62 @@ test('only the owner can publish or retire a shared coupon, and it must stay out
   assert.deepEqual(await res.json(),{id:user});
   assert.equal(args.p_actor,user);
   assert.equal(args.p_input.coupon,payload.coupon);
+});
+
+
+test('return from Afdian uses the server binding and isolates other orders on the signed first page', async () => {
+  const other = {...order, out_trade_no:'202612150900000003', remark:'UP'+'A'.repeat(24)};
+  for (const [list, shouldGrant] of [
+    [[other, order],true], [[other],false], [[],false], [[order,order],false],
+    [[{...order,month:24,total_amount:'398.00'}],false], [[{...order,remark:''}],false],
+    [[{...order,status:1}],false], [[{...order,out_trade_no:'invalid'}],false],
+    [[{...order,plan_id:'wrong'}],false], [[{...order,redeem_id:'coupon'}],false],
+  ]) {
+    const calls = [];
+    const response = await handleMembership(post({action:'reconcile',reference:other.remark,order:other.out_trade_no,page:9}),
+      configured,deny,async (url,opts) => {
+        if (url.endsWith('/auth/v1/user')) return signedIn();
+        const body = JSON.parse(opts.body);
+        if (url === 'https://afdian.com/api/open/query-order') {
+          calls.push('merchant');
+          assert.deepEqual(JSON.parse(body.params),{page:1});
+          assert.equal(body.sign,signAfdian(paid.AFDIAN_API_TOKEN,paid.AFDIAN_USER_ID,body.params,body.ts));
+          return orders(...list);
+        }
+        assert.equal(body.p_actor,user);
+        calls.push(body.p_action);
+        if (body.p_action==='check_order') return Response.json({ok:true});
+        if (body.p_action==='checkout') return Response.json({reference:order.remark});
+        if (body.p_action==='verified_order') {
+          assert.deepEqual(body.p_input,{order:order.out_trade_no,reference:order.remark});
+          return Response.json({active:true,expiresAt:'2027-12-15'});
+        }
+        assert.equal(body.p_action,'status');
+        return Response.json({active:false,expiresAt:null});
+      });
+    assert.equal(response.status,200);
+    assert.deepEqual(calls,['check_order','checkout','merchant',shouldGrant?'verified_order':'status']);
+    assert.deepEqual(await response.json(),{active:shouldGrant,expiresAt:shouldGrant?'2027-12-15':null});
+  }
+});
+
+test('return lookup skips the merchant on rate limit or active membership, and fails closed on API errors', async () => {
+  for (const [scenario,status] of [['limit',429],['active',200],['offline',503]]) {
+    let merchantCalls = 0;
+    const result = await handleMembership(post({action:'reconcile'}),configured,deny,async(url,opts)=>{
+      if (url.endsWith('/auth/v1/user')) return signedIn();
+      if (url.startsWith('https://afdian.com/')) {
+        merchantCalls++;
+        return Response.json({ec:400005,data:{debug:'private'}});
+      }
+      const {p_action} = JSON.parse(opts.body);
+      if (p_action==='check_order') return Response.json({ok:scenario!=='limit'});
+      if (p_action==='checkout') return Response.json(scenario==='active'?{error:'already_active'}:{reference:order.remark});
+      if (p_action==='status') return Response.json({active:true,expiresAt:'2027-12-15'});
+      throw new Error('unexpected rpc');
+    });
+    assert.equal(result.status,status);
+    assert.equal(merchantCalls,scenario==='offline'?1:0);
+    assert.doesNotMatch(await result.text(),/private/);
+  }
 });

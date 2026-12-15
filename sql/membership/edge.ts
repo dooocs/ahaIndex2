@@ -1,4 +1,4 @@
-import { afdianConfig, isOrderId, verifyOrder } from './afdian.ts';
+import { afdianConfig, isOrderId, recentOrder, verifyOrder } from './afdian.ts';
 
 type Env = (name: string) => string | undefined;
 type Authorize = (request: Request, env: Env, fetcher: typeof fetch) => Promise<
@@ -94,7 +94,7 @@ export async function handleMembership(request: Request, env: Env, authorize: Au
   const input = await inputFor(request).catch(() => null);
   const action = input?.action;
   const admin = ['access','issue','publish','retire'].includes(action);
-  if (!admin && !['catalog','status','wallet','activate','reveal','save','checkout','order'].includes(action)) return error('invalid_request');
+  if (!admin && !['catalog','status','wallet','activate','reveal','save','checkout','order','reconcile'].includes(action)) return error('invalid_request');
   if (['save','reveal','retire'].includes(action) &&
       (typeof input.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(input.id))) return error('invalid_request');
   try {
@@ -135,13 +135,23 @@ export async function handleMembership(request: Request, env: Env, authorize: Au
         params.digest = await digest(input.code);
       } else if (action === 'reveal' || action === 'save') {
         params.id = input.id;
-      } else if (action === 'order' || action === 'checkout') {
+      } else if (action === 'order' || action === 'checkout' || action === 'reconcile') {
         if (!config) return error('payments_disabled', 503);
-        if (action === 'order') {
-          if (!isOrderId(input.order)) return error('order_mismatch');
+        if (action === 'order' || action === 'reconcile') {
+          if (action === 'order' && !isOrderId(input.order)) return error('order_mismatch');
           const check = await rpc('check_order',actor,{});
           if (!check.ok) return error(check.error || 'too_many_attempts', 429);
-          const verified = await verifyOrder(config,input.order,fetcher);
+          let verified;
+          if (action === 'reconcile') {
+            // Resolve the reference from the authenticated account only.
+            const binding = await rpc('checkout',actor,{});
+            if (binding.error === 'already_active') return reply(await rpc('status',actor,{}));
+            if (!binding.reference) return error('service_unavailable',503);
+            verified = await recentOrder(config,binding.reference,fetcher);
+            if (!verified) return reply(await rpc('status',actor,{}));
+          } else {
+            verified = await verifyOrder(config,input.order,fetcher);
+          }
           if (!verified) return error('order_mismatch');
           const applied = await rpc('verified_order',actor,verified);
           if (applied.error || !applied.active) return error('order_mismatch');

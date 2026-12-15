@@ -90,7 +90,7 @@ const faq = [
     <section class="pro-section" aria-labelledby="how">
       <h2 id="how">如何开通 <span>/ ACTIVATION</span></h2>
       <ol class="steps">
-        {steps.map(([name, detail], i) => <li><b>0{i+1}</b><div><h3>{name}</h3><p>{i === 1 ? <><span data-payment-disabled>{detail}</span><span data-payment-enabled hidden>将账号识别码填入爱发电订单留言，支付后自动开通。也可以使用兑换码激活。</span></> : detail}</p></div></li>)}
+        {steps.map(([name, detail], i) => <li><b>0{i+1}</b><div><h3>{name}</h3><p>{i === 1 ? <><span data-payment-disabled>{detail}</span><span data-payment-enabled hidden>在爱发电选择 1 年，将账号识别码填入订单留言。支付后回到本页自动核单，也可以使用兑换码激活。</span></> : detail}</p></div></li>)}
       </ol>
     </section>
     <section class="pro-section faq" aria-labelledby="faq">
@@ -114,11 +114,11 @@ const faq = [
         <a class="pro-primary" href="/login?next=%2Fmembership%23checkout" data-astro-reload>登录后开通 →</a>
       </div>
       <div data-checkout-info hidden>
-        <p>复制下方识别码，在爱发电下单时粘贴到<strong>订单留言</strong>中。请只填写这串字符，方便把年卡开通到当前账号。</p>
+        <p>请保留已选的<strong>1 年（¥199）</strong>，将下方识别码单独粘贴到爱发电的<strong>订单留言</strong>中。其他年限无法自动开通。</p>
         <code data-reference></code>
         <button type="button" class="text-action" data-copy-reference>复制识别码</button>
         <a class="pro-primary" data-checkout-link rel="noreferrer noopener" target="_blank">前往爱发电支付 ↗</a>
-        <p class="return-note">支付后回到本站即可查看会员状态。</p>
+        <p class="return-note">支付后回到本页自动核单。如未开通，可输入爱发电订单号核对。</p>
         <button type="button" class="text-action" data-check-order>已支付，核对订单 →</button>
       </div>
       <p role="status" data-checkout-message></p>
