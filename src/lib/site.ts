@@ -76,11 +76,11 @@ export const SHELVES: Shelf[] = [
     tab: '相亲贴', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
   },
   {
-    id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在小星球上逛逛你想要的生活：杭州的家和西湖，北海道和崇礼的雪场',
+    id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
     tab: '梦想人生', tabHref: '/dream', beta: true, paths: ['/dream'],
   },
   {
-    id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '绕西湖一圈的卡通赛车：断桥、白堤、孤山，杨公堤六连跳，三台山发卡弯，雷峰塔',
+    id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '和好友绕西湖竞速，挑战杨公堤六连跳',
     tab: '西湖飞车', tabHref: '/race', paths: ['/race'],
   },
   {
