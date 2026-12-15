@@ -2,6 +2,8 @@
 // One person (/people/<slug>). People with a life grid (主线 / 状态 in the
 // Aliyun database, src/lib/life-grid.ts) get the grid page; everyone else the
 // classic page.
+import PracticePage from '../../components/people/PracticePage.astro';
+import { isPracticeGroup } from '../../lib/people';
 import PersonPage from '../../components/people/PersonPage.astro';
 import LifeGridPage from '../../components/people/LifeGridPage.astro';
 import { getPeople } from '../../lib/people-data';
@@ -9,12 +11,12 @@ import { getPeople } from '../../lib/people-data';
 export async function getStaticPaths() {
   const { people, grids } = await getPeople();
   return [
-    ...people.map((p) => ({ params: { slug: p.slug }, props: { slug: p.slug, grid: false } })),
+    ...people.map((p) => ({ params: { slug: p.slug }, props: { slug: p.slug, grid: false, practice: isPracticeGroup(p.group) } })),
     ...grids.map((g) => ({ params: { slug: g.slug }, props: { slug: g.slug, grid: true } })),
   ];
 }
 
-const { slug, grid } = Astro.props as { slug: string; grid: boolean };
+const { slug, grid, practice } = Astro.props as { slug: string; grid: boolean; practice?: boolean };
 ---
 
-{grid ? <LifeGridPage slug={slug} /> : <PersonPage slug={slug} />}
+{grid ? <LifeGridPage slug={slug} /> : practice ? <PracticePage slug={slug} /> : <PersonPage slug={slug} />}

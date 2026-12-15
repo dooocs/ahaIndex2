@@ -3,6 +3,7 @@
 // 排位是阿里云 persons.featured_rank（1–100，不重复；set_featured_people()
 // 一次性重排），随发布快照同步过来。没有排位的人（多数是动态里的 X 博主）
 // 不上首页，但个人页照旧。
+import { isPracticeGroup, practiceText, type Person, type PracticeGroup } from './people.ts';
 import type { SnapshotRow } from './people-snapshots.ts';
 import { directoryEditorial, type ReasonSource } from './people-editorial.ts';
 import { leiJunPortraitCredit, type PortraitCredit } from './people-portrait-credits.ts';
@@ -20,6 +21,8 @@ export interface FeaturedCard {
 interface DirectoryCard extends FeaturedCard {
   cover: string;
   reason: string;
+  category?: PracticeGroup;
+  role?: string;
   reasonSource?: ReasonSource;
   credit: PortraitCredit | null;
 }
@@ -42,8 +45,17 @@ export function featuredCards(
     }));
 }
 
-export function directoryCards(featured: FeaturedCard[]): DirectoryCard[] {
-  return featured.flatMap((person) => {
+export function directoryCards(featured: FeaturedCard[], people: Person[] = []): DirectoryCard[] {
+  const profiles = new Map(people.map((p) => [p.slug, p]));
+  return featured.flatMap<DirectoryCard>((person) => {
+    const p = profiles.get(person.slug);
+    if (p && isPracticeGroup(p.group)) {
+      const [reason] = practiceText(p.take?.text);
+      return [{
+        ...person, avatar: p.avatar_url ?? null, cover: p.avatar_url ?? '', credit: null,
+        category: p.group, role: p.role, reason,
+      }];
+    }
     const editorial = directoryEditorial[person.slug];
     if (!editorial) return [];
     const cover = person.avatar || editorial.portrait.src;

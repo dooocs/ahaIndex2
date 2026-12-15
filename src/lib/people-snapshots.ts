@@ -116,6 +116,7 @@ export function rowsFromSnapshot(s: SnapshotRow): { person: PersonRow; profile: 
     person_id: s.person_id,
     born: bornText(p),
     fields: list(p.fields),
+    sources: list<SnapSource>(p.sources).map(source),
     events: list(s.payload.events).map((e) => clean({
       date: eventDate(e.date, e.prec),
       type: EVENT_TYPE_OF[e.valence] ?? e.valence,

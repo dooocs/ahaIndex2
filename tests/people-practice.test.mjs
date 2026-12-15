@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
+import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
+import { peopleFromRows, PRACTICE_GROUPS, practiceText } from '../src/lib/people.ts';
+
+const snapshot = (i) => ({
+  person_id: String(i), slug: 'profile-' + i, synced_at: '2026-12-15',
+  payload: {
+    person: {
+      name: '作者' + i, role: '撰稿人', featured_rank: i, added_at: '2026-12-15',
+      person_group: PRACTICE_GROUPS[i % PRACTICE_GROUPS.length],
+      take_text: '下班后如何写作？\n\n先试写一段。',
+      sources: [{ title: '公开访谈', url: 'https://example.org/story' }],
+    },
+    achievements: [{ period: '起点', text: '业余写作。' }, { period: '实践', text: '发表文章。' }],
+  },
+});
+function read(snapshots, warn = assert.fail) {
+  const { people: rows, profiles } = rowsFromSnapshots(snapshots);
+  const people = peopleFromRows(rows, profiles, warn);
+  const slugs = new Set(people.map(p => p.slug));
+  return { people, cards: directoryCards(featuredCards(snapshots, slug => slugs.has(slug)), people) };
+}
+
+test('a full directory keeps rank, real sources and the owner portrait without a static portrait list', () => {
+  const snapshots = Array.from({ length: 100 }, (_, i) => snapshot(i + 1));
+  snapshots[0].payload.person.avatar_url = 'https://www.amazingindex.com/media/me.jpg';
+  const { people, cards } = read(snapshots.reverse());
+  assert.equal(cards.length, 100);
+  assert.equal(cards[0].cover, 'https://www.amazingindex.com/media/me.jpg');
+  assert.equal(cards[1].cover, '');
+  assert.equal(cards[99].slug, 'profile-100');
+  assert.equal(cards[0].reason, '下班后如何写作？');
+  assert.equal(new Set(cards.map(c => c.category)).size, 6);
+  assert.deepEqual(people[0].sources, snapshots[0].payload.person.sources);
+  assert.deepEqual(practiceText('题目\r\n\r\n试一试'), ['题目', '试一试']);
+});
+
+test('reject incomplete or unsafe profiles without affecting a valid neighbour', () => {
+  const data = [1, 2, 3, 4, 5, 6].map(snapshot);
+  data[0].payload.person.sources = [];
+  data[1].payload.person.sources[0].url = 'javascript:alert(1)';
+  data[2].payload.achievements.pop();
+  data[3].payload.person.take_text = '没有行动建议';
+  data[4].payload.person.sources[0].url = 'https://???';
+  const warnings = [];
+  const { cards } = read(data, (warning) => warnings.push(warning));
+  assert.equal(warnings.length, 5);
+  assert.deepEqual(cards.map(c => c.slug), ['profile-6']);
+});
