@@ -7,6 +7,7 @@ import { isPracticeGroup, practiceText, type Person, type PracticeGroup } from '
 import type { SnapshotRow } from './people-snapshots.ts';
 import { directoryEditorial, type ReasonSource } from './people-editorial.ts';
 import { leiJunPortraitCredit, type PortraitCredit } from './people-portrait-credits.ts';
+import { practiceHighlight, type PracticeHighlight } from './people-highlights.ts';
 import { accountAvatar } from './people-account-avatars.ts';
 
 export const FEATURED_LIMIT = 100;
@@ -24,6 +25,7 @@ interface DirectoryCard extends FeaturedCard {
   reason: string;
   category?: PracticeGroup;
   role?: string;
+  highlight?: PracticeHighlight;
   reasonSource?: ReasonSource;
   credit: PortraitCredit | null;
 }
@@ -57,6 +59,7 @@ export function directoryCards(featured: FeaturedCard[], people: Person[] = []):
         // The editor needs the stored value, not the fallback shown to readers.
         cover: p.avatar_url ?? accountAvatar(p.slug)?.src ?? '', credit: null,
         category: p.group, role: p.role, reason,
+        highlight: practiceHighlight(p.slug, reason, p.record),
       }];
     }
     const editorial = directoryEditorial[person.slug];

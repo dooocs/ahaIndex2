@@ -3,7 +3,6 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
-import { practiceHighlight } from '../../lib/people-highlights';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
 import { PEOPLE_PATH, PRACTICE_GROUPS } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
@@ -61,15 +60,19 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
             <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason}>
               <span class="practice-signature">
                 <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 4 ? 'eager' : 'lazy'} />
-                <span><strong>{c.name}</strong><span class="practice-role">{c.role}</span></span>
+                <span class="practice-identity">
+                  <span class="practice-name"><strong>{c.name}</strong><span class="practice-category">{c.category}</span></span>
+                  <span class="practice-role">{c.role}</span>
+                </span>
               </span>
-              <span class="practice-hook">{practiceHighlight(c.slug, c.reason).map(line => <span>{line}</span>)}</span>
-              <span class="practice-card-foot">
-                <span class="practice-category">{c.category}</span>
-                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
+              <span class="practice-hook">{c.highlight?.summary ?? c.reason}</span>
+              {c.highlight && (
+                <dl class="practice-facts">
+                  {c.highlight.facts.map(([label, value]) => (
+                    <div><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+              )}
             </a>
           ) : (
           <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
@@ -128,7 +131,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     const input = tools.querySelector('input')!;
     const buttons = [...tools.querySelectorAll<HTMLButtonElement>('button[data-group]')];
     const list = document.querySelector<HTMLOListElement>('[data-practice-list]')!;
-    // Keep old headline searches working alongside the shorter card highlights.
+    // Include the original headline alongside the visible summary and facts.
     const normalize = (text: string) => text.toLowerCase().replace(/[\s,，]/g, '');
     const rows = [...list.querySelectorAll('li')].map((li) => {
       const link = li.querySelector('a')!;
