@@ -1,4 +1,4 @@
-name: Check research cards in Chrome
+name: Check public deals after release
 on:
   push:
     branches: [codex/check-public-deal-cards-dec16]
@@ -17,22 +17,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test > /tmp/tests.log || (tail -70 /tmp/tests.log; exit 1)
-      - run: npm run astro -- check
-      - name: Desktop and mobile rendering with actual reviewed data
-        run: |
-          mkdir -p ~/.local/share/fonts
-          curl -fsSL --retry 2 "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf" -o ~/.local/share/fonts/NotoSansCJKsc-Regular.otf
-          fc-cache -f ~/.local/share/fonts
-          cp check-offers.json src/data/deals.json
-          npm run dev -- --host 127.0.0.1 --port 4328 > /tmp/dev.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" || true; tail -50 /tmp/dev.log' EXIT
-          curl -f --retry-all-errors --retry 8 --retry-delay 3 http://127.0.0.1:4328/deals >/dev/null
-          node check-offers.mjs
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screens
-          path: ./deal-*.png
-          retention-days: 2
+      - name: Verify published page, guides, expiry and home links
+        run: node check-offers.mjs
