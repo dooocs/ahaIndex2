@@ -1,14 +1,15 @@
 ---
-// 两类人物都由线上排位决定。未配照片的实践档案用姓名首字。
+// 两类人物都由线上排位决定。
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
-import { PEOPLE_PATH, PRACTICE_GROUPS, initialOf } from '../../lib/people';
+import { PEOPLE_PATH, PRACTICE_GROUPS } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/people.css';
 import '../../styles/people-practice.css';
 import PhotoManager from '../../components/people/PhotoManager.astro';
+import PracticeAvatar from '../../components/people/PracticeAvatar.astro';
 
 const { people, featured } = await getPeople();
 const cards = directoryCards(featured, people);
@@ -69,9 +70,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
               </span>
               <span class="practice-hook">{c.reason}</span>
               <span class="practice-signature">
-                <span class="people-avatar" data-person-photo={c.slug} aria-hidden="true">
-                  {c.cover ? <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" /> : initialOf(c.name)}
-                </span>
+                <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 4 ? 'eager' : 'lazy'} />
                 <span><strong>{c.name}</strong><span class="practice-role">{c.role}</span></span>
               </span>
             </a>

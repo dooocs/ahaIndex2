@@ -1,0 +1,22 @@
+---
+import { initialOf } from '../../lib/people';
+
+interface Props {
+  slug: string;
+  name: string;
+  src?: string;
+  loading?: 'eager' | 'lazy';
+}
+const { slug, name, src, loading = 'eager' } = Astro.props;
+const initial = initialOf(name);
+---
+<span class="people-avatar" data-person-photo={slug} aria-hidden="true">
+  {src ? (
+    <img src={src} alt="" loading={loading} decoding="async"
+      data-initial={initial} onerror="this.replaceWith(this.dataset.initial)" />
+  ) : initial}
+</span>
+<style>
+  img { background: white; }
+  img[src="/people/avatars/phoebe-voong-fadel.webp"] { object-position: 44% 50%; }
+</style>

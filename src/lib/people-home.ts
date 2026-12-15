@@ -7,6 +7,7 @@ import { isPracticeGroup, practiceText, type Person, type PracticeGroup } from '
 import type { SnapshotRow } from './people-snapshots.ts';
 import { directoryEditorial, type ReasonSource } from './people-editorial.ts';
 import { leiJunPortraitCredit, type PortraitCredit } from './people-portrait-credits.ts';
+import { accountAvatar } from './people-account-avatars.ts';
 
 export const FEATURED_LIMIT = 100;
 
@@ -52,7 +53,9 @@ export function directoryCards(featured: FeaturedCard[], people: Person[] = []):
     if (p && isPracticeGroup(p.group)) {
       const [reason] = practiceText(p.take?.text);
       return [{
-        ...person, avatar: p.avatar_url ?? null, cover: p.avatar_url ?? '', credit: null,
+        ...person, avatar: p.avatar_url ?? null,
+        // The editor needs the stored value, not the fallback shown to readers.
+        cover: p.avatar_url ?? accountAvatar(p.slug)?.src ?? '', credit: null,
         category: p.group, role: p.role, reason,
       }];
     }

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { accountAvatar } from '../src/lib/people-account-avatars.ts';
 import test from 'node:test';
 import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
@@ -48,4 +50,31 @@ test('reject incomplete or unsafe profiles without affecting a valid neighbour',
   const { cards } = read(data, (warning) => warnings.push(warning));
   assert.equal(warnings.length, 5);
   assert.deepEqual(cards.map(c => c.slug), ['profile-6']);
+});
+
+test('reviewed account pictures follow slugs and leave manual photo edits untouched', () => {
+  const account = { ...snapshot(2), slug: 'kookybread' };
+  const unrelated = snapshot(1);
+  unrelated.payload.person.name = account.payload.person.name = 'KookyBread';
+  const { cards } = read([account, unrelated]);
+  assert.equal(cards[0].cover, '');
+  assert.equal(cards[1].cover, '/people/avatars/kookybread.webp');
+  assert.equal(cards[1].avatar, null);
+  const manual = 'https://www.amazingindex.com/media/uploaded.jpg';
+  account.payload.person.avatar_url = manual;
+  const [edited] = read([account]).cards;
+  assert.equal(edited.avatar, manual);
+  assert.equal(edited.cover, manual);
+});
+
+test('all bundled account pictures have a source and unapproved profiles keep initials', () => {
+  const files = readdirSync(new URL('../public/people/avatars/', import.meta.url));
+  for (const file of files) {
+    const avatar = accountAvatar(file.replace(/\.webp$/, ''));
+    assert.equal(avatar?.src, '/people/avatars/' + file);
+    assert.equal(new URL(avatar.source).protocol, 'https:');
+    assert.ok(avatar.credit.trim());
+  }
+  assert.equal(accountAvatar('kookybread', 'https://www.amazingindex.com/media/uploaded.jpg'), null);
+  assert.equal(accountAvatar('unknown-person'), null);
 });
