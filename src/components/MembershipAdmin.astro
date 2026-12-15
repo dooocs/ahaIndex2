@@ -1,0 +1,45 @@
+<details class="membership-admin" data-membership-admin hidden>
+  <summary>站主管理 · 年卡与通用优惠码</summary>
+  <div class="admin-body">
+    <section>
+      <h3>年度会员兑换码</h3>
+      <p>每个兑换码可开通一次年卡，生成后仅在这里显示一次。请复制保存。</p>
+      <code data-issued-code></code>
+      <button data-issue type="button">生成一枚兑换码</button>
+    </section>
+    <section>
+      <h3>发布会员福利</h3>
+      <p>标题和说明对所有访客可见，请勿在其中填写优惠码。</p>
+      <form data-campaign method="post" autocomplete="off">
+        <label>福利标题<input name="title" maxlength="80" required /></label>
+        <label>公开说明<input name="details" maxlength="600" required /></label>
+        <label>通用优惠码<input name="coupon" maxlength="256" spellcheck="false" required /></label>
+        <label>使用链接<input name="url" type="url" placeholder="https://" maxlength="1200" required /></label>
+        <label>截止日期（北京时间，当天有效）<input name="end" type="date" required /></label>
+        <button type="submit">发布福利</button>
+      </form>
+    </section>
+    <section>
+      <h3>已发布福利</h3>
+      <div data-active-campaigns></div>
+    </section>
+  </div>
+  <p role="status" data-admin-status></p>
+</details>
+<script src="../scripts/membership-admin.ts"></script>
+<style>
+  details { border-top: 1px solid var(--border-strong); padding-block: 16px; }
+  details[hidden] { display: none; }
+  summary, button { cursor: pointer; color: var(--red); }
+  h3 { font: 600 16px/1.65 var(--fs); margin-bottom: 6px; }
+  p { font-size: 13px; color: #65594e; }
+  .admin-body { margin-block: 18px; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 26px; }
+  section, label { min-width: 0; overflow-wrap: anywhere; }
+  label { display: block; font-size: 13px; margin-top: 10px; }
+  input, code:not(:empty) { display: block; min-width: 0; width: 100%; color: inherit; background: var(--paper-warm); padding: 8px; margin-top: 3px; border: 1px solid var(--border-strong); border-radius: 2px; }
+  code { user-select: all; }
+  button, [data-active-campaigns] :global(button) { color: var(--red); cursor: pointer; border: 1px solid; border-radius: 2px; margin-block: 12px; padding: 6px 12px; }
+  [data-active-campaigns] :global(button) { margin-left: 8px; }
+  [role=status] { color: var(--red); }
+  @media (max-width: 820px) { .admin-body { grid-template-columns: minmax(0,1fr); gap: 14px; } }
+</style>

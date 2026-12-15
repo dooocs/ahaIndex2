@@ -1,0 +1,47 @@
+<dialog class="perk-dialog" data-perk-dialog aria-labelledby="perk-dialog-title">
+  <button type="button" aria-label="关闭" data-perk-close>×</button>
+  <small>会员福利 / PERKS</small>
+  <h2 id="perk-dialog-title"></h2>
+  <p data-perk-intro></p>
+  <p data-perk-date></p>
+  <div data-nonmember>
+    <a class="perk-cta" href="/membership#checkout" data-payment-enabled data-astro-reload hidden>¥199 / 年 开通领取 →</a>
+    <a class="perk-cta" href="/membership" data-payment-disabled data-astro-reload>¥199 / 年 · 查看会员权益 →</a>
+    <a href="/membership#activate" data-astro-reload>已有<span data-payment-enabled hidden>订单 / </span>兑换码？点此激活</a>
+  </div>
+  <div data-member hidden>
+    <div data-coupon hidden>
+      <code data-coupon-code></code>
+      <div class="coupon-links">
+        <button data-perk-copy type="button">复制优惠码</button>
+        <a data-perk-use target="_blank" rel="noreferrer noopener">去使用 ↗</a>
+      </div>
+      <button type="button" class="perk-cta" data-save>保存到我的卡券</button>
+    </div>
+    <a href="/membership#wallet" data-astro-reload>我的卡券 →</a>
+  </div>
+  <p data-perk-message role="status"></p>
+</dialog>
+<script src="../scripts/perks.ts"></script>
+<style>
+  .perk-dialog {
+    width: min(408px, calc(100vw - 32px)); margin: auto; padding: 24px;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--border-strong);
+    border-radius: 4px; font: 14px/1.7 var(--fd); overflow-wrap: anywhere;
+  }
+  .perk-dialog [hidden] { display: none; }
+  code { display: block; margin-block: 12px 6px; background: var(--paper-dark); font: 15px/1.7 var(--fm); padding: 8px 12px; user-select: all; }
+  .coupon-links { display: flex; align-items: center; gap: 20px; }
+  .coupon-links > * { padding: 4px 0; font-size: 13px; color: #a33124; cursor: pointer; }
+  .perk-dialog::backdrop { background: rgba(31,25,18,.42); }
+  [data-perk-close] { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; cursor: pointer; font-size: 24px; }
+  [data-perk-close]:focus-visible { outline: 1px solid #a33124; outline-offset: -7px; }
+  small { font: 11px/1.6 var(--fm); color: #a33124; }
+  h2 { font: 700 21px/1.45 var(--fs); margin: 12px 0; }
+  p { color: #554e45; }
+  [data-perk-date] { margin-top: 8px; font-size: 12px; }
+  a { color: #62584c; display: block; text-align: center; padding-top: 10px; font-size: 13px; text-decoration: none; }
+  .perk-cta { background: #ab3527; display: block; width: 100%; padding: 10px; margin-top: 16px; cursor: pointer; border-radius: 2px; color: white; text-align: center; }
+  .perk-cta:disabled { cursor: default; opacity: .7; }
+  [role=status]:not(:empty) { margin-top: 10px; color: #a33124; }
+</style>

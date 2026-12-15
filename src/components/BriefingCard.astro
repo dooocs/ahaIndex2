@@ -23,6 +23,8 @@ if (showDate && item.snapshot_date) {
   }
 }
 
+// A badge for a future public teaser. Private bodies never belong in the static snapshot.
+const memberOnly = item.extra?.access === 'member';
 const title = item.processed_title || item.title || '无标题';
 const description = item.summary || '无摘要';
 const category = item.tags && item.tags.length > 0 ? item.tags[0] : '综合';
@@ -43,7 +45,7 @@ const articleRel = item.processed_item_id ? 'noopener noreferrer' : undefined;
   >
     <span class="article-num">NO. {numStr}</span>
     <div class="featured-accent"></div>
-    <h2 class="article-title">{title}</h2>
+    <h2 class="article-title">{title}{memberOnly && <small class="member-tag">会员</small>}</h2>
     <p class="article-desc">{description}</p>
     <div class="article-meta">
       <div class="flex items-center gap-2 flex-wrap">
@@ -75,7 +77,7 @@ const articleRel = item.processed_item_id ? 'noopener noreferrer' : undefined;
   >
     <div class="article-num">{displayLeft}</div>
     <div class="article-body">
-      <h2 class="article-title">{title}</h2>
+      <h2 class="article-title">{title}{memberOnly && <small class="member-tag">会员</small>}</h2>
       <p class="article-desc">{description}</p>
       <div class="article-meta">
         <div class="flex items-center gap-2 flex-wrap">
@@ -99,3 +101,7 @@ const articleRel = item.processed_item_id ? 'noopener noreferrer' : undefined;
     </div>
   </a>
 )}
+
+<style>
+  .member-tag { margin-left: 8px; vertical-align: middle; white-space: nowrap; color: #a33124; border: 1px solid #b85d50; border-radius: 2px; padding: 1px 4px; font: 500 11px/1.4 var(--fd); }
+</style>

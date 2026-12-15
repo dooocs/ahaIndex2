@@ -1,29 +1,30 @@
 ---
+import PerkDialog from '../components/PerkDialog.astro';
 import TabLayout from '../layouts/TabLayout.astro';
 import { SITE_URL, siteTitle } from '../lib/site';
-import { emptyMessage, isCurrent, reviewWindow, type DealCatalog } from '../lib/deals';
-
-const snapshots = import.meta.glob<DealCatalog>('../data/deals.json', { eager: true, import: 'default' });
-const catalog = snapshots['../data/deals.json'];
-const checked = catalog?.version === 1 ? catalog.checkedAt : null;
-const until = reviewWindow(checked);
+import { emptyMessage, isCurrent } from '../lib/deals';
+import { checked, until, publicDeals } from '../lib/public-deals';
 const now = Date.now();
-const offers = (catalog?.offers ?? []).filter(o => isCurrent(until, o.endsAt, now));
+const offers = publicDeals(now);
 const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' });
 const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const url = SITE_URL + '/deals';
 const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
 ---
-<TabLayout tab="deals" title={siteTitle('折扣信息')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
+<TabLayout tab="deals" title={siteTitle('福利')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
   <section class="deals" data-catalog data-checked={checked ?? ''} data-until={until}>
     <header>
-      <h1 class="sr-only">折扣信息</h1>
+      <h1 class="sr-only">福利</h1>
       <p>中国大陆用户能领取的优惠，逐项核对权益和门槛。</p>
-      {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项可领</span></div>}
+      {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项公开福利</span></div>}
     </header>
+    <section class="member-perks" data-pro-catalog hidden>
+      <h2>会员福利</h2>
+      <div data-pro-list></div>
+    </section>
     <p class="empty" data-empty hidden={offers.length > 0} role="status">{emptyMessage(checked, until, now)}</p>
-    {offers.map(o => (
-      <article data-offer data-end={o.endsAt ?? ''}>
+    {offers.map((o, i) => (
+      <article id={'offer-' + (i + 1)} data-offer data-end={o.endsAt ?? ''}>
         <div class="offer-head"><span>{o.category}</span><span>{o.source}</span></div>
         <h2>{o.title}</h2>
         <p class="benefit">{o.benefit}</p>
@@ -39,6 +40,7 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
       </article>
     ))}
   </section>
+  <PerkDialog />
 </TabLayout>
 <script>
   import { emptyMessage, isCurrent } from '../lib/deals';
@@ -53,7 +55,7 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
       if (!el.hidden) count++;
     }
     const summary = root.querySelector<HTMLElement>('[data-count]');
-    if (summary) summary.textContent = count + ' 项可领';
+    if (summary) summary.textContent = count + ' 项公开福利';
     const empty = root.querySelector<HTMLElement>('[data-empty]');
     if (empty) {
       empty.hidden = count > 0;
@@ -79,6 +81,12 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0; font: 14px/1.7 var(--fd); }
   dt { color: #625b51; }
   .links a { color: #913426; text-underline-offset: 3px; }
+  .member-perks { padding-top: 14px; }
+  .member-perks h2 { font: 600 16px/1.5 var(--fd); }
+  .member-perks :global(button) { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--border); cursor: pointer; overflow-wrap: anywhere; }
+  .member-perks :global(button span) { font: 700 20px/1.5 var(--fs); }
+  .member-perks :global(button small) { font: 12px/1.45 var(--fd); color: #a33124; border: 1px solid #b85d50; border-radius: 2px; align-self: center; padding: 2px 6px; }
+  .member-perks :global(button p) { grid-column: 1/-1; color: #625b51; font: 14px/1.6 var(--fd); }
   .empty { margin: 30px 0; font: 16px/1.8 var(--fs); }
   [hidden] { display: none; }
 </style>

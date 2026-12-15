@@ -1,0 +1,163 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { afdianConfig, signAfdian, verifyOrder } from '../sql/membership/afdian.ts';
+import { handleMembership, handleAfdianWebhook } from '../sql/membership/edge.ts';
+import { formatDay } from '../src/lib/membership.ts';
+
+const base = 'https://isolated.example.test';
+const env = name => ({ SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: 'fixture-server-only' })[name];
+const user = '00000000-0000-4000-8000-000000000008';
+const deny = async () => ({ error: 'owner_required', status: 403 });
+function post(input, auth = true, origin = 'https://www.amazingindex.com') {
+  return new Request(base + '/functions/v1/meet-api/membership', {
+    method:'POST', headers: { origin, 'Content-Type':'application/json',
+      ...(auth ? {'x-community-authorization':'Bearer verified-session'} : {}) },
+    body:JSON.stringify(input),
+  });
+}
+test('membership ignores supplied identities and only sends a digest to the RPC', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    if (url === base + '/auth/v1/user') {
+      assert.equal(options.headers.Authorization, 'Bearer verified-session');
+      return Response.json({id:user, email_confirmed_at:'2026-12-15'});
+    }
+    assert.equal(url, base + '/rest/v1/rpc/membership_api');
+    calls.push(JSON.parse(options.body));
+    return Response.json({ active: true, expiresAt:'2027-12-15T10:00Z' });
+  };
+  for (const code of ['abcd-1234','ABCD 1234']) {
+    const response = await handleMembership(post({action:'activate', p_actor:'spoofed',code}),env,deny,fetcher);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('Cache-Control'),/no-store/);
+  }
+  assert.deepEqual(calls[0],calls[1]);
+  assert.equal(calls[0].p_actor,user);
+  assert.deepEqual(Object.keys(calls[0].p_input),['digest']);
+  assert.match(calls[0].p_input.digest,/^[0-9a-f]{64}$/);
+});
+test('privileged actions use the owner guard, not a role from the request', async () => {
+  let called = 0;
+  const res = await handleMembership(post({action:'issue', owner:true}),env,deny,async () => { called++; });
+  assert.equal(res.status,403);
+  assert.equal(called,0);
+});
+test('catalog is public but its caller cannot supply a user id or parameters', async () => {
+  let args;
+  const response = await handleMembership(post({action:'catalog',userId:user,code:'secret'},false),env,deny,
+    async (_,options) => {args = JSON.parse(options.body);return Response.json({offers:[]});});
+  assert.deepEqual(args,{p_action:'catalog',p_actor:null,p_input:{}});
+  assert.deepEqual(await response.json(),{offers:[],paymentEnabled:false});
+});
+test('wallet and member operations reject missing, anonymous, unverified and suspended users', async () => {
+  for (const action of ['reveal','save','wallet','status','activate','order','checkout']) {
+    assert.equal((await handleMembership(post({action,id:user},false),env,deny)).status,401);
+    for (const candidate of [{id:user}, {id:user,email_confirmed_at:'1',is_anonymous:true},
+      {id:user,email_confirmed_at:'1',banned_until:'2999-12-15'}]) {
+      const r = await handleMembership(post({action,id:user}),env,deny,async () => Response.json(candidate));
+      assert.equal(r.status,401);
+    }
+  }
+});
+test('untrusted origins, oversized input and unexpected actions fail closed', async () => {
+  assert.equal((await handleMembership(post({action:'catalog'},false,'https://other.example'),env,deny)).status,403);
+  assert.equal((await handleMembership(post({action:'catalog',body:'x'.repeat(65000)}),env,deny)).status,400);
+  assert.equal((await handleMembership(post({action:'unsupported'}),env,deny)).status,400);
+});
+test('member dates use China time even on overseas devices', () => {
+  assert.equal(formatDay('2026-12-14T16:00:00Z'),'2026.12.15');
+});
+
+const paid = {
+  AFDIAN_ENABLED:'true', AFDIAN_USER_ID:'example', AFDIAN_PLAN_ID:'annual',
+  AFDIAN_CHECKOUT_URL:'https://afdian.com/a/example', AFDIAN_WEBHOOK_SECRET:'x'.repeat(36),
+  AFDIAN_API_TOKEN:'dummy-token',
+};
+const configured = name => paid[name] ?? env(name);
+const order = {out_trade_no:'202612150900000001', total_amount:'199.00', month:12, plan_id:'annual',
+  product_type:0, status:2, remark:'UP' + '1'.repeat(24)};
+const signedIn = () => Response.json({id:user,email_confirmed_at:'2026-12-15'});
+const orders = (...list) => Response.json({ec:200,data:{list}});
+const notify = (secret = paid.AFDIAN_WEBHOOK_SECRET) => new Request(base+'/functions/v1/meet-api/afdian/'+secret,{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({ec:200,data:{type:'order',order:{...order,remark:'spoof'}}}),
+});
+
+test('disabled, partial or untrusted checkout configuration will not start payments', async () => {
+  for (const changes of [{AFDIAN_ENABLED:'false'},{AFDIAN_PLAN_ID:''},{AFDIAN_CHECKOUT_URL:'https://afdian.com.example.test/a'},
+    {AFDIAN_WEBHOOK_SECRET:'short'},{AFDIAN_PLAN_MONTHS:'0'},{AFDIAN_API_TOKEN:''}]) {
+    const values = {...paid,...changes};
+    const settings = k => values[k] ?? env(k);
+    assert.equal(afdianConfig(settings),null);
+    assert.equal((await handleMembership(post({action:'checkout'}),settings,deny,signedIn)).status,503);
+    assert.equal((await handleAfdianWebhook(notify(),settings)).status,404);
+  }
+  const res = await handleMembership(post({action:'catalog'},false),configured,deny,async()=>Response.json({offers:[]}));
+  assert.deepEqual(await res.json(),{offers:[],paymentEnabled:true});
+});
+test('Afdian signature matches the published vector and only one matching paid annual order is accepted', async () => {
+  assert.equal(signAfdian('123','abc','{"a":333}',1624339905),'a4acc28b81598b7e5d84ebdc3e91710c');
+  const verify = (...list) => verifyOrder(afdianConfig(configured),order.out_trade_no, async () => orders(...list));
+  for (const patch of [{status:1},{month:1},{total_amount:'19.90'},{plan_id:'other'},{remark:''},
+    {product_type:1},{out_trade_no:'202612150900000002'},{redeem_id:'other'}]) {
+    assert.equal(await verify({...order,...patch}),null);
+  }
+  assert.equal(await verify(order,order),null);
+  assert.deepEqual(await verify(order),{order:order.out_trade_no,reference:order.remark});
+});
+test('webhook queries the merchant before applying an order and returns no private fields', async () => {
+  const calls=[];
+  const fetcher = async (url,options) => {
+    const body=JSON.parse(options.body);
+    calls.push({url,body});
+    if (url.startsWith('https://afdian.com/')) return orders(order);
+    return Response.json({active:true});
+  };
+  assert.equal((await handleAfdianWebhook(notify('invalid'),configured,fetcher)).status,404);
+  assert.equal((await handleMembership(post({action:'verified_order'}),configured,deny,fetcher)).status,400);
+  assert.equal(calls.length,0);
+  assert.deepEqual(await (await handleAfdianWebhook(notify(),configured,fetcher)).json(),{ec:200,em:''});
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].url,'https://afdian.com/api/open/query-order');
+  assert.deepEqual(JSON.parse(calls[0].body.params),{out_trade_no:order.out_trade_no});
+  assert.equal(JSON.stringify(calls[0]).includes(paid.AFDIAN_API_TOKEN),false);
+  assert.deepEqual(calls[1].body,{p_action:'verified_order',p_actor:null,p_input:{order:order.out_trade_no,reference:order.remark}});
+  const unavailable = await handleAfdianWebhook(notify(),configured,async()=>Response.json({ec:400005,data:{debug:'private'}}));
+  assert.equal(unavailable.status,503);
+  assert.equal((await unavailable.text()).includes('private'),false);
+});
+test('manual order checks pass the authenticated actor and respect throttling', async () => {
+  for (const blocked of [true,false]) {
+    const calls=[];
+    const res = await handleMembership(post({action:'order',order:order.out_trade_no,p_actor:null,reference:'spoof'}),configured,deny,
+      async (url,options) => {
+        if (url.endsWith('/auth/v1/user')) return signedIn();
+        if (url.startsWith('https://afdian.com/')) return orders(order);
+        const body=JSON.parse(options.body);
+        calls.push(body);
+        if (body.p_action === 'check_order') return Response.json(blocked ? {error:'too_many_attempts'} : {ok:true});
+        return Response.json({active:true});
+      });
+    assert.equal(res.status,blocked?429:200);
+    assert.deepEqual(calls[0],{p_action:'check_order',p_actor:user,p_input:{}});
+    if (blocked) assert.equal(calls.length,1);
+    else assert.deepEqual(calls[1],{p_action:'verified_order',p_actor:user,p_input:{order:order.out_trade_no,reference:order.remark}});
+  }
+});
+test('only the owner can publish or retire a shared coupon, and it must stay out of public copy', async () => {
+  const authorize = async () => ({id:user,url:base,key:'fixture-server-only'});
+  const payload={action:'publish',title:'通用优惠',details:'仅限新用户',coupon:'FAKE-COUPON',url:'https://example.test/',endsAt:'2999-01-01'};
+  for (const action of ['publish','retire']) {
+    assert.equal((await handleMembership(post({...payload,action,id:user}),env,deny)).status,403);
+  }
+  for (const patch of [{title:'fake-coupon'},{details:payload.coupon},{url:'http://example.test'},{endsAt:'2000-01-01'}]) {
+    assert.equal((await handleMembership(post({...payload,...patch}),env,authorize)).status,400);
+  }
+  let args;
+  const res = await handleMembership(post({...payload,owner:'other'}),env,authorize,async (_,opts)=>{
+    args=JSON.parse(opts.body);return Response.json({id:user});
+  });
+  assert.deepEqual(await res.json(),{id:user});
+  assert.equal(args.p_actor,user);
+  assert.equal(args.p_input.coupon,payload.coupon);
+});

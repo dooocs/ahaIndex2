@@ -1,6 +1,7 @@
 // Deploy as meet-api on Aliyun, retaining its existing community dispatcher.
 // /meet-api/dark-room uses separate game tables and the same verified account.
 import { handleBlog } from '../../blog/edge.ts';
+import { handleAfdianWebhook, handleMembership } from '../../membership/edge.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -307,6 +308,8 @@ if (typeof Deno !== 'undefined') Deno.serve(request => {
   const env = (name: string) => Deno.env.get(name);
   if (path.endsWith('/daily-review')) return handleDailyReview(request, env);
   if (path.endsWith('/blog')) return handleBlog(request, env, authorizeSiteOwner);
+  if (path.includes('/afdian/')) return handleAfdianWebhook(request, env);
+  if (path.endsWith('/membership')) return handleMembership(request, env, authorizeSiteOwner);
   if (path.endsWith('/people-photos')) return handlePeoplePhotos(request, env);
   return path.endsWith('/dark-room') ? handleDarkRoom(request, env) : handleCommunity(request, env);
 });

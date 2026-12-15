@@ -1,3 +1,4 @@
+import './membership';
 import { safeReturnPath } from '../lib/community-model';
 import { communityClient } from '../lib/community-client';
 
@@ -7,7 +8,6 @@ function render(signedIn: boolean) {
     : location.pathname + location.search + location.hash;
   const href = signedIn ? '/account' : `/login?next=${encodeURIComponent(safeReturnPath(from))}`;
   document.querySelectorAll<HTMLAnchorElement>('[data-community-account]').forEach(link => {
-    link.textContent = signedIn ? '个人中心' : '登录';
     link.href = href;
   });
 }

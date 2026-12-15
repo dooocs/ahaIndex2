@@ -1,8 +1,8 @@
 // Site-wide brand copy. Change names here, not in individual pages.
 export const SITE_NAME = '向上研究所';
 export const HOME_TAB_TITLE = `${SITE_NAME} · 天天向上`;
-export const SITE_SLOGAN = '遇见最好的自己';
-export const SITE_INTRO = '地球ONLINE的终极命题，就是不断地学习、不断地思考、不断地尝试，直到遇见最好的自己；';
+export const SITE_SLOGAN = '成为有价值的独立个体';
+export const SITE_INTRO = '面向独立个体的 AI 情报、创业案例与工具福利站。';
 export const SITE_DESCRIPTION = SITE_INTRO;
 
 // The daily AI briefing keeps its original name as a column of the site.
@@ -48,10 +48,6 @@ export const SHELVES: Shelf[] = [
     tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'deals', href: '/deals', name: '折扣信息', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
-    tab: '折扣信息', tabHref: '/deals', paths: ['/deals'],
-  },
-  {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
     tab: '动态', tabHref: '/feed', paths: ['/feed'],
   },
@@ -68,8 +64,12 @@ export const SHELVES: Shelf[] = [
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
-    id: 'lab', href: '/lab', name: 'Lab', desc: '互动游戏与社区实验',
-    tab: 'Lab', tabHref: '/lab', paths: ['/lab'],
+    id: 'deals', href: '/deals', name: '福利', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    tab: '福利', tabHref: '/deals', paths: ['/deals'],
+  },
+  {
+    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与社区实验',
+    tab: '实验室', tabHref: '/lab', paths: ['/lab'],
   },
   {
     id: 'meet', labGroup: '社区', href: '/meet', name: '相亲贴', desc: '别等遇见。去找，找一个喜欢的人',

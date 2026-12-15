@@ -58,6 +58,10 @@ import CommunityLayout from '../layouts/CommunityLayout.astro';
           <div id="account-providers-row" hidden><dt>已关联登录方式</dt><dd id="account-providers"></dd></div>
           <div id="account-created-row" hidden><dt>加入时间</dt><dd><time id="account-created"></time></dd></div>
         </dl>
+        <p class="community-note account-support">
+          <a href="/membership" data-astro-reload>年度会员</a> · <a href="/membership#wallet" data-astro-reload>我的卡券</a><br />
+          <span data-member hidden>有效期至 <time data-expires></time></span>
+        </p>
         <p class="community-note account-support">需要删除账号或资料？<br />请联系 <a href="mailto:hi@amazingindex.com">hi@amazingindex.com</a>。</p>
         <a href="/privacy" class="community-link" data-astro-reload>隐私政策 <span aria-hidden="true">↗</span></a>
       </aside>

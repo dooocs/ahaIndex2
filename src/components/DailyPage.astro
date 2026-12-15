@@ -3,7 +3,8 @@ import TabLayout from '../layouts/TabLayout.astro';
 import BriefingCard from './BriefingCard.astro';
 import Sidebar from './Sidebar.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME } from '../lib/site';
+import HomeSidebar from './HomeSidebar.astro';
+import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
@@ -41,12 +42,11 @@ const displayItems = selectDailyItems(items);
 const isHome = sidebarMode === 'intro';
 ---
 
-<TabLayout {...layout} tab="daily" items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
+<TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
   {heading && <h1 class="sr-only">{heading}</h1>}
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
-      <span class="home-intro-name">{SITE_NAME}</span>
-      <span class="home-intro-more" aria-hidden="true">关于本站 →</span>
+      <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"> · {SITE_SLOGAN}</span>
     </a>
   )}
   <div class="article-list" id="article-list">
@@ -62,7 +62,9 @@ const isHome = sidebarMode === 'intro';
     {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
     <a data-next-edition rel="next" hidden></a>
   </nav>
-  <Sidebar slot="side" items={items} dailyArchive={dailyArchive} mode={sidebarMode} date={snapshotDate} />
+  <Fragment slot="side">
+    {isHome ? <HomeSidebar /> : <Sidebar items={items} dailyArchive={dailyArchive} date={snapshotDate} />}
+  </Fragment>
 </TabLayout>
 
 <style>
@@ -92,31 +94,28 @@ const isHome = sidebarMode === 'intro';
     color: var(--ink);
   }
 
-  /* Phones only: it sits in TabLayout's mobile-summary slot. */
   @media (max-width: 768px) {
+    :global(.layout:has(.home-side) .main-col) { padding-top: 0; min-width: 0; }
+    :global(.side-col.home-side) { display: block; min-width: 0; }
     .home-intro-mobile {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 4px 10px;
-      margin: 0 0 22px;
-      padding: 12px 14px;
-      background: var(--paper-dark);
-      color: var(--ink);
+      display: block;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-strong);
+      padding: 8px 11px;
+      border-radius: 2px;
+      font: 12px/1.75 var(--fd);
+      color: #544b42;
       text-decoration: none;
     }
-
-    .home-intro-name {
-      font-family: var(--fs);
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .home-intro-more {
-      margin-left: auto;
-      font-family: var(--fm);
-      font-size: 10px;
-      color: var(--accent);
-    }
+    .mobile-motto { color: #9e3023; white-space: nowrap; }
+  }
+  @media (max-width: 540px) {
+    .home-intro-mobile { text-align: center; }
+    .mobile-motto { display: block; }
+    .mobile-motto::after { content: ' ·'; }
+  }
+  @media (max-width: 350px) {
+    .home-intro-mobile { padding-inline: 4px; font-size: 11.5px; }
+    :global(.layout:has(.home-side) .main-col .article.featured .article-title) { font-size: 24px; text-wrap: balance; }
   }
 </style>
