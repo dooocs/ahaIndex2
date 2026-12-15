@@ -7,7 +7,7 @@ import { checked, until, publicDeals } from '../lib/public-deals';
 const now = Date.now();
 const offers = publicDeals(now);
 const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' });
-const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const url = SITE_URL + '/deals';
 const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
 ---
@@ -29,7 +29,14 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
           {o.research && <span class="rating">推荐度 {o.research.score} / 100</span>}
         </div>
         <h2>{o.title}</h2>
-        <p class="benefit">{o.benefit}</p>
+        {o.source === 'Apple 中国' && o.benefit.split('；').every(line => /^.+ 普通价 ¥[0-9,]+ 起，教育价 ¥[0-9,]+ 起$/.test(line)) ?
+          <table aria-label={o.title + '起售价对照'}>
+            <thead><tr><th>机型</th><th>普通起价</th><th>教育起价</th></tr></thead>
+            <tbody>{o.benefit.split('；').map(line => {
+              const [name, regular, education] = line.split(/ 普通价 | 起，教育价 /);
+              return <tr><th scope="row">{name}</th><td>{regular}</td><td>{education.replace(/ 起$/, '')}</td></tr>;
+            })}</tbody>
+          </table> : <p class="benefit">{o.benefit}</p>}
         {o.research && <p class="why">{o.research.why}</p>}
         <dl>
           <dt>谁能领</dt><dd>{o.eligibility}</dd>
@@ -43,7 +50,7 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
           <p>{o.research.alternative}</p>
         </details>}
         <div class="links">
-          <a href={o.url} target="_blank" rel="noopener noreferrer">查看官方活动 <span aria-hidden="true">↗</span></a>
+          <a href={o.url} target="_blank" rel="noopener noreferrer">查看活动说明 <span aria-hidden="true">↗</span></a>
           {o.evidenceUrl !== o.url && <a href={o.evidenceUrl} target="_blank" rel="noopener noreferrer">核验依据</a>}
           {o.reviewedAt && <time datetime={o.reviewedAt}>{date.format(new Date(o.reviewedAt))}核验</time>}
         </div>
@@ -87,6 +94,11 @@ const description = '给中国大陆用户的优惠清单。每项标明实际�
   .offer-head { color: #61574b; }
   .offer-head, .links { flex-wrap: wrap; row-gap: 6px; }
   .rating, .links time { margin-inline-start: auto; color: #625b51; font-size: 12px; }
+  table { width: 100%; max-width: 34rem; margin: 14px 0 10px; font: 14px/1.6 var(--fd); font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  th:first-child { text-align: left; font-weight: 500; }
+  thead th { font-size: 13px; font-weight: 500; color: #625b51; }
+  td:last-child { font-weight: 600; }
   .why, details { font: 14px/1.7 var(--fd); }
   .why { margin-top: 5px; }
   details { margin: 0 0 14px; }
