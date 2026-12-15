@@ -303,6 +303,40 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   color: var(--muted);
 }
 
+.feed-pagination:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 24px 0 8px;
+  font: 13px/1.5 var(--fs);
+  color: var(--muted);
+}
+
+.feed-pagination [role="status"]:empty { display: none; }
+.feed-pagination button {
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.feed-pagination [data-feed-reset] {
+  padding-inline: 4px;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.feed-pagination button:hover { border-color: var(--accent); color: var(--accent); }
+.feed-pagination button:disabled { opacity: .65; cursor: progress; }
+.feed-pagination button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
 /* Shown while a blogger is picked in the side panel. */
 .feed-filter {
   display: flex;

@@ -73,17 +73,29 @@ export async function getFeedPosts(db: SupabaseClient, profiles?: ProfileTags): 
   return normalizeFeedRows(data ?? [], profiles);
 }
 
-/** The public timeline and its ranking share the same original-publication window. */
-export async function getOverviewPosts(db: SupabaseClient, now = Date.now(), profiles?: ProfileTags): Promise<FeedPost[]> {
-  const { data, error } = await db.from('proc_feed_posts').select(COLUMNS)
-    .gt('published_at', new Date(now - FEED_WINDOW_MS).toISOString())
-    .lte('published_at', new Date(now).toISOString())
+/** Keep the 24-hour cut exact and give older rows their own budget, even on busy days. */
+export async function getOverviewPosts(db: SupabaseClient, now = Date.now(), profiles?: ProfileTags) {
+  const cutoff = new Date(now - FEED_WINDOW_MS).toISOString();
+  const query = () => db.from('proc_feed_posts').select(COLUMNS)
     .not('author', 'ilike', 'ClementDelangue')
     .order('published_at', { ascending: false })
     .order('id', { ascending: true })
     .limit(MAX_POSTS);
+  const [current, history] = await Promise.all([
+    query().gt('published_at', cutoff).lte('published_at', new Date(now).toISOString()),
+    query().lte('published_at', cutoff),
+  ]);
+  const error = current.error ?? history.error;
   if (error) throw new Error(`Failed to read proc_feed_posts: ${error.message}`);
-  return normalizeFeedRows(data ?? [], profiles);
+
+  // Apply the blocklist and deduplicate fitness permalinks across the boundary.
+  const rows = current.data ?? [];
+  const recentIds = new Set(rows.map(row => String(row.id)));
+  const posts = normalizeFeedRows([...rows, ...(history.data ?? [])], profiles);
+  return {
+    recent: posts.filter(p => recentIds.has(p.id)),
+    earlier: posts.filter(p => !recentIds.has(p.id)),
+  };
 }
 
 function isFitnessRow(id: string): boolean {

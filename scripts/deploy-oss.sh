@@ -157,7 +157,7 @@ if [[ "$MODE" == full && "$CLEANUP" != none ]]; then
   [[ -f "$INVENTORY" ]] || { echo "Cleanup needs the bucket inventory ($INVENTORY)" >&2; exit 1; }
   node -e '
     const keys = Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).objects);
-    const prefixes = ["_astro/", "article/", "daily/", "data/", "people/", "subjects/"];
+    const prefixes = ["_astro/", "feed/history/", "article/", "daily/", "data/", "people/", "subjects/"];
     console.log(keys.filter((k) => prefixes.some((p) => k.startsWith(p))).join("\n"));
   ' "$INVENTORY" > "$WORK/remote.txt"
   sort -u "$WORK/remote.txt" -o "$WORK/remote.txt"

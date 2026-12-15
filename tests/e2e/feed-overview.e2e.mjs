@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { dev } from 'astro';
 import { chromium } from 'playwright';
 import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-test('the feed introduction and author ranking work on desktop and phones', async (t) => {
+async function openFeed(t) {
   const db = await startMockSupabase({ port: 0 });
   t.after(() => new Promise(resolve => db.close(resolve)));
   process.env.SUPABASE_URL = `http://127.0.0.1:${db.address().port}`;
@@ -17,11 +20,21 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
   const page = await browser.newPage();
   await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
 
+  return { page, origin };
+}
+
+test('the feed introduction and author ranking work on desktop and phones', async (t) => {
+  const { page, origin } = await openFeed(t);
   const overview = page.locator('.feed-overview');
-  const ranking = overview.locator('[data-feed-author]');
+  const ranking = overview.locator('[data-feed-author]:visible');
   const types = overview.getByRole('group', { name: '按博主类型筛选' });
   const posts = page.locator('.feed-stream .feed-post:visible');
+  const more = page.getByRole('button', { name: '查看更多', exact: true });
+  const reset = page.getByRole('button', { name: '只看最近 24 小时' });
+  let requests = 0;
+  page.on('request', req => { if (req.url().includes('/feed/history/')) requests++; });
   for (const width of [1280, 390, 320]) {
+    const before = requests;
     await page.setViewportSize({ width, height: 850 });
     await page.goto(origin + '/feed');
     assert.ok(await overview.getByText('最近 24 小时', { exact: true }).isVisible());
@@ -72,6 +85,22 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.equal(await posts.count(), 6);
     assert.equal(await visibleCreators.count(), 5);
     assert.equal(await ranking.first().getAttribute('aria-pressed'), 'false');
+    assert.equal(requests, before);
+    assert.equal(await page.getByText('旧帖刚刚更新。').count(), 0);
+    await more.click();
+    await posts.nth(6).waitFor({ timeout: 5000 });
+    assert.equal(requests, before + 1);
+    assert.equal(await posts.count(), 7);
+    assert.equal(await posts.last().getAttribute('data-author'), 'ylecun');
+    assert.equal(await ranking.count(), 6);
+    assert.ok(await more.isHidden());
+    await posts.last().getByRole('button', { name: '查看原文' }).click();
+    assert.ok(await page.getByRole('dialog').getByText('An older post updated an hour ago.').isVisible());
+    await page.keyboard.press('Escape');
+    await reset.click();
+    assert.equal(await posts.count(), 6);
+    assert.equal(await ranking.count(), 5);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
 
   await t.test('an identity tag is fully visible beside the name or fully hidden', async () => {
@@ -131,5 +160,59 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.ok(await page.locator('[data-feed-type-empty]').isVisible());
     await types.getByRole('button', { name: '全部', exact: true }).click();
     assert.ok(await page.locator('[data-feed-empty]').isVisible());
+    await more.click();
+    await posts.nth(6).waitFor({ timeout: 5000 });
+    assert.equal(await posts.count(), 7);
+    assert.equal(await ranking.count(), 6);
+    await reset.click();
+    assert.equal(await posts.count(), 0);
+    assert.ok(await more.isVisible());
   });
+});
+
+test('a quiet day supports retry, cross-fragment filtering, original text and reset', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'feed-history-'));
+  const fixture = join(dir, 'history.json');
+  const now = Date.now();
+  const rows = Array.from({ length: 87 }, (_, i) => {
+    const time = new Date(now - (25 + i) * 3600_000).toISOString();
+    const author = i % 4 === 0 ? 'sama' : 'other';
+    return {
+      id: String(i), author, display_name: author, avatar_url: null, published_at: time, updated_at: time,
+      url: `https://x.com/${author}/status/${i}`, text_original: `Update ${i}`, text_zh: `进展 ${i}`, media: [], prompt_version: 3,
+    };
+  });
+  await writeFile(fixture, JSON.stringify(rows));
+  const previous = process.env.MOCK_FEED_FILE;
+  process.env.MOCK_FEED_FILE = fixture;
+  t.after(async () => {
+    if (previous === undefined) delete process.env.MOCK_FEED_FILE;
+    else process.env.MOCK_FEED_FILE = previous;
+    await rm(dir, { recursive: true, force: true });
+  });
+  const { page, origin } = await openFeed(t);
+  const more = page.locator('[data-feed-more]');
+  const posts = page.locator('.feed-post:visible');
+  await page.goto(origin + '/feed?type=ai');
+  assert.equal(await posts.count(), 0);
+  await page.route('**/feed/history/**', route => route.fulfill({ status: 200, body: '<html>fallback</html>' }), { times: 1 });
+  await more.click();
+  await page.getByText('加载失败，请重试。').waitFor();
+  assert.equal(await posts.count(), 0);
+  await more.click();
+  await posts.nth(19).waitFor();
+  assert.deepEqual(await posts.locator('.feed-main').allTextContents(), rows.filter(r => r.author === 'sama').slice(0, 20).map(r => r.text_zh));
+  await posts.first().getByRole('button', { name: '查看原文' }).click();
+  assert.ok(await page.getByRole('dialog').getByText('Update 0').isVisible());
+  await page.keyboard.press('Escape');
+  const sam = page.locator('[data-feed-author="sama"]');
+  await sam.click();
+  await more.click();
+  await posts.nth(21).waitFor();
+  assert.equal(await posts.count(), 22);
+  assert.equal(await sam.locator('.feed-author-count').innerText(), '22');
+  assert.ok(await more.isHidden());
+  await page.locator('[data-feed-reset]').click();
+  assert.equal(await posts.count(), 0);
+  assert.ok(await more.isVisible());
 });

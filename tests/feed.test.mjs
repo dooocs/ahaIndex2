@@ -154,7 +154,7 @@ test('feed and people queries omit the entire post before ranking, even when onl
     post('Tagged', end, { id: 'nickname' }),
   ]);
   const profiles = new Map([['tagged', { tag: '刷单返利' }]]);
-  for (const posts of [await getOverviewPosts(db, Date.parse(end), profiles), await getFeedPosts(db, profiles)]) {
+  for (const posts of [(await getOverviewPosts(db, Date.parse(end), profiles)).recent, await getFeedPosts(db, profiles)]) {
     assert.deepEqual(posts.map(p => p.id), ['visible']);
     assert.deepEqual(rankFeedAuthors(posts).map(a => [a.handle, a.posts]), [['maker', 1]]);
   }
@@ -170,8 +170,12 @@ test('the public feed uses publication time, excludes the exact handle and goes 
     post('cLeMeNtDeLaNgUe', end),
     post('ClementDelangueNews', end),
   ]);
-  assert.deepEqual((await getOverviewPosts(db, now)).map(p => p.author), ['ClementDelangueNews', 'first']);
-  assert.deepEqual(await getOverviewPosts(db, now + 2 * 86_400_000), []);
+  const { recent, earlier } = await getOverviewPosts(db, now);
+  assert.deepEqual(recent.map(p => p.author), ['ClementDelangueNews', 'first']);
+  assert.deepEqual(earlier.map(p => p.author), ['expired']);
+  const paused = await getOverviewPosts(db, now + 2 * 86_400_000);
+  assert.deepEqual(paused.recent, []);
+  assert.deepEqual(paused.earlier.map(p => p.author), ['future', 'ClementDelangueNews', 'first', 'expired']);
 });
 
 test('Who posted ranks by count, then latest send time, then handle', () => {
@@ -223,8 +227,9 @@ test('the fitness feed shows a recent original once and omits archived selection
   const older = selection('a', '2025-01-22', 'old');
   const event = { ...newer, id: 'fitness-post:b:new' };
   const legacy = { ...newer, id: 'fitness:legacy', url: 'https://www.instagram.com/athlete/p/legacy/', prompt_version: 2, text_zh: 'old editorial text' };
-  const result = await getOverviewPosts(overviewDatabase([older, newer, event, legacy]), Date.parse('2026-12-10T09:59:59Z'));
+  const { recent: result, earlier } = await getOverviewPosts(overviewDatabase([older, newer, event, legacy]), Date.parse('2026-12-10T09:59:59Z'));
   assert.deepEqual(result.map(p => p.id), [event.id]);
+  assert.deepEqual(earlier.map(p => p.id), [older.id]);
   assert.equal(result[0].fitness.published, newer.published_at);
   assert.equal(result[0].media.length, 2);
   assert.equal(result[0].text_original, text);
@@ -232,7 +237,9 @@ test('the fitness feed shows a recent original once and omits archived selection
   for (const [blocked, clean] of [[newer, event], [event, newer]]) {
     const tagged = { ...blocked, media: [{ ...blocked.media[0], tag: '线上赌场' }, ...blocked.media.slice(1)] };
     const db = overviewDatabase([tagged, clean]);
-    assert.deepEqual(await getOverviewPosts(db, Date.parse('2026-12-10T09:59:59Z')), []);
+    assert.deepEqual(await getOverviewPosts(db, Date.parse('2026-12-10T09:59:59Z')), { recent: [], earlier: [] });
+    const acrossCutoff = overviewDatabase([clean, { ...tagged, published_at: older.published_at }]);
+    assert.deepEqual(await getOverviewPosts(acrossCutoff, Date.parse('2026-12-10T09:59:59Z')), { recent: [], earlier: [] });
     assert.deepEqual(await getFeedPosts(db), []);
   }
   assert.equal(normalizePost({ ...newer, text_original: '今天训练', text_zh: '' }).text_original, '今天训练');
