@@ -25,17 +25,22 @@ posts of the bloggers it follows, translated to Chinese). Daily and full runs
 rebuild it like any other page. In between, **Feed Deploy**
 (`feed-deploy.yml`) runs `scripts/run-deploy.sh` with `MODE=feed`: a
 `BUILD_MODE=feed` build renders no editions or articles, and
-the deploy uploads only `feed/index.html`, the 人物 pages under `people/`
+the deploy uploads only `feed/index.html`, its `feed/history/` fragments, the 人物 pages under `people/`
 (they show the feed's post counts and recent posts), their bare-URL copies
 and any `_astro` file not yet on OSS, then refreshes the URLs that changed. It is triggered by
 Octopus (`repository_dispatch: feed-updated`) with an hourly schedule as a
 fallback, and has its own concurrency group so it never displaces a waiting
 daily or full deploy.
 
-The feed shows one card per original post published in the past 24 hours, newest
-first. This window includes the daily fitness collection. Cached pages expire
-posts and update the author counts as readers view them. Only media archived on the site's OSS is
-shown. The build reads `proc_feed_posts` with `SUPABASE_BUILD_KEY`, so the
+The feed initially shows original posts from the past 24 hours, newest first,
+including the daily fitness collection. Cached pages expire posts and update
+author counts as readers view them. A separate query reads up to 500 older
+rows. Both sets are filtered and deduplicated together. Only an author index
+and fragment keys accompany the initial stream. 查看更多 fetches static HTML
+fragments (50 posts each) on demand and reveals up to 20 more matching posts
+per click, even if the current day is empty. The ranking covers the expanded
+range until the reader returns to the rolling window. Only media archived on
+the site's OSS is shown. The build reads `proc_feed_posts` with `SUPABASE_BUILD_KEY`, so the
 table must be readable by that key (Octopus `sql/013` grants anon read).
 
 The [feed keyword list](../src/lib/feed-blocklist.ts) applies to both the feed

@@ -1,0 +1,18 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import FeedPost from '../../../components/feed/FeedPost.astro';
+import { getFeedPage } from '../../../lib/feed-page';
+
+export const partial = true;
+export async function getStaticPaths() {
+  const { chunks } = await getFeedPage();
+  return chunks.map(({ key, cards }) => ({ params: { key }, props: { cards } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { cards } = Astro.props;
+---
+<meta name="robots" content="noindex, nofollow" />
+<template data-feed-chunk={Astro.params.key}>
+  {cards.map(card => <FeedPost {...card} filterable />)}
+</template>
