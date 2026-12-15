@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { accountAvatar } from '../src/lib/people-account-avatars.ts';
 import test from 'node:test';
 import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
+import { practiceHighlight } from '../src/lib/people-highlights.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { peopleFromRows, PRACTICE_GROUPS, practiceText } from '../src/lib/people.ts';
 
@@ -77,4 +78,13 @@ test('all bundled account pictures have a source and unapproved profiles keep in
   }
   assert.equal(accountAvatar('kookybread', 'https://www.amazingindex.com/media/uploaded.jpg'), null);
   assert.equal(accountAvatar('unknown-person'), null);
+});
+
+test('a directory highlight never masks a new headline or moves to another person', () => {
+  const headline = '每天通勤八十分钟，带娃的程序员怎样一年跑完一千公里？';
+  assert.deepEqual(practiceHighlight('huanxi-run', headline), [
+    '每天通勤约 80 分钟，', '带娃之余一年跑了 1,000 公里',
+  ]);
+  assert.deepEqual(practiceHighlight('huanxi-run', '更新后的标题'), ['更新后的标题']);
+  assert.deepEqual(practiceHighlight('another-runner', headline), [headline]);
 });
