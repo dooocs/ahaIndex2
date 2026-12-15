@@ -1,46 +1,77 @@
 ---
-// 人物首页按排位展示已有肖像和入选理由的人。随动态发布任务重建。
+// 两类人物都由线上排位决定。未配照片的实践档案用姓名首字。
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
-import { PEOPLE_PATH } from '../../lib/people';
+import { PEOPLE_PATH, PRACTICE_GROUPS, initialOf } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/people.css';
+import '../../styles/people-practice.css';
 import PhotoManager from '../../components/people/PhotoManager.astro';
 
-const { people, grids, featured } = await getPeople();
-const cards = directoryCards(featured);
-const others = people.length + grids.length - featured.length;
+const { people, featured } = await getPeople();
+const cards = directoryCards(featured, people);
+const categories = PRACTICE_GROUPS.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
+const practices = categories.length > 0;
 
-const pageTitle = siteTitle('人物 · 以人为镜');
-const metaIntro = '以人为镜，可以明得失。';
+const headline = practices ? '看看比你早出发几年的人' : '以人为镜，可以明得失';
+const pageTitle = siteTitle(practices ? '人物 · 个人实践' : '人物 · 以人为镜');
+const metaIntro = practices ? '从独立开发、业余创作到转行，读他们的起点、尝试和取舍。' : '以人为镜，可以明得失。';
 const pageDesc = cards.length > 0
-  ? `${metaIntro}现在收录：${cards.slice(0, 5).map((c) => c.name).join('、')}${cards.length > 5 ? ` 等 ${cards.length} 人` : ''}。`
+  ? `${metaIntro}收录了${cards.slice(0, 5).map((c) => c.name).join('、')}${cards.length > 5 ? ` 等 ${cards.length} 人` : ''}。`
   : metaIntro;
 const canonical = `${SITE_URL}${PEOPLE_PATH}`;
 ---
 
 <TabLayout tab="people" showScore={false} mainClass="people-page people-home" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
-  <header class="pd-head">
+  <header class:list={["pd-head", { "practice-head": practices }]}>
     <div>
       <div class="people-k">人物 / People</div>
-      <h1 class="pd-title">以人为镜，可以明得失</h1>
+      <h1 class="pd-title">{headline}</h1>
     </div>
-    <div class="pd-count"><b>{cards.length}</b><span>/ {FEATURED_LIMIT} 人</span></div>
+    <div class="pd-count"><b data-practice-count aria-live="polite">{cards.length}</b><span>{practices ? '人' : `/ ${FEATURED_LIMIT} 人`}</span></div>
   </header>
 
+  {practices && (
+    <div class="practice-tools" data-practice-tools hidden>
+      <div class="practice-filters" role="group" aria-label="按方向筛选">
+        <button type="button" data-group="" aria-pressed="true">全部 <small>{cards.length}</small></button>
+        {categories.map((g) => <button type="button" data-group={g.name} aria-pressed="false">{g.name} <small>{g.count}</small></button>)}
+      </div>
+      <label class="practice-search">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m13.3 13.3 5 5" stroke="currentColor" stroke-width="1.6"/></svg>
+        <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="搜姓名、项目或关键词" />
+      </label>
+    </div>
+  )}
   {cards.length === 0 ? (
     <p class="people-empty">名单还在整理，很快上线。</p>
   ) : (
-    <ol class="pd-grid">
+    <ol class:list={["pd-grid", { "practice-grid": practices }]} data-practice-list>
       {cards.map((c, index) => (
-        <li>
+        <li data-category={c.category ?? ''}>
+          {c.category ? (
+            <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`}>
+              <span class="practice-card-head">
+                <span class="practice-category">{c.category}</span>
+                <span class="practice-number" aria-hidden="true">{String(c.rank).padStart(3, '0')}</span>
+              </span>
+              <span class="practice-hook">{c.reason}</span>
+              <span class="practice-signature">
+                <span class="people-avatar" data-person-photo={c.slug} aria-hidden="true">
+                  {c.cover ? <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" /> : initialOf(c.name)}
+                </span>
+                <span><strong>{c.name}</strong><span class="practice-role">{c.role}</span></span>
+              </span>
+            </a>
+          ) : (
           <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
             <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
               <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
             </span>
             <span class="pd-reason">{c.reason}</span>
           </a>
+          )}
           <button type="button" class="portrait-entry" data-portrait-edit data-slug={c.slug} data-name={c.name} data-avatar={c.avatar || ''} hidden>{c.avatar ? '更换照片' : '添加照片'}</button>
         </li>
       ))}
@@ -64,10 +95,62 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     </details>
   )}
 
-  {others > 0 && (
-    <p class="pd-more">
-      <a href="/feed">动态</a>里的 {others} 位博主也有个人档案，点动态里的头像或名字进入。
-    </p>
+  {practices && (
+    <div class="practice-empty" data-practice-empty hidden>
+      没找到符合条件的人物。<button type="button">清除筛选</button>
+    </div>
   )}
   <PhotoManager />
 </TabLayout>
+
+
+<script>
+  // Keep the filter in the URL so returning from a profile restores the same list.
+  function setupPracticeDirectory() {
+    const tools = document.querySelector<HTMLElement>('[data-practice-tools]');
+    if (!tools || tools.dataset.ready) return;
+    const input = tools.querySelector('input')!;
+    const buttons = [...tools.querySelectorAll<HTMLButtonElement>('button[data-group]')];
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-practice-list] > li')].map((li) => ({
+      li, text: (li.querySelector('a')?.textContent || '').toLowerCase(), group: li.dataset.category,
+    }));
+    const count = document.querySelector<HTMLElement>('[data-practice-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-practice-empty]')!;
+    const url = new URL(location.href);
+    const initial = url.searchParams.get('group') || '';
+    let group = buttons.some((b) => b.dataset.group === initial) ? initial : '';
+    input.value = url.searchParams.get('q') || '';
+    function apply(save = true) {
+      const query = input.value.trim().toLowerCase();
+      let total = 0;
+      for (const row of rows) {
+        const match = (!group || row.group === group) && row.text.includes(query);
+        row.li.hidden = !match;
+        if (match) total++;
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.group === group));
+      count.textContent = String(total);
+      empty.hidden = total !== 0;
+      if (save) {
+        if (group) url.searchParams.set('group', group);
+        else url.searchParams.delete('group');
+        if (query) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+        history.replaceState(history.state, '', url);
+      }
+    }
+    for (const b of buttons) b.addEventListener('click', () => { group = b.dataset.group || ''; apply(); });
+    input.addEventListener('input', () => apply());
+    empty.querySelector('button')!.addEventListener('click', () => {
+      group = '';
+      input.value = '';
+      apply();
+      input.focus();
+    });
+    tools.hidden = false;
+    tools.dataset.ready = 'true';
+    apply(false);
+  }
+  document.addEventListener('astro:page-load', setupPracticeDirectory);
+  setupPracticeDirectory();
+</script>

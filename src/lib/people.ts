@@ -18,7 +18,14 @@ import { CONSOLIDATED_ORIGIN } from './consolidated-supabase.ts';
 
 export const PEOPLE_PATH = '/people';
 
-export const GROUPS = ['掌舵人', '研究者', '独立开发者', '布道者'] as const;
+export const PRACTICE_GROUPS = ['独立开发', '副业实践', '内容创作', '一人经营', '职业转型', '日常习惯'] as const;
+export type PracticeGroup = (typeof PRACTICE_GROUPS)[number];
+export const GROUPS = ['掌舵人', '研究者', '独立开发者', '布道者', ...PRACTICE_GROUPS] as const;
+
+export function isPracticeGroup(group: string): group is PracticeGroup {
+  return PRACTICE_GROUPS.some((value) => value === group);
+}
+
 export const EVENT_TYPES = ['转折', '争议', '低谷'] as const;
 export const TIERS = ['必看', '值得关注', '了解即可'] as const;
 
@@ -74,6 +81,8 @@ export interface Person {
   tier?: Tier;
   /** 蜗牛说. Its presence is what makes a person "written". */
   take?: { text: string; updated_at: string };
+  /** Public sources for the profile itself, separate from event citations. */
+  sources?: Source[];
   events: PersonEvent[];
   record: { period: string; text: string; note?: string }[];
   labels: { text: string; by: string; url?: string }[];
@@ -134,6 +143,16 @@ export function validatePerson(raw: any): string[] {
   for (const key of ['events', 'record', 'labels', 'stances', 'compare']) {
     if (!isList(raw[key])) err(`${key} must be a list (it may be empty)`);
   }
+  if (isPracticeGroup(raw.group)) {
+    const [headline, exercise] = practiceText(raw.take?.text);
+    if (!headline || !exercise) err('a practice profile needs both a headline and an exercise');
+    if (!isList(raw.sources) || !raw.sources.length) err('a practice profile needs a public source');
+    else raw.sources.forEach((s: any) => {
+      source(s, 'profile');
+      if (!draft && !URL.canParse(s?.url)) err('profile source URL must be absolute');
+    });
+    if (!isList(raw.record) || raw.record.length < 2) err('a practice profile needs a starting point and a follow-up');
+  }
   const events: any[] = isList(raw.events) ? raw.events : [];
   events.forEach((e, i) => {
     const where = `events[${i}]`;
@@ -177,6 +196,12 @@ export function validatePerson(raw: any): string[] {
   return errors;
 }
 
+/** Paragraph one is the directory headline. The rest is editorial advice. */
+export function practiceText(text?: string): [string, string] {
+  const [first, ...rest] = (typeof text === 'string' ? text : '').trim().split(/\r?\n\s*\r?\n/);
+  return [first.trim(), rest.join('\n\n').trim()];
+}
+
 /** A `people` row, as the build reads it (published rows only). */
 export interface PersonRow {
   id: string;
@@ -205,6 +230,7 @@ export interface ProfileRow {
   person_id: string;
   born: string | null;
   fields: string[] | null;
+  sources?: Source[];
   events: unknown;
   record: unknown;
   labels: unknown;
@@ -234,6 +260,7 @@ export function personFromRows(row: PersonRow, profile: ProfileRow | undefined):
     fields: profile?.fields?.length ? profile.fields : undefined,
     tier: opt(row.tier),
     take: opt(row.take_text) ? { text: row.take_text, updated_at: day(row.take_updated_at) || updated } : undefined,
+    sources: profile?.sources?.length ? profile.sources : undefined,
     events: list(profile?.events),
     record: list(profile?.record),
     labels: list(profile?.labels),

@@ -56,7 +56,7 @@ export const SHELVES: Shelf[] = [
     tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
   {
-    id: 'people', href: '/people', name: '人物', desc: '以人为镜：他们做成了什么，在风口浪尖上怎么选择',
+    id: 'people', href: '/people', name: '人物', desc: '看看独立开发者、创作者和转行者，怎样迈出下一步',
     tab: '人物', tabHref: '/people', paths: ['/people'],
   },
   {
