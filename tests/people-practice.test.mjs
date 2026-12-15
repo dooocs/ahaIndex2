@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { accountAvatar } from '../src/lib/people-account-avatars.ts';
 import test from 'node:test';
 import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
-import { practiceHighlight } from '../src/lib/people-highlights.ts';
+import { practiceHighlight, reviewedHighlights } from '../src/lib/people-highlights.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { peopleFromRows, PRACTICE_GROUPS, practiceText } from '../src/lib/people.ts';
 
@@ -80,11 +80,46 @@ test('all bundled account pictures have a source and unapproved profiles keep in
   assert.equal(accountAvatar('unknown-person'), null);
 });
 
-test('a directory highlight never masks a new headline or moves to another person', () => {
+test('a directory summary and facts follow the reviewed profile, not the rank', () => {
+  const profile = snapshot(2);
+  profile.slug = 'huanxi-run';
   const headline = '每天通勤八十分钟，带娃的程序员怎样一年跑完一千公里？';
-  assert.deepEqual(practiceHighlight('huanxi-run', headline), [
-    '每天通勤约 80 分钟，', '带娃之余一年跑了 1,000 公里',
+  profile.payload.person.take_text = headline + '\n\n可以试试。';
+  profile.payload.achievements = [
+    { period: '起点', text: '欢喜往返通勤约八十分钟，家里还有年幼的女儿。一度连续三年几乎没有运动，直到 2022 年 2 月重新开始跑步，当年累计跑了一千公里。' },
+    { period: '实践', text: '复盘这一年时，欢喜先讨论怎样选一项容易开始的运动、怎样把动机写下来，再谈如何制订个人计划。' },
+  ];
+  const { cards } = read([profile, snapshot(1)]);
+  assert.equal(cards[0].highlight, undefined);
+  assert.equal(cards[1].reason, headline);
+  assert.match(cards[1].highlight.summary, /重新开始跑步/);
+  assert.deepEqual(cards[1].highlight.facts, [
+    ['每天通勤', '约 80 分钟'], ['复跑', '2022.02'], ['当年跑量', '1,000 公里'],
   ]);
-  assert.deepEqual(practiceHighlight('huanxi-run', '更新后的标题'), ['更新后的标题']);
-  assert.deepEqual(practiceHighlight('another-runner', headline), [headline]);
+  const record = profile.payload.achievements;
+  assert.equal(practiceHighlight('huanxi-run', '更新后的标题', record), undefined);
+  assert.equal(practiceHighlight('another-runner', headline, record), undefined);
+  record[0].text = '更正后的跑量。';
+  const [updated] = read([profile]).cards;
+  assert.equal(updated.highlight, undefined);
+  assert.equal(updated.reason, headline);
+});
+
+test('each reviewed card has two or three distinct, nonempty facts', () => {
+  assert.ok(reviewedHighlights.size);
+  for (const [slug, card] of reviewedHighlights) {
+    assert.ok(card.summary.trim(), slug);
+    assert.ok([2, 3].includes(card.facts.length), slug);
+    assert.equal(new Set(card.facts.map(([label]) => label)).size, card.facts.length, slug);
+    for (const [label, value] of card.facts) assert.ok(label.trim() && value.trim(), slug);
+  }
+});
+
+test('delivery amounts are gross receipts and the averages use the stated days and orders', () => {
+  const { summary, facts } = reviewedHighlights.get('yuesite-putong');
+  assert.match(summary, /20 天跑了 56 单.*自述.*未扣电费和车损/);
+  assert.deepEqual(facts, [
+    ['累计流水', '2,627 元'], ['日均流水', (2627 / 20).toFixed(2) + ' 元'],
+    ['单均流水', '约 ' + (2627 / 56).toFixed(2) + ' 元'],
+  ]);
 });
