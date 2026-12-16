@@ -183,7 +183,9 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   const membership = read(reference['2026-02-18'], 'membership/index.html');
   assert.match(membership.replace(/<[^>]+>/g, ''), /独立个体的全年\s*AI 情报、工具与算力补给/);
-  for (const price of ['¥1.99','¥298','¥398']) assert.ok(membership.includes(price));
+  for (const price of ['¥1.99','¥19.90']) assert.ok(membership.includes(price));
+  assert.doesNotMatch(membership,/¥(?:298|398)\b|data-term="3"|1095 天/);
+  assert.equal((membership.match(/data-term="[12]"/g) ?? []).length, 2);
   assert.match(home, /可加入向上交流群/);
   assert.match(home, /¥1\.99/);
   assert.match(membership, /申请加入向上交流群/);

@@ -6,6 +6,7 @@ import { membershipTerms } from '../../src/lib/membership-terms.ts';
 
 // Keep old paid orders valid without treating the legacy sponsorship as the new product.
 const legacyAnnualPrice = 199;
+const legacyTwoYearPrice = 298;
 
 type Env = (name: string) => string | undefined;
 export function afdianConfig(env: Env) {
@@ -29,7 +30,11 @@ export function afdianConfig(env: Env) {
     if (hasProduct && (!product || !/^[a-f0-9]{32}$/.test(product) || product === plan ||
       offers.some(t => !t.sku || !/^[a-f0-9]{32}$/.test(t.sku)) ||
       new Set(offers.map(t => t.sku)).size !== offers.length)) return null;
-    return { user, token, plan, secret, months, checkout: url.href, product, offers };
+    // Retained only to reconcile a paid order from the discontinued three-year SKU.
+    const retiredSku = env('AFDIAN_SKU_3Y')?.trim();
+    if (retiredSku && (!product || !/^[a-f0-9]{32}$/.test(retiredSku) ||
+      offers.some(t => t.sku === retiredSku))) return null;
+    return { user, token, plan, secret, months, checkout: url.href, product, offers, retiredSku };
   } catch { return null; }
 }
 export function signAfdian(token: string, user: string, params: string, ts: number) {
@@ -83,9 +88,13 @@ function verified(config: Config, order: Order) {
     || !Array.isArray(order.sku_detail) || order.sku_detail.length !== 1) return null;
   const sku = order.sku_detail[0];
   if (sku?.count !== 1) return null;
+  if (config.retiredSku && sku.sku_id === config.retiredSku && Number(paid) === 398) {
+    return { order:order.out_trade_no, reference, years:3 };
+  }
   const term = config.offers.find(t => t.sku === sku.sku_id);
-  if (!term || (Number(paid) !== term.price &&
-    !(term.years === 1 && Number(paid) === legacyAnnualPrice))) return null;
+  if (!term) return null;
+  const previousPrice = term.years === 1 ? legacyAnnualPrice : legacyTwoYearPrice;
+  if (Number(paid) !== term.price && Number(paid) !== previousPrice) return null;
   return { order:order.out_trade_no, reference, years:term.years };
 }
 

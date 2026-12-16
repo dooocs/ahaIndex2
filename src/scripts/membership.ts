@@ -166,7 +166,7 @@ function chooseTerm() {
     return;
   }
   link.href = offer.checkout;
-  link.textContent = '前往爱发电支付 ¥' + (offer.price ?? term.price) + ' ↗';
+  link.textContent = '前往爱发电支付 ¥' + (offer.price ?? term.price).toFixed(2) + ' ↗';
 }
 
 let checkoutRequest = 0;
@@ -196,7 +196,7 @@ async function prepareCheckout() {
       const offer = options.find(t => t.years === term.years);
       el.hidden = !offer;
       el.querySelector('input')!.checked = Boolean(offer && term.years === 1);
-      el.querySelector('strong')!.textContent = '¥' + (offer?.price ?? term.price);
+      el.querySelector('strong')!.textContent = '¥' + (offer?.price ?? term.price).toFixed(2);
     });
     // Never select a more expensive term on behalf of the buyer.
     one('[data-year-notice]')!.hidden = options.some(t => t.years === 1);

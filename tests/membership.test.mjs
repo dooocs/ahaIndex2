@@ -229,7 +229,7 @@ const multi = {
 const multiEnv = k => multi[k] ?? configured(k);
 const productOrder = years => ({
   ...order, product_type:1, plan_id:multi.AFDIAN_PRODUCT_ID, month:0,
-  total_amount:['1.99','298.00','398.00'][years-1],
+  total_amount:['1.99','19.90','398.00'][years-1],
   sku_detail:[{sku_id:String(years).repeat(32),count:1}],
 });
 
@@ -243,7 +243,8 @@ test('product checkout links specify one unit of the exact SKU for each term', a
     return Response.json({reference:order.remark});
   });
   const result = await response.json();
-  assert.equal(result.options.length,3);
+  assert.deepEqual(result.options.map(t => t.years),[1,2]);
+  assert.ok(afdianConfig(k=>k==='AFDIAN_SKU_3Y'?undefined:multiEnv(k)));
   assert.equal(result.checkout,result.options[0].checkout);
   for (const [i,option] of result.options.entries()) {
     assert.equal(option.years,i+1);
@@ -268,6 +269,13 @@ test('duration is derived only from a single verified SKU at the correct total',
       assert.equal(await verify({...sample,...patch}),null);
     }
   }
+  for (const amount of ['19.9', 19.9, '298.00']) {
+    assert.equal((await verify({...productOrder(2),total_amount:amount})).years,2);
+  }
+  for (const amount of ['1.99','19.89','19.91','398.00']) {
+    assert.equal(await verify({...productOrder(2),total_amount:amount}),null);
+  }
+  assert.equal(await verify({...productOrder(3),total_amount:'19.90'}),null);
   assert.equal(await verify({...order,month:24,total_amount:'398.00'}),null);
   assert.deepEqual(await verify(order),{order:order.out_trade_no,reference:order.remark});
 });
@@ -300,7 +308,7 @@ test('all verified accounts receive the same annual offer independent of the old
     const response = await handleMembership(post({action:'checkout',reference:order.remark,price:199}),env,deny,
       async url => url.endsWith('/user') ? signedIn() : Response.json({reference}));
     const result = await response.json();
-    assert.deepEqual(result.options.map(t=>t.price),[1.99,298,398]);
+    assert.deepEqual(result.options.map(t=>t.price),[1.99,19.9]);
     assert.equal(result.checkout,result.options[0].checkout);
     assert.equal(result.reference,reference);
   }

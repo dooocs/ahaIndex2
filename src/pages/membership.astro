@@ -47,7 +47,7 @@ const faq = [
         <div data-nonmember>
           <div data-payment-disabled class="price"><strong>¥{membershipTerms[0].price}</strong> / 年</div>
           <div data-payment-enabled hidden class="term-prices">
-            {membershipTerms.map(t => <div>{t.years} 年<strong>¥{t.price}</strong></div>)}
+            {membershipTerms.map(t => <div>{t.years} 年<strong>¥{t.price.toFixed(2)}</strong></div>)}
           </div>
           <p class="pro-term"><span>每年 365 天 · 不自动续费</span><span data-payment-enabled hidden><span class="term-dot"> · </span>爱发电支付</span></p>
           <div data-payment-disabled>
@@ -135,7 +135,7 @@ const faq = [
           {membershipTerms.map(t => (
             <label data-term={t.years}>
               <input type="radio" name="term" value={t.years} checked={t.years===1} />
-              <span>{t.years} 年<strong>¥{t.price}</strong><small>{t.days} 天</small></span>
+              <span>{t.years} 年<strong>¥{t.price.toFixed(2)}</strong><small>{t.days} 天</small></span>
             </label>
           ))}
         </fieldset>
@@ -255,7 +255,7 @@ const faq = [
   .activation-mode { display: flex; gap: 22px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
   .activation-mode button { padding: 6px 0; }
   .activation-mode [aria-pressed=true] { border-bottom: 2px solid var(--red); color: var(--red); }
-  .term-prices, .term-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .term-prices, .term-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .term-prices { font-size: 13px; margin-bottom: 8px; color: var(--ink2); }
   .term-prices > div + div { border-left: 1px solid var(--border); padding-left: 12px; }
   .term-prices strong { display: block; color: var(--ink); font: 600 clamp(20px,2.1vw,26px)/1.3 var(--fd); }
