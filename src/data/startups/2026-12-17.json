@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "parakeet-ai",
+    "name": "ParakeetAI",
+    "url": "https://www.parakeet-ai.com/",
+    "founders": [
+      "Jure Sotošek"
+    ],
+    "team": "小团队",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-09-23",
+        "usd": 1000000,
+        "source": "https://www.indiehackers.com/post/tech/from-weekend-project-to-1m-mrr-in-two-years-YRaa1QlGTjaqh0XgzWkc",
+        "qualifier": "超过"
+      }
+    ],
+    "topics": [
+      "第一桶金"
+    ],
+    "summary": "向求职者及其他高风险通话用户销售实时 AI 助手，在对话进行中理解语音上下文并给出回答提示。",
+    "story": "Jure Sotošek 在十多个产品失败后，先从汽车硬件项目学会用短视频获客，再于 2024 年用一个周末做出 ParakeetAI 的首版。产品把实时转写、语言模型和回答生成串在一起，并从面试场景扩展到更广泛的通话。2026 年 9 月访谈披露，这个自筹资金的小团队在不到两年内做到月度经常性收入超过 1,000,000 美元，累计用户超过 150 万。",
+    "takeaway": "先只做一个必须在真实通话中及时响应的场景，并向首批二十位付费用户记录延迟、回答被采用的次数和续费原因。只有当低延迟确实提高留存，再扩展到销售等相邻通话场景。"
+  },
+  {
+    "slug": "postfast",
+    "name": "PostFast",
+    "url": "https://postfa.st/",
+    "founders": [
+      "Petar Georgiev"
+    ],
+    "team": "独立开发",
+    "category": "营销工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-08-27",
+        "usd": 6300,
+        "source": "https://www.indiehackers.com/post/tech/carving-out-a-6-3k-mrr-niche-in-a-saturated-market-y1bbTHkoRJmfJzMEmPsT",
+        "qualifier": "约"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "让创作者和小团队一次编排内容并发布到多个社交平台，重点减少视频处理及跨平台发布失败。",
+    "story": "Petar Georgiev 因现有社交媒体排期工具太贵、太慢或功能不足，利用全职工作之外的晚上和周末开发 PostFast。他把图片、视频预处理和平台审批等难以复制的环节做成核心能力，并主要通过长尾 SEO、比较页和亲自回复客服获客。2026 年 8 月访谈把当时 5,400 欧元 MRR 折算为约 6,300 美元月收入；他称产品约半年实现盈利。",
+    "takeaway": "挑一个成熟品类中可测量的烦恼，例如发布失败率。先让五位重度用户并行使用两周，记录首次排期耗时、失败次数和支持响应时间；只有这些指标明显好于旧工具，再投入比较页和长尾 SEO。"
+  },
+  {
+    "slug": "rankinpublic",
+    "name": "RankInPublic",
+    "url": "https://rankinpublic.xyz/",
+    "founders": [
+      "Antonio Manuel Escudero Vargas"
+    ],
+    "team": "独立开发",
+    "category": "内容社区",
+    "model": "一次性与订阅",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-09-02",
+        "usd": 17000,
+        "source": "https://www.indiehackers.com/post/tech/stuck-at-300-mo-until-revenue-skyrocketed-to-17k-mo-in-a-month-uMOSolSKjXGX74a0lVGQ",
+        "qualifier": "峰值"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "让 SaaS 创始人免费参加产品对决，同时向需要更快曝光、目录提交和固定推荐位的人收费。",
+    "story": "Antonio Escudero 最初用 Gemini 在一天内做出产品两两对决的版本，靠参赛者主动分享拉来新用户。首笔收入来自赛事赞助，之后增加付费插队、目录提交和推荐位。2026 年 9 月访谈时，平台接近 8,000 名用户，累计收入 33,000 美元；单月营收曾达到 17,000 美元，近期在 11,000 至 17,000 美元间波动，但其中只有约 1,000 美元属于订阅 MRR，其余主要是一次性服务收入。",
+    "takeaway": "把免费使用者的分享行为设计成产品流程，再销售明确的加速服务。先跑两周小规模赛事，分别统计自然分享带来的新提交、一次性服务购买率和订阅续费；三类收入必须分开记录，避免把峰值月营收误当 MRR。"
+  },
+  {
+    "slug": "slides-with-friends",
+    "name": "Slides With Friends",
+    "url": "https://slideswith.com/",
+    "founders": [
+      "Cecilia Razak"
+    ],
+    "team": "小团队",
+    "category": "网站服务",
+    "model": "按席位订阅",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2024",
+        "usd": 40000,
+        "source": "https://www.indiehackers.com/post/tech/hitting-40k-mrr-with-bottom-of-funnel-content-until-ai-search-forced-her-to-change-tactics-4OPu0F9zFGfb3tEJFvrx",
+        "qualifier": "突破"
+      }
+    ],
+    "topics": [
+      "小而美的网站"
+    ],
+    "summary": "向培训者、教师和企业团队销售互动演示工具，让观众在会议、课程和活动中参与投票、测验与游戏。",
+    "story": "Cecilia Razak 和联合创始人先为另一项业务解决远程培训与团队互动问题，2020 年把内部工具独立成 Slides With Friends。免费层让小组可以完整体验，主持活动时又会把产品展示给所有参与者，形成口碑传播；购买意图明确的内容则带来搜索客户。她在 2026 年 8 月访谈中明确表示，产品在 2024 年突破 40,000 美元 MRR，但此后不再公开当前收入，且 AI 搜索变化已经影响自然流量。",
+    "takeaway": "把免费层设计成一次完整的多人活动，而不是残缺演示。连续跟踪十场活动中参与者转为主持人的比例，并比较培训、课堂和团建三类用户的年度续费；让传播闭环和留存数据共同决定定位。"
+  }
+]
