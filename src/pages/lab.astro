@@ -7,10 +7,10 @@ import dream from '../assets/lab/dream.webp';
 import race from '../assets/lab/race.webp';
 import darkRoom from '../assets/lab/dark-room.webp';
 import meet from '../assets/lab/meet.webp';
-import whiteNoise from '../assets/lab/white-noise.webp';
+import { tracks } from '../lib/white-noise';
 
 const groups = labGroups(visibleShelves(Boolean(community)));
-const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': whiteNoise, meet };
+const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster, meet };
 ---
 <TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏、白噪音与社区实验。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
@@ -24,7 +24,7 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
             const cover = covers[item.id];
             return (
               <li>
-                <a href={item.tabHref} class:list={{ rain: item.id === 'white-noise' }} data-astro-reload>
+                <a href={item.tabHref} class:list={{ sound: item.id === 'white-noise' }} data-astro-reload>
                   {cover && (
                     <span class="cover">
                       <img src={cover.src} width={cover.width} height={cover.height} alt="" decoding="async" />
@@ -75,7 +75,7 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
   }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
   a:is(:hover, :focus-visible) strong { color: #a33124; }
-  .rain img { object-position: 88% 50%; }
+  li:only-child .sound img { aspect-ratio: 16 / 9; }
 
   @media (min-width: 721px) {
     li:only-child { grid-column: 1 / -1; }
@@ -94,8 +94,8 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
       mask-image: linear-gradient(to right, transparent, black 26%);
     }
     li:only-child img { aspect-ratio: 5 / 2; object-position: 50% 14%; }
-    li:only-child a.rain { background: #dde6e3; }
-    li:only-child .rain img { object-position: 50% 50%; }
+    li:only-child a.sound { background: #e5e1d7; grid-template-columns: 1fr 42%; }
+    li:only-child .sound .cover { mask-image: none; }
     li:only-child .details { padding: 24px clamp(28px, 4vw, 56px); }
     li:only-child svg { margin-left: 12px; }
   }

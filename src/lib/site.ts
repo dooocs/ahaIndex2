@@ -88,7 +88,7 @@ export const SHELVES: Shelf[] = [
     tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
   },
   {
-    id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听雨落在帐篷上，专心做事，或休息一会儿',
+    id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听帐篷外的雨声，或壁炉里柴火的噼啪声',
     tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
   },
 ];

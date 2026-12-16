@@ -21,11 +21,19 @@ test('Lab plays white noise inline from the site and only loads video on demand'
     return route.continue();
   });
   await page.goto(origin + '/lab');
-  await page.getByRole('link', { name: /白噪音/ }).click();
+  const entry = page.getByRole('link', { name: /白噪音/ });
+  const cover = await entry.locator('img').getAttribute('src');
+  assert.match(cover, /S7QGFa7tchE\.jpg/);
+  await entry.click();
   await page.getByRole('button', { name: '播放视频' }).waitFor();
   assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/lab');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   const video = page.locator('video');
+  const tracks = page.locator('.track');
+  const thumbnails = await tracks.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src')));
+  assert.equal(thumbnails[0], cover);
+  assert.match(thumbnails[1], /mSX3OyW9Rao\.jpg/);
+  assert.equal(await video.getAttribute('poster'), cover);
   const src = await video.getAttribute('src');
   assert.match(src, /^\/media\/white-noise\/.+\.mp4$/);
   assert.ok(await video.evaluate(v => v.controls && v.playsInline && v.paused && v.loop));
@@ -35,7 +43,18 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   await page.getByRole('button', { name: '播放视频' }).click();
   await page.getByRole('alert').filter({ hasText: '视频加载失败' }).waitFor();
   assert.equal(requests[0], src);
-  const retry = page.waitForRequest(origin + src);
-  await page.locator('.track[aria-current]').click();
-  await retry;
+  await Promise.all([
+    page.waitForRequest(origin + src),
+    page.locator('.track[aria-current]').click(),
+  ]);
+  const next = tracks.nth(1);
+  const nextSrc = await next.getAttribute('data-src');
+  assert.notEqual(nextSrc, src);
+  assert.match(await next.innerText(), /30:00/);
+  await Promise.all([page.waitForRequest(origin + nextSrc), next.click()]);
+  assert.equal(await video.getAttribute('src'), nextSrc);
+  assert.equal(await video.evaluate(v => v.poster), new URL(thumbnails[1], origin).href);
+  assert.equal(await next.getAttribute('aria-current'), 'true');
+  assert.equal(await page.locator('.track[aria-current]').count(), 1);
+  assert.equal(await video.count(), 1);
 });
