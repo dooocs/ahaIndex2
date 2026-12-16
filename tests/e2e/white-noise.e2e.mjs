@@ -9,7 +9,7 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   const origin = `http://127.0.0.1:${server.address.port}`;
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 320, height: 680 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const requests = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -24,7 +24,10 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   const entry = page.getByRole('link', { name: /白噪音/ });
   const cover = await entry.locator('img').getAttribute('src');
   assert.match(cover, /S7QGFa7tchE\.jpg/);
-  assert.match(await entry.evaluate(el => getComputedStyle(el).backgroundImage), /relax\.webp/);
+  assert.match(await entry.evaluate(el => getComputedStyle(el).backgroundImage), /^linear-gradient\(/);
+  assert.match(await entry.locator('.cover').evaluate(el => getComputedStyle(el).maskImage), /^linear-gradient\(/);
+  await page.setViewportSize({ width: 320, height: 680 });
+  assert.match(await entry.evaluate(el => getComputedStyle(el).backgroundImage), /^linear-gradient\(/);
   await entry.click();
   await page.getByRole('button', { name: '播放视频' }).waitFor();
   const breadcrumb = page.getByRole('navigation', { name: '面包屑' });
