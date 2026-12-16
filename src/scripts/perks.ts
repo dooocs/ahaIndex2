@@ -109,7 +109,7 @@ function followPerk() {
 
 async function refreshCatalog() {
   const version = ++generation;
-  if (!get('[data-perk-dialog]')) return;
+  if (!get('[data-perk-dialog], [data-payment-enabled]')) return;
   let payment = false;
   try {
     const data = await memberRequest<{offers: Perk[]; paymentEnabled: boolean}>('catalog');
@@ -150,8 +150,12 @@ async function savePerk() {
 
 function setup() {
   const dialog = get<HTMLDialogElement>('[data-perk-dialog]');
-  if (!dialog || dialog.dataset.bound) return;
-  dialog.dataset.bound = 'true';
+  // The homepage membership card needs payment availability without a perk dialog.
+  const target = dialog ?? get('[data-payment-enabled]');
+  if (!target || target.dataset.bound) return;
+  target.dataset.bound = 'true';
+  void refreshCatalog();
+  if (!dialog) return;
   dialog.querySelector('[data-perk-close]')!.addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('a[data-astro-reload]').forEach(el => el.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('close', () => {
@@ -165,7 +169,6 @@ function setup() {
     catch { copy.textContent = '请选中优惠码复制'; }
   });
   renderPerks();
-  void refreshCatalog();
 }
 document.addEventListener('membership:reset', () => {
   get<HTMLDialogElement>('[data-perk-dialog][open]')?.close();
