@@ -9,7 +9,7 @@ export async function verifyDealBoard(page, origin) {
   assert.ok(await page.locator('footer.footer a[href="/about"]').isVisible());
   assert.equal(await page.evaluate(() => new Set(['.masthead','.deals-page','.layout','.footer']
     .map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)).size), 1);
-  await panel.locator('.under button').click();
+  await panel.locator('.under [data-guide]').click();
   assert.match(await panel.locator('dialog').innerText(), /每天核验一次[\s\S]*Brevo[\s\S]*垃圾邮件/);
   await page.keyboard.press('Escape');
   await panel.locator('input[type=search]').fill('Brevo');
