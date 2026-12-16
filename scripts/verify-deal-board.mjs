@@ -66,6 +66,16 @@ export async function verifyDealBoard(page, origin) {
       }
       document.querySelector('.deals-page main').prepend(board);
     });
+    // Removed listings stay in the browser's personal export.
+    assert.equal(await panel.locator('[data-export]').textContent(),'导出我的核验记录 (1)');
+    const exporting = page.waitForEvent('download');
+    await panel.locator('[data-export]').click();
+    const download=await exporting;
+    assert.match(download.suggestedFilename(),/^福利核验-.*\.csv$/);
+    const chunks=[];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    assert.match(Buffer.concat(chunks).toString('utf8'),/Pending sample.*可用/);
+    await download.delete();
     for (const [width,height] of [[1280,720],[1024,768],[1440,900]]) {
       await page.setViewportSize({width,height});
       await page.evaluate(()=>window.scrollTo(0,0));

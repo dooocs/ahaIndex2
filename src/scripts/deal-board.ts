@@ -1,8 +1,8 @@
 import { sourceName, toCsv, type Mark, type Candidate } from '../lib/deal-candidates';
-import { brevoLimit } from '../lib/deal-board';
+import { brevoLimit, categories, clock, pageSize, type Group } from '../lib/deal-board';
 
 const markKey='amazingindex.deals.my-checks.v1';
-import { categories, clock, pageSize, type Group } from '../lib/deal-board';
+
 
 const storageKey = 'amazingindex.deals.saved.v1';
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
@@ -49,7 +49,8 @@ class DealBoard extends HTMLElement {
         save:row.querySelector<HTMLButtonElement>('button.save')!, more:row.querySelector('button.more')! };
     });
     type Entry = typeof all[number];
-    const marks = new Map<string,Mark>();
+    // Retain the names and sources of checked records even after a listing expires.
+    const marks = new Map<string,{mark:Mark; fields:string[]}>();
     const candidates: Candidate[] = JSON.parse(el('[data-candidates]').textContent || '[]');
     const template=el<HTMLTemplateElement>('[data-candidate]');
     // Only create rows on the page being viewed. All labels are plain text.
@@ -106,7 +107,12 @@ class DealBoard extends HTMLElement {
     let persistent = true;
     try {
       const raw = JSON.parse(localStorage.getItem(markKey)||'{}');
-      for(const [key,value] of Object.entries(raw||{})) if(value==='yes'||value==='no') marks.set(key,value);
+      for(const [key,value] of Object.entries(raw||{})) {
+        if(!/^lead-[a-f0-9]{24}$/.test(key) || !value || typeof value!=='object') continue;
+        const {mark,fields}=value as {mark:unknown;fields:unknown};
+        if ((mark==='yes'||mark==='no') && Array.isArray(fields) && fields.length===5 &&
+             fields.every(v=>typeof v==='string' && v.length<=350)) marks.set(key,{mark,fields});
+      }
       const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
       if (Array.isArray(data)) saved = new Set(data.filter(v=>typeof v === 'string'));
     } catch { persistent = false; }
@@ -152,7 +158,7 @@ class DealBoard extends HTMLElement {
       status.parentElement!.querySelector('span')!.textContent=status.selectedOptions[0].text;
       status.parentElement!.classList.toggle('on',!!filter);
       const mode=(r:Entry)=>!filter || (filter==='verified'?!r.candidate:
-        !!r.candidate && (filter==='pending'||(filter==='todo'?!marks.has(r.key):marks.get(r.key)===filter)));
+        !!r.candidate && (filter==='pending'||(filter==='todo'?!marks.has(r.key):marks.get(r.key)?.mark===filter)));
       const pool = current.filter(r => mode(r) && (!only.checked || (Number.isFinite(r.checked) && day.format(r.checked) === today))
         && words.every(w=>r.words.includes(w)));
       const inGroup = (group:Group) => pool.filter(r => group==='saved' ? saved.has(r.key) : r.group===group);
@@ -174,7 +180,6 @@ class DealBoard extends HTMLElement {
       titles[1].textContent = labels[1];
       titles[2].textContent = labels[2];
       titles[4].textContent = labels[3];
-      titles[5].textContent = labels[4];
       titles[0].setAttribute('aria-sort',order===1 ? 'ascending' : order===-1 ? 'descending' : 'none');
       sort.classList.toggle('chosen',!!order);
       const list = inGroup(tab);
@@ -191,14 +196,15 @@ class DealBoard extends HTMLElement {
       for(const r of activeRows) if(!visible.has(r)) r.body.remove();
       activeRows.clear();
       for(const r of all) if(!r.candidate) r.body.hidden=!visible.has(r);
-      const marked=current.filter(r=>r.candidate && marks.has(r.key));
-      exportBtn.hidden=!marked.length;
-      exportBtn.textContent='导出我的核验记录 ('+marked.length+')';
+      const pendingShown=shown.filter(r=>r.candidate).length;
+      titles[5].textContent = pendingShown===0 ? labels[4] : pendingShown===shown.length ? '来源 / 标记' : labels[4]+' / 来源';
+      exportBtn.hidden=!marks.size;
+      exportBtn.textContent='导出我的核验记录 ('+marks.size+')';
       for (const r of shown) {
         if(r.candidate){
           activeRows.add(r);
           r.body.hidden=false;
-          const mark=marks.get(r.key);
+          const mark=marks.get(r.key)?.mark;
           r.row.querySelector('.main span')!.textContent=mark==='yes'?'我标可用':mark==='no'?'我标不可用':r.row.cells[5].title;
           r.body.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach(btn=>{
             if(btn.dataset.mark)btn.setAttribute('aria-pressed',String(btn.dataset.mark===mark));
@@ -266,10 +272,8 @@ class DealBoard extends HTMLElement {
       this.toastTimer=window.setTimeout(()=>toast.classList.remove('is-on'),1900);
     };
     exportBtn.addEventListener('click',()=>{
-      const data=all.filter(r=>r.candidate && marks.has(r.key) && r.until>Date.now()).map(r=>[
-        r.key,categories[r.group][0],r.name,r.candidate!.domain,r.candidate!.url,marks.get(r.key)==='yes'?'可用':'不可用'
-      ]);
-      const csv=toCsv([['编号','分类','名称','域名','来源','我的核验'],...data]);
+      const data=Array.from(marks,([key,{fields,mark}])=>[key,...fields,mark==='yes'?'可用':'不可用']);
+      const csv=toCsv([['编号','分类','名称','域名','来源','标记时间（北京时间）','我的核验'],...data]);
       const link=document.createElement('a');
       link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       link.download='福利核验-'+day.format(Date.now())+'.csv';link.click();
@@ -287,7 +291,9 @@ class DealBoard extends HTMLElement {
       const button = e.target.closest('button');
       if (button?.matches('[data-mark]') && open?.candidate){
         const mark=button.dataset.mark;
-        if(mark==='yes'||mark==='no') marks.set(open.key,mark);
+        if(mark==='yes'||mark==='no') marks.set(open.key,{
+          mark, fields:[categories[open.group][0],open.name,open.candidate.domain,open.candidate.url,clock.format(new Date())]
+        });
         else marks.delete(open.key);
         let stored=true;
         try{localStorage.setItem(markKey,JSON.stringify(Object.fromEntries(marks)))}catch{stored=false}
