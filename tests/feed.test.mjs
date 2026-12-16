@@ -246,6 +246,29 @@ test('the fitness feed shows a recent original once and omits archived selection
   assert.equal(normalizePost({ ...older, url: 'https://example.com/unrelated' }).fitness, undefined);
 });
 
+test('retired fitness author is absent from recent, history and people while other authors remain', async () => {
+  const now = '2026-12-16T02:00:00.000Z';
+  const older = '2026-12-14T02:00:00.000Z';
+  function entry(key, account, published, id, number) {
+    return {
+      ...post('fitness-' + key, published), id, prompt_version: 4,
+      url: `https://ameblo.jp/${account}/entry-${number}.html`,
+      media: [{ platform: 'ameba', account, tag: '跑步', published, body_format: 'author_title' }],
+    };
+  }
+  const db = overviewDatabase([
+    entry('yuri-yasui', 'yuriyasui', now, 'fitness:yuri-yasui', 1),
+    entry('yuri-yasui', 'yuriyasui', now, 'fitness-post:yuri-yasui:1', 1),
+    entry('yuri-yasui', 'yuriyasui', older, 'fitness-post:yuri-yasui:2', 2),
+    entry('runner', 'runner', older, 'fitness-post:runner:3', 3),
+    post('maker', now, { text_original: '安井友梨' }),
+  ]);
+  const { recent, earlier } = await getOverviewPosts(db, Date.parse(now));
+  assert.deepEqual(recent.map(p => p.author), ['maker']);
+  assert.deepEqual(earlier.map(p => p.author), ['fitness-runner']);
+  assert.deepEqual((await getFeedPosts(db)).map(p => p.author), ['maker']);
+});
+
 test('fitness blog cards link the original title and cover to the subscribed author', () => {
   const published = '2026-12-10T22:59:16+08:00';
   for (const [platform, label, url] of [

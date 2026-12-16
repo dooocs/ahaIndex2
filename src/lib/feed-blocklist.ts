@@ -48,6 +48,8 @@ export function containsBlockedFeedTerm(text?: string): boolean {
 }
 
 export function isBlockedFeedPost(post: FeedPost, profileTag?: string): boolean {
+  // Retiring a subscription leaves its current and archived posts in the database.
+  if (post.author.toLowerCase() === 'fitness-yuri-yasui') return true;
   return [post.text_original, post.text_zh, post.display_name, post.author, post.fitness?.tag ?? profileTag]
     .some(containsBlockedFeedTerm) || post.media.some(media => containsBlockedFeedTerm(media.alt));
 }
