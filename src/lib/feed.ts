@@ -52,7 +52,7 @@ export interface FeedAuthor {
 const COLUMNS = 'id,author,display_name,avatar_url,published_at,updated_at,url,text_original,text_zh,media,prompt_version';
 // Earlier fitness rows had no language decision, and some contained an editorial caption.
 const FITNESS_TRANSLATION_VERSION = 3;
-type ProfileTags = ReadonlyMap<string, { tag: string }>;
+type ProfileTags = ReadonlyMap<string, { tag: string; visible?: boolean; displayName?: string }>;
 
 /**
  * People pages use the latest batch of updates, including during collection pauses.
@@ -77,7 +77,6 @@ export async function getFeedPosts(db: SupabaseClient, profiles?: ProfileTags): 
 export async function getOverviewPosts(db: SupabaseClient, now = Date.now(), profiles?: ProfileTags) {
   const cutoff = new Date(now - FEED_WINDOW_MS).toISOString();
   const query = () => db.from('proc_feed_posts').select(COLUMNS)
-    .not('author', 'ilike', 'ClementDelangue')
     .order('published_at', { ascending: false })
     .order('id', { ascending: true })
     .limit(MAX_POSTS);
@@ -109,7 +108,10 @@ function normalizeFeedRows(rows: Record<string, any>[], profiles?: ProfileTags):
     if (isFitnessRow(post.id) && !post.fitness) continue;
     const identity = post.fitness ? post.url : post.id;
     // A second copy of a blocked original must not restore its card or author count.
-    if (isBlockedFeedPost(post, profiles?.get(post.author.toLowerCase())?.tag)) posts.set(identity, null);
+    const profile = profiles?.get(post.author.toLowerCase());
+    if (profile?.displayName) post.display_name = profile.displayName;
+    if (post.fitness && profile?.tag) post.fitness.tag = profile.tag;
+    if (profile?.visible === false || isBlockedFeedPost(post, profile?.tag)) posts.set(identity, null);
     else if (!posts.has(identity)) posts.set(identity, post);
   }
   return [...posts.values()].filter(post => post !== null);

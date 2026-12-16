@@ -24,3 +24,35 @@ export function feedAuthorProfiles(snapshots: SnapshotRow[]) {
   }
   return profiles;
 }
+
+export interface FeedProfile {
+  tag: string;
+  types: string[];
+  visible?: boolean;
+  displayName?: string;
+}
+
+export interface CreatorSetting {
+  creator_key: string;
+  platform: string;
+  account: string;
+  name: string;
+  tag: string;
+  category: string;
+  visible: boolean;
+}
+
+export function applyCreatorSettings(profiles: Map<string, FeedProfile>, creators: CreatorSetting[]) {
+  for (const row of creators) {
+    const isX = row.platform === 'x';
+    const handle = isX ? row.account.toLowerCase() : 'fitness-' + row.creator_key;
+    const previous = profiles.get(handle);
+    const types = row.category === 'auto' ? previous?.types ?? (isX ? [] : ['fitness'])
+      : row.category === 'other' ? [] : [row.category];
+    profiles.set(handle, {
+      tag: row.tag || previous?.tag || '', types, visible: row.visible,
+      displayName: isX && row.name.toLowerCase() === handle ? undefined : row.name,
+    });
+  }
+  return profiles;
+}
