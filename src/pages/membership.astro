@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import MembershipAdmin from '../components/MembershipAdmin.astro';
 import PerksPreview from '../components/PerksPreview.astro';
 import { membershipTerms } from '../lib/membership-terms';
-import { SITE_URL, siteTitle } from '../lib/site';
+import { DAILY_LABEL, SITE_URL, siteTitle } from '../lib/site';
 
 const description = '面向独立个体的实用会员计划——整合高价值 API 优惠券、云服务 Credits 渠道、实验室全量工具与深度创业案例。成为有价值的独立个体。';
 const benefits = [
@@ -15,7 +15,7 @@ const benefits = [
   ['创业与人物拆解', '从第一位付费客户到产品定价，跟进独立创业者的具体选择。'],
 ];
 const comparison = [
-  ['AI 日报、动态与公开文章', '可阅读', '可阅读'],
+  [`${DAILY_LABEL}、动态与公开文章`, '可阅读', '可阅读'],
   ['公开福利与申请条件', '可查看', '可查看'],
   ['会员专属卡券', '查看介绍', '查看并保存'],
   ['会员工具与深度内容', '查看介绍', '陆续开放'],

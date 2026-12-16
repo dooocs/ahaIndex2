@@ -104,7 +104,7 @@ try {
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
  if (checkHomepage) {
-   for (const link of [page.getByRole('link',{name:'AI 日报',exact:true}),page.locator('.masthead .logo')]) {
+   for (const link of [page.getByRole('link',{name:'AI 情报',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
      await link.click({noWaitAfter:true});
      assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
@@ -132,7 +132,7 @@ try {
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
      assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
-       ['AI 日报','动态','创业','人物','博客','福利','实验室']);
+       ['AI 情报','动态','创业','人物','博客','福利','实验室']);
      assert.equal(await nav.locator('details').count(), 0);
      await masthead.locator('a[href="/membership"]').waitFor();
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);

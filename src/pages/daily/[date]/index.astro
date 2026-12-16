@@ -1,6 +1,6 @@
 ---
 import DailyPage from '../../../components/DailyPage.astro';
-import { siteTitle } from '../../../lib/site';
+import { DAILY_LABEL, siteTitle } from '../../../lib/site';
 import { getBuildDates, getItemsByDate, getDailyArchiveByDate, getPreviousPublished } from '../../../lib/data';
 
 export async function getStaticPaths() {
@@ -13,8 +13,8 @@ const items = await getItemsByDate(date!);
 const dailyArchive = await getDailyArchiveByDate(date!);
 const prev = await getPreviousPublished(date!);
 
-const pageTitle = siteTitle(`AI 日报 · ${date}`);
-const pageDesc = `AmazingIndex ${date} 每日 AI 行业精选简报。基于多维度量化算法，为您筛选当日最具价值的 AI 行业动态与创新洞察。`;
+const pageTitle = siteTitle(`${DAILY_LABEL} · ${date}`);
+const pageDesc = `AmazingIndex ${date} ${DAILY_LABEL}。基于多维度量化算法，为您筛选当日最具价值的 AI 行业动态与创新洞察。`;
 ---
 
 <DailyPage
@@ -22,7 +22,7 @@ const pageDesc = `AmazingIndex ${date} 每日 AI 行业精选简报。基于多�
   dailyArchive={dailyArchive}
   date={date}
   prevDate={prev}
-  heading={`${date} AI 行业精选简报`}
+  heading={`${date} ${DAILY_LABEL}`}
   title={pageTitle}
   description={pageDesc}
   canonicalUrl={`https://www.amazingindex.com/daily/${date}`}

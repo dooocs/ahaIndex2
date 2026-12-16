@@ -32,6 +32,7 @@ test('an article is dated by the newest edition it appears in', () => {
 
 test('RSS escapes titles and summaries', () => {
   const xml = renderRss([{ processed_item_id: 'a', processed_title: 'A & <B>', summary: '"q"', snapshot_date: '2026-01-02' }], '2026-01-02');
+  assert.ok(xml.includes('<title>AmazingIndex AI 情报</title>'));
   assert.match(xml, /<title>A &amp; &lt;B&gt;<\/title>/);
   assert.match(xml, /<description>&quot;q&quot;<\/description>/);
   assert.match(xml, /<lastBuildDate>Fri, 02 Jan 2026 00:00:00 GMT<\/lastBuildDate>/);
