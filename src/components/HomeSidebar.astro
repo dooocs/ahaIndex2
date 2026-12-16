@@ -1,7 +1,6 @@
 ---
 import { membershipTerms } from '../lib/membership-terms';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
-import PerksPreview from './PerksPreview.astro';
 import SidePanel from './panel/SidePanel.astro';
 ---
 <SidePanel class="home-sidebar">
@@ -46,11 +45,8 @@ import SidePanel from './panel/SidePanel.astro';
       </div>
     </div>
   </section>
-  <section aria-labelledby="home-perks">
-    <h2 id="home-perks">近期福利<span>/ PERKS</span></h2>
-    <PerksPreview />
-  </section>
 </SidePanel>
+<script src="../scripts/perks.ts"></script>
 <style>
   .home-sidebar { color: var(--ink); font: 13px/1.65 var(--fd); }
   .home-sidebar section + section { margin-top: 23px; }
@@ -80,7 +76,6 @@ import SidePanel from './panel/SidePanel.astro';
   .primary:hover { background: #952d21; color: white; }
   .secondary { margin-top: 5px; padding: 4px 0; color: #635b51; font-size: 12px; }
   .shortcuts { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0 5px; color: #a33124; }
-  #home-perks { margin-bottom: 5px; }
   @media(min-width: 769px) and (max-height: 820px) {
     .home-sidebar section + section { margin-top: 15px; }
     h2 { margin-bottom: 7px; }
@@ -92,7 +87,6 @@ import SidePanel from './panel/SidePanel.astro';
   }
   @media(min-width:769px) and (max-height:780px) {
     .home-sidebar section + section { margin-top: 12px; }
-    .home-sidebar :global(.perk-line) { min-height: 29px; }
     .membership-card p { font-size: 12px; }
     .membership-card .availability { font-size: 11px; }
     .membership-card { padding: 10px 13px 6px; }

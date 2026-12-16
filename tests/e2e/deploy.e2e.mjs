@@ -178,10 +178,12 @@ test('reference: full builds into empty buckets', async () => {
   assert.ok(home.includes(intro));
   assert.match(home, /class="home-intro-mobile"/);
   assert.match(home, /向上研究所年度会员/);
-  assert.match(home, /近期福利/);
+  assert.doesNotMatch(home, /近期福利|home-perks|data-perk-preview|data-perk-dialog|查看全部福利|\/deals#offer-/);
+  assert.match(home, /href="\/deals" class="site-nav-link"/);
   assert.doesNotMatch(home, /data-mini-cal|data-lab-menu/);
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   const membership = read(reference['2026-02-18'], 'membership/index.html');
+  assert.match(membership, /data-perk-preview/);
   assert.match(membership.replace(/<[^>]+>/g, ''), /独立个体的全年\s*AI 情报、工具与算力补给/);
   for (const price of ['¥1.99','¥19.90']) assert.ok(membership.includes(price));
   assert.doesNotMatch(membership,/¥(?:298|398)\b|data-term="3"|1095 天/);
@@ -190,7 +192,8 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(home, /¥1\.99/);
   assert.match(membership, /申请加入向上交流群/);
   assert.match(membership, /mailto:hi@amazingindex\.com\?subject=/);
-  for (const html of [home, membership, read(reference['2026-02-18'], 'deals/index.html')]) {
+  assert.doesNotMatch(home, /¥199\b/);
+  for (const html of [membership, read(reference['2026-02-18'], 'deals/index.html')]) {
     assert.doesNotMatch(html, /¥199\b/);
     assert.match(html, /¥1\.99 \/ 年 开通领取/);
   }
