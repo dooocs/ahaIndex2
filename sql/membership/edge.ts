@@ -163,7 +163,7 @@ export async function handleMembership(request: Request, env: Env, authorize: Au
     if (result.error) return error(result.error, result.error === 'too_many_attempts' ? 429 : 400);
     if (action === 'catalog') return reply({offers:result.offers, paymentEnabled:Boolean(config)});
     if (action === 'checkout') {
-      const options = await checkoutOptions(config!, result.reference);
+      const options = checkoutOptions(config!);
       return reply({reference:result.reference, checkout:options.find(t => t.years === 1)?.checkout ?? null, options});
     }
     return code && result.issued ? reply({ code }) : reply(result);

@@ -9,6 +9,7 @@ import { SITE_URL, siteTitle } from '../lib/site';
 
 const description = '面向独立个体的实用会员计划——整合高价值 API 优惠券、云服务 Credits 渠道、实验室全量工具与深度创业案例。成为有价值的独立个体。';
 const benefits = [
+  ['向上交流群', '开通会员后可联系站主入群，和群友交流 AI 工具用法与独立创业经验。'],
   ['API 优惠券', '领取合作方的专属优惠券和补贴码，查看可用模型、抵扣范围和截止日期。'],
   ['云服务额度', '按地区、身份和使用条件筛选云资源，申请前先了解资格和期限。'],
   ['实验室工具', '使用陆续开放的 AI 工具。每项工具的用途和额度会在上线时说明。'],
@@ -17,6 +18,7 @@ const benefits = [
 const comparison = [
   ['AI 日报、动态与公开文章', '可阅读', '可阅读'],
   ['公开福利与申请条件', '可查看', '可查看'],
+  ['向上交流群', '—', '可申请加入'],
   ['会员专属卡券', '查看介绍', '查看并保存'],
   ['会员工具与深度内容', '查看介绍', '陆续开放'],
 ];
@@ -43,7 +45,7 @@ const faq = [
       </div>
       <div class="pro-plan">
         <div data-nonmember>
-          <div data-payment-disabled class="price"><strong>¥199</strong> / 年</div>
+          <div data-payment-disabled class="price"><strong>¥{membershipTerms[0].price}</strong> / 年</div>
           <div data-payment-enabled hidden class="term-prices">
             {membershipTerms.map(t => <div>{t.years} 年<strong>¥{t.price}</strong></div>)}
           </div>
@@ -75,10 +77,15 @@ const faq = [
       <h2 id="benefits">核心权益 <span>/ BENEFITS</span></h2>
       <div class="benefit-grid">
         {benefits.map(([name, detail], i) => (
-          <div><b>0{i + 1}</b><h3>{name}</h3><p>{detail}</p></div>
+          <div>
+            <b>0{i + 1}</b><h3>{name}</h3><p>{detail}</p>
+            {name === '向上交流群' && (
+              <a data-member hidden class="join-group" href="mailto:hi@amazingindex.com?subject=申请加入向上交流群">申请加入向上交流群 →</a>
+            )}
+          </div>
         ))}
       </div>
-      <p class="pro-note">会员权益陆续开放，当前可用项目以福利页和实验室为准。</p>
+      <p class="pro-note">入群请用会员账号绑定的邮箱联系站主。其他权益陆续开放，具体以福利页和实验室为准。</p>
     </section>
 
     <div class="pro-columns">
@@ -214,7 +221,9 @@ const faq = [
   h2 span { margin-left: 6px; vertical-align: middle; }
   h3 { font-size: 17px; line-height: 1.6; margin: 2px 0 6px; }
   .benefit-grid, .steps, .pro-columns { display: grid; gap: 28px; }
-  .benefit-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .benefit-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 22px; }
+  .join-group { display: inline-block; margin-top: 6px; color: var(--red); font-size: 13px; }
+  .join-group:hover { text-decoration: underline; }
   b { font: 500 13px var(--fm); color: var(--red); }
   .benefit-grid p, .steps p { font-size: 13px; }
   .pro-section .pro-note { margin-top: 16px; color: #6d6256; font-size: 12px; }
@@ -273,6 +282,7 @@ const faq = [
   @media(max-width: 860px) {
     .pro-hero { gap: 24px; }
     .benefit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .benefit-grid > :first-child { grid-column: 1 / -1; }
   }
   @media(max-width: 720px) {
     .membership-page { padding: 0 18px 10px; }

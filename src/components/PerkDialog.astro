@@ -1,3 +1,6 @@
+---
+import { membershipTerms } from '../lib/membership-terms';
+---
 <dialog class="perk-dialog" data-perk-dialog aria-labelledby="perk-dialog-title">
   <button type="button" aria-label="关闭" data-perk-close>×</button>
   <small>会员福利 / PERKS</small>
@@ -5,8 +8,8 @@
   <p data-perk-intro></p>
   <p data-perk-date></p>
   <div data-nonmember>
-    <a class="perk-cta" href="/membership#checkout" data-payment-enabled data-astro-reload hidden>¥199 / 年 开通领取 →</a>
-    <a class="perk-cta" href="/membership" data-payment-disabled data-astro-reload>¥199 / 年 · 查看会员权益 →</a>
+    <a class="perk-cta" href="/membership#checkout" data-payment-enabled data-astro-reload hidden>¥{membershipTerms[0].price} / 年 开通领取 →</a>
+    <a class="perk-cta" href="/membership" data-payment-disabled data-astro-reload>¥{membershipTerms[0].price} / 年 · 查看会员权益 →</a>
     <a href="/membership#activate" data-astro-reload>已有<span data-payment-enabled hidden>订单 / </span>兑换码？点此激活</a>
   </div>
   <div data-member hidden>

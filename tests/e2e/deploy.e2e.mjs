@@ -183,7 +183,15 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   const membership = read(reference['2026-02-18'], 'membership/index.html');
   assert.match(membership.replace(/<[^>]+>/g, ''), /独立个体的全年\s*AI 情报、工具与算力补给/);
-  for (const price of ['¥199','¥298','¥398']) assert.ok(membership.includes(price));
+  for (const price of ['¥1.99','¥298','¥398']) assert.ok(membership.includes(price));
+  assert.match(home, /可加入向上交流群/);
+  assert.match(home, /¥1\.99/);
+  assert.match(membership, /申请加入向上交流群/);
+  assert.match(membership, /mailto:hi@amazingindex\.com\?subject=/);
+  for (const html of [home, membership, read(reference['2026-02-18'], 'deals/index.html')]) {
+    assert.doesNotMatch(html, /¥199\b/);
+    assert.match(html, /¥1\.99 \/ 年 开通领取/);
+  }
   assert.match(membership, /手动续费/);
   assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /clarity.ms|googletagmanager|pagead2|AFDIAN_API_TOKEN/);

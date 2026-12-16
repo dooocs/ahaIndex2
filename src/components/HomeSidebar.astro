@@ -1,4 +1,5 @@
 ---
+import { membershipTerms } from '../lib/membership-terms';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import PerksPreview from './PerksPreview.astro';
 import SidePanel from './panel/SidePanel.astro';
@@ -21,13 +22,14 @@ import SidePanel from './panel/SidePanel.astro';
         <h3>向上研究所年度会员</h3>
         <p>覆盖专属 API 优惠券、云额度渠道、实验室工具与深度内容，降低独立个体的工具与试错成本。</p>
         <ul>
+          <li>可加入向上交流群</li>
           <li>专属 API 优惠券与合作补贴码</li>
           <li>实验室全量 AI 工具与持续上新权限</li>
           <li>深度创业案例与人物拆解</li>
         </ul>
         <p class="availability">专属权益陆续开放，详情见会员页。</p>
         <div class="rate">
-          <span class="amount"><strong>¥199</strong> / 年</span>
+          <span class="amount"><strong>¥{membershipTerms[0].price}</strong> / 年</span>
           <span class="billing">单次年卡 · 无自动扣费<span data-payment-enabled hidden> · 爱发电开通</span></span>
         </div>
         <a class="primary" href="/membership" data-astro-reload>查看会员权益 →</a>
@@ -39,6 +41,7 @@ import SidePanel from './panel/SidePanel.astro';
         <div class="shortcuts">
           <a href="/deals" data-astro-reload>去领最新福利 →</a>
           <a href="/membership#wallet" data-astro-reload>我的卡券</a>
+          <a href="/membership#benefits" data-astro-reload>申请入群</a>
         </div>
       </div>
     </div>
@@ -76,7 +79,7 @@ import SidePanel from './panel/SidePanel.astro';
   .primary { margin-top: 11px; padding: 8px; background: #ab3527; color: #fffbf4; border-radius: 2px; font-weight: 550; }
   .primary:hover { background: #952d21; color: white; }
   .secondary { margin-top: 5px; padding: 4px 0; color: #635b51; font-size: 12px; }
-  .shortcuts { display: flex; gap: 16px; padding: 12px 0 5px; color: #a33124; }
+  .shortcuts { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0 5px; color: #a33124; }
   #home-perks { margin-bottom: 5px; }
   @media(min-width: 769px) and (max-height: 820px) {
     .home-sidebar section + section { margin-top: 15px; }
