@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T19:52:08+08:00",
+  "checkedAt": "2026-12-16T19:59:05+08:00",
   "offers": [
     {
       "id": "ali-mt",
@@ -26,8 +26,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "tc-ocr",
@@ -53,8 +53,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr",
@@ -80,8 +80,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "tc-asr",
@@ -107,8 +107,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-esa",
@@ -134,8 +134,8 @@
       "access": "filing",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "tc-pages",
@@ -161,8 +161,8 @@
       "access": "filing",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-devops",
@@ -188,8 +188,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "tc-rum",
@@ -215,8 +215,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "qw-weather",
@@ -242,8 +242,8 @@
       "access": "account",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "hw-fg",
@@ -269,8 +269,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-sls",
@@ -296,8 +296,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "tc-ci",
@@ -323,8 +323,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-doc",
@@ -350,8 +350,89 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
+    },
+    {
+      "id": "ali-cms",
+      "group": "saas",
+      "name": "阿里云基础云监控",
+      "use": "监控告警",
+      "amount": "1,000",
+      "unit": "条短信 / 月",
+      "cycle": "按月",
+      "limit": "仅监控报警通知",
+      "need": "实名 · 使用云监控",
+      "main": "超额看计费设置",
+      "risk": "plain",
+      "region": "华东 1 杭州",
+      "steps": [
+        "在阿里云中国站完成个人实名，进入基础云监控。",
+        "配置监控和报警联系人，确认是否已启用按量计费。"
+      ],
+      "warning": "另含每月 100 万次指定查询 API 调用。不含被监控的云资源费用。免费模式下额度用尽后相关 API 不可用，已开通按量计费会自动扣费。",
+      "url": "https://help.aliyun.com/zh/cms/cloudmonitor-2-0/free-quota",
+      "evidence": "https://help.aliyun.com/zh/cms/cloudmonitor-2-0/developer-reference/api-cms-2024-03-30-endpoint",
+      "identity": "https://help.aliyun.com/zh/account/aliyun-vs-alibaba-cloud",
+      "access": "identity",
+      "scope": "CN-mainland",
+      "verification": "official-terms",
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
+    },
+    {
+      "id": "tc-ft",
+      "group": "api",
+      "name": "腾讯云人像变换",
+      "use": "人像动漫化",
+      "amount": "1,000",
+      "unit": "次 / 月",
+      "cycle": "按月",
+      "limit": "资源包当月有效",
+      "need": "实名开通人像变换",
+      "main": "可能扣费",
+      "risk": "pay",
+      "region": "广州接入点",
+      "steps": [
+        "用个人实名账号开通人像变换服务，查看控制台免费资源包。",
+        "选择广州接入点，仅使用本人或已获授权的照片。"
+      ],
+      "warning": "此处仅列人像动漫化的当月额度。结算时先扣免费资源包，再扣付费资源包，剩余用量按量计费。",
+      "url": "https://cloud.tencent.com/document/product/1202/45861",
+      "evidence": "https://cloud.tencent.com/document/api/1202/41961",
+      "identity": "https://cloud.tencent.com/document/product/378/10495",
+      "access": "identity",
+      "scope": "CN-mainland",
+      "verification": "official-terms",
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
+    },
+    {
+      "id": "tc-alert",
+      "group": "saas",
+      "name": "腾讯云可观测平台",
+      "use": "短信告警",
+      "amount": "1,000",
+      "unit": "条 / 月",
+      "cycle": "按月",
+      "limit": "四种监控共享配额",
+      "need": "实名 · 验证联系手机",
+      "main": "需另购配额",
+      "risk": "plain",
+      "region": "广州监控接入点",
+      "steps": [
+        "用个人实名账号登录腾讯云，设置告警策略和接收人。",
+        "验证接收手机，选择短信渠道，在控制台查看本月配额。"
+      ],
+      "warning": "仅用于告警。云产品、应用性能、前端性能和云拨测共用。每月 1 日补充至 1,000 条，额外短信需单独购买，监控对象可能另外计费。",
+      "url": "https://cloud.tencent.com/document/product/248/50131",
+      "evidence": "https://cloud.tencent.com/document/product/248/30345",
+      "identity": "https://cloud.tencent.com/document/product/378/10495",
+      "access": "identity",
+      "scope": "CN-mainland",
+      "verification": "official-terms",
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr-5c46893527",
@@ -377,8 +458,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr-6797e20af2",
@@ -404,8 +485,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr-b6c0c9a341",
@@ -431,8 +512,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr-5fb3990b49",
@@ -458,8 +539,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     },
     {
       "id": "ali-ocr-078894a7a0",
@@ -485,8 +566,8 @@
       "access": "identity",
       "scope": "CN-mainland",
       "verification": "official-terms",
-      "reviewedAt": "2026-12-16T19:52:08+08:00",
-      "validUntil": "2026-12-18T01:52:08+08:00"
+      "reviewedAt": "2026-12-16T19:59:05+08:00",
+      "validUntil": "2026-12-18T01:59:05+08:00"
     }
   ]
 }
