@@ -259,12 +259,12 @@ class DealBoard extends HTMLElement {
     },options);
     only.addEventListener('change',()=>{if(only.checked)status.value='';reset();render(true);},options);
     status.addEventListener('change',()=>{only.checked=false;reset();render(true);},options);
-    function notify(text:string) {
+    const notify = (text:string) => {
       toast.textContent=text;
       toast.classList.add('is-on');
       clearTimeout(this.toastTimer);
       this.toastTimer=window.setTimeout(()=>toast.classList.remove('is-on'),1900);
-    }
+    };
     exportBtn.addEventListener('click',()=>{
       const data=all.filter(r=>r.candidate && marks.has(r.key) && r.until>Date.now()).map(r=>[
         r.key,categories[r.group][0],r.name,r.candidate!.domain,r.candidate!.url,marks.get(r.key)==='yes'?'可用':'不可用'
