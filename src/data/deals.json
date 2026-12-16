@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-16T03:42:55.989986+08:00",
+  "checkedAt": "2026-12-16T11:16:45.689118+08:00",
   "collectedAt": "2026-12-16T00:49:34.902804+08:00",
   "offers": [
     {
@@ -22,35 +22,11 @@
         ],
         "caution": "仅限教育用途，不能用来接商业项目或完成公司的工作。",
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
-        "score": 82
+        "score": 85
       },
-      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
-      "validUntil": "2026-12-23T03:42:55.989986+08:00",
+      "reviewedAt": "2026-12-16T11:16:45.689118+08:00",
+      "validUntil": "2026-12-23T11:16:45.689118+08:00",
       "origin": "b017afba7513614203e27b74"
-    },
-    {
-      "title": "Azure 学生云服务额度",
-      "benefit": "100 美元云服务额度，激活后 12 个月内可用",
-      "eligibility": "中国大陆 · 符合资格的高校学生",
-      "terms": "年满 18 岁，在认可的两年制或四年制高校全日制就读。使用学校邮箱验证，申请无需信用卡。",
-      "source": "Microsoft Azure",
-      "url": "https://azure.microsoft.com/zh-cn/free/students/",
-      "evidenceUrl": "https://learn.microsoft.com/en-us/answers/questions/2113393/i-cant-register-for-a-student-account-is-it-still",
-      "endsAt": null,
-      "category": "长期权益",
-      "research": {
-        "why": "适合用学校项目练习部署服务和数据库，已有免费用量就够时不用急着激活。",
-        "steps": [
-          "在官方学生页选择免费开始，登录微软账户。",
-          "使用学校邮箱验证在读资格，激活后在门户查看剩余额度。"
-        ],
-        "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
-        "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 74
-      },
-      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
-      "validUntil": "2026-12-23T03:42:55.989986+08:00",
-      "origin": "0c506cf8085df9644d47f6f7"
     },
     {
       "title": "杭州千岛湖景区免大门票",
@@ -70,11 +46,35 @@
         ],
         "caution": "免票仅覆盖大门票，游船和岛上收费项目另计。",
         "alternative": "只想沿湖看风景，可以先比较湖畔步行路线和上岛行程的总成本。",
-        "score": 71
+        "score": 81
       },
-      "reviewedAt": "2026-12-16T03:42:55.989986+08:00",
-      "validUntil": "2026-12-17T03:42:55.989986+08:00",
+      "reviewedAt": "2026-12-16T11:16:45.689118+08:00",
+      "validUntil": "2026-12-17T11:16:45.689118+08:00",
       "origin": "66b51133c2918542403b9911"
+    },
+    {
+      "title": "Azure 学生云服务额度",
+      "benefit": "100 美元云服务额度，激活后 12 个月内可用",
+      "eligibility": "中国大陆 · 符合资格的高校学生",
+      "terms": "年满 18 岁，在认可的两年制或四年制高校全日制就读。使用学校邮箱验证，申请无需信用卡。",
+      "source": "Microsoft Azure",
+      "url": "https://azure.microsoft.com/zh-cn/free/students/",
+      "evidenceUrl": "https://learn.microsoft.com/en-us/answers/questions/2113393/i-cant-register-for-a-student-account-is-it-still",
+      "endsAt": null,
+      "category": "长期权益",
+      "research": {
+        "why": "适合用学校项目练习部署服务和数据库，已有免费用量就够时不用急着激活。",
+        "steps": [
+          "在官方学生页选择免费开始，登录微软账户。",
+          "使用学校邮箱验证在读资格，激活后在门户查看剩余额度。"
+        ],
+        "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
+        "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
+        "score": 78
+      },
+      "reviewedAt": "2026-12-16T11:16:45.689118+08:00",
+      "validUntil": "2026-12-23T11:16:45.689118+08:00",
+      "origin": "0c506cf8085df9644d47f6f7"
     }
   ]
 }
