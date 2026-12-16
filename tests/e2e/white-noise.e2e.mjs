@@ -24,8 +24,13 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   const entry = page.getByRole('link', { name: /白噪音/ });
   const cover = await entry.locator('img').getAttribute('src');
   assert.match(cover, /S7QGFa7tchE\.jpg/);
+  assert.match(await entry.evaluate(el => getComputedStyle(el).backgroundImage), /relax\.webp/);
   await entry.click();
   await page.getByRole('button', { name: '播放视频' }).waitFor();
+  const breadcrumb = page.getByRole('navigation', { name: '面包屑' });
+  assert.equal(await breadcrumb.getByRole('link', { name: '首页' }).getAttribute('href'), '/');
+  assert.equal(await breadcrumb.getByRole('link', { name: '实验室' }).getAttribute('href'), '/lab');
+  assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), '白噪音');
   assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/lab');
   // The global stable scrollbar gutter consumes part of the 320px viewport on Linux.
   assert.equal(await page.evaluate(() => innerWidth), 320);
@@ -64,4 +69,7 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   assert.equal(await next.getAttribute('aria-current'), 'true');
   assert.equal(await page.locator('.track[aria-current]').count(), 1);
   assert.equal(await video.count(), 1);
+  await breadcrumb.getByRole('link', { name: '实验室' }).click();
+  await page.waitForURL(origin + '/lab');
+  await entry.waitFor();
 });

@@ -76,6 +76,10 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
   a:is(:hover, :focus-visible) strong { color: #a33124; }
   li:only-child .sound img { aspect-ratio: 16 / 9; }
+  li:only-child a.sound {
+    background: #d6efea url('../assets/lab/relax.webp') left center / 58% 100% no-repeat;
+  }
+  .sound .summary { color: #334943; }
 
   @media (min-width: 721px) {
     li:only-child { grid-column: 1 / -1; }
@@ -94,9 +98,10 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
       mask-image: linear-gradient(to right, transparent, black 26%);
     }
     li:only-child img { aspect-ratio: 5 / 2; object-position: 50% 14%; }
-    li:only-child a.sound { background: #e5e1d7; grid-template-columns: 1fr 42%; }
+    li:only-child a.sound { grid-template-columns: 1fr 42%; }
     li:only-child .sound .cover { mask-image: none; }
     li:only-child .details { padding: 24px clamp(28px, 4vw, 56px); }
+    li:only-child .sound .details { padding-bottom: calc(24px + 6%); }
     li:only-child svg { margin-left: 12px; }
   }
   @media (max-width: 720px) {
@@ -108,6 +113,15 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
     img { aspect-ratio: 4 / 3; max-height: 112px; }
     strong { font-size: 18px; }
     .summary { font-size: 13px; line-height: 1.6; }
+    li:only-child a.sound {
+      grid-template-columns: 1fr min(40%, 200px);
+      gap: 10px;
+      padding: 14px 12px 18px 16px;
+      border-radius: 6px;
+      background-size: 100% 100%;
+    }
+    .sound .details { order: -1; padding-bottom: 26px; }
+    .sound svg { margin-left: 8px; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     img { transition: transform .25s ease-out; }
