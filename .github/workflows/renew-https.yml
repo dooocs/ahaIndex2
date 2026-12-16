@@ -1,8 +1,6 @@
 name: Renew HTTPS
 
 on:
-  schedule:
-    - cron: '17 2 * * *' # 10:17 Asia/Shanghai
   repository_dispatch:
     types: [pipeline-done]
   workflow_dispatch:
