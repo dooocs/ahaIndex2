@@ -159,7 +159,7 @@ try {
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
    }
    assert.deepEqual(await page.locator('.lab-directory a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
-     ['/dream','/race','/dark-room','/meet']);
+     ['/dream','/race','/dark-room','/white-noise','/meet']);
    await page.locator('.lab-directory a[href="/meet"]').click();
    await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
    assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/lab');

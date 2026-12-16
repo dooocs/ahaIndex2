@@ -136,6 +136,11 @@ test('reference: full builds into empty buckets', async () => {
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
   const sitemap = read(reference['2026-02-18'], 'sitemap-pages.xml');
+  const noise = read(reference['2026-02-18'], 'white-noise/index.html');
+  assert.match(read(reference['2026-02-18'], 'lab/index.html'), /href="\/white-noise"/);
+  assert.equal(indexableUrl(noise), SITE + '/white-noise');
+  assert.ok(sitemap.includes(`<loc>${SITE}/white-noise</loc>`));
+  assert.match(noise, /<video [^>]*src="\/media\/white-noise\/[^"]+\.mp4"/);
   for (const [route, landmark] of [
     ['dream', '西溪湿地'], ['race', '龙翔桥'], ['race/multiplayer', '加入排队'], ['dark-room', 'A Dark Room'],
   ]) {

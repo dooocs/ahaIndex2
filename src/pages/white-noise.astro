@@ -1,0 +1,155 @@
+---
+import TabLayout from '../layouts/TabLayout.astro';
+import { SITE_URL, siteTitle } from '../lib/site';
+import { tracks } from '../lib/white-noise';
+
+const first = tracks[0];
+---
+<TabLayout tab="white-noise" title={siteTitle('白噪音')} canonicalUrl={SITE_URL + '/white-noise'}
+  description="听帐篷外的雨声。白噪音视频播放列表，适合专注、阅读和休息。"
+  ogImage={SITE_URL + first.poster} showScore={false} showArchiveBanner={false}>
+  <div class="listening-room">
+    <header>
+      <h1>白噪音 <span>WHITE NOISE</span></h1>
+      <button type="button" class="repeat" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>
+        </svg>
+        单曲循环
+      </button>
+    </header>
+
+    <div class="screen">
+      <video controls playsinline loop preload="none" src={first.src} poster={first.poster} aria-label={first.title}></video>
+      <button type="button" class="start" aria-label="播放视频" hidden>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <path d="M10 6Q10 4 12 5L28 15Q29 16 28 17L12 27Q10 28 10 26Z"/>
+        </svg>
+      </button>
+    </div>
+    <p class="error" role="alert" hidden>视频加载失败，请点击下方片名重试。</p>
+
+    <h2>播放列表 <span>{tracks.length} 部</span></h2>
+    <ol>
+      {tracks.map((track, index) => (
+        <li>
+          <button type="button" class="track" aria-current={index === 0 ? 'true' : undefined}
+            data-src={track.src} data-poster={track.poster} data-title={track.title}>
+            <span class="index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <svg class="wave" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 9v4m4-8v12m4-14v16m4-12v8m4-6v4"/>
+            </svg>
+            <strong>{track.title}</strong>
+            <span class="quality">{track.quality}</span>
+            <span class="duration">{track.duration}</span>
+          </button>
+          <a href={track.source} target="_blank" rel="noopener noreferrer" aria-label={track.author + ' 的原视频'}>
+            {track.author}
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M3 13 13 3M4 3h9v9"/>
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</TabLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const room = document.querySelector('.listening-room');
+    if (!room) return;
+    const video = room.querySelector('video')!;
+    const repeat = room.querySelector<HTMLButtonElement>('.repeat')!;
+    const start = room.querySelector<HTMLButtonElement>('.start')!;
+    const error = room.querySelector<HTMLElement>('.error')!;
+    const tracks = [...room.querySelectorAll<HTMLButtonElement>('.track')];
+    let current = 0;
+
+    function play(index: number) {
+      const track = tracks[index];
+      if (index !== current) {
+        tracks[current].removeAttribute('aria-current');
+        current = index;
+        track.setAttribute('aria-current', 'true');
+        video.poster = track.dataset.poster!;
+        video.setAttribute('aria-label', track.dataset.title!);
+        video.src = track.dataset.src!;
+      } else if (video.error) {
+        video.load();
+      }
+      error.hidden = true;
+      video.play().catch((err) => {
+        if (err.name === 'AbortError') return;
+        start.hidden = false;
+        error.hidden = err.name === 'NotAllowedError';
+      });
+    }
+
+    start.hidden = false;
+    start.addEventListener('click', () => play(current));
+    video.addEventListener('play', () => { start.hidden = true; });
+    video.addEventListener('error', () => { error.hidden = false; });
+    video.addEventListener('ended', () => {
+      if (current + 1 < tracks.length) play(current + 1);
+      else start.hidden = false;
+    });
+    repeat.addEventListener('click', () => {
+      video.loop = !video.loop;
+      repeat.setAttribute('aria-pressed', String(video.loop));
+    });
+    tracks.forEach((track, i) => track.addEventListener('click', () => {
+      if (i === current && !video.paused) video.pause();
+      else play(i);
+    }));
+  });
+</script>
+
+<style>
+  .listening-room { color: var(--ink); font-family: var(--fd); }
+  header, h1, h2, button, a { display: flex; align-items: center; }
+  header { justify-content: space-between; gap: 8px; margin-bottom: 18px; }
+  h1 { align-items: baseline; gap: 12px; font: 700 30px/1.25 var(--fs); }
+  h1 span, h2 span { font: 400 12px/1.5 var(--fm); color: #665f54; }
+  h1 span { letter-spacing: .1em; }
+  button { cursor: pointer; }
+  :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .repeat { padding: 9px 13px; gap: 7px; color: #625b50; border: 1px solid var(--border-strong); border-radius: 24px; font-size: 13px; }
+  .repeat[aria-pressed=true] { background: #294a46; color: #fffdf6; border-color: transparent; }
+  .screen { position: relative; }
+  video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 6px; background: #152625; }
+  .start:not([hidden]) {
+    position: absolute; inset: 0; margin: auto; justify-content: center; width: clamp(54px, 7vw, 76px);
+    aspect-ratio: 1; border-radius: 50%; color: #fff; background: #132726a8; border: 1px solid #ffffffad;
+  }
+  .start:hover { background: #132726d9; }
+  .error { margin-top: 12px; color: #a33124; font-size: 14px; }
+  h2 { gap: 10px; margin: 24px 0 12px; font-size: 16px; font-weight: 600; }
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  li { position: relative; }
+  .track {
+    width: 100%; display: grid; grid-template-columns: 24px 1fr auto auto; gap: 14px;
+    padding: 14px 18px; border-radius: 5px; font: 13px/1.5 var(--fm); text-align: left;
+  }
+  .track[aria-current] { color: #203f3c; background: #dde6e3; }
+  .track:not([aria-current]) .wave, .track[aria-current] .index { display: none; }
+  strong { font: 600 17px/1.45 var(--fd); padding-bottom: 24px; }
+  .quality { font-size: 11px; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; }
+  a { position: absolute; bottom: 9px; left: 56px; gap: 4px; color: #475a55; font: 13px/1.5 var(--fd); padding: 5px 0; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    h1 { font-size: 25px; gap: 8px; }
+    h1 span { font-size: 10px; }
+    header { margin-bottom: 14px; }
+    .repeat { padding: 10px; font-size: 12px; }
+    .track { padding: 12px; grid-template-columns: 22px 1fr auto; gap: 8px; }
+    strong { font-size: 15px; }
+    a { left: 42px; bottom: 7px; }
+    .quality { position: absolute; right: 12px; bottom: 13px; font-size: 10px; }
+    .duration { align-self: start; }
+  }
+  @media (max-width: 340px) {
+    h1 span { display: none; }
+    strong { font-size: 14px; text-wrap: balance; }
+  }
+</style>

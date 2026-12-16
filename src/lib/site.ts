@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room';
+export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room' | 'white-noise';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -32,7 +32,7 @@ export interface Shelf {
   tabHref: string;
   /** Small "beta" mark after the tab label. */
   beta?: boolean;
-  labGroup?: '游戏' | '社区';
+  labGroup?: '游戏' | '放松' | '社区';
   /** Shown only when the community (login) service is enabled. */
   needsCommunity?: boolean;
   /** Taken out of navigation and shelf lists; its pages still work by direct URL. */
@@ -68,7 +68,7 @@ export const SHELVES: Shelf[] = [
     tab: '福利', tabHref: '/deals', paths: ['/deals'],
   },
   {
-    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与社区实验',
+    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏、白噪音与社区实验',
     tab: '实验室', tabHref: '/lab', paths: ['/lab'],
   },
   {
@@ -87,6 +87,10 @@ export const SHELVES: Shelf[] = [
     id: 'dark-room', labGroup: '游戏', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
     tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
   },
+  {
+    id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听雨落在帐篷上，专心做事，或休息一会儿',
+    tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
+  },
 ];
 
 /** The sections a visitor can see: hidden ones never, community-only ones need the community service. */
@@ -95,7 +99,7 @@ export function visibleShelves(communityEnabled: boolean): Shelf[] {
 }
 
 export function labGroups(shelves: Shelf[]) {
-  return (['游戏', '社区'] as const)
+  return (['游戏', '放松', '社区'] as const)
     .map(label => ({ label, items: shelves.filter(s => s.labGroup === label) }))
     .filter(group => group.items.length > 0);
 }

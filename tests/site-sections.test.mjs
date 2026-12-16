@@ -20,6 +20,7 @@ test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/blog/post'), 'blog');
   assert.equal(sectionForPath('/subjects/company:xiaomi'), null);
   assert.equal(sectionForPath('/lab'), 'lab');
+  assert.equal(sectionForPath('/white-noise/'), 'white-noise');
   assert.equal(sectionForPath('/meet/new'), 'meet');
   assert.equal(sectionForPath('/dream'), 'dream');
   assert.equal(sectionForPath('/dream/app.html'), 'dream');
@@ -34,7 +35,7 @@ test('site pages outside a section have no active tab', () => {
 });
 
 test('community-only sections are hidden until community is enabled', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'feed', 'startups', 'people', 'blog', 'deals', 'lab', 'dream', 'race', 'dark-room']);
+  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'feed', 'startups', 'people', 'blog', 'deals', 'lab', 'dream', 'race', 'dark-room', 'white-noise']);
   assert.deepEqual(visibleShelves(true).map((s) => s.id), SHELVES.filter((s) => !s.hidden).map((s) => s.id));
 });
 
@@ -51,7 +52,7 @@ test('section ids are unique', () => {
   assert.equal(new Set(SHELVES.map((s) => s.id)).size, SHELVES.length);
 });
 
-test('Lab groups published games and shows the community group only when enabled', () => {
-  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['meet']]);
-  assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.label), ['游戏']);
+test('Lab always lists games and white noise, and shows community only when enabled', () => {
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise'], ['meet']]);
+  assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.label), ['游戏', '放松']);
 });
