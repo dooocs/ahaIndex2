@@ -27,7 +27,14 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   await entry.click();
   await page.getByRole('button', { name: '播放视频' }).waitFor();
   assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/lab');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  // The global stable scrollbar gutter consumes part of the 320px viewport on Linux.
+  assert.equal(await page.evaluate(() => innerWidth), 320);
+  const overflow = await page.evaluate(() => {
+    const root = document.scrollingElement;
+    root.scrollLeft = 1000;
+    return Math.max(root.scrollLeft, root.scrollWidth - root.clientWidth);
+  });
+  assert.equal(overflow, 0, 'the document must not scroll horizontally');
   const video = page.locator('video');
   const tracks = page.locator('.track');
   const thumbnails = await tracks.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src')));

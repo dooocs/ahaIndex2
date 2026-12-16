@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClient } from '@supabase/supabase-js';
 import { queryRows } from '../scripts/dev/mock-supabase.mjs';
-import { feedAuthorProfiles } from '../src/lib/feed-authors.ts';
+import { applyCreatorSettings, feedAuthorProfiles } from '../src/lib/feed-authors.ts';
 import { containsBlockedFeedTerm } from '../src/lib/feed-blocklist.ts';
 import { beijingTime, durationLabel, getFeedPosts, getOverviewPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText } from '../src/lib/feed.ts';
 
@@ -170,10 +170,11 @@ test('the public feed uses publication time, excludes the exact handle and goes 
     post('cLeMeNtDeLaNgUe', end),
     post('ClementDelangueNews', end),
   ]);
-  const { recent, earlier } = await getOverviewPosts(db, now);
+  const profiles = new Map([['clementdelangue', { tag: '', visible: false }]]);
+  const { recent, earlier } = await getOverviewPosts(db, now, profiles);
   assert.deepEqual(recent.map(p => p.author), ['ClementDelangueNews', 'first']);
   assert.deepEqual(earlier.map(p => p.author), ['expired']);
-  const paused = await getOverviewPosts(db, now + 2 * 86_400_000);
+  const paused = await getOverviewPosts(db, now + 2 * 86_400_000, profiles);
   assert.deepEqual(paused.recent, []);
   assert.deepEqual(paused.earlier.map(p => p.author), ['future', 'ClementDelangueNews', 'first', 'expired']);
 });
@@ -263,10 +264,18 @@ test('retired fitness author is absent from recent, history and people while oth
     entry('runner', 'runner', older, 'fitness-post:runner:3', 3),
     post('maker', now, { text_original: '安井友梨' }),
   ]);
-  const { recent, earlier } = await getOverviewPosts(db, Date.parse(now));
+  const profiles = applyCreatorSettings(new Map(), [
+    { creator_key: 'yuri-yasui', platform: 'ameba', account: 'yuriyasui', name: '安井友梨', category: 'fitness', tag: '', visible: false },
+    { creator_key: 'runner', platform: 'ameba', account: 'runner', name: 'Runner', category: 'fitness', tag: '户外', visible: true, enabled: false },
+  ]);
+  const { recent, earlier } = await getOverviewPosts(db, Date.parse(now), profiles);
+  assert.equal(earlier[0].display_name, 'Runner');
+  assert.equal(earlier[0].fitness.tag, '户外');
   assert.deepEqual(recent.map(p => p.author), ['maker']);
   assert.deepEqual(earlier.map(p => p.author), ['fitness-runner']);
-  assert.deepEqual((await getFeedPosts(db)).map(p => p.author), ['maker']);
+  assert.deepEqual((await getFeedPosts(db, profiles)).map(p => p.author), ['maker']);
+  profiles.get('fitness-yuri-yasui').visible = true;
+  assert.equal((await getOverviewPosts(db, Date.parse(now), profiles)).earlier.length, 2);
 });
 
 test('fitness blog cards link the original title and cover to the subscribed author', () => {

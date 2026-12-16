@@ -15,7 +15,7 @@ export async function getFeedPage() {
   ]);
   const profiles = new Map(tags);
   for (const post of [...recent, ...earlier].reverse()) {
-    if (post.fitness) profiles.set(post.author.toLowerCase(), { tag: post.fitness.tag, types: ['fitness'] });
+    if (post.fitness && !profiles.has(post.author.toLowerCase())) profiles.set(post.author.toLowerCase(), { tag: post.fitness.tag, types: ['fitness'] });
   }
   const card = (post: FeedPost) => {
     const handle = post.author.toLowerCase();

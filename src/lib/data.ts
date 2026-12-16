@@ -6,7 +6,7 @@ import { getSupabase } from './supabase';
 import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
-import { feedAuthorProfiles } from './feed-authors.ts';
+import { applyCreatorSettings, feedAuthorProfiles, type CreatorSetting } from './feed-authors.ts';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
@@ -31,7 +31,21 @@ const db = () => getSupabase();
 /** Posts from the latest batch for the people pages. */
 export const getFeed = () => memo('feed', async () => getFeedPosts(db(), await getFeedProfiles()));
 export const getFeedOverview = () => memo('feed-overview', async () => getOverviewPosts(db(), Date.now(), await getFeedProfiles()));
-export const getFeedProfiles = () => memo('feed-profiles', async () => feedAuthorProfiles(await getPeopleSnapshots()));
+export const getFeedProfiles = () => memo('feed-profiles', async () => {
+  const profiles = feedAuthorProfiles(await getPeopleSnapshots());
+  // Fetch visibility independently of collection. A paused creator can retain a public archive.
+  const settings: CreatorSetting[] = [];
+  for (;;) {
+    const { data, error } = await db().from('octp_feed_creators')
+      .select('creator_key,platform,account,name,tag,category,visible')
+      .order('creator_key').range(settings.length, settings.length + 199);
+    if (error) throw new Error('Failed to read creator visibility: ' + error.message);
+    settings.push(...(data ?? []));
+    if (!data || data.length < 200) break;
+  }
+  if (!settings.length) throw new Error('Empty creator registry. Keeping the previous feed.');
+  return applyCreatorSettings(profiles, settings);
+});
 
 // ─── 人物 ───────────────────────────────────────────
 
