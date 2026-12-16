@@ -47,7 +47,6 @@ test('Lab plays white noise inline from the site and only loads video on demand'
   const tracks = page.locator('.track');
   const thumbnails = await tracks.locator('img').evaluateAll(images => images.map(img => img.getAttribute('src')));
   assert.equal(thumbnails[0], cover);
-  assert.match(thumbnails[1], /mSX3OyW9Rao\.jpg/);
   assert.equal(await video.getAttribute('poster'), cover);
   const src = await video.getAttribute('src');
   assert.match(src, /^\/media\/white-noise\/.+\.mp4$/);
@@ -62,15 +61,27 @@ test('Lab plays white noise inline from the site and only loads video on demand'
     page.waitForRequest(origin + src),
     page.locator('.track[aria-current]').click(),
   ]);
-  const next = tracks.nth(1);
-  const nextSrc = await next.getAttribute('data-src');
-  assert.notEqual(nextSrc, src);
-  assert.match(await next.innerText(), /30:00/);
-  await Promise.all([page.waitForRequest(origin + nextSrc), next.click()]);
-  assert.equal(await video.getAttribute('src'), nextSrc);
-  assert.equal(await video.evaluate(v => v.poster), new URL(thumbnails[1], origin).href);
-  assert.equal(await next.getAttribute('aria-current'), 'true');
-  assert.equal(await page.locator('.track[aria-current]').count(), 1);
+  const sources = new Set([src]);
+  for (const [index, duration, author, id] of [
+    [1, '30:00', 'Fireplace 4K', 'mSX3OyW9Rao'],
+    [2, '31:14', 'Go4x4', '8-b_WRQo1TI'],
+  ]) {
+    assert.ok(thumbnails[index]?.includes(id + '.jpg'), 'missing original thumbnail for ' + id);
+    const row = page.locator('.listening-room li').nth(index);
+    const next = row.locator('.track');
+    const nextSrc = await next.getAttribute('data-src');
+    assert.match(nextSrc, /^\/media\/white-noise\/.+\.mp4$/);
+    assert.ok(!sources.has(nextSrc));
+    sources.add(nextSrc);
+    assert.equal(await next.locator('.duration').innerText(), duration);
+    assert.equal(await row.getByRole('link', { name: author + ' 的原视频' }).getAttribute('href'),
+      'https://www.youtube.com/watch?v=' + id);
+    await Promise.all([page.waitForRequest(origin + nextSrc), next.click()]);
+    assert.equal(await video.getAttribute('src'), nextSrc);
+    assert.equal(await video.evaluate(v => v.poster), new URL(thumbnails[index], origin).href);
+    assert.equal(await next.getAttribute('aria-current'), 'true');
+    assert.equal(await page.locator('.track[aria-current]').count(), 1);
+  }
   assert.equal(await video.count(), 1);
   await breadcrumb.getByRole('link', { name: '实验室' }).click();
   await page.waitForURL(origin + '/lab');

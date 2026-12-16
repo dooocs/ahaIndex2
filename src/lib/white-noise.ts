@@ -1,5 +1,6 @@
 import rain from '../assets/lab/S7QGFa7tchE.jpg';
 import fire from '../assets/lab/mSX3OyW9Rao.jpg';
+import go4x4 from '../assets/lab/8-b_WRQo1TI.jpg';
 
 // Use the original YouTube maxresdefault.jpg, named after the source video ID.
 // Upload the MP4 to the website OSS bucket before adding its path here.
@@ -21,5 +22,14 @@ export const tracks = [
     poster: fire,
     duration: '30:00',
     quality: '1080p60',
+  },
+  {
+    title: '和两只狗在双层帐篷里听雨',
+    author: 'Go4x4',
+    source: 'https://www.youtube.com/watch?v=8-b_WRQo1TI',
+    src: '/media/white-noise/go4x4-rain-1080p-2347c81b.mp4',
+    poster: go4x4,
+    duration: '31:14',
+    quality: '1080p',
   },
 ];
