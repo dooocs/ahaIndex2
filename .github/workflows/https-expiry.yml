@@ -1,8 +1,6 @@
 name: HTTPS 证书到期告警
 
 on:
-  schedule:
-    - cron: '47 3,15 * * *' # 11:47 and 23:47 Asia/Shanghai
   repository_dispatch:
     types: [pipeline-done]
   workflow_dispatch:

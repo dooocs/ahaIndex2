@@ -15,8 +15,6 @@ on:
       - scripts/people-avatars.ts
       - src/lib/people-avatars.ts
       - .github/workflows/people-avatars.yml
-  schedule:
-    - cron: "30 21 * * *" # UTC; 05:30 Asia/Shanghai
   workflow_dispatch:
     inputs:
       dry_run:

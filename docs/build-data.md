@@ -28,7 +28,7 @@ rebuild it like any other page. In between, **Feed Deploy**
 the deploy uploads only `feed/index.html`, its `feed/history/` fragments, the 人物 pages under `people/`
 (they show the feed's post counts and recent posts), their bare-URL copies
 and any `_astro` file not yet on OSS, then refreshes the URLs that changed. It is triggered by
-Octopus (`repository_dispatch: feed-updated`) with an hourly schedule as a
+Octopus (`repository_dispatch: feed-updated`) with an hourly Cloudflare Cron Trigger as a
 fallback, and has its own concurrency group so it never displaces a waiting
 daily or full deploy.
 

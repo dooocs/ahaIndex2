@@ -7,7 +7,7 @@
 1. 从阿里云 CDN 读取 `amazingindex.com` 和 `www.amazingindex.com` 当前绑定的证书。剩余有效期进入最后三分之一时，向 Let's Encrypt 申请一张覆盖两个域名的证书。阈值按实际签发时长计算。
 2. 通过 HTTP-01 验证。任务在杭州 OSS 桶 `amazingindex` 的 `.well-known/acme-challenge/` 下创建随机令牌文件，检查两个域名的 HTTP 响应，再提交验证。主域名跳转到 www 时必须保留完整路径。正常结束和捕获异常时均清理本次创建的对象。强制中断后需检查残留的令牌文件。
 3. 校验证书的域名、密钥和信任链。先部署主域名，等 CDN 配置和公网 TLS 指纹一致后，再用同一张证书的 ID 绑定 www。最后检查两个入口。若中途停止，下次自动检查会先验证新证书再补齐另一端。
-4. 即使无需续签，也会新建 TLS 连接，核对两个域名的证书链、域名和 SHA-256 指纹。失败会将运行标红。请保留 GitHub Actions 失败通知，关注定时任务是否仍在触发。[GitHub 对长期无活动的公开仓库会暂停定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
+4. 即使无需续签，也会新建 TLS 连接，核对两个域名的证书链、域名和 SHA-256 指纹。失败会将运行标红。请保留 GitHub Actions 失败通知。续签和到期告警的定时运行由 [Cloudflare Worker](https://github.com/dooocs/ahaIndexSync/tree/main/cloudflare/scheduler) 发起。若派发失败，GitHub 不会创建运行记录，需检查 Worker 日志和派发记录。
 
 复用仓库的 `OSS_ACCESS_KEY_ID` 和 `OSS_ACCESS_KEY_SECRET`，需要相应验证目录的 OSS PutObject、DeleteObject，以及这两个域名的 CDN DescribeDomainCertificateInfo、SetCdnDomainSSLCertificate。无需 DNS 权限。每次签发都在运行内生成独立的 ACME 账号密钥和证书私钥，后者随证书链经 HTTPS 提交给阿里云。没有私钥文件、GitHub 缓存或构建产物需要保管。
 
