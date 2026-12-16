@@ -153,16 +153,20 @@ async function loadWallet() {
   } catch (e) { if (valid()) msg.textContent = memberError(e); }
 }
 
-type CheckoutOption = {years:number; checkout:string};
+type CheckoutOption = {years:number; checkout:string; price?:number};
 let options: CheckoutOption[] = [];
 function chooseTerm() {
   const link = one<HTMLAnchorElement>('[data-checkout-link]')!;
   const selected = Number(one<HTMLInputElement>('[name=term]:checked')?.value);
   const offer = options.find(t => t.years === selected);
   const term = membershipTerms.find(t => t.years === selected);
-  if (!offer || !term) { link.removeAttribute('href'); return; }
+  if (!offer || !term) {
+    link.removeAttribute('href');
+    link.textContent = '请选择会员期限';
+    return;
+  }
   link.href = offer.checkout;
-  link.textContent = '前往爱发电支付 ¥' + term.price + ' ↗';
+  link.textContent = '前往爱发电支付 ¥' + (offer.price ?? term.price) + ' ↗';
 }
 
 let checkoutRequest = 0;
@@ -183,12 +187,19 @@ async function prepareCheckout() {
   const id = ++checkoutRequest;
   message.textContent = '正在获取识别码…';
   try {
-    const data = await memberRequest<{reference: string; checkout: string; options?: CheckoutOption[]}>('checkout',token);
+    const data = await memberRequest<{reference: string; checkout: string | null; options?: CheckoutOption[]}>('checkout',token);
     if (id !== checkoutRequest) return;
     one('[data-reference]')!.textContent = data.reference;
-    options = data.options ?? [{years:1,checkout:data.checkout}];
-    all('[data-term]').forEach(el => el.hidden = !options.some(t => t.years === Number(el.dataset.term)));
-    one<HTMLInputElement>('[name=term][value="1"]')!.checked = true;
+    options = data.options ?? (data.checkout ? [{years:1,checkout:data.checkout}] : []);
+    all('[data-checkout-info] [data-term]').forEach(el => {
+      const term = membershipTerms.find(t => t.years === Number(el.dataset.term))!;
+      const offer = options.find(t => t.years === term.years);
+      el.hidden = !offer;
+      el.querySelector('input')!.checked = Boolean(offer && term.years === 1);
+      el.querySelector('strong')!.textContent = '¥' + (offer?.price ?? term.price);
+    });
+    // Never select a more expensive term on behalf of the buyer.
+    one('[data-year-notice]')!.hidden = options.some(t => t.years === 1);
     chooseTerm();
     one('[data-checkout-info]')!.hidden = false;
     message.textContent = '';

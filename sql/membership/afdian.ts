@@ -4,6 +4,8 @@ import { bytesToHex } from '@noble/hashes/utils';
 
 import { membershipTerms } from '../../src/lib/membership-terms.ts';
 
+const annualTestPrice = 1.99;
+
 type Env = (name: string) => string | undefined;
 export function afdianConfig(env: Env) {
   if (env('AFDIAN_ENABLED') !== 'true') return null;
@@ -26,7 +28,9 @@ export function afdianConfig(env: Env) {
     if (hasProduct && (!product || !/^[a-f0-9]{32}$/.test(product) || product === plan ||
       offers.some(t => !t.sku || !/^[a-f0-9]{32}$/.test(t.sku)) ||
       new Set(offers.map(t => t.sku)).size !== offers.length)) return null;
-    return { user, token, plan, secret, months, checkout: url.href, product, offers };
+    const testDigest = env('AFDIAN_1Y_TEST_SHA256')?.trim();
+    if (testDigest && (!product || !/^[a-f0-9]{64}$/.test(testDigest))) return null;
+    return { user, token, plan, secret, months, checkout: url.href, product, offers, testDigest };
   } catch { return null; }
 }
 export function signAfdian(token: string, user: string, params: string, ts: number) {
@@ -37,14 +41,23 @@ export const isOrderId = (id: unknown): id is string => typeof id === 'string' &
 type Config = NonNullable<ReturnType<typeof afdianConfig>>;
 type Order = Record<string, unknown>;
 
-export function checkoutOptions(config: Config) {
-  if (!config.product) return [{years:1, checkout:config.checkout}];
-  return config.offers.map(({years,sku}) => {
+// Use only a binding from the account RPC or the signed merchant order.
+async function isTestBuyer(config: Config, reference: string) {
+  if (!config.testDigest || !/^UP[A-F0-9]{24}$/.test(reference)) return false;
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(reference));
+  return bytesToHex(new Uint8Array(bytes)) === config.testDigest;
+}
+
+export async function checkoutOptions(config: Config, reference: string) {
+  if (!config.product) return [{years:1, price:membershipTerms[0].price, checkout:config.checkout}];
+  const testBuyer = await isTestBuyer(config, reference);
+  // Afdian has only one live price per SKU. Don't sell a test order we cannot credit.
+  return config.offers.filter(t => t.years !== 1 || !config.testDigest || testBuyer).map(({years,sku,price}) => {
     const link = new URL('https://afdian.com/order/create');
     link.searchParams.set('product_type','1');
     link.searchParams.set('plan_id',config.product!);
     link.searchParams.set('sku',JSON.stringify([{sku_id:sku,count:1}]));
-    return {years, checkout:link.href};
+    return {years, price:testBuyer && years === 1 ? annualTestPrice : price, checkout:link.href};
   });
 }
 
@@ -64,13 +77,14 @@ async function queryOrders(config: Config, query: {page: 1} | {out_trade_no: str
 
 // Only signed API results can supply payment details. Never use an amount,
 // status or user reference from a notification or a browser.
-function verified(config: Config, order: Order) {
+async function verified(config: Config, order: Order) {
   if (!isOrderId(order?.out_trade_no)) return null;
   if (order.status !== 2 || order.redeem_id || typeof order.remark !== 'string') return null;
   const reference = order.remark.trim().toUpperCase();
   if (!/^UP[A-F0-9]{24}$/.test(reference)) return null;
+  if (typeof order.total_amount !== 'number' && typeof order.total_amount !== 'string') return null;
   const paid = String(order.total_amount);
-  if (!/^\d+(?:\.0{1,2})?$/.test(paid)) return null;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(paid)) return null;
   if (order.product_type === 0 && order.plan_id === config.plan && order.month === config.months
     && Number(paid) === membershipTerms[0].price) {
     return { order: order.out_trade_no, reference };
@@ -80,7 +94,9 @@ function verified(config: Config, order: Order) {
   const sku = order.sku_detail[0];
   if (sku?.count !== 1) return null;
   const term = config.offers.find(t => t.sku === sku.sku_id);
-  if (!term || term.price !== Number(paid)) return null;
+  if (!term) return null;
+  if (term.price !== Number(paid) &&
+    !(term.years === 1 && paid === String(annualTestPrice) && await isTestBuyer(config, reference))) return null;
   return { order:order.out_trade_no, reference, years:term.years };
 }
 
@@ -97,7 +113,7 @@ export async function recentOrder(config: Config, reference: string, fetcher: ty
   if (!/^UP[A-F0-9]{24}$/.test(reference)) return null;
   const orders = await queryOrders(config, {page:1}, fetcher);
   for (const order of orders) {
-    const match = verified(config, order);
+    const match = await verified(config, order);
     if (match?.reference !== reference) continue;
     if (orders.filter(item => item?.out_trade_no === match.order).length !== 1) return null;
     return match;
