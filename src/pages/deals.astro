@@ -1,123 +1,128 @@
 ---
-import PerkDialog from '../components/PerkDialog.astro';
 import TabLayout from '../layouts/TabLayout.astro';
+import PerkDialog from '../components/PerkDialog.astro';
+import Icon from '../components/DealIcon.astro';
 import { SITE_URL, siteTitle } from '../lib/site';
-import { dealUntil, emptyMessage, isCurrent } from '../lib/deals';
 import { checked, until, publicDeals } from '../lib/public-deals';
+import { currentResources } from '../lib/free-resources';
+import { brevoLimit, categories, clock, dealRow, freeRow, pageSize, type Group } from '../lib/deal-board';
+import snapshot from '../data/free-resources.json';
+import '../styles/deal-board.css';
+
 const now = Date.now();
-const offers = publicDeals(now);
-const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric' });
-const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const url = SITE_URL + '/deals';
-const description = '给中国大陆用户的优惠清单。每项标明实际权益、适用人群和领取条件，可直接查看官方说明。';
+const description = '对比免费 API、服务器托管、SaaS、学生福利和折扣。查看中国大陆开通条件、免费额度、使用限制和超额费用。';
+const rows = [
+  ...currentResources(snapshot, now).map(freeRow),
+  ...publicDeals(now).map((o,i) => dealRow(o,i,until,checked)),
+];
+const groups = Object.keys(categories) as Group[];
+const active = groups.find(g => rows.some(r => r.group === g)) || 'api';
+const first = rows.filter(r => r.group === active).slice(0,pageSize);
+const labels = categories[active];
+const official = (href: string) => /^https?:\/\//i.test(href);
 ---
-<TabLayout tab="deals" title={siteTitle('福利')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
-  <section class="deals" data-catalog data-checked={checked ?? ''} data-until={until}>
-    <header>
-      <h1 class="sr-only">福利</h1>
-      <p>面向中国大陆用户，逐项核对申请资格、使用限制和领取方式。</p>
-      {checked && <div class="reviewed"><time datetime={checked}>{date.format(new Date(checked))}核验</time><span data-count>{offers.length} 项公开福利</span></div>}
-    </header>
-    <section class="member-perks" data-pro-catalog hidden>
-      <h2>会员福利</h2>
-      <div data-pro-list></div>
+<TabLayout tab="deals" wrap={{ class:'deals-page' }} title={siteTitle('福利')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
+  <deal-board data-initial={active}>
+    <h1 class="sr-only">福利资源对照表</h1>
+    <div class="tabs" role="tablist" aria-label="福利分类">
+      {groups.map(g => (
+        <button class="tab" id={'tab-'+g} role="tab" data-tab={g} aria-selected={g===active ? 'true' : 'false'} aria-controls="deal-panel" tabindex={g===active ? 0 : -1}>
+          <Icon name={g} />{categories[g][0]}<span class="num">{rows.filter(r=>r.group===g).length}</span>
+        </button>
+      ))}
+    </div>
+    <section role="tabpanel" id="deal-panel" aria-labelledby={'tab-'+active}>
+      <div class="tools">
+        <label class="search"><Icon name="search" /><input type="search" aria-label="搜索所有分类的服务或用途" placeholder="搜索服务或用途" maxlength="80" autocomplete="off" /><kbd>/</kbd></label>
+        <div class="selects">
+          <label class="select"><span>全部用途</span><Icon name="down" /><select aria-label="筛选用途"></select></label>
+          <label class="select"><span>额度周期</span><Icon name="down" /><select aria-label="筛选条件"></select></label>
+        </div>
+        <div class="scope">
+          <button data-guide aria-haspopup="dialog"><span class="count">{first.length} 项收录</span><Icon name="info" /></button>
+          <span class="pipe"></span>
+          <label class="switch"><input type="checkbox" role="switch" /><span class="rail"></span>仅看今日核验</label>
+        </div>
+      </div>
+      <div class="notice" hidden><span></span><button data-reset>清空筛选</button></div>
+      <span class="sr-only" aria-live="polite" data-live></span>
+      <table aria-label={labels[0]+'对照表'} hidden={!first.length}>
+        <colgroup>{[18,9,15,18,18,12.5,9.5].map(w => <col style={'width:'+w+'%'} />)}</colgroup>
+        <thead><tr>
+          <th scope="col" aria-sort="none"><button class="sort" title="按名称排序">服务名称<Icon name="sort" /></button></th>
+          <th scope="col" class="usage">{labels[1]}</th><th scope="col">{labels[2]}</th><th scope="col">限制</th>
+          <th scope="col">{labels[3]}</th><th scope="col">{labels[4]}</th><th scope="col">操作</th>
+        </tr></thead>
+        {rows.map(o => (
+          <tbody data-key={o.key} data-group={o.group} data-cycle={o.cycle} data-until={o.expires} data-checked={o.reviewedAt} hidden={!first.includes(o)}>
+            <tr class="entry" id={o.anchor}>
+              <th scope="row" title={o.name}><div class="name">
+                {o.logo && <img src={'/deal-logos/'+o.logo+'.svg'} alt="" width="18" height="18" />}
+                <div>{o.name}</div>
+              </div></th>
+              <td class="use" title={o.use}>{o.use}</td>
+              <td class="qty" title={o.amount+' '+o.unit}><b>{o.amount}</b>{o.unit}</td>
+              <td class="limit" title={o.limit}>{o.limit}</td>
+              <td class="need" title={o.need}>{o.need}</td>
+              <td class="main"><span class:list={['badge',o.risk]}>{o.risk !== 'plain' && <Icon name={o.risk} />}{o.main}</span></td>
+              <td><div class="action">
+                <button class="more" aria-controls={'detail-'+o.anchor} aria-expanded="false" aria-label={o.name+' 详情'}><span>详情</span><Icon name="down" /></button>
+                <button class="save" title="收藏" aria-label={'收藏 '+o.name} aria-pressed="false"><Icon name="saved" /></button>
+              </div></td>
+            </tr>
+            <tr class="detail" id={'detail-'+o.anchor} hidden><td colspan="7">
+              <div class="expanded">
+                <div><h3>{o.free ? '适用范围' : '适用人群与权益'}</h3>{o.info.map(s => s && <p>{s}</p>)}</div>
+                <div><h3>{o.free ? '如何开通' : '领取步骤'}</h3><ol>{o.steps.map(step => <li>{step}</li>)}</ol></div>
+                <div><h3>注意事项</h3><p>{o.warning}</p>{o.extra && <p>{o.extra}</p>}</div>
+              </div>
+              <div class="detailFoot">
+                <span>{o.source}{o.reviewedAt && <time datetime={o.reviewedAt}> · {clock.format(new Date(o.reviewedAt))} 核验</time>}</span>
+                <div class="links">
+                  {official(o.identity) && <a href={o.identity} target="_blank" rel="noopener noreferrer">开户资格</a>}
+                  {o.evidence !== o.url && official(o.evidence) && <a href={o.evidence} target="_blank" rel="noopener noreferrer">{o.free ? '大陆服务依据' : '核验依据'}</a>}
+                  {official(o.url) && <a href={o.url} target="_blank" rel="noopener noreferrer">{o.free ? '查看官方说明' : '查看活动说明'} ↗</a>}
+                </div>
+              </div>
+            </td></tr>
+          </tbody>
+        ))}
+      </table>
+      <div class="empty" hidden={!!first.length}>
+        <Icon name="search" /><h2>本分类暂无有效福利</h2><p>可以切换到其他分类查看。</p>
+        <p data-brevo hidden>Brevo 暂无足够的大陆个人开户依据。使用限制为{brevoLimit}。</p>
+        <button data-reset>查看全部分类</button>
+      </div>
+      <div class="pages" aria-label="表格分页" hidden><button data-turn="-1">上一页</button><span></span><button data-turn="1">下一页</button></div>
     </section>
-    <p class="empty" data-empty hidden={offers.length > 0} role="status">{emptyMessage(checked, until, now)}</p>
-    {offers.map((o, i) => (
-      <article id={'offer-' + (i + 1)} data-offer data-until={dealUntil(o, until)} data-end={o.endsAt ?? ''}>
-        <div class="offer-head"><span>{o.category}</span><span>{o.source}</span>
-          {o.research && <span class="rating">推荐度 {o.research.score} / 100</span>}
-        </div>
-        <h2>{o.title}</h2>
-        {o.source === 'Apple 中国' && o.benefit.split('；').every(line => /^.+ 普通价 ¥[0-9,]+ 起，教育价 ¥[0-9,]+ 起$/.test(line)) ?
-          <table aria-label={o.title + '起售价对照'}>
-            <thead><tr><th>机型</th><th>普通起价</th><th>教育起价</th></tr></thead>
-            <tbody>{o.benefit.split('；').map(line => {
-              const [name, regular, education] = line.split(/ 普通价 | 起，教育价 /);
-              return <tr><th scope="row">{name}</th><td>{regular}</td><td>{education.replace(/ 起$/, '')}</td></tr>;
-            })}</tbody>
-          </table> : <p class="benefit">{o.benefit}</p>}
-        {o.research && <p class="why">{o.research.why}</p>}
-        <dl>
-          <dt>谁能领</dt><dd>{o.eligibility}</dd>
-          <dt>领取条件</dt><dd>{o.terms}</dd>
-          {o.endsAt && <><dt>领取截止</dt><dd><time datetime={o.endsAt}>{clock.format(new Date(o.endsAt))}（北京时间）</time></dd></>}
-          {o.research && <><dt>注意事项</dt><dd>{o.research.caution}</dd></>}
-        </dl>
-        {o.research && <details>
-          <summary>领取步骤与替代方案</summary>
-          <ol>{o.research.steps.map(step => <li>{step}</li>)}</ol>
-          <p>{o.research.alternative}</p>
-        </details>}
-        <div class="links">
-          <a href={o.url} target="_blank" rel="noopener noreferrer">查看活动说明 <span aria-hidden="true">↗</span></a>
-          {o.evidenceUrl !== o.url && <a href={o.evidenceUrl} target="_blank" rel="noopener noreferrer">核验依据</a>}
-          {o.reviewedAt && <time datetime={o.reviewedAt}>{date.format(new Date(o.reviewedAt))}核验</time>}
-        </div>
-      </article>
-    ))}
+    <div class="under"><span data-summary>免费资源每天核验一次</span><button data-guide aria-haspopup="dialog"><Icon name="book" />收录说明</button></div>
+    <dialog aria-labelledby="deal-guide">
+      <div class="dia-head"><h2 id="deal-guide">收录说明</h2><button aria-label="关闭"><Icon name="x" /></button></div>
+      <h3>每天核验一次</h3>
+      <p>每天对照官方文档核验免费 API、免费服务器和免费 SaaS 的额度、限制与大陆申请条件。详情中标明上次通过时间，均为北京时间。</p>
+      <p>条款不再符合时撤下。若官网暂时无法访问，沿用上次结果，核验超过 30 小时自动隐藏。学生福利和折扣按各自的核验期限和活动截止时间下架。</p>
+      <h3>国内用户能否开通</h3>
+      <p>核对大陆个人开户资格和服务区域。实名、备案、年龄及其他门槛请看「开通条件」。各地网络和个人账号审核结果可能不同。</p>
+      <h3>免费范围和使用限制</h3>
+      <p>免费服务器包含网站和应用托管，具体类型见表格。开通前请确认超额是否扣费。邮件服务还要考虑投递风险，例如 Brevo 的{brevoLimit}，发送成功不代表进入收件箱。</p>
+      <p class="fine">点击行可查看步骤和官方依据。收藏仅保存在当前浏览器，失效的福利会从列表隐藏。</p>
+    </dialog>
+    <div class="toast" role="status"></div>
+  </deal-board>
+  <section class="member-perks" data-pro-catalog hidden>
+    <h2>会员福利</h2><div data-pro-list></div>
   </section>
   <PerkDialog />
 </TabLayout>
-<script>
-  import { emptyMessage, isCurrent } from '../lib/deals';
-  function refreshDeals() {
-    const root = document.querySelector<HTMLElement>('[data-catalog]');
-    if (!root) return;
-    const until = Number(root.dataset.until);
-    const now = Date.now();
-    let count = 0;
-    for (const el of root.querySelectorAll<HTMLElement>('[data-offer]')) {
-      el.hidden = !isCurrent(Number(el.dataset.until ?? until), el.dataset.end || null, now);
-      if (!el.hidden) count++;
-    }
-    const summary = root.querySelector<HTMLElement>('[data-count]');
-    if (summary) summary.textContent = count + ' 项公开福利';
-    const empty = root.querySelector<HTMLElement>('[data-empty]');
-    if (empty) {
-      empty.hidden = count > 0;
-      empty.textContent = emptyMessage(root.dataset.checked || null, until, now);
-    }
-  }
-  refreshDeals();
-  window.addEventListener('pageshow', refreshDeals);
-  document.addEventListener('visibilitychange', refreshDeals);
-  window.setInterval(refreshDeals, 60000);
-</script>
+<script src="../scripts/deal-board.ts"></script>
 <style>
-  .deals { max-width: 900px; margin: 0 auto 40px; color: var(--ink); }
-  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 4px 0; }
-  header p, .reviewed { color: #625b51; font: 14px/1.7 var(--fd); }
-  .reviewed { display: flex; gap: 10px; font-size: 12px; }
-  article { padding: 24px 0; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; }
-  .offer-head, .links { display: flex; gap: 16px; align-items: baseline; font: 13px/1.6 var(--fd); }
-  .offer-head { color: #61574b; }
-  .offer-head, .links { flex-wrap: wrap; row-gap: 6px; }
-  .rating, .links time { margin-inline-start: auto; color: #625b51; font-size: 12px; }
-  table { width: 100%; max-width: 34rem; margin: 14px 0 10px; font: 14px/1.6 var(--fd); font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 4px 0; border-bottom: 1px solid var(--border); }
-  th:first-child { text-align: left; font-weight: 500; }
-  thead th { font-size: 13px; font-weight: 500; color: #625b51; }
-  td:last-child { font-weight: 600; }
-  .why, details { font: 14px/1.7 var(--fd); }
-  .why { margin-top: 5px; }
-  details { margin: 0 0 14px; }
-  summary { cursor: pointer; color: #913426; width: fit-content; }
-  ol { list-style: decimal; padding-left: 1.5em; margin: 8px 0; }
-  details p { color: #625b51; }
-  @media (max-width: 540px) { .rating, .links time { margin-inline-start: 0; } }
-  .offer-head span:first-child { color: #923528; font-weight: 650; }
-  h2 { margin: 8px 0; font: 700 clamp(22px, 4vw, 29px)/1.4 var(--fs); }
-  .benefit { font: 600 17px/1.6 var(--fd); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0; font: 14px/1.7 var(--fd); }
-  dt { color: #625b51; }
-  .links a { color: #913426; text-underline-offset: 3px; }
-  .member-perks { padding-top: 14px; }
-  .member-perks h2 { font: 600 16px/1.5 var(--fd); }
-  .member-perks :global(button) { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--border); cursor: pointer; overflow-wrap: anywhere; }
-  .member-perks :global(button span) { font: 700 20px/1.5 var(--fs); }
+  .member-perks[hidden] { display: none; }
+  .member-perks {
+ padding-top: 12px; }
+  .member-perks h2 { font: 600 12px/1.5 var(--fd); }
+  .member-perks :global(button) { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; overflow-wrap: anywhere; }
+  .member-perks :global(button span) { font: 600 13px/1.5 var(--fd); }
   .member-perks :global(button small) { font: 12px/1.45 var(--fd); color: #a33124; border: 1px solid #b85d50; border-radius: 2px; align-self: center; padding: 2px 6px; }
-  .member-perks :global(button p) { grid-column: 1/-1; color: #625b51; font: 14px/1.6 var(--fd); }
-  .empty { margin: 30px 0; font: 16px/1.8 var(--fs); }
-  [hidden] { display: none; }
+  .member-perks :global(button p) { grid-column: 1/-1; color: #625b51; font: 12px/1.6 var(--fd); }
 </style>
