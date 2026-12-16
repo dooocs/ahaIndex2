@@ -1,0 +1,15 @@
+{
+  "aliyun": ["help.aliyun.com"],
+  "tencent": ["cloud.tencent.com", "edgeone.cloud.tencent.com"],
+  "huawei": ["support.huaweicloud.com", "console.huaweicloud.com", "www.huaweicloud.com"],
+  "baidu": ["fanyi-api.baidu.com", "lbsyun.baidu.com", "ai.baidu.com", "cloud.baidu.com"],
+  "qweather": ["dev.qweather.com"],
+  "amap": ["lbs.amap.com"],
+  "modelscope": ["modelscope.cn", "www.modelscope.cn"],
+  "bigmodel": ["docs.bigmodel.cn", "bigmodel.cn"],
+  "feishu": ["www.feishu.cn", "open.feishu.cn"],
+  "gitee": ["gitee.com", "help.gitee.com"],
+  "volcengine": ["www.volcengine.com"],
+  "iflytek": ["www.xfyun.cn"],
+  "siliconflow": ["docs.siliconflow.cn", "www.siliconflow.cn"]
+}

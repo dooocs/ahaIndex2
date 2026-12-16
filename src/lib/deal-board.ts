@@ -16,13 +16,18 @@ export const brevoLimit = '部分邮件可能被判为垃圾邮件';
 const date = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit' });
 export const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
 
+const accessLabels = {
+  account: '可注册申请', identity: '需实名认证', filing: '需备案域名',
+  card: '需银行卡验证', open: '可直接使用',
+};
+
 export function freeRow(r: Resource) {
   return {
     ...r, anchor: 'free-' + r.id, key: 'free-' + r.id, expires: Date.parse(r.validUntil),
     logo: r.id.startsWith('ali-') ? 'alibabacloud' : r.id.startsWith('tc-') ? 'tencentcloud' : '',
     limit: /^Brevo\b/i.test(r.name) ? brevoLimit : r.limit,
     info: [r.use + ' · ' + r.region, r.amount + ' ' + r.unit + '，' + r.limit + '。', r.need + '。'],
-    extra: '', source: '官方条款', free: true,
+    extra: '', source: r.access ? '官方条款 · ' + accessLabels[r.access] : '官方条款', free: true,
   };
 }
 

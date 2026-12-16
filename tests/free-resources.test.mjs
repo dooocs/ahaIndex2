@@ -29,3 +29,13 @@ test('skip future evidence and enforce original expiration even when the catalog
   assert.deepEqual(currentResources(catalog,end-1),[offer]);
   assert.deepEqual(currentResources({...catalog,checkedAt:new Date(end-1).toISOString()},end),[]);
 });
+
+test('new issuers require three consistent, approved HTTPS sources', () => {
+  const hw = { ...offer, id:'hw-demo', access:'filing', url:'https://support.huaweicloud.com/price/demo',
+    evidence:'https://support.huaweicloud.com/endpoint/demo', identity:'https://support.huaweicloud.com/identity/demo' };
+  const read = change => currentResources({...catalog, offers:[{...hw,...change}]},now);
+  assert.deepEqual(read({}),[hw]);
+  for (const change of [{access:'unknown'}, {identity:offer.identity}, {url:hw.url+'?redirect=1'},
+    {identity:'https://support.huaweicloud.com.invalid/id'}, {url:'https://help.aliyun.com@support.huaweicloud.com/a'},
+    {evidence:hw.evidence+'/../x'}, {identity:hw.identity+'#login'}]) assert.deepEqual(read(change),[]);
+});
