@@ -1,3 +1,4 @@
+import { verifyDealBoard } from "./verify-deal-board.mjs";
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -361,6 +362,7 @@ try {
  await page.getByText('授权未完成，请返回登录后重试。').waitFor();
  assert.equal(new URL(page.url()).hash, '');
  assert.equal(await page.locator('#retry-login').getAttribute('href'), '/login?next=%2Fmembership');
+ await verifyDealBoard(page,origin);
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({result:'PASS',checks:[...(checkHomepage ? ['homepage navigation via daily tab and logo'] : []),'Google, Microsoft and GitHub consent, OAuth callback, cancellation and linked account', 'email link error/success','callback fragment cleanup','return path','no city filter/empty state','required city/age/gender','submit consent','post persistence','edit prefill','post cooldown on load and reload','server cooldown and form preservation','XSS rendering','public contact without login','general personal center','lazy post management with isolated error and retry','contextual post management after submit','withdraw','sign out to homepage and protected center','no analytics','320px/375px/1365px layout'],apiCalls:apiCalls.length}));
 } catch(error) {
