@@ -265,3 +265,43 @@ deal-board {
   @media(prefers-reduced-motion:reduce){*{transition:none!important}
   }
 }
+
+deal-board {
+  .name small { flex:none; font:500 10px/15px var(--fd); color:#905314; background:#f3e6d3; padding:0 4px; border-radius:3px }
+  .pending { color:#80603c }
+  .marks { display:flex; gap:6px; margin:5px 0; flex-wrap:wrap }
+  .marks button { padding:2px 8px; border:1px solid var(--rule); border-radius:4px }
+  .marks button:hover,.marks button[aria-pressed=true] { background:var(--paper); color:var(--red); border-color:currentColor }
+  [data-pending] .expanded { overflow-wrap:anywhere }
+  [data-pending] .main span { display:block; overflow:hidden; text-overflow:ellipsis }
+  [data-host] { color:var(--muted) }
+  .under { gap:12px; flex-wrap:wrap }
+  .under [data-summary] { margin-right:auto }
+  .under [data-export] { color:var(--red) }
+  @media(min-width:706px) and (max-width:890px){
+    .tools{gap:5px}
+    .search{width:145px}
+    .selects{gap:5px}
+    .select{max-width:94px;padding-inline:5px}
+    .select>span{overflow:hidden;text-overflow:ellipsis}
+    .scope{gap:6px}
+    .scope button svg,.scope .pipe{display:none}
+    .count{font-size:11px}
+  }
+  @media(max-width:705px){
+    .tools{grid-template-columns:minmax(0,1fr) 30px 104px}
+    .selects{grid-column:1/-1;grid-row:2;gap:11px;padding-right:100px}
+    .selects .select{max-width:33%;gap:1px}
+    .selects .select svg{flex-shrink:0;width:10px}
+    .scope button{font-size:11px}
+    .scope button svg{display:none}
+    .entry .name{gap:4px}
+    .name small{padding:0 3px}
+  }
+  @media(max-width:390px){
+    .selects{gap:5px;padding-right:90px}
+    .selects .select{font-size:11px}
+    .selects .select svg{display:none}
+    .count{font-size:10px}
+  }
+}

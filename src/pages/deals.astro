@@ -6,10 +6,16 @@ import { SITE_URL, siteTitle } from '../lib/site';
 import { checked, until, publicDeals } from '../lib/public-deals';
 import { currentResources } from '../lib/free-resources';
 import { brevoLimit, categories, clock, dealRow, freeRow, pageSize, type Group } from '../lib/deal-board';
+import { candidateItems } from '../lib/deal-candidates';
 import snapshot from '../data/free-resources.json';
 import '../styles/deal-board.css';
 
 const now = Date.now();
+const files = import.meta.glob('../data/deals.json', { eager: true, import: 'default' });
+const pending = [
+  ...candidateItems(snapshot, 'free', now),
+  ...candidateItems(files['../data/deals.json'], 'deals', now),
+];
 const url = SITE_URL + '/deals';
 const description = '对比免费 API、服务器托管、SaaS、学生福利和折扣。查看中国大陆开通条件、免费额度、使用限制和超额费用。';
 const rows = [
@@ -38,6 +44,13 @@ const official = (href: string) => /^https?:\/\//i.test(href);
         <div class="selects">
           <label class="select"><span>全部用途</span><Icon name="down" /><select aria-label="筛选用途"></select></label>
           <label class="select"><span>额度周期</span><Icon name="down" /><select aria-label="筛选条件"></select></label>
+          <label class="select status-picker"><span>全部状态</span><Icon name="down" />
+            <select aria-label="核验状态" data-status>
+              <option value="">全部状态</option><option value="verified">已核验</option>
+              <option value="pending">待核验</option><option value="todo">我未核验</option>
+              <option value="yes">我标可用</option><option value="no">我标不可用</option>
+            </select>
+          </label>
         </div>
         <div class="scope">
           <button data-guide aria-haspopup="dialog"><span class="count">{first.length} 项收录</span><Icon name="info" /></button>
@@ -89,6 +102,33 @@ const official = (href: string) => /^https?:\/\//i.test(href);
           </tbody>
         ))}
       </table>
+      <script type="application/json" is:inline data-candidates set:html={JSON.stringify(pending).replaceAll('<','\\u003c')} />
+      <template data-candidate>
+        <table><tbody data-pending data-pagefind-ignore>
+          <tr class="entry">
+            <th scope="row"><div class="name"><small>待核验</small><div></div></div></th>
+            <td class="use"></td><td class="qty"></td><td class="limit"></td><td class="need"></td>
+            <td class="main"><span class="badge pending"></span></td>
+            <td><div class="action">
+              <button class="more" aria-expanded="false"><span>详情</span><Icon name="down" /></button>
+              <button class="save" title="收藏" aria-pressed="false"><Icon name="saved" /></button>
+            </div></td>
+          </tr>
+          <tr class="detail" hidden><td colspan="7">
+            <div class="expanded">
+              <div><h3 data-product></h3><p data-summary-text></p><p data-host></p></div>
+              <div><h3>待核验</h3><p data-check></p><p>尚未确认中国大陆可用。请核对适用范围、有效期和超额费用。</p></div>
+              <div><h3>我的核验记录</h3>
+                <div class="marks"><button data-mark="yes">可用</button><button data-mark="no">不可用</button><button data-mark="">清除标记</button></div>
+                <p>仅保存在当前浏览器，不改变本站核验结果。</p>
+              </div>
+            </div>
+            <div class="detailFoot"><span data-at></span><div class="links">
+              <a target="_blank" rel="nofollow noreferrer noopener"></a>
+            </div></div>
+          </td></tr>
+        </tbody></table>
+      </template>
       <div class="empty" hidden={!!first.length}>
         <Icon name="search" /><h2>本分类暂无有效福利</h2><p>可以切换到其他分类查看。</p>
         <p data-brevo hidden>Brevo 暂无足够的大陆个人开户依据。使用限制为{brevoLimit}。</p>
@@ -96,14 +136,16 @@ const official = (href: string) => /^https?:\/\//i.test(href);
       </div>
       <div class="pages" aria-label="表格分页" hidden><button data-turn="-1">上一页</button><span></span><button data-turn="1">下一页</button></div>
     </section>
-    <div class="under"><span data-summary>免费资源每天核验一次</span><button data-guide aria-haspopup="dialog"><Icon name="book" />收录说明</button></div>
+    <div class="under"><span data-summary>免费资源每天核验一次</span><button data-guide aria-haspopup="dialog"><Icon name="book" />收录说明</button><button data-export hidden>导出我的核验记录</button></div>
     <dialog aria-labelledby="deal-guide">
       <div class="dia-head"><h2 id="deal-guide">收录说明</h2><button aria-label="关闭"><Icon name="x" /></button></div>
+      <h3>已核验与待核验</h3>
+      <p>每个分类优先展示已核验条目。「待核验」来自开发者目录、服务商页面或活动线索，额度和资格尚未确认，采集时间仅表示发现时间。可以按状态筛选，在详情中标注自己实测的结果，并在表格下方导出记录。</p>
       <h3>每天核验一次</h3>
       <p>系统从服务商目录和价格表发现新项目，每天对照官方文档核验免费 API、免费服务器和免费 SaaS 的额度、限制与大陆申请条件。详情中标明上次通过时间，均为北京时间。</p>
       <p>条款不再符合时撤下。若官网暂时无法访问，沿用上次结果，核验超过 30 小时自动隐藏。学生福利和折扣按各自的核验期限和活动截止时间下架。</p>
       <h3>国内用户能否开通</h3>
-      <p>只收录有大陆个人开户和服务范围依据的项目。聚合网站仅提供线索。实名、备案、年龄及其他门槛请看「开通条件」。核验针对官方条款，未逐一实测各地网络、注册与支付。</p>
+      <p>免费资源须有大陆个人开户和服务范围依据才列为已核验。聚合网站仅提供线索。实名、备案、年龄及其他门槛请看「开通条件」。核验针对官方条款，未逐一实测各地网络、注册与支付。</p>
       <h3>免费范围和使用限制</h3>
       <p>免费服务器栏区分云主机、函数和应用托管。托管服务不提供独立虚拟机。开通前请确认超额是否扣费。邮件服务还要考虑投递风险，例如 Brevo 的{brevoLimit}，发送成功不代表进入收件箱。</p>
       <p class="fine">点击行可查看步骤和官方依据。收藏仅保存在当前浏览器，失效的福利会从列表隐藏。</p>

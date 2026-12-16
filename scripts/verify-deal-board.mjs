@@ -25,9 +25,32 @@ export async function verifyDealBoard(page, origin) {
     await rows.first().locator('.save').click();
     assert.equal(await rows.count(), 0);
     await panel.locator('.empty button').click();
+    // Exercise the private marks without submitting anything to the site.
+    await panel.evaluate(board=>{
+      board.remove();
+      board.dataset.initial='api';
+      board.querySelector('[data-candidates]').textContent=JSON.stringify([{
+        id:'111111111111111111111111',group:'api',name:'Pending sample',domain:'example.org',
+        quota:'额度待查',use:'开发测试',cycle:'周期待查',check:'待查',summary:'仅供核对',
+        source:'index',url:'https://github.com/ripienaar/free-for-dev/blob/master/README.md',
+        seen:new Date().toISOString(),until:Date.now()+3600000,
+      }]);
+      document.querySelector('.deals-page main').prepend(board);
+    });
+    await panel.locator('[data-status]').selectOption('pending');
+    assert.equal(await rows.count(),1);
+    await rows.first().locator('.more').click();
+    await rows.first().locator('[data-mark=yes]').click();
+    await panel.locator('[data-status]').selectOption('yes');
+    assert.equal(await rows.count(),1);
+    assert.ok(await panel.locator('[data-export]').isVisible());
+    await panel.locator('[data-status]').selectOption('verified');
+    assert.equal(await panel.locator('tbody[data-pending]:visible').count(),0);
+    await panel.locator('[data-status]').selectOption('');
     // Replicate one row in this isolated DOM only. Never ship fixture data to a public snapshot.
     await panel.evaluate(board => {
       const source = board.querySelector('tbody:not([hidden])');
+      board.querySelector('[data-candidates]').textContent='[]';
       const table = board.querySelector('table');
       board.remove();
       table.querySelectorAll('tbody').forEach(b=>b.remove());
