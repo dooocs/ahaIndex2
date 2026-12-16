@@ -1,6 +1,6 @@
 ---
 import type { ProcessedItem, DailyArchive } from '../lib/types';
-import { SITE_NAME } from '../lib/site';
+import { DAILY_LABEL, SITE_NAME } from '../lib/site';
 
 interface Props {
   items?: ProcessedItem[];
@@ -45,14 +45,14 @@ const ahaScore = items.length > 0
         <tbody data-mini-cal></tbody>
       </table>
       <a href="/daily" style="display: block; text-align: center; font-size: 10px; letter-spacing: 1px; color: var(--accent); margin-top: 16px; text-decoration: none;">
-        全部 <span data-total-editions>—</span> 期日报 →
+        查看全部 <span data-total-editions>—</span> 期 →
       </a>
     </div>
   </div>
 
   <div class="divider"></div>
   <p class="about-text">
-    AmazingIndex 是<a href="/about" class="about-text-link">{SITE_NAME}</a>的每日 AI 精选栏目，用一套多维度量化算法，从全网筛出当下最值得关注的创新成果。
+    {DAILY_LABEL} 是<a href="/about" class="about-text-link">{SITE_NAME}</a>的每日精选栏目，用一套多维度量化算法，从全网筛出当下最值得关注的创新成果。
   </p>
 </div>
 

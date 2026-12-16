@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_NAME, SITE_SLOGAN, SITE_INTRO, SITE_DESCRIPTION, visibleShelves, siteTitle } from '../lib/site';
+import { DAILY_LABEL, SITE_NAME, SITE_SLOGAN, SITE_INTRO, SITE_DESCRIPTION, visibleShelves, siteTitle } from '../lib/site';
 import { community } from '../lib/community-config';
 
 const shelves = visibleShelves(Boolean(community)).filter(s => !s.labGroup);
@@ -44,8 +44,8 @@ const shelves = visibleShelves(Boolean(community)).filter(s => !s.labGroup);
 
     <div class="static-section">
       <div class="static-section-label">How · AmazingIndex 方法论</div>
-      <h2>如果每天只读一份 AI 简报，应该读什么？</h2>
-      <p>AmazingIndex 是本站的第一个栏目。它每天从数十个来源收集内容，用一套多维度量化算法给每条信息打分：</p>
+      <h2>如果每天只读一份 {DAILY_LABEL}，应该读什么？</h2>
+      <p>{DAILY_LABEL} 是本站的第一个栏目。它每天从数十个来源收集内容，用一套多维度量化算法给每条信息打分：</p>
       <ul>
         <li><strong>可操作性</strong> — 对从业者的直接价值</li>
         <li><strong>技术深度</strong> — 内容的专业程度</li>

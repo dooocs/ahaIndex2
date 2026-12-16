@@ -142,7 +142,7 @@ export function renderMonthIndex(months: MonthCellData[]): string {
 function dayBlock(day: DayData, items: DayTopItem[]): string {
   const weekday = weekdayOf(day.snapshot_date);
   if (day.item_count === 0) {
-    return `<div class="day-block"><div class="day-head today-row"><div class="dh-toggle"></div><div class="dh-date">${shortDate(day.snapshot_date)}</div><div class="dh-weekday">${weekday}</div><div class="today-tag">今日</div><div class="pending">正在编译今日简报...</div></div></div>`;
+    return `<div class="day-block"><div class="day-head today-row"><div class="dh-toggle"></div><div class="dh-date">${shortDate(day.snapshot_date)}</div><div class="dh-weekday">${weekday}</div><div class="today-tag">今日</div><div class="pending">正在整理今日情报…</div></div></div>`;
   }
   const rows = items.map((item, idx) => {
     const href = safeUrl(item.url);
@@ -167,7 +167,7 @@ function dayBlock(day: DayData, items: DayTopItem[]): string {
     </div>
     <div class="day-items" data-items-for="${esc(day.snapshot_date)}">
       ${rows}
-      <a href="/daily/${esc(day.snapshot_date)}" class="ir-more">查看当日全部 ${day.item_count} 篇简报 →</a>
+      <a href="/daily/${esc(day.snapshot_date)}" class="ir-more">查看当日全部 ${day.item_count} 篇文章 →</a>
     </div>
   </div>`;
 }

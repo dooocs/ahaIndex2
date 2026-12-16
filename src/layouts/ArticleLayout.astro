@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import { publishedLinks } from '../lib/article-links';
 import { getPublishedArticleIds } from '../lib/data';
 import type { ProcessedItem } from '../lib/types';
-import { SITE_NAME, siteTitle } from '../lib/site';
+import { DAILY_LABEL, SITE_NAME, siteTitle } from '../lib/site';
 
 interface Props {
   hasEdition?: boolean;
@@ -89,6 +89,7 @@ const ahaScore = ((Number(item.aha_index) || 0) * 100).toFixed(1);
 const articleUrl = `https://www.amazingindex.com/article/${item.processed_item_id}`;
 const dailyUrl = `https://www.amazingindex.com/daily/${date}`;
 const backUrl = Astro.props.hasEdition === false ? "/daily" : `/daily/${date}`;
+const backLabel = Astro.props.hasEdition === false ? `返回 ${DAILY_LABEL} 归档` : `返回 ${dateText} ${DAILY_LABEL}`;
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
 const contentTypeLabel = item.content_type ? `#${item.content_type.toUpperCase()}` : '#SNAPSHOT';
@@ -162,7 +163,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
     "datePublished": item.created_at || item.snapshot_date,
     "isPartOf": {
       "@type": "CreativeWork",
-      "name": `${dateText} AI 日报`,
+      "name": `${dateText} ${DAILY_LABEL}`,
       "url": dailyUrl,
     },
     "publisher": { "@type": "Organization", "name": SITE_NAME, "alternateName": "AmazingIndex" }
@@ -175,8 +176,8 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
       <article class="snapshot-main">
         <header class="snapshot-header">
           <div class="snapshot-prelude">
-            <a href={backUrl} class="snapshot-back">← {Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`}</a>
-            <div class="snapshot-kicker">日报快照 · Daily Snapshot</div>
+            <a href={backUrl} class="snapshot-back">← {backLabel}</a>
+            <div class="snapshot-kicker">情报快照 · Daily Snapshot</div>
             <div class="snapshot-rank-line">
               <span>NO. {rankText}</span>
               <i></i>
@@ -410,7 +411,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
               </span>
             )}
           </div>
-          <a href={backUrl} class="snapshot-return-link">{Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`} →</a>
+          <a href={backUrl} class="snapshot-return-link">{backLabel} →</a>
         </nav>
 
         {originalUrl && (

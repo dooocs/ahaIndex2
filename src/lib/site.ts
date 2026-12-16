@@ -2,12 +2,12 @@
 export const SITE_NAME = '向上研究所';
 export const HOME_TAB_TITLE = `${SITE_NAME} · 天天向上`;
 export const SITE_SLOGAN = '成为有价值的独立个体';
-export const SITE_INTRO = '面向独立个体的 AI 情报、创业案例与工具福利站。';
+export const DAILY_LABEL = 'AI 情报';
+export const SITE_INTRO = `面向独立个体的 ${DAILY_LABEL}、创业案例与工具福利站。`;
 export const SITE_DESCRIPTION = SITE_INTRO;
 
-// The daily AI briefing keeps its original name as a column of the site.
+// Keep the original brand for metadata and feed discovery.
 export const DAILY_NAME = 'AmazingIndex';
-export const DAILY_TAGLINE = '每日 AI 精选';
 
 export const SITE_URL = 'https://www.amazingindex.com';
 
@@ -44,8 +44,8 @@ export interface Shelf {
 /** Sections in navigation and About page order. */
 export const SHELVES: Shelf[] = [
   {
-    id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
-    tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
+    id: 'daily', href: '/daily', name: DAILY_LABEL, desc: '每天用算法从全网筛出最值得看的 AI 动态',
+    tab: DAILY_LABEL, tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',

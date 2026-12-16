@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SHELVES, labGroups, sectionForPath, visibleShelves } from '../src/lib/site.ts';
 
+test('AI 情报 keeps the homepage tab and archive destination', () => {
+  const daily = SHELVES.find(s => s.id === 'daily');
+  assert.equal(daily.tab, 'AI 情报');
+  assert.equal(daily.name, daily.tab);
+  assert.equal(daily.tabHref, '/');
+  assert.equal(daily.href, '/daily');
+});
+
 test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/'), 'daily');
   assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');

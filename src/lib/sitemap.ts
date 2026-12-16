@@ -1,6 +1,7 @@
 // Sitemap and RSS rendering. Pure functions over data already read: the
 // export script feeds them the editions that are actually deployed.
 import type { ProcessedItem } from './types.ts';
+import { DAILY_LABEL, DAILY_NAME } from './site.ts';
 import { selectDailyItems } from './daily-items.ts';
 import type { ArticleRouteItem } from './queries.ts';
 
@@ -145,9 +146,9 @@ export function renderRss(items: ProcessedItem[], latestDate: string | null): st
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0">',
     '<channel>',
-    '<title>AmazingIndex</title>',
+    `<title>${escapeXml(DAILY_NAME)} ${escapeXml(DAILY_LABEL)}</title>`,
     `<link>${escapeXml(absoluteUrl('/'))}</link>`,
-    '<description>每日 AI 行业精选简报，过滤噪音，直达洞察。</description>',
+    `<description>每日精选 ${escapeXml(DAILY_LABEL)}，过滤噪音，直达洞察。</description>`,
     '<language>zh-CN</language>',
     ...(latestDate ? [`<lastBuildDate>${escapeXml(rssPubDate(latestDate))}</lastBuildDate>`] : []),
     ...selectDailyItems(items).map(renderRssItem),

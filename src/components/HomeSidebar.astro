@@ -1,5 +1,5 @@
 ---
-import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
+import { DAILY_LABEL, SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import PerksPreview from './PerksPreview.astro';
 import SidePanel from './panel/SidePanel.astro';
 ---
@@ -9,7 +9,7 @@ import SidePanel from './panel/SidePanel.astro';
     <p class="purpose">{SITE_INTRO}</p>
     <p class="motto">{SITE_SLOGAN}。</p>
     <dl>
-      <dt>情报</dt><dd>AI 日报与行业动态</dd>
+      <dt>精选</dt><dd>{DAILY_LABEL}与行业动态</dd>
       <dt>样本</dt><dd>独立创业、人物与博客</dd>
       <dt>补给</dt><dd>API 福利与实验室工具</dd>
     </dl>

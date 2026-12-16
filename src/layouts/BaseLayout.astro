@@ -5,7 +5,7 @@ import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/archive.css';
 import '../styles/projects.css';
-import { SITE_NAME, SITE_SLOGAN, SITE_DESCRIPTION, DAILY_NAME, DAILY_TAGLINE, SITE_URL } from '../lib/site';
+import { SITE_NAME, SITE_SLOGAN, SITE_DESCRIPTION, DAILY_NAME, DAILY_LABEL, SITE_URL } from '../lib/site';
 
 interface Props {
   title?: string;
@@ -38,7 +38,7 @@ const {
   ogDescription: ogDescriptionProp,
   ogUrl: ogUrlProp,
   ogImage = DEFAULT_OG_IMAGE,
-  keywords = `${SITE_NAME}, ${DAILY_NAME}, AI日报, AI简报, 人工智能, AI行业动态`,
+  keywords = `${SITE_NAME}, ${DAILY_NAME}, ${DAILY_LABEL}, AI简报, 人工智能, AI行业动态`,
   jsonLd,
   noindex = false,
   analytics = true,
@@ -89,7 +89,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="application/rss+xml" title={`${DAILY_NAME} ${DAILY_TAGLINE} RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${DAILY_NAME} ${DAILY_LABEL} RSS`} href="/rss.xml" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={ogTitle} />

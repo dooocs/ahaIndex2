@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, SITE_SLOGAN, DAILY_NAME } from '../lib/site';
+import { SITE_NAME, SITE_SLOGAN, DAILY_LABEL } from '../lib/site';
 
 interface Props {
   showArchiveBanner?: boolean;
@@ -22,7 +22,7 @@ const dateStr = today.getFullYear() + '.' +
           翻翻往期 · Archive
         </div>
         <div style="font-size: 11px; color: var(--ink2); line-height: 1.4;">
-          {DAILY_NAME} 的每一期日报都留在这里，随时回看。
+          按日期回看往期 {DAILY_LABEL}。
         </div>
       </div>
       <a href="/daily" style="flex-shrink: 0; display: inline-block; padding: 8px 16px; background: var(--ink); color: var(--paper); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; transition: opacity 0.2s;">
