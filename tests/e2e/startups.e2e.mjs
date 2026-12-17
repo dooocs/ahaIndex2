@@ -20,6 +20,17 @@ test('创业 product search, income sort, founder pages, disclosure history and 
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
+  const checkProfile = async count => {
+    await page.evaluate(() => document.fonts.ready);
+    const product = await page.locator('.v-identity').boundingBox();
+    const makers = await page.locator('.v-makers').boundingBox();
+    const intro = await page.locator('.v-intro').boundingBox();
+    assert.ok(makers.x >= product.x + product.width, page.url());
+    assert.ok(makers.y < product.y + product.height && product.y < makers.y + makers.height, page.url());
+    assert.ok(intro.y >= Math.max(product.y + product.height, makers.y + makers.height), page.url());
+    assert.equal(await page.locator('.v-makers .v-founder-name:visible').count(), count);
+    await fit();
+  };
   const rows = page.locator('li[data-slug]:visible');
   const toggle = page.getByRole('button', {name: /^筛选/});
   const snapshot = async (width, view = 'list') => {
@@ -36,6 +47,15 @@ test('创业 product search, income sort, founder pages, disclosure history and 
   assert.ok(size >= 50);
   for (const width of [1280, 390, 320, 768, 850]) {
     await page.setViewportSize({width,height:850});
+    await page.goto(origin+'/startups/parakeet-ai');
+    await checkProfile(1);
+    const logo = page.locator('.v-identity .v-mark img');
+    assert.equal(await logo.getAttribute('src'), '/startup-icons/parakeet-ai.webp');
+    await logo.evaluate(img => img.decode());
+    await snapshot(width,'parakeet-ai');
+    await page.locator('.v-makers .v-founder-name').click();
+    await page.waitForURL('**/startups/founders/jure-sotosek*');
+    assert.equal(await page.locator('.v-founder-page h1').innerText(), 'Jure Sotošek');
     await page.goto(origin+'/startups');
     await page.waitForSelector('[data-ventures][data-ready]');
     await snapshot(width);
@@ -88,6 +108,7 @@ test('创业 product search, income sort, founder pages, disclosure history and 
     await page.fill('[name=q]', 'Alexander Feiglstorfer');
     assert.ok(await page.locator('[data-slug=storyblok]').isVisible());
     await page.locator('[data-slug=storyblok] .v-product').click();
+    await checkProfile(2);
     await page.locator('.v-makers .v-founder-name').nth(1).click();
     await page.waitForURL('**/startups/founders/alexander-feiglstorfer*');
     assert.ok(await page.locator('[data-slug=storyblok]').isVisible());
