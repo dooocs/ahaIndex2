@@ -55,13 +55,20 @@ test('PerfectPixel guide works inside the article shell, including local inspect
     assert.ok(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'guide overflow at ' + width);
   }
   const dir = 'public/guides/perfectpixel/';
-  const links = await guide.locator('a[download]').evaluateAll(links => links.map(link => [link.href, link.download]));
-  assert.equal(links.length, 3);
-  for (const [href, name] of links) {
-    assert.equal(href, origin + '/guides/perfectpixel/' + name);
-    const asset = await page.request.get(href);
-    assert.equal(asset.status(), 200);
-    assert.deepEqual(await asset.body(), await readFile(dir + name));
+  const links = guide.locator('a[download]');
+  assert.equal(await links.count(), 3);
+  const names = ['ParcelWalk-Godot.zip', 'courier-sprite-sheet.png', 'courier-manifest.json'];
+  for (const [index, name] of names.entries()) {
+    const link = links.nth(index);
+    assert.equal(await link.getAttribute('download'), name);
+    assert.equal(await link.getAttribute('href'), '/guides/perfectpixel/' + name);
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    assert.equal(download.suggestedFilename(), name);
+    assert.equal(await download.failure(), null);
+    const actual = await download.path();
+    assert.ok(actual);
+    assert.deepEqual(await readFile(actual), await readFile(dir + name));
+    assert.equal(new URL(page.url()).pathname, path);
   }
   await guide.locator('#result button').last().click();
   const input = guide.locator('#localFiles');
