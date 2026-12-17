@@ -31,8 +31,7 @@ export async function photoRequest(body: Record<string, unknown>) {
 export async function listPhotos(posts: number[], scope: 'public' | 'account' | 'editor', full = false): Promise<MeetPhoto[]> {
   // Public pages must always use the consent-filtered signer, even with an active session.
   const result = scope === 'public'
-    ? await requestCommunityPhoto(community!, community!.key, { action: 'list', posts, full },
-      AbortSignal.timeout(30000), fetch, 'meet-public-photos')
+    ? await requestCommunityPhoto(community!, null, { action: 'list', posts, full }, AbortSignal.timeout(30000))
     : await photoRequest({ action: 'list', posts, own: scope === 'editor', full });
   return result.photos.map((photo: MeetPhoto) => {
     const url = new URL(photo.url!);

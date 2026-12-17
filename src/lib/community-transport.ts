@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const usesCommunityEdgeApi = (url: string) => new URL(url).hostname.endsWith('.supabase.opentrust.net');
+// Only legacy anonymous JWTs can be used as bearer tokens.
+const anonymousBearer = (key: string) => key.startsWith('sb_publishable_') ? '' : key;
 
 export function communityFunctionFetch(config: {url: string},fetcher: typeof fetch = fetch): typeof fetch {
   if (!usesCommunityEdgeApi(config.url)) return fetcher;
@@ -20,7 +22,7 @@ export function communityFunctionFetch(config: {url: string},fetcher: typeof fet
 export async function requestCommunityRpc(config: {url: string;key: string},client: Pick<SupabaseClient,'rpc'>,
   name: string,params: Record<string,unknown> = {},accessToken?: string,fetcher: typeof fetch = fetch) {
   if(!usesCommunityEdgeApi(config.url)) return await client.rpc(name,params);
-  const bearer = accessToken || (config.key.startsWith('sb_publishable_') ? '' : config.key);
+  const bearer = accessToken || anonymousBearer(config.key);
   const headers: Record<string,string> = {'Content-Type':'application/json',apikey:config.key};
   if (bearer) headers.Authorization = `Bearer ${bearer}`;
   const response=await communityFunctionFetch(config,fetcher)(`${config.url}/functions/v1/meet-api`,{
@@ -34,13 +36,17 @@ export async function requestCommunityRpc(config: {url: string;key: string},clie
   return {data:result.data,error:null};
 }
 
-export async function requestCommunityPhoto(config: {url: string;key: string},token: string,
-  body: Record<string,unknown> | FormData,signal: AbortSignal,fetcher: typeof fetch = fetch,
-  functionSlug: 'meet-photos' | 'meet-public-photos' = 'meet-photos') {
+export async function requestCommunityPhoto(config: {url: string;key: string},token: string | null,
+  body: Record<string,unknown> | FormData,signal: AbortSignal,fetcher: typeof fetch = fetch) {
+  const functionSlug = token === null ? 'meet-public-photos' : 'meet-photos';
+  const bearer = token ?? anonymousBearer(config.key);
   const multipart = body instanceof FormData;
+  const headers: Record<string,string> = {apikey:config.key};
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  if (!multipart) headers['Content-Type'] = 'application/json';
   const response = await communityFunctionFetch(config,fetcher)(`${config.url}/functions/v1/${functionSlug}`,{
     method:'POST',cache:'no-store',signal,
-    headers:{Authorization:`Bearer ${token}`,apikey:config.key,...(!multipart?{'Content-Type':'application/json'}:{})},
+    headers,
     body:multipart?body:JSON.stringify(body),
   });
   const result = await response.json();

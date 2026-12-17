@@ -84,6 +84,23 @@ test('standard cloud requests and anonymous requests never invent credentials',a
   await communityFunctionFetch(config,fetcher)(`${config.url}/functions/v1/meet-api`);
 });
 
+test('public thumbnails and full images use only the anonymous gateway credentials',async()=>{
+  for (const key of [config.key, 'sb_publishable_test_fixture']) {
+    for (const full of [false, true]) {
+      const body = {action:'list',posts:[18],full};
+      await requestCommunityPhoto({...config,key}, null, body, AbortSignal.timeout(30000), async (url,options)=>{
+        assert.equal(url, `${config.url}/functions/v1/meet-public-photos`);
+        assert.equal(options.headers.get('apikey'),key);
+        const expected = key === config.key ? `Bearer ${key}` : null;
+        assert.equal(options.headers.get('authorization'),expected);
+        assert.equal(options.headers.get('x-community-authorization'),expected);
+        assert.deepEqual(JSON.parse(options.body),body);
+        return Response.json({photos:[]});
+      });
+    }
+  }
+});
+
 test('photo listing and removal preserve the user credential through the Aliyun gateway',async()=>{
   const signal=AbortSignal.timeout(30000);
   for(const body of [{action:'list',posts:[1],own:true},{action:'discard',id:'fixture-photo'}]) {
