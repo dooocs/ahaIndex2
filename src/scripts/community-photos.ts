@@ -15,7 +15,7 @@ export async function photoEditor(root: HTMLElement, form: HTMLFormElement) {
   const controller = new AbortController();
   let disposed = false, uploading = false;
   type Item = { photo?: MeetPhoto; file?: File; preview: string; error?: string; progress?: number | null };
-  const items: Item[] = (await listPhotos([], true)).map(photo => ({ photo, preview: photo.url! }));
+  const items: Item[] = (await listPhotos([], 'editor')).map(photo => ({ photo, preview: photo.url! }));
   const input = root.querySelector<HTMLInputElement>('#photo-files')!;
   const grid = root.querySelector<HTMLElement>('#photo-editor-list')!;
   const status = root.querySelector<HTMLElement>('#photo-message')!;
@@ -87,70 +87,58 @@ export async function photoEditor(root: HTMLElement, form: HTMLFormElement) {
   };
 }
 
-export function photoViewer(root: HTMLElement) {
+export function photoViewer(root: HTMLElement, scope: 'public' | 'account') {
   let disposed = false;
-  let generation = 0, lastPosts: number[] = [], lastDetail = false;
   // Display is the shared viewer; this only decides which (signed) URLs it gets.
   const view = (photos: MeetPhoto[], start: number) => openLightbox(
     photos.map(photo => ({ src: photo.url!, alt: `相亲帖照片 ${photo.sort_order + 1}`, width: photo.width, height: photo.height })),
     start, { label: '查看照片' },
   );
-  const clear = () => {
-    closeLightbox();
-    root.querySelectorAll<HTMLElement>('[data-private-photo]').forEach(element => { element.replaceChildren(document.createTextNode('登录后可见')); element.dataset.locked = 'true'; });
-  };
-  const listener = communityClient!.auth.onAuthStateChange(event => {
-    if (event !== 'SIGNED_OUT' && event !== 'SIGNED_IN') return;
-    generation++;
-    clear();
-    const ids = [...lastPosts];
-    void (async () => {
-      for (let start = 0; start < ids.length; start += 20) await load(ids.slice(start, start + 20), lastDetail);
-    })().catch(() => {});
-  });
+  // Only the account preview can contain private photos. Discard it on an identity change.
+  let ownerId: string | undefined;
+  const listener = scope === 'account' ? communityClient!.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || (ownerId && session?.user.id !== ownerId)) {
+      disposed = true;
+      root.querySelector('[data-post-photo]')?.replaceChildren();
+    }
+  }) : null;
 
   async function load(posts: number[], detail = false) {
-    const requestGeneration = generation;
-    lastPosts = detail ? [...posts] : [...new Set([...lastPosts, ...posts])]; lastDetail = detail;
-    const { data: { session } } = await communityClient!.auth.getSession();
+    if (disposed || !posts.length) return;
+    if (scope === 'account') ownerId = (await communityClient!.auth.getSession()).data.session?.user.id;
     const target = root.querySelector<HTMLElement>('#post-photos');
-    const userId = session?.user.id;
-    const rows = await listPhotos(posts);
-    const current = await communityClient!.auth.getSession();
-    if (disposed || generation !== requestGeneration || current.data.session?.user.id !== userId) return;
+    const rows = await listPhotos(posts, scope);
+    if (disposed) return;
     const refreshOnExpiry = (img: HTMLImageElement, photo: MeetPhoto) => {
       img.addEventListener('error', () => {
         void (async () => {
           try {
-            const fresh = await listPhotos([photo.post_id!]);
-            const session = await communityClient!.auth.getSession();
+            if (disposed || !img.isConnected) return;
+            const fresh = await listPhotos([photo.post_id!], scope);
             const match = fresh.find(row => row.id === photo.id);
-            if (!disposed && generation === requestGeneration && img.isConnected && session.data.session?.user.id === userId && match) img.src = match.url!;
+            if (!disposed && img.isConnected && match) img.src = match.url!;
             else img.alt = '照片已不可见';
           } catch { img.alt = '照片暂不可用'; }
         })();
       }, { once: true });
     };
     if (detail && target) {
-      target.replaceChildren(); target.className = 'photo-gallery';
+      target.replaceChildren();
       if (!rows.length) {
-        if (session) target.textContent = '暂未上传照片';
-        else {
-          const login = document.createElement('a'); login.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`; login.className = 'post-photo'; login.dataset.locked = 'true'; login.textContent = '暂无公开照片，登录查看其他照片'; target.append(login);
-        }
+        target.textContent = '暂无公开照片';
         return;
       }
+      target.className = 'photo-gallery';
       for (const photo of rows) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'post-photo'; button.dataset.privatePhoto = ''; button.setAttribute('aria-label', `查看第 ${photo.sort_order + 1} 张照片`);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'post-photo'; button.setAttribute('aria-label', `查看第 ${photo.sort_order + 1} 张照片`);
         const img = document.createElement('img'); img.src = photo.url!; img.alt = `相亲帖照片 ${photo.sort_order + 1}`; img.loading = 'lazy'; img.width = photo.width; img.height = photo.height;
         refreshOnExpiry(img, photo);
         button.append(img);
         button.addEventListener('click', async () => {
           button.disabled = true;
           try {
-            const full = await listPhotos(posts, false, true);
-            const active = await communityClient!.auth.getSession();
-            if (disposed || generation !== requestGeneration || active.data.session?.user.id !== userId || !full.length) return;
+            const full = await listPhotos(posts, scope, true);
+            if (disposed || !full.length) return;
             view(full, Math.max(0, full.findIndex(row => row.id === photo.id)));
           } catch { button.title = '照片暂不可用，请稍后重试'; }
           finally { button.disabled = false; }
@@ -164,10 +152,10 @@ export function photoViewer(root: HTMLElement) {
         if (!photo || !cover) continue;
         const img = document.createElement('img'); img.src = photo.url!; img.alt = '启事照片'; img.loading = 'lazy'; img.width = 104; img.height = 130;
         refreshOnExpiry(img, photo);
-        cover.dataset.privatePhoto = ''; cover.dataset.locked = 'false'; cover.replaceChildren(img);
+        cover.replaceChildren(img);
         const count = document.createElement('span'); count.className = 'photo-count'; count.textContent = String(rows.filter(row => row.post_id === postId).length); cover.append(count);
       }
     }
   }
-  return { load, dispose() { disposed = true; generation++; listener.data.subscription.unsubscribe(); closeLightbox(); } };
+  return { load, dispose() { disposed = true; listener?.data.subscription.unsubscribe(); closeLightbox(); } };
 }
