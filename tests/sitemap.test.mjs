@@ -37,6 +37,18 @@ test('RSS escapes titles and summaries', () => {
   assert.match(xml, /<lastBuildDate>Fri, 02 Jan 2026 00:00:00 GMT<\/lastBuildDate>/);
 });
 
+test('only RSS item links carry the daily campaign, with stable article GUIDs', () => {
+  const site = 'https://www.amazingindex.com';
+  const items = ['a', 'b'].map((processed_item_id) => ({ processed_item_id, snapshot_date: '2026-01-02' }));
+  const xml = renderRss(items, '2026-01-02');
+  const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((match) => match[1]);
+  const guids = [...xml.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map((match) => match[1]);
+  const articles = [`${site}/article/a`, `${site}/article/b`];
+  assert.deepEqual(links, [site, ...articles.map((url) => `${url}?utm_source=rss&amp;utm_medium=referral&amp;utm_campaign=daily`)]);
+  assert.deepEqual(guids, articles);
+  assert.deepEqual(getArticleSitemapEntriesForYear(items, '2026').map((entry) => entry.url), articles);
+});
+
 test('fetchAllRows reads past the hosted 1000-row cap', async () => {
   const total = 2500;
   const calls = [];

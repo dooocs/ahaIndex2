@@ -5,6 +5,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { verifyDist, verifyExport } from '../scripts/lib/verify-site.mjs';
 import { retiredSubjectPage } from '../src/lib/site-export.ts';
+import { renderRss } from '../src/lib/sitemap.ts';
 
 const SITE = 'https://www.amazingindex.com';
 const DATE = '2026-10-07';
@@ -13,6 +14,7 @@ const urlset = (entries) => `<urlset>${entries.map(([url, lastmod]) => `<url><lo
 const SHELL = '<title>__SHELL_TITLE__</title><meta content="__SHELL_DESCRIPTION__"><link href="__SHELL_PATH__">';
 const data = (extra = {}) => JSON.stringify({ v: 1, ...extra });
 const month = (dates) => data({ month: '2026-10', records: dates.map((date) => ({ date })) });
+const rss = (...ids) => renderRss(ids.map((processed_item_id) => ({ processed_item_id, snapshot_date: DATE })), DATE);
 
 // A daily run: the bucket holds yesterday's edition and an older article; this run built today's.
 async function fixture(t) {
@@ -37,7 +39,7 @@ async function fixture(t) {
   await e('data/summary.json', data({ latest_date: DATE, editions: [{ date: DATE }, { date: OLD }] }));
   await e('data/archive/index.json', data({ years: [{ year: 2026, months: [{ month: '2026-10-01' }] }] }));
   await e('data/archive/2026-10.json', month([DATE, OLD]));
-  await e('rss.xml', `<rss><channel><lastBuildDate>Wed, 07 Oct 2026 00:00:00 GMT</lastBuildDate><item><link>${SITE}/article/a</link></item></channel></rss>`);
+  await e('rss.xml', rss('a'));
   await e('data/history.json', data());
   await e('daily/index.html', '<title>Archive</title><a href="/daily/2026-10">十月</a>');
   await e('daily/2026-10/index.html', `<title>October</title><a href="/daily/${DATE}">10.07</a><a href="/daily/${OLD}">10.06</a>`);
@@ -104,8 +106,27 @@ test('rejects a homepage linking to an article that was not built', async (t) =>
 
 test('rejects an RSS feed that differs from the homepage', async (t) => {
   const { dist, exportDir, e, inventory } = await fixture(t);
-  await e('rss.xml', `<rss><channel><lastBuildDate>Wed, 07 Oct 2026 00:00:00 GMT</lastBuildDate><item><link>${SITE}/article/b</link></item></channel></rss>`);
+  await e('rss.xml', rss('b'));
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /Homepage and RSS article links differ/);
+});
+
+test('rejects incorrect RSS tracking, changed GUIDs and duplicate articles', async (t) => {
+  const { dist, exportDir, e, inventory } = await fixture(t);
+  const verify = () => verifyExport(exportDir, dist, { latestDate: DATE, inventory });
+  const xml = rss('a');
+  for (const invalid of [
+    xml.replace('utm_source=rss', 'utm_source=email'),
+    xml.replace('&amp;utm_medium=referral', ''),
+    xml.replace('utm_campaign=daily', 'utm_campaign=daily&amp;utm_campaign=other'),
+    xml.replace('utm_source=rss', 'utm_source=rss&amp;extra=1'),
+  ]) {
+    await e('rss.xml', invalid);
+    await assert.rejects(verify(), /RSS tracking/);
+  }
+  await e('rss.xml', xml.replace('/article/a</guid>', '/article/a?utm_source=rss</guid>'));
+  await assert.rejects(verify(), /RSS GUID/);
+  await e('rss.xml', rss('a', 'a'));
+  await assert.rejects(verify(), /RSS contains duplicate articles/);
 });
 
 test('rejects data and sitemaps that reference pages which are not deployed', async (t) => {
