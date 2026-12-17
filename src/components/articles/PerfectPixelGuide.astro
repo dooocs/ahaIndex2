@@ -1,0 +1,466 @@
+---
+import { labels, arrows } from '../../lib/perfectpixel.js';
+import ArticleComments from '../ArticleComments.astro';
+import { perfectPixel } from '../../data/articles/guides';
+
+interface Props {
+  backUrl: string;
+  dateText: string;
+}
+
+const { backUrl, dateText } = Astro.props;
+const compass = [5, 4, 3, 6, -1, 2, 7, 0, 1];
+---
+
+<div class="snapshot-shell guide" data-perfectpixel>
+  <header id="guide-top">
+    <div class="byline">向上研究所 · 游戏开发指南　<time datetime={perfectPixel.updated}>{perfectPixel.updated.replaceAll('-', '.')} 更新</time></div>
+    <h1 class="snapshot-title">{perfectPixel.title}</h1>
+    <p class="lead">用 PerfectPixel 做游戏角色动画，可以直接导入角色图，也可以用一句话生成角色。选「走路」，再点八方向按钮，AI 会画出五个方向，另外三个靠左右翻转补齐。这样做有个问题，角色一转身，手里的剑就可能换到另一只手。</p>
+  </header>
+  <aside aria-label="本文目录和使用说明">
+    <h2>PerfectPixel 使用说明</h2>
+    <dl>
+      <dt><a href="#turn">八向演示</a><span class="listed">无需安装</span></dt>
+      <dd>点一下左、右两个方向，对照小邮差帽子上的字母。</dd>
+      <dt><a href="#watch">走路样片</a><span>6 帧 · 0.6 秒</span></dt>
+      <dd>逐帧查看项目公布的样片，比较保留和跳过最后一帧的效果。</dd>
+      <dt><a href="#start">生成步骤</a><span>需 API 密钥</span></dt>
+      <dd>在电脑上运行开源桌面工具。生图服务可能收费，建议先试一个动作。</dd>
+      <dt><a href="#files">示例下载</a><span class="listed">Godot 4</span></dt>
+      <dd>可下载小邮差的 48 帧透明图集、动画清单和示例工程。</dd>
+    </dl>
+    <p>已有自己的图集？<a href="#inspect">在本页检查素材</a>。文件只在你的设备上读取。</p>
+  </aside>
+  <div class="snapshot-main">
+    <article>
+      <section id="turn" class="first">
+        <h2>角色向左走，帽子上的字怎么反了？</h2>
+        <p>试着让小邮差向右走，再转向左边。你会发现，帽子上的 F 也跟着翻了个面。</p>
+        <figure class="panel">
+          <div class="guide-line titlebar"><strong>小邮差 · 八向行走</strong><small>本站绘制的教学示例</small></div>
+          <div class="demo2">
+            <div class="stage paperstage">
+              <div class="baseShadow"></div>
+              <div class="courier" id="hero" role="img" aria-label="朝左行走的小邮差，帽子上的字母被镜像"></div>
+              <span class="counter" id="orientation">← 左</span><span class="unit" id="kind">镜像示范</span>
+            </div>
+            <div class="compassBlock">
+              <div class="compass" role="group" aria-label="选择小邮差的朝向">
+                {compass.map(i => i < 0 ? (
+                  <span class="center">点击切换<br />朝向</span>
+                ) : (
+                  <button type="button" data-dir={i} aria-pressed={i === 6} aria-label={`朝${labels[i]}`}
+                    class={i >= 5 ? "mirrored" : "normal"}>
+                    <span class="mini" style={`background-position:0 ${i * 100 / 7}%`}></span>
+                    {arrows[i]} {labels[i]}
+                  </button>
+                ))}
+              </div>
+              <div class="legend"><span>五个原始方向</span><span>三个镜像方向</span></div>
+            </div>
+          </div>
+          <div class="rowFix"><label class="check"><input type="checkbox" id="fix" />校正帽子上的 F</label>
+            <button type="button" id="freeze">暂停走动</button>
+          </div>
+          <figcaption id="turnTip" aria-live="polite">现在朝左。点 → 再点 ←，看看 F 的横线朝哪边。勾选上方选项，查看修正后的效果。</figcaption>
+        </figure>
+        <p>PerfectPixel 先画正面，再画背面、右侧和右侧的两个斜向。朝左的三个方向，直接把右侧对应的画面翻转过来。角色如果右手持剑、背着单肩包，或衣服上印了字，这些细节就容易出错。</p>
+        <p>做横版游戏，只用一个侧面就能先试走路的手感。做俯视角游戏，建议先让角色转一圈，再加跑步和攻击。帽徽可以单独画一层，等身体翻转后再贴回去。如果持剑的手会影响攻击判定，左侧动作就需要单独调整。</p>
+      </section>
+
+      <section id="watch">
+        <h2>走路动画为什么会顿一下？</h2>
+        <p>八个方向和八帧是两回事。下面这段样片来自 PerfectPixel 项目，只演示一个方向。每秒播放 10 帧，6 帧就能走完一轮。点「半速」，留意第 6 帧接回第 1 帧时，前脚有没有停一下。</p>
+        <figure class="panel" id="original">
+          <div class="guide-line titlebar"><strong>项目原始样片 <small>walk.gif</small></strong><small>单方向　·　256 × 256 px</small></div>
+          <div class="demo1">
+            <div class="stage gridpaper">
+              <div class="axis"></div>
+              <img id="actor" src="/guides/perfectpixel/walk-1.png" width="256" height="256" alt="项目样片中的探险者走路姿势" />
+              <span class="counter" id="count">01 / 06</span><span class="unit">0.6 s / 圈</span>
+            </div>
+            <div class="pick">
+              <div class="switch" aria-label="对比播放方案" role="group">
+                <button type="button" id="base" aria-pressed="true">原版 6 帧</button>
+                <button type="button" id="trim" aria-pressed="false">跳过末帧</button>
+              </div>
+              <p id="modeText">每帧 100 毫秒。留意迈开步子的瞬间，脚有没有短暂停住？</p>
+              <div id="thumbs" aria-label="点选一帧暂停" role="group">
+                {[1, 2, 3, 4, 5, 6].map(i => (
+                  <button class="thumb" aria-label={`查看第 ${i} 帧`} aria-pressed={i === 1} type="button">
+                    <img width="256" height="256" src={`/guides/perfectpixel/walk-${i}.png`} alt="" />
+                    0{i}
+                  </button>
+                ))}
+              </div>
+              <div class="guide-line ctrl">
+                <button type="button" id="pause" class="solid">暂停</button>
+                <button type="button" id="step">下一帧</button>
+                <button type="button" id="slow" aria-pressed="false">半速</button>
+                <button type="button" id="bg" aria-pressed="false">深色底</button>
+              </div>
+            </div>
+          </div>
+          <figcaption>点任一小图即可停在该帧。两种方案在正常速度下都走 0.6 秒，切换只改变本页的播放顺序和间隔。<noscript>浏览器关闭了脚本，下方保留了逐帧图、操作说明和示例文件。</noscript></figcaption>
+        </figure>
+        <p>把这段 GIF 拆开后可以看到，第 6 帧里前脚已经迈出，回到第 1 帧时几乎还在原位。我们算了一下，这两帧的轮廓重合了 <strong>93.8%</strong>，其余相邻帧的重合度在 64.5% 到 74.1% 之间。连续看到两个很像的姿势，就可能觉得角色顿了一下。</p>
+        <p>再试试「跳过末帧」。正常速度下，每帧从 100 毫秒延长到 120 毫秒，一轮还是 0.6 秒。如果衔接更顺，换脚却显得太急，可以保留六帧，重画最后一帧，让两脚有个过渡。</p>
+        <details class="math"><summary>这 93.8% 怎么算出来的？</summary>
+          <p>把每帧所有非透明像素当作一个轮廓，保持原画布位置。第 6 帧和第 1 帧共同覆盖 11,790 个像素，两帧合起来覆盖 12,573 个像素，前者除以后者约等于 93.8%。</p>
+          <div class="stats" aria-label="相邻帧轮廓交并比"><div>1 → 2<b>66.9%</b></div><div>2 → 3<b>73.7%</b></div><div>3 → 4<b>74.1%</b></div><div>4 → 5<b>67.1%</b></div><div>5 → 6<b>64.5%</b></div><div>6 → 1<b>93.8%</b></div>
+          </div>
+          <p>这个值只描述轮廓，判断不了动作好坏。角色有意停顿时也会出现高重合。这里只分析这一份公开样片，其他角色要单独看。</p>
+        </details>
+      </section>
+
+      <section id="start">
+        <h2>怎么用自己的角色生成八向动画？</h2>
+        <p>PerfectPixel 是开源桌面工具。项目介绍里的「100+」指可选的动作预设。本次核对的版本一共列了 100 个，选 <code>walk</code> 就只生成走路。即便已有角色图，生成动作仍需要生图服务的 API 密钥，服务商可能收费。</p>
+        <details class="setup"><summary>安装和启动 PerfectPixel</summary>
+          <p>截至本次核对，GitHub Releases 没有现成安装包。下面从源码运行，需提前准备 Git、Go 1.25 及以上、Node.js 18 及以上和 npm。先安装 Wails v2，确保 Go 的 bin 目录在 PATH 中。</p>
+          <div class="codewrap">
+            <button type="button" class="copy" data-copy="wails">复制</button><pre id="wails">go install github.com/wailsapp/wails/v2/cmd/wails@latest
+wails doctor</pre></div>
+          <p>按检查结果补齐缺失的系统依赖。然后下载并切换到本文核对的版本，再启动开发模式。</p>
+          <div class="codewrap">
+            <button type="button" class="copy" data-copy="install">复制</button><pre id="install">git clone https://github.com/gykim80/perfectpixel-studio.git
+cd perfectpixel-studio
+git checkout a1385cc99eb4b6983c945adb8cca7b2b71f53d0f
+npm --prefix frontend install
+wails dev</pre></div>
+          <p>启动后到 Settings 选择已有账号的服务，例如 Gemini 或 OpenRouter，填写该服务的密钥并保存。确认模型支持图片生成，再用一张可公开的测试图试跑。角色图和描述会发往所选服务，请先确认素材可用于云端处理。</p>
+          <p class="fine">这里按项目文档和源码整理。本站没有实机编译桌面端，也没有调用付费生图接口。</p>
+        </details>
+        <ol class="steps">
+          <li>
+            <h3>固定角色外观</h3>
+            <p>在角色面板导入完整的站姿 PNG，或选择像素风格，用下面的描述生成底图。角色名建议取 <code>courier01</code>。检查帽子、鞋子、背包是否都在画面里。</p>
+            <div class="prompt"><div class="guide-line"><small>角色描述示例</small>
+                <button type="button" class="copy" data-copy="prompt">复制描述</button>
+              </div><p id="prompt">原创像素风小邮差，戴金黄色帽子，穿青绿色短外套，系红围巾，背棕色双肩邮包。正面全身站姿，头顶和鞋底留白，双手空着，手臂与身体留一点空隙。纯色背景，无投影，帽子和衣服上不写字。</p></div>
+          </li>
+          <li>
+            <h3>先让正面走顺</h3>
+            <p>添加 <code>walk</code>，朝向明确选 <code>south</code>（正面），保留 6 帧、10 FPS、循环。先生成这个方向。在预览里看左右脚是否交替，再看最后一帧如何接回第一帧。若两脚没有交替迈开，可在反馈框里写「左右脚轮流在前，两臂反向摆动，末帧不要重复首帧」。</p>
+          </li>
+          <li>
+            <h3>再扩展到八向</h3>
+            <p>在走路动作上点带指南针图标的八方向按钮。软件会复用已完成的正面，另画四组，再做三组镜像。全部选中时，应该有 <strong>8 个方向，每个方向 6 帧，共 48 帧</strong>。依次看左右朝向、斜向和背面，尤其留意转身后背包是否消失。</p>
+            <p class="aside">每个方向的 6 个姿势通常画在一张长图里。已有底图且无需重试时，八向走路要生成 5 张长图。若帧数等检查未通过，程序对该方向最多尝试 3 轮。实际费用取决于模型、计费方式和重试次数。</p>
+          </li>
+          <li>
+            <h3>导出前数一遍</h3>
+            <p>预览中取消勾选的帧不会进入图集。点 Export 前，确认八个方向都已完成且各选了 6 帧。导出后用浅底和深底各看一遍，检查帽檐、鞋底有没有残留的色边。</p>
+          </li>
+        </ol>
+        <details><summary>为什么文件叫 character？为什么导入时找不到图片？</summary>
+          <p>这个版本生成文件名时会过滤汉字。纯中文名称可能统一变成 <code>character</code>，不同角色若导出到同一位置，可能互相覆盖。导出前给每个角色单独取英文或数字代号。</p>
+          <p>例如 <code>courier01</code> 导出的图片名是 <code>courier01-sprite-sheet.png</code>，清单是 <code>courier01-manifest.json</code>。清单的 <code>sheet.image</code> 或 Aseprite JSON 的 <code>meta.image</code> 可能仍写着 <code>sprite-sheet.png</code>。若导入器报图片不存在，在副本里将该字段改为实际文件名，或在引擎里手动选对应 PNG。</p>
+        </details>
+      </section>
+
+      <section id="files">
+        <h2>生成的动画怎么放进 Godot？</h2>
+        <p>可以先下载小邮差的示例。打开精灵图集，就能看到一张透明底大图。每行是同一个方向的 6 个姿势，每列是不同方向的角色迈出同一步时的样子。示例里的帽徽已经校正。</p>
+        <div class="resources">
+          <div class="spriteCrop" aria-hidden="true"></div>
+          <div>
+            <h3>小邮差 · 八向行走</h3><p>每格 128 × 128 px，整图 768 × 1024 px。含透明 PNG、示例清单、场景与加载脚本。</p>
+            <div class="links"><a class="solid" href="/guides/perfectpixel/ParcelWalk-Godot.zip" download="ParcelWalk-Godot.zip">下载 Godot 工程 ↓</a><a href="/guides/perfectpixel/courier-sprite-sheet.png" download="courier-sprite-sheet.png">图集 PNG</a><a href="/guides/perfectpixel/courier-manifest.json" download="courier-manifest.json">清单 JSON</a></div>
+          </div>
+        </div>
+        <p><strong>直接运行</strong>　解压后用 Godot 4 导入 <code>project.godot</code>，按 F5。方向键或 WASD 控制移动，同时按上和右就能走右上方。按空格可切换原地走动。</p>
+        <p><strong>手动切图</strong>　在项目里新建 <code>AnimatedSprite2D</code>，创建并点开 <code>SpriteFrames</code>，选「从精灵表中添加帧」。打开这张 PNG，横向填 6、纵向填 8，先选第一行 6 格，命名为 <code>walk-south</code>，设为 10 FPS 并开启循环。按同样方法添加其余七行。</p>
+        <details><summary>展开看整张图和行号</summary>
+          <div class="sheetTable">
+            <div><span>00　下</span><span>01　右下</span><span>02　右</span><span>03　右上</span><span>04　上</span><span>05　左上</span><span>06　左</span><span>07　左下</span></div>
+            <img src="/guides/perfectpixel/courier-sprite-sheet.png" loading="lazy" width="768" height="1024" alt="小邮差走路图集，每行六帧，共八行" /></div>
+          <p>行号从 0 开始。上面的排序仅适用于这份样例。换成自己的图集时，按清单中每个动作的 <code>row</code> 和 <code>rects</code> 取帧。手动导入时，一行只有五帧就只选那五格，避免把空白格播进去。</p>
+        </details>
+        <div class="inspector" id="inspect" data-clarity-mask="true">
+          <h3>已经导出了自己的图集？</h3>
+          <p>选中同一角色的图集 PNG 和 <code>manifest.json</code>（可带角色名前缀），在本页核对八个方向、帧数和切片边界。优先检查 walk，没有 walk 时只检查方向最多的一组。文件只在本机读取，无需密钥。</p>
+          <div class="links">
+            <button class="solid" id="openFiles" type="button">选择 PNG 和清单</button>
+            <button id="example" type="button">用小邮差试一下</button>
+          </div>
+          <input hidden type="file" id="localFiles" accept=".json,.png" multiple />
+          <div id="result" role="status" aria-live="polite"></div>
+        </div>
+        <p class="fine">本站在 Godot 4.8 无窗口模式加载了小邮差工程，核对了 8 个动画、48 个切片、10 FPS 与循环设置。这个测试验证的是示例工程，不能据此判断 AI 生成质量。</p>
+      </section>
+
+      <footer class="references">
+        <p><b>资料与验证</b>　2026 年 6 月 16 日收录，12 月 17 日按 PerfectPixel 代码版本 <code>a1385cc</code> 更新。文内探险者取自项目公开样片，播放对照和轮廓测量由向上研究所完成。小邮差和 Godot 工程是本站原创教学示例。</p>
+        <details><summary>查看项目来源、核对文件与许可</summary>
+          <ul>
+            <li><a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/README.md" target="_blank" rel="noopener noreferrer">项目说明</a> · <a href="https://github.com/gykim80/perfectpixel-studio/releases" target="_blank" rel="noopener noreferrer">发布记录</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/samples/walk.gif" target="_blank" rel="noopener noreferrer">走路 GIF</a></li>
+            <li><a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/internal/sprite/presets.go" target="_blank" rel="noopener noreferrer">动作参数</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/internal/sprite/direction.go" target="_blank" rel="noopener noreferrer">镜像方向</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/frontend/src/App.tsx" target="_blank" rel="noopener noreferrer">生成顺序和选帧</a></li>
+            <li><a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/app.go" target="_blank" rel="noopener noreferrer">生成重试和文件命名</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/internal/sprite/atlas.go" target="_blank" rel="noopener noreferrer">图集清单</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/internal/sprite/aseprite.go" target="_blank" rel="noopener noreferrer">Aseprite 格式</a></li>
+            <li><a href="https://docs.godotengine.org/zh-cn/stable/tutorials/2d/2d_sprite_animation.html" target="_blank" rel="noopener noreferrer">Godot 2D 精灵动画文档</a></li>
+          </ul>
+          <pre class="license">MIT License
+
+Copyright (c) 2026 PerfectPixel contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+        <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
+      </footer>
+    </article>
+    <ArticleComments articleId={perfectPixel.id} />
+  </div>
+</div>
+
+<script src="../../scripts/perfectpixel.js"></script>
+
+<style>
+  .guide {
+    --guide-heading: #393631;
+    --guide-text: #534f49;
+    color: var(--guide-text);
+    font: 400 16px/1.88 var(--fd);
+    row-gap: 0;
+    overflow-wrap: anywhere;
+  }
+  .byline, aside p { color: #6c6054; font-size: 13px; }
+  .snapshot-title { margin: 12px 0 16px; color: var(--guide-heading); font-weight: 600; line-height: 1.48; text-wrap: balance; }
+  .lead { font-size: 17px; padding-bottom: 21px; border-bottom: 1px solid var(--border); }
+  article h2 { margin: 28px 0 12px; font: 500 22px/1.55 var(--fs); color: var(--guide-heading); text-wrap: pretty; }
+  article p + p { margin-top: 12px; }
+  ol { list-style: decimal; padding-left: 1.5em; }
+  li + li { margin-top: 9px; }
+  li::marker { color: var(--accent); font-weight: 500; }
+  li strong, dt, aside h2 { color: var(--guide-heading); font-weight: 500; }
+  aside { grid-column: 2; grid-row: 1 / 3; border-top: 1px solid var(--guide-text); font-size: 14px; }
+  aside h2 { font-size: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  dt { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; padding-top: 13px; }
+  dt span { color: #a33124; font-size: 13px; }
+  .listed { color: #215c4c; }
+  dd { padding: 4px 0 13px; color: #615a52; border-bottom: 1px solid var(--border); }
+  aside p { margin-top: 12px; }
+  @media (max-width: 960px) {
+    aside { border-top: 0; padding-top: 10px; }
+    dt { padding-top: 8px; }
+    dd { padding-bottom: 9px; }
+    article h2 { font-size: 20px; }
+  }
+  @media (max-width: 520px) {
+    .snapshot-title { font-size: min(24px, 7.2vw); }
+  }
+
+  .guide{
+   --sprite:url("/guides/perfectpixel/courier-sprite-sheet.png");--mirror:url("/guides/perfectpixel/courier-mirror.png");
+   --red:#a33124;--note:#6c6054;--faint:rgba(255,252,245,.37);
+  }
+  .guide header,.snapshot-main,article,figure,section,.pick,.compassBlock {min-width:0}
+  .guide header,.snapshot-main{grid-column:1}
+  .guide a,summary {color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px}
+  .guide a:hover,summary:hover {color:var(--ink)}
+  .guide dt a{color:var(--guide-heading);text-decoration:none}
+  .guide dt a:hover{color:var(--red);text-decoration:underline}
+  .guide b,.guide strong,h3 {font-weight:500;color:var(--guide-heading)}
+  .guide :global(#comments-heading){color:var(--guide-heading);font-weight:500}
+  .guide h3{font-size:16px;line-height:1.75}
+  .guide .fine,.guide small,figcaption,.guide .aside{font-size:13px;line-height:1.75;color:var(--note);font-weight:400}
+  .guide .fine{margin-top:12px}
+  .guide-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  button,input{font:inherit}
+  section[id],#inspect{scroll-margin-top:18px}
+  summary{display:list-item;list-style:revert}
+  #result :global(button){cursor:pointer;color:var(--red);font-size:13px}
+  .guide img{max-width:100%}
+  .guide .thumb img{min-width:0}
+  button,.guide a.solid{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:34px;white-space:nowrap;touch-action:manipulation;color:var(--guide-text);font:400 13px/1.5 var(--fd);text-decoration:none;background:transparent;border:1px solid var(--border-strong);border-radius:2px;padding:6px 12px}
+  button:hover,button[aria-pressed=true]{color:var(--red);background:var(--accent-muted);border-color:var(--red)}
+  button.solid,.guide a.solid{color:var(--paper);border-color:#39332d;background:#39332d}
+  button.solid:hover,.guide a.solid:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  .guide .panel{margin:16px 0 17px;border-block:1px solid var(--border-strong)}
+  .titlebar{padding:8px 0;font-size:14px;border-bottom:1px solid var(--border)}
+  .titlebar small{font-size:12px}
+  .titlebar strong small{margin-left:6px;font:400 12px/1.4 var(--fm)}
+  .demo2,.demo1{display:grid;grid-template-columns:50% 1fr;align-items:stretch;background:var(--faint)}
+  .demo1{grid-template-columns:39% 1fr}
+  .stage{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;overflow:hidden;min-height:245px;color:var(--note);background-color:#ece5d7;background-image:linear-gradient(rgba(90,72,41,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(90,72,41,.055) 1px,transparent 1px);background-position:center;background-size:24px 24px;border-right:1px solid var(--border)}
+  .gridpaper{background-color:#faf7ee}
+  .gridpaper.dark{color:#e1d8c7;background-color:#36322e;background-image:linear-gradient(#403c36 1px,transparent 1px),linear-gradient(90deg,#403c36 1px,transparent 1px)}
+  .counter,.unit{position:absolute;top:11px;left:13px;font:400 12px/1.5 var(--fm);font-variant-numeric:tabular-nums}
+  .unit{right:13px;left:auto}
+  .stage img{display:block;max-width:100%;width:220px;height:auto;aspect-ratio:1;image-rendering:pixelated}
+  .axis{position:absolute;top:calc(50% + 88px);width:80%;border-bottom:1px dashed #ae927a;z-index:-1}
+  .paperstage{min-height:284px}
+  .baseShadow{position:absolute;top:calc(50% + 79px);width:117px;height:21px;background:rgba(80,58,32,.14);border-radius:50%;z-index:-1}
+  .courier,.spriteCrop,.mini{background-image:var(--sprite);background-repeat:no-repeat;background-size:600% 800%;image-rendering:pixelated;background-position:0 28.5714285714%}
+  .courier{width:216px;height:216px;background-image:var(--mirror);background-position:0 85.7142857143%}
+  .compassBlock{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 11px 10px}
+  .compass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:230px;width:100%}
+  .compass button,.compass .center{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/1;gap:1px;line-height:1.25;padding:2px 0;color:#5b544c;font-size:12px;border-color:var(--border);border-radius:1px}
+  .compass button.mirrored{color:var(--red);background:rgba(187,59,34,.045)}
+  .compass button:hover,.compass button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red);background:rgba(192,57,43,.09)}
+  .compass .center{text-align:center;font-size:12px;line-height:1.7;color:var(--note)}
+  .mini{width:46px;height:46px;background-image:var(--mirror)}
+  .legend{display:flex;gap:15px;color:var(--note);font-size:12px;margin-top:9px}
+  .legend span:before{content:"";display:inline-block;margin-right:6px;vertical-align:2px;width:6px;height:6px;background:#796a59}
+  .legend span+span:before{background:var(--red)}
+  .rowFix{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding:7px 0 0;gap:6px}
+  .check{display:flex;align-items:center;font-size:14px;cursor:pointer;gap:8px}
+  .check input{width:16px;height:16px;accent-color:var(--red)}
+  #freeze,.copy{border:0;color:var(--red);padding:3px 1px;background:transparent}
+  #freeze:hover,.copy:hover{text-decoration:underline;text-underline-offset:3px}
+  figcaption{padding:4px 0 11px}
+  #original figcaption{border-top:1px solid var(--border);padding-top:10px}
+  .pick{padding:19px 18px}
+  .switch{display:flex;gap:22px;border-bottom:1px solid var(--border)}
+  .switch button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:3px 2px 7px;font-size:14px}
+  .switch button[aria-pressed=true]{font-weight:500;border-bottom-color:var(--red);background:transparent}
+  .pick p{margin-top:10px;font-size:14px;line-height:1.7;min-height:48px}
+  #thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0}
+  .thumb{flex-direction:column;padding:0 0 2px;font:400 11px/1.55 var(--fm);color:var(--note);background:var(--faint);border-color:var(--border)}
+  .thumb img{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .thumb[aria-pressed=true]{border-color:var(--red)}
+  .thumb:disabled{opacity:.32;cursor:default;border-style:dashed}
+  .ctrl{gap:7px}
+  .ctrl button{flex:1 1 auto;padding:6px}
+  details{font-size:15px;line-height:1.85;margin-top:17px;border-block:1px solid var(--border)}
+  summary{cursor:pointer;padding:10px 0;font-size:14px}
+  summary::marker{font-size:11px}
+  details[open]{padding-bottom:16px}
+  .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 0;border-block:1px solid var(--border)}
+  .stats div{text-align:center;padding:8px 1px;font:400 12px/1.7 var(--fm);color:var(--note)}
+  .stats div+div{border-left:1px solid var(--border)}
+  .stats b{display:block;font-size:15px}
+  .stats div:last-child,.stats div:last-child b{color:var(--red);background:rgba(192,57,43,.045)}
+  code,pre{font-family:var(--fm)}
+  code{color:#4e4335;font-size:.91em;padding-inline:3px;background:rgba(65,48,29,.06)}
+  .codewrap{position:relative;margin:10px 0 14px}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--guide-heading);background:var(--paper-dark);padding:14px 58px 14px 15px;line-height:1.75}
+  .codewrap button{position:absolute;top:6px;right:12px}
+  .steps{margin-top:18px}
+  .steps li + li{margin-top:16px}
+  .steps h3{margin-bottom:4px}
+  .prompt{margin:13px 0;padding:6px 15px 13px;border-left:2px solid var(--accent);background:rgba(192,57,43,.045);font-size:15px}
+  .prompt small{color:var(--red)}
+  .resources{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:18px;border-block:1px solid var(--border-strong);padding:15px 0;margin:16px 0}
+  .spriteCrop{width:100%;aspect-ratio:1;background-position:0 14.2857142857%}
+  .resources p,.inspector p{margin-top:4px;font-size:14px}
+  .links{display:flex;gap:9px 19px;align-items:center;flex-wrap:wrap;font-size:14px;margin-top:12px}
+  .inspector{margin:24px 0 12px;padding:14px 17px 18px;background:var(--faint);border-top:1px solid var(--guide-text)}
+  .sheetTable{display:grid;grid-template-columns:84px minmax(0,1fr);max-width:570px;margin:0 auto 13px}
+  .sheetTable>div{display:grid;grid-template-rows:repeat(8,1fr);font:400 13px/1.5 var(--fm)}
+  .sheetTable>div span{align-items:center;display:flex;color:var(--note);border-bottom:1px solid var(--border)}
+  .sheetTable img{width:100%;height:auto;image-rendering:pixelated;background:repeating-linear-gradient(transparent 0 calc(12.5% - 1px),var(--border) calc(12.5% - 1px) 12.5%)}
+  #result:not(:empty){margin-top:14px;border-top:1px solid var(--border);padding-top:12px;font-size:14px}
+  #result :global(p){white-space:pre-line}
+  #result :global(.notice){color:var(--red)}
+  #result :global(.clips){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  #result :global(.clips div){background:var(--paper-warm);text-align:center;padding:8px 3px;font-size:12px;line-height:1.5}
+  #result :global(.clips canvas){display:block;width:min(95%,105px);aspect-ratio:1;margin:auto;image-rendering:pixelated}
+  #result :global(.clips button){grid-column:1/-1;justify-self:start}
+  .references{margin:27px 0 0;padding-top:16px;border-top:1px solid var(--border-strong);font-size:13px;color:var(--note)}
+  .references details{border:0;margin:0;font-size:13px}
+  .references summary{font-size:13px}
+  .references ul{padding-left:18px}
+  .references li+li{margin-top:4px}
+  .license{font-size:11px;margin-top:15px;padding:12px;color:var(--note);background:var(--faint)}
+  .bottom{padding-top:14px;border-top:1px solid var(--border);margin-top:12px}
+  .bottom a{text-decoration:none}
+  @media(max-width:960px){
+   aside{padding:0;border-bottom:1px solid var(--border)}
+   aside h2,aside dd,aside dt span,aside>p{display:none}
+   aside dl{display:flex;gap:12px 26px}
+   aside dt{padding:0;font-size:14px}
+   .guide aside dt a{color:var(--red);padding:9px 0}
+   .guide .lead{padding-bottom:16px}
+   .guide .first h2{margin-top:19px}
+  }
+  @media(max-width:620px){
+   .demo1{grid-template-columns:1fr}
+   .stage{min-height:205px;border:0;border-bottom:1px solid var(--border)}
+   .stage img{width:192px}
+   .axis{top:calc(50% + 77px)}
+   .pick{padding:12px 14px 16px}
+   .pick p{min-height:0}
+   .thumb img{max-width:61px}
+   .demo2{grid-template-columns:43% 1fr}
+   .paperstage{min-height:238px;border:0;border-right:1px solid var(--border)}
+   .courier{width:168px;height:168px}
+   .baseShadow{top:calc(50% + 59px);width:84px;height:18px}
+   .compass{max-width:205px}
+   .compassBlock{padding:11px 8px}
+   .mini{width:39px;height:39px}
+   .legend{gap:10px;font-size:11px}
+   .stats{grid-template-columns:repeat(3,1fr)}
+   .stats div:nth-child(4){border-left:0}
+   .stats div:nth-child(n+4){border-top:1px solid var(--border)}
+   .resources{grid-template-columns:90px minmax(0,1fr);gap:10px}
+   .resources .links{gap:10px 14px}
+  }
+  @media(max-width:520px){
+   .guide aside dl{justify-content:space-between;gap:4px}
+   .guide .lead{font-size:16px}
+   .guide aside dt{font-size:13px}
+   .titlebar{font-size:13px}
+   .titlebar small{font-size:11px}
+   .titlebar strong small{display:none}
+   .ctrl{gap:5px}
+   .ctrl button{padding:8px 4px}
+   .switch button{min-height:38px}
+   .resources{display:block}
+   .spriteCrop{float:right;width:70px;margin-right:0}
+   .resources .links{clear:both;font-size:13px}
+   button,.guide a.solid{padding-inline:9px}
+   .check{font-size:13px}
+   .sheetTable{grid-template-columns:68px minmax(0,1fr)}
+   .sheetTable>div{font-size:12px}
+   #result :global(.clips){grid-template-columns:repeat(2,minmax(0,1fr))}
+   .inspector{padding:12px}
+   .inspector .links{gap:7px}
+   .steps{padding-left:1.25em}
+  }
+  @media(max-width:460px){
+   .demo2{grid-template-columns:1fr}
+   .paperstage{min-height:180px;border-right:0;border-bottom:1px solid var(--border)}
+   .compass{max-width:234px;gap:4px}
+   .compass button{aspect-ratio:1.3/1;padding:0}
+   .compass .center{aspect-ratio:auto;line-height:1.4}
+   .compassBlock{padding-block:9px}
+   .legend{margin-top:6px}
+   .counter,.unit{font-size:11px}
+  }
+  @media(max-width:355px){
+
+   .guide aside dt{font-size:12px}
+   .guide .snapshot-title{font-size:21px}
+   .ctrl button,.inspector button{font-size:12px;padding-inline:4px}
+   .links,.resources .links{gap:9px}
+   .bottom{font-size:12px}
+  }
+  @media print{
+   button,.rowFix,.links,.inspector,.bottom{display:none}
+   .snapshot-shell{display:block;padding:10px}
+   .guide aside{display:none}
+   .panel,.resources,.codewrap{break-inside:avoid}
+
+  }
+  @media(max-width:390px){
+   .guide h1.snapshot-title{font-size:clamp(19px,calc((100vw - 56px) / 13.6),24px)}
+  }
+</style>
