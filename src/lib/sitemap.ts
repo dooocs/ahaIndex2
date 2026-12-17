@@ -127,13 +127,18 @@ function rssPubDate(date: string | null | undefined): string {
 }
 
 function renderRssItem(item: ProcessedItem): string {
-  const link = absoluteUrl(`/article/${item.processed_item_id}`);
+  // Readers use the original permalink as the item's identity across releases.
+  const permalink = absoluteUrl(`/article/${item.processed_item_id}`);
+  const link = new URL(permalink);
+  link.searchParams.set('utm_source', 'rss');
+  link.searchParams.set('utm_medium', 'referral');
+  link.searchParams.set('utm_campaign', 'daily');
   return [
     '<item>',
     `<title>${escapeXml(item.processed_title || item.title || 'Untitled')}</title>`,
     `<description>${escapeXml(item.summary || '')}</description>`,
-    `<link>${escapeXml(link)}</link>`,
-    `<guid isPermaLink="true">${escapeXml(link)}</guid>`,
+    `<link>${escapeXml(link.href)}</link>`,
+    `<guid isPermaLink="true">${escapeXml(permalink)}</guid>`,
     `<pubDate>${escapeXml(rssPubDate(item.snapshot_date))}</pubDate>`,
     '</item>',
   ].join('');

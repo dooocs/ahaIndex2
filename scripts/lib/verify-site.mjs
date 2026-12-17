@@ -134,9 +134,19 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
 
   const home = await homepage(dist);
   const feed = xmlValues(await readFile(path.join(exportDir, 'rss.xml'), 'utf8'));
-  const feedLinks = feed.get('rss/channel/item/link') ?? [];
+  const feedLinks = (feed.get('rss/channel/item/link') ?? []).map((link) => {
+    const url = new URL(link);
+    assert.deepEqual([...url.searchParams].sort(), [
+      ['utm_campaign', 'daily'],
+      ['utm_medium', 'referral'],
+      ['utm_source', 'rss'],
+    ], `Unexpected RSS tracking parameters: ${link}`);
+    url.search = '';
+    return url.href;
+  });
   assert.ok(feedLinks.length > 0, 'RSS must not be empty');
   assert.equal(new Set(feedLinks).size, feedLinks.length, 'RSS contains duplicate articles');
+  assert.deepEqual(feed.get('rss/channel/item/guid'), feedLinks, 'RSS GUIDs must match the original article URLs');
   assert.deepEqual([...feedLinks].sort(), [...home.links].sort(), 'Homepage and RSS article links differ');
   const feedDate = new Date(feed.get('rss/channel/lastBuildDate')?.[0]).toISOString().slice(0, 10);
   assert.equal(feedDate, latestDate, 'RSS is not using the latest database edition');
