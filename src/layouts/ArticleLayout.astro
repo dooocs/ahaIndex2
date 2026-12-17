@@ -1,5 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import AppleGiftCardGuide from '../components/articles/AppleGiftCardGuide.astro';
+import { appleGiftCard } from '../data/articles/apple-gift-card';
 import ArticleComments from '../components/ArticleComments.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
@@ -92,7 +94,8 @@ const backUrl = Astro.props.hasEdition === false ? "/daily" : `/daily/${date}`;
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
 const contentTypeLabel = item.content_type ? `#${item.content_type.toUpperCase()}` : '#SNAPSHOT';
-const metaDescription = [
+const isGiftCardGuide = item.processed_item_id === appleGiftCard.id;
+const metaDescription = isGiftCardGuide ? appleGiftCard.summary : [
   summaryText.slice(0, 150),
   sourceName ? `来源：${sourceName}` : '',
   `推荐指数 ${ahaScore}`,
@@ -160,6 +163,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
     "description": metaDescription,
     "url": articleUrl,
     "datePublished": item.created_at || item.snapshot_date,
+    ...(isGiftCardGuide ? { dateModified: appleGiftCard.updated } : {}),
     "isPartOf": {
       "@type": "CreativeWork",
       "name": `${dateText} AI 日报`,
@@ -171,6 +175,9 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
   <Masthead items={items} />
 
   <main class="snapshot-page">
+    {isGiftCardGuide ? (
+      <AppleGiftCardGuide />
+    ) : (
     <div class="snapshot-shell">
       <article class="snapshot-main">
         <header class="snapshot-header">
@@ -477,9 +484,10 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
         )}
       </aside>
     </div>
+    )}
   </main>
 
-  <Footer showArchiveBanner={true} date={date} />
+  <Footer showArchiveBanner={!isGiftCardGuide} date={date} />
 </BaseLayout>
 
 <style>
