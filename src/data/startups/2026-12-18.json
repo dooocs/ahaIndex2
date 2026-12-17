@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "klipy-ai",
+    "name": "Klipy.ai",
+    "url": "https://klipy.ai/",
+    "founders": [
+      "Jung Hong Kim"
+    ],
+    "team": "3 人",
+    "category": "AI 应用",
+    "model": "按席位订阅",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-07-15",
+        "usd": 10000,
+        "source": "https://www.indiehackers.com/post/tech/a-5-figure-mrr-success-after-a-failed-product-buried-him-in-debt-jzXCQaChntz3v1usYLz5",
+        "qualifier": "五位数"
+      }
+    ],
+    "topics": [
+      "低谷与转折"
+    ],
+    "summary": "向由创始人亲自销售的服务型公司提供 AI 销售主管，自动寻找线索、起草回复并推动交易，减少手工维护销售数据。",
+    "story": "韩国连续创业者 Jung Hong Kim 的上一家零售软件公司在疫情中倒下，他随后用约六年时间处理债务并做企业架构咨询，也在这段经历中认识了两位联合创始人。三人把企业销售中的信息收集和跟进交给 AI 代理，2024 年 11 月先以自动化 CRM 上线。2026 年 7 月访谈时，Klipy.ai 服务约 4,000 家公司，三个创始人仍是全部团队，MRR 达到五位数美元；其免费层负责试用，付费层按席位和用量收费。",
+    "takeaway": "不要先做完整 CRM，先挑一个销售人员每天都会拖延的动作，例如会后跟进。找十位愿意付费的服务公司老板连续使用两周，记录回复草稿采用率、漏跟进次数和成交推进时间；只有三项中至少两项改善，再扩展到获客或报价。"
+  },
+  {
+    "slug": "emailengine",
+    "name": "EmailEngine",
+    "url": "https://emailengine.app/",
+    "founders": [
+      "Andris Reinman"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "年度订阅",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-01-24",
+        "usd": 13000,
+        "source": "https://www.indiehackers.com/post/tech/from-open-source-donations-to-13k-mrr-product-rl7FbRceFPj4ZvI0nGoV"
+      }
+    ],
+    "topics": [
+      "靠 API 赚钱",
+      "从开源到商业化"
+    ],
+    "summary": "向 SaaS、CRM 和 AI 产品的小型技术团队销售自托管邮件 API，用统一的 REST 接口代替直接处理 IMAP、SMTP、Gmail 和 Microsoft 365。",
+    "story": "Nodemailer 作者 Andris Reinman 发现开源捐赠每月只有几百美元，便把多年邮件基础设施经验做成 EmailEngine。产品先以开源项目 IMAP API 出现，双许可证没有带来足够付费后，他改为源代码可查看、运行必须订阅的商业软件，并坚持自托管、年度自动续费和单一套餐。2026 年 1 月访谈披露其 MRR 为 13,000 美元、年增长约 20%；客户主要是能自行部署和评估的技术团队。",
+    "takeaway": "开源用户多不等于愿意付费。可以先列出免费项目中需要持续维护、合规或跨厂商兼容的三个工作，再做一个独立付费版本；用前十名订阅者验证他们购买的是长期更新与可靠性，而不是把原本免费的基础能力强行收费。"
+  },
+  {
+    "slug": "youform",
+    "name": "Youform",
+    "url": "https://youform.com/",
+    "founders": [
+      "Abhishek Chakravarty"
+    ],
+    "team": "2 人",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-03-19",
+        "usd": 18000,
+        "source": "https://www.indiehackers.com/post/tech/competing-on-price-to-carve-out-an-18k-mrr-foothold-Hp57IRVPq7v51y4jVDiD"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "向需要表单、问卷和测验的个人与小团队提供 Typeform 的低价替代品，免费层允许无限提交，付费层提供更完整的品牌和工作流能力。",
+    "story": "Abhishek Chakravarty 经营聊天机器人产品 Botflow 时，发现 Typeform 涨价后不断有用户寻找替代品。他卖掉 Botflow，用三到四天做出 Youform 初版，并在接自由职业项目的同时通过 Twitter 和 Reddit 主动联系正在抱怨 Typeform 的人。产品先用终身套餐取得超过 35,000 美元阶段收入，随后完全转为每月 29 美元的订阅；2026 年 3 月访谈时拥有约 80,000 名用户，MRR 为 18,000 美元。",
+    "takeaway": "成熟市场里不必发明新需求，可以先验证一个明确缺口。连续两周收集竞品价格、限制和抱怨，邀请二十位正在寻找替代方案的人迁移真实表单，并比较完成迁移率、免费表单带来的品牌曝光和付费转化；数据成立后再把“更便宜”扩展成稳定优势。"
+  },
+  {
+    "slug": "pckgr",
+    "name": "Pckgr",
+    "url": "https://pckgr.com/",
+    "founders": [
+      "Thomas Mahony"
+    ],
+    "team": "小团队",
+    "category": "企业服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-07-14",
+        "usd": 1000000,
+        "source": "https://www.indiehackers.com/post/tech/carving-out-a-1m-yr-niche-out-of-the-microsoft-ecosystem-ekxDn4Rdn8zD3uZU2asY",
+        "qualifier": "超过"
+      }
+    ],
+    "topics": [
+      "第一桶金"
+    ],
+    "summary": "向 IT 团队和托管服务商销售应用打包、部署与更新自动化，重点减少 Microsoft Intune 管理设备时的重复劳动。",
+    "story": "Thomas Mahony 在 IT 服务商和咨询公司使用 Microsoft Intune 时，发现把普通软件打成可部署安装包既耗时又容易遇到边缘问题，现有方案对小企业又太贵。他先把 Pckgr 做成免费的点击式工具，在 Intune 社区验证后以每月 25 美元开始收费，再逐步增加套餐和价格。2026 年 7 月访谈明确披露 Pckgr 已超过 100 万美元 ARR，由一个小团队自筹资金运营，客户覆盖小型 IT 团队和管理多家客户的服务商。",
+    "takeaway": "平台生态里的琐碎兼容问题可以成为产品护城河。先为一个具体部署流程维护二十个高频软件包，逐项记录打包工时、失败率和支持请求；如果自动化持续减少人工处理，再通过目标社区和生态专家演示获客，而不是一开始追求覆盖所有设备管理需求。"
+  }
+]
