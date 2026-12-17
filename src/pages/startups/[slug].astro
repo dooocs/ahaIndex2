@@ -30,6 +30,8 @@ const metricLabels: Record<string,string> = {
   MRR:'月度经常性收入', ARR:'年度经常性收入', 月营收:'月营收', 月度估算:'按短期高点估算的月收入', 阶段收入:'原文所述期间的收入',
 };
 const series = p.history.length > 1;
+const multiple = p.founders.length > 1;
+const role = p.role || (multiple ? '联合创始人' : '创业者');
 ---
 <TabLayout tab="startups" date={today} title={siteTitle(p.name + ' · 创业案例')} description={detail}
   canonicalUrl={url} ogUrl={url} showScore={false} mainClass="ventures" ogType="article"
@@ -39,17 +41,18 @@ const series = p.history.length > 1;
       <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部创业案例</a>
       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">产品官网<Icon icon={ArrowUpRight} size={15}/></a>}
     </div>
-    <header class="v-identity">
-      <Mark product={p} />
-      <div>
+    <header class:list={['v-profile', {'v-large-team': p.founders.length > 2}]}>
+      <div class="v-identity">
+        <Mark product={p} />
         <h1>{p.name}</h1>
         <p>{[p.category, p.model, p.team].filter(Boolean).join(' · ')}</p>
       </div>
+      <section class:list={['v-makers', {'v-team': multiple}]} aria-label="创业者介绍">
+        {multiple && <span class="v-role">{role}</span>}
+        {p.founders.map(name => <Founder name={name} role={multiple ? undefined : role}/>)}
+      </section>
     </header>
     <p class="v-intro"><Summary text={p.summary}/></p>
-    <section class="v-makers" aria-label="创业者介绍">
-      {p.founders.map(name => <Founder name={name} role={p.role || (p.founders.length > 1 ? '联合创始人' : '创业者')}/>)}
-    </section>
     <section class="v-ledger">
       <h2>收入记录 <small>{p.metric} · 美元</small></h2>
       <Trend product={p} />

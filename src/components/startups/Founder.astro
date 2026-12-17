@@ -15,10 +15,9 @@ if (page && source && !links.some(([, url]) => url === source)) links.push(['资
   </span>
   {page ? <h1 class="v-founder-name">{name}</h1> :
     <a class="v-founder-name" href={founderPath(name)} data-astro-reload>{name}<Icon icon={ArrowRight} size={14}/></a>}
-  <span class="v-role">{role || '创业者'}</span>
-  {links.length > 0 && <div class="v-links">
+  {(page || role) && <span class="v-role">{role || '创业者'}</span>}
+  {page && links.length > 0 && <div class="v-links">
     {links.map(([title, url]) => <a href={url} target="_blank" rel="noopener noreferrer">{title}<Icon icon={ArrowUpRight} size={12}/></a>)}
   </div>}
-  {bio && <p>{bio}</p>}
-  {!bio && page && <p>本站收录了 {name} 参与的 {works.length} 款产品。</p>}
+  {page && <p>{bio || `本站收录了 ${name} 参与的 ${works.length} 款产品。`}</p>}
 </div>
