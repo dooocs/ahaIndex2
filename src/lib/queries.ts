@@ -2,7 +2,7 @@
 // Every function takes the client as its first argument and imports nothing
 // with side effects, so it runs under Vite and under plain Node
 // (`node --experimental-strip-types`) alike.
-import { appleGiftCard } from '../data/articles/apple-gift-card.ts';
+import { guideForArticle } from '../data/articles/guides.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PersonRow, ProfileRow } from './people.ts';
 import { rowsFromSnapshots, type SnapshotRow } from './people-snapshots.ts';
@@ -79,13 +79,14 @@ export async function getAllDates(db: Db): Promise<string[]> {
 // Apply the same byline and headline to the edition, detail and archive.
 // Only rows already returned by the published views can receive an edit.
 function withEditorialCopy<T extends { processed_item_id: string }>(item: T): T {
-  if (item.processed_item_id !== appleGiftCard.id) return item;
+  const guide = guideForArticle(item.processed_item_id);
+  if (!guide) return item;
   return {
     ...item,
-    processed_title: appleGiftCard.title,
-    summary: appleGiftCard.summary,
+    processed_title: guide.title,
+    summary: guide.summary,
     source_name: '向上研究所',
-    tags: ['美区苹果礼品卡', '闲鱼', 'ChatGPT'],
+    tags: [...guide.tags],
     original_url: '',
   };
 }
