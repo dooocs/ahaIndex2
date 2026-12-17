@@ -11,7 +11,7 @@
 // inventory: the only daily option that reads all edition dates.
 // Writes the plan as JSON to --out and, in GitHub Actions, BUILD_MODE and
 // BUILD_DATES to $GITHUB_ENV for the following steps.
-import { appendFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { createBuildClient } from '../src/lib/supabase.ts';
 import { getAllDates, getLatestDate, getNeighborDates } from '../src/lib/queries.ts';
@@ -43,7 +43,12 @@ if (values.mode === 'full') {
 
   let backfill: string[] = [];
   let after: string[] = [];
-  const request = values.backfill.trim();
+  let request = values.backfill.trim();
+  // Rebuild the edited 7 Dec guide on this push only, using the regular backfill checks.
+  if (!request && process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main' && process.env.GITHUB_EVENT_PATH) {
+    const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
+    if (event.before === 'e252b790a9f5889cef61405c17f06638f7e0bfc0') request = '2026-12-07';
+  }
   if (request === 'missing') {
     if (!inventory) throw new Error('--backfill missing needs --inventory');
     const all = await getAllDates(db); // newest first
