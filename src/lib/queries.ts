@@ -2,6 +2,7 @@
 // Every function takes the client as its first argument and imports nothing
 // with side effects, so it runs under Vite and under plain Node
 // (`node --experimental-strip-types`) alike.
+import { appleGiftCard } from '../data/articles/apple-gift-card.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PersonRow, ProfileRow } from './people.ts';
 import { rowsFromSnapshots, type SnapshotRow } from './people-snapshots.ts';
@@ -75,8 +76,22 @@ export async function getAllDates(db: Db): Promise<string[]> {
   return [...new Set(data.map((r) => r.snapshot_date))];
 }
 
+// Apply the same byline and headline to the edition, detail and archive.
+// Only rows already returned by the published views can receive an edit.
+function withEditorialCopy<T extends { processed_item_id: string }>(item: T): T {
+  if (item.processed_item_id !== appleGiftCard.id) return item;
+  return {
+    ...item,
+    processed_title: appleGiftCard.title,
+    summary: appleGiftCard.summary,
+    source_name: '向上研究所',
+    tags: ['美区苹果礼品卡', '闲鱼', 'ChatGPT'],
+    original_url: '',
+  };
+}
+
 export async function getItemsByDate(db: Db, date: string, details = false): Promise<ProcessedItem[]> {
-  return fetchAllRows<ProcessedItem>((from, to) =>
+  const rows = await fetchAllRows<ProcessedItem>((from, to) =>
     db.from(details ? ARTICLES : TABLE)
       .select('*')
       .eq('snapshot_date', date)
@@ -84,6 +99,7 @@ export async function getItemsByDate(db: Db, date: string, details = false): Pro
       .order('processed_item_id', { ascending: true })
       .range(from, to),
   );
+  return rows.map(withEditorialCopy);
 }
 
 /** The edition dates immediately before and after `date`, if any. */
@@ -152,7 +168,7 @@ export interface ScoreRow {
 const SCORE_COLUMNS = 'snapshot_date, processed_item_id, rank, aha_index, processed_title, source_name, tags, original_url';
 
 export async function getScoreRows(db: Db): Promise<ScoreRow[]> {
-  return fetchAllRows<ScoreRow>((from, to) =>
+  const rows = await fetchAllRows<ScoreRow>((from, to) =>
     db.from(TABLE)
       .select(SCORE_COLUMNS)
       .order('snapshot_date', { ascending: false })
@@ -160,12 +176,13 @@ export async function getScoreRows(db: Db): Promise<ScoreRow[]> {
       .order('processed_item_id', { ascending: true })
       .range(from, to),
   );
+  return rows.map(withEditorialCopy);
 }
 
 /** Score rows of the given editions only, in the same order as getScoreRows. */
 export async function getScoreRowsForDates(db: Db, dates: string[]): Promise<ScoreRow[]> {
   if (dates.length === 0) return [];
-  return fetchAllRows<ScoreRow>((from, to) =>
+  const rows = await fetchAllRows<ScoreRow>((from, to) =>
     db.from(TABLE)
       .select(SCORE_COLUMNS)
       .in('snapshot_date', [...new Set(dates)])
@@ -174,6 +191,7 @@ export async function getScoreRowsForDates(db: Db, dates: string[]): Promise<Sco
       .order('processed_item_id', { ascending: true })
       .range(from, to),
   );
+  return rows.map(withEditorialCopy);
 }
 
 /** (article, date) pairs of editions in [from, to], newest date first. */
