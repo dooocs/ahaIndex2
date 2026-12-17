@@ -7,7 +7,7 @@ import { appleGiftCard } from '../../data/articles/apple-gift-card';
   <header>
     <div class="byline">向上研究所 · 购卡指南　<time datetime={appleGiftCard.updated}>{appleGiftCard.updated.replaceAll('-', '.')} 更新</time></div>
     <h1 class="snapshot-title">{appleGiftCard.title}</h1>
-    <p class="lead"><strong>部分渠道确实缺货，目前没有查到苹果宣布全球停售的公告。</strong>截至 12 月 17 日，Pockyt 美区的 8 个金额选项都显示缺货，苹果美国官网仍列有电子礼品卡。</p>
+    <p class="lead">部分渠道确实缺货，目前没有查到苹果宣布全球停售的公告。截至 12 月 17 日，Pockyt 美区的 8 个金额选项都显示缺货，苹果美国官网仍列有电子礼品卡。</p>
   </header>
 
   <aside aria-label="美区苹果礼品卡渠道近况">
@@ -28,8 +28,8 @@ import { appleGiftCard } from '../../data/articles/apple-gift-card';
   <div class="snapshot-main">
     <article>
       <h2>哪里还能买到美区苹果礼品卡？</h2>
-      <p><strong>本人亲测，在闲鱼可以买到美区苹果礼品卡。</strong>可以在闲鱼搜索「美区苹果礼品卡」或「美区 Apple Gift Card」。选购时分清兑换码和代充，不要把 Apple 账户密码或验证码交给卖家。</p>
-      <p>如果打算从<strong>苹果美国官网</strong>购买，先核对账单地址。苹果美国商店列出的受理范围是美国和大部分美国属地。选择电子邮件交付时，核对收件邮箱。如果迟迟没收到卡，先查订单状态和垃圾邮件，避免重复下单。</p>
+      <p>本人亲测，在闲鱼可以买到美区苹果礼品卡。可以在闲鱼搜索「美区苹果礼品卡」或「美区 Apple Gift Card」。选购时分清兑换码和代充，不要把 Apple 账户密码或验证码交给卖家。</p>
+      <p>如果打算从苹果美国官网购买，先核对账单地址。苹果美国商店列出的受理范围是美国和大部分美国属地。选择电子邮件交付时，核对收件邮箱。如果迟迟没收到卡，先查订单状态和垃圾邮件，避免重复下单。</p>
 
       <h2>在闲鱼买卡，怎么降低被骗的风险？</h2>
       <ol>
@@ -37,10 +37,10 @@ import { appleGiftCard } from '../../data/articles/apple-gift-card';
         <li><strong>全程在闲鱼内操作。</strong>在聊天里确认卡的地区、面额和无法兑换时的处理方式。下单、付款、收卡和售后都在平台内完成，不加微信私聊，不私下转账。</li>
         <li><strong>每一步都留好记录。</strong>保存商品描述、聊天记录、订单详情和兑换结果截图，遇到问题方便举证。提交截图前记得遮住完整卡密。</li>
       </ol>
-      <p class="warning"><strong>我的防骗原则很简单，凡是诱导你脱离闲鱼交易的，100% 当骗子处理，直接停止交易。</strong></p>
+      <p class="warning">我的防骗原则很简单，凡是诱导你脱离闲鱼交易的，<strong>100% 当骗子处理</strong>，直接停止交易。</p>
 
       <h2>万里汇里的 ChatGPT 礼品卡能替代苹果礼品卡吗？</h2>
-      <p><strong>如果你的订阅由 Apple 扣款，就不能用 ChatGPT 专用礼品卡续费。</strong>即使用的是同一个 ChatGPT 账号，两边的余额也不互通。</p>
+      <p>如果你的订阅由 Apple 扣款，就不能用 ChatGPT 专用礼品卡续费。即使用的是同一个 ChatGPT 账号，两边的余额也不互通。</p>
       <p>OpenAI 发行的美区 ChatGPT 礼品卡要求购买和兑换时人在美国，兑换账户还必须以美元计费。身处中国大陆，即使有美区 Apple 账户，也不满足兑换条件。</p>
       <p>兑换后，金额会进入 OpenAI 钱包，可用于符合条件的网页订阅，不能充入 Apple 账户。</p>
 
@@ -53,27 +53,40 @@ import { appleGiftCard } from '../../data/articles/apple-gift-card';
 </div>
 
 <style>
-  .guide { font: 16px/1.88 var(--fd); row-gap: 0; overflow-wrap: anywhere; }
+  .guide {
+    --guide-heading: #393631;
+    --guide-text: #534f49;
+    color: var(--guide-text);
+    font: 400 16px/1.88 var(--fd);
+    row-gap: 0;
+    overflow-wrap: anywhere;
+  }
   .byline, aside p { color: #6c6054; font-size: 13px; }
-  .snapshot-title { margin: 12px 0 16px; line-height: 1.48; text-wrap: balance; }
+  .snapshot-title { margin: 12px 0 16px; color: var(--guide-heading); font-weight: 600; line-height: 1.48; text-wrap: balance; }
   .lead { font-size: 17px; padding-bottom: 21px; border-bottom: 1px solid var(--border); }
-  article h2 { margin: 28px 0 12px; font: 700 22px/1.55 var(--fs); text-wrap: pretty; }
+  article h2 { margin: 28px 0 12px; font: 500 22px/1.55 var(--fs); color: var(--guide-heading); text-wrap: pretty; }
   article p + p { margin-top: 12px; }
+  .guide :global(#comments-heading) { color: var(--guide-heading); font-weight: 500; }
   ol { list-style: decimal; padding-left: 1.5em; }
   li + li { margin-top: 9px; }
-  li::marker { color: var(--accent); font-weight: 600; }
+  li::marker { color: var(--accent); font-weight: 500; }
+  li strong, dt, aside h2 { color: var(--guide-heading); font-weight: 500; }
   .warning { margin: 18px 0 0; padding: 10px 16px; border-left: 3px solid var(--accent); color: #982e20; background: var(--accent-muted); }
-  aside { grid-column: 2; grid-row: 1 / 3; border-top: 2px solid var(--ink); font-size: 14px; }
-  aside h2 { font-size: 16px; font-weight: 650; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  dt { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; font-weight: 650; padding-top: 13px; }
+  .warning strong { font-weight: 600; }
+  aside { grid-column: 2; grid-row: 1 / 3; border-top: 1px solid var(--guide-text); font-size: 14px; }
+  aside h2 { font-size: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  dt { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; padding-top: 13px; }
   dt span { color: #a33124; font-size: 13px; }
   .listed { color: #215c4c; }
-  dd { padding: 4px 0 13px; color: #50473e; border-bottom: 1px solid var(--border); }
+  dd { padding: 4px 0 13px; color: #615a52; border-bottom: 1px solid var(--border); }
   aside p { margin-top: 12px; }
   @media (max-width: 960px) {
     aside { border-top: 0; padding-top: 10px; }
     dt { padding-top: 8px; }
     dd { padding-bottom: 9px; }
     article h2 { font-size: 20px; }
+  }
+  @media (max-width: 520px) {
+    .snapshot-title { font-size: min(24px, 7.2vw); }
   }
 </style>
