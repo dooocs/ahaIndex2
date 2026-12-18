@@ -1,0 +1,85 @@
+[
+  {
+    "slug": "mentorcruise",
+    "name": "MentorCruise",
+    "url": "https://mentorcruise.com/",
+    "founders": [
+      "Dominic Monn"
+    ],
+    "team": "1 人 + 2 名兼职",
+    "category": "教育服务",
+    "model": "平台抽成",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2021-05-11",
+        "usd": 7800,
+        "source": "https://www.failory.com/interview/mentorcruise"
+      }
+    ],
+    "topics": [
+      "小而美的网站",
+      "第一桶金"
+    ],
+    "summary": "向希望进入技术行业或提升职业能力的学员提供按月付费的一对一导师服务，导师持续答疑和督促，平台从月费中抽成。",
+    "story": "Dominic Monn 在参加在线课程时发现，真正帮助自己进步的是一对一导师，但课程结束后导师关系也会中断。他先把潜在导师整理成一个小型目录，并逐个联系供给方，再把服务改成固定月费而不是按次通话。2021 年 5 月采访时，Dominic 仍是唯一全职创始人，另有两名兼职负责客服和开发；平台披露的 MRR 为 7,800 美元，而且口径只计算平台抽成，不是导师获得的全部交易额。",
+    "takeaway": "双边平台可以先验证最难的一侧。先访谈十位愿意持续提供帮助的导师，为每人匹配一名真实付费学员，连续四周记录回复时效、续费意愿和退款原因；匹配质量稳定后再开发排期、社区或课程功能。"
+  },
+  {
+    "slug": "wavve",
+    "name": "Wavve",
+    "url": "https://wavve.co/",
+    "founders": [
+      "Baird Hall",
+      "Nick Fogle",
+      "Rob Moore"
+    ],
+    "team": "3 名合伙人 + 小型外包团队",
+    "category": "内容工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2020-03-26",
+        "usd": 76000,
+        "source": "https://www.failory.com/interview/wavve"
+      }
+    ],
+    "topics": [
+      "低谷与转折"
+    ],
+    "summary": "向播客、音乐人和其他音频创作者销售按月或按年订阅，把音频自动转成适合社交媒体传播的动态视频。",
+    "story": "Baird Hall 与 Nick Fogle 先做过一个语音社交网络，产品没有形成商业模式，最终耗尽时间和积蓄。团队关闭旧项目时，没有丢掉为自身营销写的音频转视频工具，而是把它独立成 Wavve；他们从冷邮件和直接沟通获得早期客户，再用播客相关内容和成片自带的传播效果增长。2020 年 3 月采访披露 Wavve 的 MRR 为 76,000 美元，由三名合伙人与小型外包团队运营。",
+    "takeaway": "失败项目里最值得保留的往往是团队每天真正在用的内部工具。可以盘点过去一个月反复使用的脚本或流程，找十个处境相同的外部用户，先人工交付并收费；只有他们愿意重复购买，再把它拆成独立产品。"
+  },
+  {
+    "slug": "bugfender",
+    "name": "Bugfender",
+    "url": "https://bugfender.com/",
+    "founders": [
+      "Jordi Gimenez",
+      "Aleix Ventayol",
+      "Stefan Klumpp"
+    ],
+    "team": "9 人（部分兼职）",
+    "category": "开发工具",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2019-02-21",
+        "usd": 11000,
+        "source": "https://www.failory.com/interview/bugfender"
+      }
+    ],
+    "topics": [
+      "第一桶金"
+    ],
+    "summary": "向移动与前端开发团队销售远程日志和错误监控服务，让工程师无需拿到用户设备，也能定位只在真实环境出现的问题。",
+    "story": "Jordi Gimenez 和伙伴最初只是为自家移动应用与咨询客户搭建远程日志工具：当测试者遇到无法复现的问题时，团队可以直接看到设备日志。内部使用数月后，他们确认别的开发公司也愿意为同类问题付费，才把约两百行的原型扩展成独立 SaaS。2019 年 2 月采访时，Bugfender 由九人团队运营、部分成员兼职，披露 MRR 为 11,000 美元，且没有外部投资。",
+    "takeaway": "把内部工具产品化前，先证明问题会在不同客户身上重复出现。选一个真实线上故障场景，让五支外部开发团队接入最小 SDK，比较接入前后的复现时间、定位成功率和支持工单耗时；改进不明显就不要急着做完整监控平台。"
+  }
+]
