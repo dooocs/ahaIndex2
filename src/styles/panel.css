@@ -18,8 +18,9 @@
 
 .side-panel {
   position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
+  top: calc(var(--hdr-offset) + 24px);
+  max-height: calc(100vh - 48px - var(--hdr-offset));
+  transition: var(--hdr-ease);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;

@@ -5,6 +5,7 @@ import PerfectPixelGuide from '../components/articles/PerfectPixelGuide.astro';
 import { guideForArticle, perfectPixel } from '../data/articles/guides';
 import ArticleComments from '../components/ArticleComments.astro';
 import Masthead from '../components/Masthead.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 import Footer from '../components/Footer.astro';
 import { publishedLinks } from '../lib/article-links';
 import { getPublishedArticleIds } from '../lib/data';
@@ -174,6 +175,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
   }}
 >
   <Masthead items={items} />
+  <ReadingProgress target=".snapshot-page" />
 
   <main class="snapshot-page">
     {guide?.id === perfectPixel.id ? (

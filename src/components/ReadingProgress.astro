@@ -1,0 +1,62 @@
+---
+// A 2px vermilion line under the masthead showing how far through the article
+// the reader is. It follows the masthead (--hdr-offset) and stays hidden for
+// articles shorter than ~1.5 screens, where progress tells the reader nothing.
+interface Props {
+  /** CSS selector of the element whose reading progress is shown. */
+  target: string;
+}
+const { target } = Astro.props;
+---
+
+<div class="reading-progress" data-reading-progress={target} aria-hidden="true" hidden><span></span></div>
+
+<script>
+  const MIN_SCREENS = 1.5;
+  let frame = 0;
+
+  function measure() {
+    frame = 0;
+    const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
+    if (!bar) return;
+    const article = document.querySelector<HTMLElement>(bar.dataset.readingProgress || '');
+    if (!article || article.offsetHeight < innerHeight * MIN_SCREENS) {
+      bar.hidden = true;
+      return;
+    }
+    const rect = article.getBoundingClientRect();
+    const total = rect.height - innerHeight;
+    const done = Math.min(1, Math.max(0, -rect.top / total));
+    bar.hidden = false;
+    bar.style.setProperty('--reading-progress', done.toFixed(4));
+  }
+
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  document.addEventListener('astro:page-load', schedule);
+  // Blog posts render on the client and images load late; re-measure whenever
+  // the page height changes.
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: var(--hdr-offset, 0px);
+    left: 0;
+    right: 0;
+    z-index: 29;
+    height: 2px;
+    pointer-events: none;
+    transition: var(--hdr-ease);
+  }
+  .reading-progress[hidden] { display: none; }
+  .reading-progress span {
+    display: block;
+    height: 100%;
+    background: var(--masthead-accent, #a33124);
+    transform: scaleX(var(--reading-progress, 0));
+    transform-origin: left center;
+  }
+</style>

@@ -2,6 +2,7 @@
 // The stream, filters and author counts share one publication timeline.
 import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from '../components/panel/SidePanel.astro';
+import BackToTop from '../components/BackToTop.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
 import { getFeedPage } from '../lib/feed-page';
@@ -38,6 +39,7 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
     <button type="button" data-feed-more aria-controls="feed-stream">查看更多</button>
     <button type="button" data-feed-reset hidden>只看最近 {FEED_WINDOW_HOURS} 小时</button>
   </div>
+  <BackToTop />
 
   <SidePanel slot="side">
     <PanelHead kicker="动态 / Feed" text={pageDesc}>

@@ -1,0 +1,66 @@
+---
+// "回到顶部" for long streams: appears after the reader has scrolled about
+// three screens, sits in the lower-right corner as a quiet paper button.
+---
+
+<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+</button>
+
+<script>
+  const SCREENS = 3;
+  let frame = 0;
+
+  function update() {
+    frame = 0;
+    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (!button) return;
+    const show = scrollY > innerHeight * SCREENS;
+    if (show) button.hidden = false;
+    button.classList.toggle('is-on', show);
+  }
+
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  document.addEventListener('astro:page-load', update);
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element | null)?.closest?.('[data-back-to-top]');
+    if (!button) return;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    // Hand keyboard focus back to the top of the page.
+    document.querySelector<HTMLElement>('.masthead .logo')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: #f8f5ee;
+    color: #61574f;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .18s ease-out, transform .18s ease-out, color .14s, border-color .14s;
+  }
+  .back-to-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .back-to-top:hover, .back-to-top:focus-visible { color: #a33124; border-color: #a33124; }
+  .back-to-top:focus-visible { outline: 2px solid rgba(163, 49, 36, .25); outline-offset: 2px; }
+  .back-to-top svg { width: 16px; height: 16px; }
+  @media (min-width: 1240px) {
+    /* Wide screens: tuck it beside the 1088px column instead of over the side panel. */
+    .back-to-top { right: calc((100vw - 1088px) / 2 - 60px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top { transition: none; }
+  }
+</style>

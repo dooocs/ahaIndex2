@@ -1,6 +1,7 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from './panel/SidePanel.astro';
+import ReadingProgress from './ReadingProgress.astro';
 import { siteTitle } from '../lib/site';
 import '../styles/blog.css';
 import '../styles/blog-diagram.css';
@@ -20,6 +21,7 @@ const giscusCategory = import.meta.env.GISCUS_BLOG_CATEGORY_ID?.trim();
       <noscript>请启用 JavaScript 以加载博客文章。</noscript>
     </div>
     <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
+    <ReadingProgress target="#blog-app article" />
 
     <SidePanel slot="side" class="blog-post-side-inner">
       <nav id="blog-toc" class="blog-toc" aria-label="文章目录" hidden>

@@ -409,7 +409,7 @@
 .blog-frame :is(.article-body, .tiptap) h2 { margin-top: 24px; font-size: 1.32rem; line-height: 1.4; }
 .blog-frame :is(.article-body, .tiptap) h3 { margin-top: 21px; font-size: 1.12rem; line-height: 1.4; }
 .blog-frame .article-body { font-size: .9375rem; line-height: 1.75; }
-.blog-frame .article-body :is(h2, h3) { font-weight: 600; scroll-margin-top: 24px; }
+.blog-frame .article-body :is(h2, h3) { font-weight: 600; scroll-margin-top: calc(var(--hdr-offset) + 24px); }
 .blog-frame .article-body h2 { font-size: 1.125rem; }
 .blog-frame .article-body h3 { font-size: 1rem; }
 .blog-frame :is(.article-body, .tiptap) :is(ul, ol) { padding-inline-start: 1.6rem; margin-bottom: 0; }
@@ -545,6 +545,56 @@
   }
   .blog-frame #blog-toc { display: none; }
   .blog-frame .blog-toc-mobile { display: block; }
+  /* Narrow screens: the contents bar pins under the masthead and names the
+     section being read; opening it lists every section. */
+  .blog-frame .blog-toc-mobile {
+    position: sticky;
+    top: var(--hdr-offset);
+    z-index: 5;
+    transition: var(--hdr-ease);
+    background: rgba(248, 245, 238, .94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .blog-frame .blog-toc-mobile > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
+    cursor: pointer;
+  }
+  .blog-frame .blog-toc-label { flex-shrink: 0; }
+  .blog-frame .blog-toc-current {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--accent);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .blog-frame .blog-toc-mobile[open] .blog-toc-current { display: none; }
+  .blog-frame .article-body :is(h2, h3) { scroll-margin-top: calc(var(--hdr-offset) + 72px); }
+  .blog-frame .blog-toc-mobile .blog-toc-list {
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* The open list drops down over the article instead of pushing it, so
+     opening or closing the pinned bar never shifts the page. */
+  .blog-frame .blog-toc-mobile[open] .blog-toc-list {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    right: -1px;
+    margin-top: 0;
+    padding: 6px 8px 8px;
+    border: 1px solid var(--line);
+    border-top-color: var(--border);
+    border-radius: 0 0 4px 4px;
+    background: #f8f5ee;
+    box-shadow: 0 6px 16px rgba(43, 33, 23, .08);
+  }
+  .blog-frame .blog-toc-mobile[open] { border-radius: 4px 4px 0 0; }
 }
 
 @media (max-width: 768px) {
