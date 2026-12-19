@@ -77,6 +77,61 @@ export function assertStillDeployed(keys: string[], isDeployed: (key: string) =>
   );
 }
 
+export interface ArticleRouteRef {
+  processed_item_id: string;
+  snapshot_date: string;
+}
+
+/**
+ * Splits a previously published year article sitemap into entries from
+ * untouched editions (kept unconditionally) and article IDs whose previous
+ * `lastmod` belongs to a rebuilt edition in `builtDates` and did not appear in
+ * `currentRoutePids`. Those `recheck` IDs are either retained under another
+ * published edition or dropped if they were replaced when that edition re-ran.
+ */
+export function partitionPreviousArticleEntries(
+  entries: { url: string; lastmod?: string }[],
+  builtDates: ReadonlySet<string>,
+  currentRoutePids: ReadonlySet<string>,
+  siteUrl: string,
+): { kept: Map<string, string>; recheck: string[] } {
+  const prefix = `${siteUrl}/article/`;
+  const kept = new Map<string, string>();
+  const recheck: string[] = [];
+  for (const { url, lastmod } of entries) {
+    if (!url.startsWith(prefix) || !lastmod) continue;
+    const pid = url.slice(prefix.length);
+    if (builtDates.has(lastmod) && !currentRoutePids.has(pid)) {
+      recheck.push(pid);
+    } else {
+      kept.set(pid, lastmod);
+    }
+  }
+  return { kept, recheck };
+}
+
+/**
+ * Places each article route into its year's map and removes any stale copy
+ * from other loaded year maps so an article never appears in two year files.
+ */
+export function applyArticleRoutes(
+  articleYears: Map<string, Map<string, string>>,
+  routes: Iterable<ArticleRouteRef>,
+): void {
+  for (const route of routes) {
+    const targetYear = route.snapshot_date.slice(0, 4);
+    for (const [year, entries] of articleYears) {
+      if (year !== targetYear) entries.delete(route.processed_item_id);
+    }
+    let yearMap = articleYears.get(targetYear);
+    if (!yearMap) {
+      yearMap = new Map();
+      articleYears.set(targetYear, yearMap);
+    }
+    yearMap.set(route.processed_item_id, route.snapshot_date);
+  }
+}
+
 // ─── /data/*.json ───────────────────────────────────
 
 export interface SummaryJson {

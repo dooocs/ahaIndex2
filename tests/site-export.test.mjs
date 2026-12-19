@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   MAX_DAILY_EDITIONS,
+  applyArticleRoutes,
   assertStillDeployed,
   archiveIndexJson,
   archiveMonthJson,
@@ -9,6 +10,7 @@ import {
   missingEditions,
   monthShellMeta,
   parseDataFile,
+  partitionPreviousArticleEntries,
   planDaily,
   retiredSubjectPage,
   retiredPortalRoutes,
@@ -114,4 +116,40 @@ test('only uploaded portal URLs receive a fallback, including bare-only and inde
     'lab/index.html': '/about', 'search/index.html': '/history',
   });
   assert.equal(retiredPortalRoutes([]).size, 0);
+});
+
+test('daily article sitemap reconciliation drops replaced built-edition entries while keeping untouched and surviving ones', () => {
+  const SITE = 'https://www.amazingindex.com';
+  const previous = [
+    { url: `${SITE}/article/untouched`, lastmod: '2026-12-14' },
+    { url: `${SITE}/article/kept`, lastmod: '2026-12-15' },
+    { url: `${SITE}/article/replaced`, lastmod: '2026-12-15' },
+    { url: `${SITE}/article/moved-back`, lastmod: '2026-12-15' },
+  ];
+  const builtDates = new Set(['2026-12-16', '2026-12-15']);
+  const currentRoutePids = new Set(['kept', 'brand-new']);
+  const { kept, recheck } = partitionPreviousArticleEntries(previous, builtDates, currentRoutePids, SITE);
+  assert.deepEqual(Object.fromEntries(kept), { untouched: '2026-12-14', kept: '2026-12-15' });
+  assert.deepEqual(recheck, ['replaced', 'moved-back']);
+
+  const articleYears = new Map([
+    ['2026', kept],
+    ['2025', new Map([['promoted', '2025-12-31']])],
+  ]);
+  applyArticleRoutes(articleYears, [
+    // moved-back still belongs to 2025-12-30; replaced is absent so it stays dropped.
+    { processed_item_id: 'moved-back', snapshot_date: '2025-12-30' },
+    { processed_item_id: 'kept', snapshot_date: '2026-12-15' },
+    { processed_item_id: 'brand-new', snapshot_date: '2026-12-16' },
+    { processed_item_id: 'promoted', snapshot_date: '2026-12-16' },
+  ]);
+  assert.deepEqual(Object.fromEntries(articleYears.get('2026')), {
+    untouched: '2026-12-14',
+    kept: '2026-12-15',
+    'brand-new': '2026-12-16',
+    promoted: '2026-12-16',
+  });
+  assert.deepEqual(Object.fromEntries(articleYears.get('2025')), {
+    'moved-back': '2025-12-30',
+  });
 });

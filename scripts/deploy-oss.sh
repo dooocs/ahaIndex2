@@ -32,7 +32,7 @@ INVENTORY="${INVENTORY:-$WORK/remote.json}"
 START=$(date +%s)
 INVENTORY_ARGS=()
 [[ -f "$INVENTORY" ]] && INVENTORY_ARGS=(--inventory "$INVENTORY")
-node scripts/lib/deploy-files.mjs --dist "$DIST" --export "$EXPORT" --mode "$MODE" --dates "$DATES" "${INVENTORY_ARGS[@]}" --out "$WORK"
+node scripts/lib/deploy-files.mjs --dist "$DIST" --export "$EXPORT" --mode "$MODE" --dates "$DATES" ${INVENTORY_ARGS[@]+"${INVENTORY_ARGS[@]}"} --out "$WORK"
 STAGE="$WORK/stage"
 
 if [[ "$TARGET" == oss ]]; then
@@ -69,7 +69,7 @@ put() {
     # which browsers, crawlers and the CDN all ignore.)
     [[ -n "$cache" ]] && meta+=(--cache-control "$cache")
     [[ -n "$type" ]] && meta+=(--content-type "$type")
-    ossutil sync "$src/" "$DEST$sub" --force -j "$jobs" "${meta[@]}" "${CREDS[@]}"
+    ossutil sync "$src/" "$DEST$sub" --force -j "$jobs" ${meta[@]+"${meta[@]}"} "${CREDS[@]}"
   else
     mkdir -p "$LOCAL_ROOT$sub"
     cp -R "$src/." "$LOCAL_ROOT$sub"

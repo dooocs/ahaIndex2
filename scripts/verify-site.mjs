@@ -35,7 +35,12 @@ const inventory = values.inventory ? await readInventory(values.inventory) : new
 console.log(`Pages verified: ${JSON.stringify(await verifyDist(dist, { latestDate, mode, dates, inventory }))}`);
 if (values.export) {
   if (mode === 'daily' && !values.inventory) throw new Error('Verifying a daily export needs --inventory');
-  console.log(`Export verified: ${JSON.stringify(await verifyExport(path.resolve(values.export), dist, { latestDate, inventory, previousDir: values.previous && path.resolve(values.previous) }))}`);
+  console.log(`Export verified: ${JSON.stringify(await verifyExport(path.resolve(values.export), dist, {
+    latestDate,
+    dates: mode === 'daily' ? dates : [],
+    inventory,
+    previousDir: values.previous && path.resolve(values.previous),
+  }))}`);
 }
 
 const blocked = await releaseGuard(client, process.env.DAILY_BATCH || '');

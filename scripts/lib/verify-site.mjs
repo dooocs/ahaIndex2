@@ -28,6 +28,29 @@ function xmlValues(xml) {
   return values;
 }
 
+function urlsetEntries(xml) {
+  const entries = [];
+  let current = null;
+  let tag = null;
+  const parser = sax.parser(true);
+  parser.onopentag = ({ name }) => {
+    if (name === 'url') current = { loc: '', lastmod: '' };
+    else if (current && (name === 'loc' || name === 'lastmod')) tag = name;
+  };
+  parser.ontext = parser.oncdata = (text) => {
+    if (current && tag) current[tag] += text;
+  };
+  parser.onclosetag = (name) => {
+    if (name === 'loc' || name === 'lastmod') tag = null;
+    else if (name === 'url' && current) {
+      entries.push({ loc: current.loc.trim(), lastmod: current.lastmod.trim() });
+      current = null;
+    }
+  };
+  parser.write(xml).close();
+  return entries;
+}
+
 function* elements(node) {
   if (node.tagName) yield node;
   for (const child of node.childNodes ?? []) yield* elements(child);
@@ -112,11 +135,13 @@ async function readJson(file) {
 }
 
 /**
+ * `dates`: editions this daily run rebuilt; previously listed articles whose
+ * `lastmod` is one of these dates may be replaced when an edition is re-run.
  * `inventory`: key → ETag of what is on the bucket (empty for a full run without one).
  * `previousDir`: the published files a daily export merged into; nothing they
- * list may be missing from the new files.
+ * list from untouched editions may be missing from the new files.
  */
-export async function verifyExport(exportDir, dist, { latestDate, inventory = new Map(), previousDir }) {
+export async function verifyExport(exportDir, dist, { latestDate, dates: builtDates = [], inventory = new Map(), previousDir }) {
   const deployed = async (key) => inventory.has(key) || await isFile(path.join(dist, key)) || await isFile(path.join(exportDir, key));
 
   const summary = await readJson(path.join(exportDir, 'data/summary.json'));
@@ -201,6 +226,7 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
     const article = route.match(/^\/article\/([^/]+)$/);
     if (article) sitemapArticles.add(article[1]);
   }
+  const rebuiltDates = new Set(builtDates);
   if (previousDir) {
     const before = await readFile(path.join(previousDir, 'data/summary.json'), 'utf8').then(JSON.parse).catch(() => null);
     for (const { date } of before?.editions ?? []) {
@@ -208,7 +234,8 @@ export async function verifyExport(exportDir, dist, { latestDate, inventory = ne
     }
     for (const file of await readdir(previousDir).catch(() => [])) {
       if (!/^sitemap-articles-\d{4}\.xml$/.test(file)) continue;
-      for (const loc of xmlValues(await readFile(path.join(previousDir, file), 'utf8')).get('urlset/url/loc') ?? []) {
+      for (const { loc, lastmod } of urlsetEntries(await readFile(path.join(previousDir, file), 'utf8'))) {
+        if (lastmod && rebuiltDates.has(lastmod)) continue;
         assert.ok(entries.includes(loc), `Previously published article ${loc} is missing from the article sitemaps`);
       }
     }

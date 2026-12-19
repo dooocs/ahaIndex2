@@ -16,7 +16,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { indexableUrl } from '../../scripts/lib/indexnow.mjs';
-import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
+import { buildFixture, startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const work = mkdtempSync(path.join(tmpdir(), 'aha-e2e-'));
@@ -30,9 +30,9 @@ writeFileSync(path.join(bin, 'ossutil'), `#!/bin/sh\nexec node ${path.join(repo,
 chmodSync(path.join(bin, 'ossutil'), 0o755);
 
 let server;
-async function database(latestDate) {
+async function database(latestDate, fixture) {
   if (server) await new Promise((resolve) => server.close(resolve));
-  server = await startMockSupabase({ port: PORT, latestDate });
+  server = await startMockSupabase({ port: PORT, latestDate, ...(fixture ? { fixture } : {}) });
 }
 test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
@@ -40,8 +40,8 @@ test.after(async () => {
 });
 
 /** One CI run against `bucket` with the database as of `date`. */
-async function run(bucket, date, mode, { backfill = '', fail = '' } = {}) {
-  await database(date);
+async function run(bucket, date, mode, { backfill = '', fail = '', fixture } = {}) {
+  await database(date, fixture);
   return new Promise((resolve) => {
     const child = spawn('bash', ['scripts/run-deploy.sh'], {
       cwd: repo,
@@ -274,4 +274,29 @@ test('a run with nothing new uploads nothing', async () => {
   const output = await ok(bucket, '2026-02-19', 'daily');
   assert.match(output, /upload=0 /);
   assert.match(output, /bare=0 /);
+});
+
+test('re-running a rebuilt edition drops replaced articles from sitemap and preserves older-edition fallbacks', async () => {
+  const bucket = bucketDir('rerun-edition');
+  copyBucket(reference['2026-02-18'], bucket);
+  const fixture = buildFixture();
+  const rows0218 = fixture.display_items.filter((r) => r.snapshot_date === '2026-02-18');
+  const uniqueRow = rows0218.find((r) => r.rank === 1);
+  const reusedRow = rows0218.find((r) => r.rank === 20);
+  const droppedPid = uniqueRow.processed_item_id;
+  const fallbackPid = reusedRow.processed_item_id;
+  assert.ok(read(bucket, 'sitemap-articles-2026.xml').includes(`<loc>${SITE}/article/${droppedPid}</loc><lastmod>2026-02-18</lastmod>`));
+  assert.ok(read(bucket, 'sitemap-articles-2026.xml').includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-18</lastmod>`));
+
+  // Simulate re-running 2026-02-18 in the DB: replace both rank 1 (unique) and rank 20 (also in 2026-02-17).
+  uniqueRow.processed_item_id = 'p-20260218-rerun-1';
+  reusedRow.processed_item_id = 'p-20260218-rerun-2';
+
+  const output = await ok(bucket, '2026-02-19', 'daily', { fixture });
+  assert.match(output, /article sitemap reconcile: dropped 1 replaced article\(s\), retained 1 from other editions/);
+  const sitemap = read(bucket, 'sitemap-articles-2026.xml');
+  assert.ok(!sitemap.includes(`/article/${droppedPid}</loc>`), 'replaced article must be dropped from sitemap');
+  assert.ok(sitemap.includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-17</lastmod>`), 'multi-edition article falls back to older edition');
+  assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-1</loc><lastmod>2026-02-18</lastmod>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-2</loc><lastmod>2026-02-18</lastmod>`));
 });

@@ -188,3 +188,35 @@ test('rejects an export that drops previously published editions or articles', a
   await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/gone', OLD]]));
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir }), /Previously published article .*gone is missing/);
 });
+
+test('allows dropping replaced articles from rebuilt daily editions while guarding untouched editions', async (t) => {
+  const { dist, exportDir, inventory } = await fixture(t);
+  const previousDir = path.join(path.dirname(exportDir), 'previous');
+  await mkdir(path.join(previousDir, 'data'), { recursive: true });
+  await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: OLD }] }));
+
+  // Replaced article from rebuilt DATE may drop from the regenerated sitemap.
+  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([
+    ['/article/older', OLD],
+    ['/article/replaced', DATE],
+  ]));
+  await verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir });
+
+  // Without listing DATE as rebuilt, dropping it is still rejected.
+  await assert.rejects(
+    verifyExport(exportDir, dist, { latestDate: DATE, dates: [], inventory, previousDir }),
+    /Previously published article .*replaced is missing/,
+  );
+
+  // Articles from an untouched edition (OLD) or with no lastmod still cannot be dropped.
+  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/gone', OLD]]));
+  await assert.rejects(
+    verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir }),
+    /Previously published article .*gone is missing/,
+  );
+  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/nolastmod']]));
+  await assert.rejects(
+    verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir }),
+    /Previously published article .*nolastmod is missing/,
+  );
+});

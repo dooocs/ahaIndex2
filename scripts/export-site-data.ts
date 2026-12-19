@@ -43,6 +43,7 @@ import {
   uniqueArticleItems,
 } from '../src/lib/sitemap.ts';
 import {
+  applyArticleRoutes,
   archiveIndexJson,
   archiveMonthJson,
   articleKey,
@@ -53,6 +54,7 @@ import {
   historyJson,
   monthShellMeta,
   parseDataFile,
+  partitionPreviousArticleEntries,
   retiredSubjectPage,
   retiredPage,
   retiredPortalRoutes,
@@ -294,8 +296,8 @@ log(`archive pages: /daily and ${publishedMonths.length} month page(s) rendered`
 
 // ─── Sitemaps ───────────────────────────────────────
 const publishedDates = summary.editions.map((e) => e.date);
+const publishedDateSet = new Set(publishedDates);
 const allYears = [...new Set(publishedDates.map((d) => d.slice(0, 4)))].sort(byNewest);
-const pidOf = (url: string) => url.slice(`${SITE_URL}/article/`.length);
 
 // pid → the date it is listed under, per year file this export writes.
 const articleYears = new Map<string, Map<string, string>>();
@@ -304,8 +306,18 @@ const yearOf = (year: string) => {
   return articleYears.get(year)!;
 };
 async function addFromDatabase(year: string) {
-  for (const item of uniqueArticleItems(await q.getArticleRouteItemsBetween(db, `${year}-01-01`, `${year}-12-31`))) {
-    if (isListed(articleKey(item.processed_item_id))) yearOf(year).set(item.processed_item_id, item.snapshot_date);
+  const inYear = uniqueArticleItems(
+    (await q.getArticleRouteItemsBetween(db, `${year}-01-01`, `${year}-12-31`))
+      .filter((item) => publishedDateSet.has(item.snapshot_date)),
+  );
+  const latestForEach = uniqueArticleItems(
+    (await q.getArticleRouteItemsFor(db, inYear.map((item) => item.processed_item_id)))
+      .filter((item) => publishedDateSet.has(item.snapshot_date)),
+  );
+  for (const item of latestForEach) {
+    if (item.snapshot_date.slice(0, 4) === year && isListed(articleKey(item.processed_item_id))) {
+      yearOf(year).set(item.processed_item_id, item.snapshot_date);
+    }
   }
 }
 
@@ -314,25 +326,57 @@ if (mode === 'full') {
     if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
   }
 } else {
-  // The articles this run built, each dated by the newest edition it appears in.
-  const builtPids = (await Promise.all(built.map(date => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
+  // The articles this run built, each dated by the newest published edition it appears in.
+  const builtPids = (await Promise.all(built.map((date) => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
   const builtSet = new Set(built);
-  const routes = uniqueArticleItems(await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => builtSet.has(r.snapshot_date));
-  for (const year of [...new Set(routes.map((r) => r.snapshot_date.slice(0, 4)))]) {
+  const routes = uniqueArticleItems(
+    (await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => publishedDateSet.has(r.snapshot_date)),
+  ).filter((r) => builtSet.has(r.snapshot_date));
+  const currentRoutePids = new Set(routes.map((r) => r.processed_item_id));
+  const recheckPids = new Set<string>();
+
+  const loadPreviousYear = async (year: string, reconcileBuilt: boolean) => {
     const published = await previous(getArticleSitemapPath(year).slice(1));
     if (published === null) {
       await addFromDatabase(year);
       log(`article sitemap ${year}: no published file, read from the database`);
-      continue;
+      return;
     }
     const entries = parseUrlset(published);
-    assertStillDeployed(entries.map(({ url }) => articleKey(pidOf(url))), isListed, `articles in ${getArticleSitemapPath(year).slice(1)} are`);
-    for (const { url, lastmod } of entries) if (lastmod) yearOf(year).set(pidOf(url), lastmod);
+    const { kept, recheck } = partitionPreviousArticleEntries(
+      entries,
+      reconcileBuilt ? builtSet : new Set(),
+      reconcileBuilt ? currentRoutePids : new Set(),
+      SITE_URL,
+    );
+    assertStillDeployed([...kept.keys()].map(articleKey), isListed, `articles in ${getArticleSitemapPath(year).slice(1)} are`);
+    for (const [pid, lastmod] of kept) yearOf(year).set(pid, lastmod);
+    for (const pid of recheck) recheckPids.add(pid);
+  };
+
+  for (const year of [...new Set(built.map((d) => d.slice(0, 4)))]) {
+    await loadPreviousYear(year, true);
   }
-  for (const route of routes) {
-    for (const [year, entries] of articleYears) if (year !== route.snapshot_date.slice(0, 4)) entries.delete(route.processed_item_id);
-    yearOf(route.snapshot_date.slice(0, 4)).set(route.processed_item_id, route.snapshot_date);
+
+  // Entries from rebuilt editions absent from `routes` were replaced in those
+  // editions: keep them only if they still appear in another published edition.
+  const remaining = recheckPids.size > 0
+    ? uniqueArticleItems(
+      (await q.getArticleRouteItemsFor(db, [...recheckPids])).filter((r) => publishedDateSet.has(r.snapshot_date)),
+    )
+    : [];
+  if (remaining.length > 0) {
+    assertStillDeployed(remaining.map((r) => articleKey(r.processed_item_id)), isListed, 'articles retained from rebuilt editions are');
+    for (const year of [...new Set(remaining.map((r) => r.snapshot_date.slice(0, 4)))]) {
+      if (!articleYears.has(year)) await loadPreviousYear(year, false);
+    }
   }
+  if (recheckPids.size > 0) {
+    const dropped = recheckPids.size - remaining.length;
+    log(`article sitemap reconcile: dropped ${dropped} replaced article(s), retained ${remaining.length} from other editions`);
+  }
+
+  applyArticleRoutes(articleYears, [...remaining, ...routes]);
 }
 // A year whose file is on neither the bucket nor this export: read it once.
 for (const year of allYears) {
