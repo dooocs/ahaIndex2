@@ -292,3 +292,21 @@ test('fitness blog cards link the original title and cover to the subscribed aut
     assert.equal(normalizePost({ ...row, media: [{ ...meta, body_format: 'author_original' }] }).fitness, undefined);
   }
 });
+
+test('sina/weibo fitness posts are excluded from feed and people queries', async () => {
+  const now = '2026-12-19T02:00:00.000Z';
+  const sinaRow = {
+    ...post('fitness-tanshui-wu', now),
+    id: 'fitness-post:tanshui-wu:5377665311704776',
+    url: 'https://www.sina.cn/news/detail/5377665311704776.html',
+    prompt_version: 4,
+    media: [{ type: 'photo', url: 'https://www.amazingindex.com/media/feed/fitness/photo.jpg', platform: 'sina', account: '碳水吴W', tag: '健身日常', published: now, body_format: 'author_original' }],
+  };
+  const xRow = post('maker', now, { id: 'x-1', text_zh: '正常动态' });
+  assert.equal(normalizePost(sinaRow).fitness, undefined);
+  const db = overviewDatabase([sinaRow, xRow]);
+  const { recent, earlier } = await getOverviewPosts(db, Date.parse(now));
+  assert.deepEqual(recent.map(p => p.id), ['x-1']);
+  assert.deepEqual(earlier, []);
+  assert.deepEqual((await getFeedPosts(db)).map(p => p.id), ['x-1']);
+});

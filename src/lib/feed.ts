@@ -159,7 +159,6 @@ export function durationLabel(ms: number | null): string {
 
 // For sources with account-scoped permalinks, capture the author in the first group.
 const FITNESS_SOURCES = [
-  { platform: 'sina', label: '微博', format: 'author_original', url: /^https:\/\/www\.sina\.cn\/news\/detail\/\d+\.html$/ },
   { platform: 'instagram', label: 'Instagram', format: 'author_original', url: /^https:\/\/www\.instagram\.com\/([\w.]+)\/p\/[\w-]+\/$/ },
   { platform: 'ameba', label: 'Ameba', format: 'author_title', url: /^https:\/\/ameblo\.jp\/([\w-]+)\/entry-\d+\.html$/ },
   { platform: 'naver', label: 'Naver', format: 'author_title', url: /^https:\/\/blog\.naver\.com\/([\w-]+)\/\d+$/ },
