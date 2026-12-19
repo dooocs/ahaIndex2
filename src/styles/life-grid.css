@@ -89,7 +89,8 @@
 .lg-hd {
   grid-row: 1;
   position: sticky;
-  top: 0;
+  top: var(--hdr-offset);
+  transition: var(--hdr-ease);
   z-index: 5;
   background: var(--lg-surface);
   border-bottom: 1px solid var(--ink);
@@ -129,7 +130,7 @@
 .lg-arc:hover, .lg-arc.is-on { background: color-mix(in srgb, var(--k) 24%, var(--lg-surface)); }
 .lg-arc.is-on { box-shadow: 0 0 0 2px var(--k); }
 .lg-arc.is-open { border-bottom-style: dashed; border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
-.lg-arc-lab { position: sticky; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
+.lg-arc-lab { position: sticky; top: calc(var(--hdr-offset) + 40px); transition: var(--hdr-ease); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
 .lg-arc-nm { writing-mode: vertical-rl; font-family: var(--fs); font-weight: 700; font-size: 15px; letter-spacing: 0.18em; line-height: 1; }
 .lg-arc-du { font-family: var(--fm); font-size: 10.5px; line-height: 1.2; text-align: center; }
 .lg-arc.is-short .lg-arc-lab { padding: 3px 0; }
@@ -138,7 +139,7 @@
 
 /* 状态：身份 / 财富 / 家庭，一段一格 */
 .lg-st { position: relative; z-index: 1; border-bottom: 1px solid var(--lg-line); border-left: 1px solid var(--lg-line); background: var(--lg-surface); padding: 9px 8px; font-size: 12.5px; line-height: 1.45; }
-.lg-st-in { position: sticky; top: 40px; }
+.lg-st-in { position: sticky; top: calc(var(--hdr-offset) + 40px); transition: var(--hdr-ease); }
 .lg-est { display: inline-block; margin-left: 4px; padding: 0 3px; font-size: 10px; line-height: 1.4; color: var(--lg-faint); border: 1px solid var(--lg-line); border-radius: 3px; vertical-align: 1px; }
 .lg-st-note { display: block; margin-top: 2px; font-size: 11px; color: var(--lg-faint); }
 

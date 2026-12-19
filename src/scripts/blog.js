@@ -241,9 +241,11 @@ function mountBlog() {
         link.textContent = item.text;
         link.addEventListener('click', (event) => {
           event.preventDefault();
+          // Close the mobile list first: it no longer shifts the page, but the
+          // target position should be measured with the bar collapsed.
+          if (closeMobile) closeMobile();
           item.heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
           history.replaceState(history.state, '', '#' + item.id);
-          if (closeMobile) closeMobile();
         });
         li.append(link);
         list.append(li);
@@ -261,7 +263,13 @@ function mountBlog() {
     const mobileDetails = document.createElement('details');
     mobileDetails.className = 'blog-toc-mobile';
     const summaryEl = document.createElement('summary');
-    summaryEl.textContent = `目录（${items.length}）`;
+    const summaryLabel = document.createElement('span');
+    summaryLabel.className = 'blog-toc-label';
+    summaryLabel.textContent = `目录（${items.length}）`;
+    // The pinned bar names the section being read.
+    const summaryCurrent = document.createElement('span');
+    summaryCurrent.className = 'blog-toc-current';
+    summaryEl.append(summaryLabel, summaryCurrent);
     const mobileList = document.createElement('ol');
     mobileList.className = 'blog-toc-list';
     fillList(mobileList, () => { mobileDetails.open = false; });
@@ -270,7 +278,9 @@ function mountBlog() {
 
     let activeId = items[0].id;
     const setActive = (nextId) => {
+      if (nextId === activeId && summaryCurrent.textContent) return;
       activeId = nextId;
+      summaryCurrent.textContent = items.find((item) => item.id === activeId)?.text ?? '';
       for (const [id, links] of linkMap.entries()) {
         for (const link of links) {
           if (id === activeId) link.setAttribute('aria-current', 'location');
@@ -280,15 +290,31 @@ function mountBlog() {
     };
     setActive(activeId);
 
-    if (typeof IntersectionObserver !== 'undefined') {
-      tocObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length) setActive(visible[0].target.id);
-      }, { rootMargin: '-8% 0px -72% 0px', threshold: 0 });
-      for (const item of items) tocObserver.observe(item.heading);
-    }
+    // The active section is the last heading above a reading line a quarter of
+    // the way down the window. Measured on scroll (not with an observer) so a
+    // fast scroll that skips over a heading still lands on the right section.
+    let frameId = 0;
+    const syncActive = () => {
+      frameId = 0;
+      const line = innerHeight * 0.25;
+      let current = items[0];
+      for (const item of items) {
+        if (item.heading.getBoundingClientRect().top <= line) current = item;
+        else break;
+      }
+      setActive(current.id);
+    };
+    const onScroll = () => { if (!frameId) frameId = requestAnimationFrame(syncActive); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    syncActive();
+    tocObserver = {
+      disconnect() {
+        removeEventListener('scroll', onScroll);
+        removeEventListener('resize', onScroll);
+        if (frameId) cancelAnimationFrame(frameId);
+      },
+    };
   }
 
   function articlePage(id) {

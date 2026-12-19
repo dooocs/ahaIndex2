@@ -30,7 +30,7 @@ const ahaScore = items.length > 0
   : '0.0';
 ---
 
-<header class:list={["masthead", { "masthead--overlay": overlay }]}>
+<header class:list={["masthead", { "masthead--overlay": overlay }]} data-autohide={overlay ? undefined : ''}>
   <div class="masthead-inner">
     <div class="masthead-logo">
       <a href="/" class="logo" style="text-decoration: none;" data-astro-reload>
@@ -56,3 +56,4 @@ const ahaScore = items.length > 0
     </div>
   </div>
 </header>
+<script src="../scripts/masthead-autohide.ts"></script>
