@@ -58,7 +58,7 @@ async function init() {
     if (!signingOut && (view === 'editor' || view === 'account')) login();
   });
   disposers.push(() => listener.subscription.unsubscribe());
-  const photos = photoViewer(root);
+  const photos = photoViewer(root, view === 'account' ? 'account' : 'public');
   disposers.push(() => photos.dispose());
 
   function node(tag: string, text: string, className = '') {
@@ -74,7 +74,6 @@ async function init() {
     photo.href = `/meet/post?id=${post.id}`;
     photo.dataset.postPhoto = String(post.id);
     photo.textContent = [...post.city][0] || [...post.nickname][0];
-    if (post.photo_count) { photo.textContent = '登录后可见'; photo.dataset.locked = 'true'; }
     photo.setAttribute('aria-label', `${post.nickname}的相亲帖`);
     const content = node('div', '', 'meet-card-main');
     const meta = node('p', '', 'post-meta');

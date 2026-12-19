@@ -78,7 +78,12 @@ try {
      return ok(19);
    }
    if (url.pathname.endsWith('/rpc/withdraw_meet_post')) {ownPost.status='withdrawn';return ok(null);}
-   if (url.pathname.endsWith('/functions/v1/meet-public-photos')) return ok({photos:body.posts.includes(18)?[{id:'public-photo',post_id:18,sort_order:0,width:16,height:16,url:`${supabaseOrigin}/storage/v1/object/sign/meet-photos/fixture/${body.full?'photo':'thumb'}.jpg?token=fixture`}]:[]});
+   if (url.pathname.endsWith('/functions/v1/meet-public-photos')) {
+     assert.equal(body.action, 'list');
+     assert.ok(!Object.hasOwn(body, 'own'));
+     assert.notEqual(route.request().headers().authorization, 'Bearer ' + token);
+     return ok({photos:body.posts.includes(18)?[{id:'public-photo',post_id:18,sort_order:0,width:16,height:16,url:`${supabaseOrigin}/storage/v1/object/sign/meet-photos/fixture/${body.full?'photo':'thumb'}.jpg?token=fixture`}]:[]});
+   }
    if (url.pathname.includes('/storage/v1/object/sign/meet-photos/')) return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=','base64')});
    if (url.pathname.includes('/storage/v1/object/meet-photos/')) return ok({Key:url.pathname});
    if (url.pathname.endsWith('/meet_photos')) {
@@ -92,15 +97,26 @@ try {
    if (url.pathname.endsWith('/meet_contacts')) return ok(contact ? [contact] : []);
    throw new Error(`Unexpected API ${url.pathname}`);
  });
+ // A legacy post can have a positive photo_count without any consented pictures.
+ const withoutPublicPhoto = { ...published[0], id: 17, title: '没有公开照片的帖子' };
+ published.push(withoutPublicPhoto);
  await page.goto(origin+'/meet');
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  await page.locator('[data-post-photo="18"] img').waitFor();
+ assert.equal(await page.locator('[data-post-photo="17"]').innerText(), '杭');
+ assert.equal(await page.locator('[data-locked]').count(), 0);
  assert.equal(await page.locator('.community-page').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).click();
  await page.getByRole('button',{name:'查看第 1 张照片',exact:true}).click();
  await page.getByRole('dialog',{name:'查看照片'}).waitFor({state:'visible'});
+ assert.match(await page.locator('.lightbox-img').getAttribute('src'), /\/photo\.jpg\?/);
  await page.locator('.lightbox').getByRole('button',{name:'关闭',exact:true}).click();
  assert.equal(await page.locator('.lightbox[open]').count(),0);
+ await page.goto(origin+'/meet/post?id=17');
+ await page.getByText('暂无公开照片',{exact:true}).waitFor();
+ assert.equal(await page.locator('#post-photos a').count(), 0);
+ assert.equal(apiCalls.filter(path=>path.endsWith('/functions/v1/meet-photos')).length, 0);
+ published.pop();
  await page.getByRole('link',{name:'返回相亲广场',exact:true}).click();
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
@@ -270,8 +286,15 @@ try {
  await submitPost.click();
  await page.waitForURL('**/account**');
  assert.equal(ownPost.nickname,'等待期间修改的昵称');
+ await page.getByText('待审核',{exact:true}).waitFor();
  await page.goto(origin+'/meet/post?id=18');
  await page.getByRole('heading',{name:'想找一个一起逛书店的人'}).waitFor();
+ const privatePhotoCalls = apiCalls.filter(path=>path.endsWith('/functions/v1/meet-photos')).length;
+ await page.getByRole('button',{name:'查看第 1 张照片',exact:true}).click();
+ await page.getByRole('dialog',{name:'查看照片'}).waitFor({state:'visible'});
+ await page.locator('.lightbox').getByRole('button',{name:'关闭',exact:true}).click();
+ assert.equal(apiCalls.filter(path=>path.endsWith('/functions/v1/meet-photos')).length, privatePhotoCalls,
+   'Signed-in visitors must use the same public photo endpoint for thumbnails and full images');
  await page.getByText('wechat-test-only').waitFor();
  assert.equal(await page.getByRole('button',{name:'查看联系方式'}).count(),0);
  const postReadsBeforeCenter = apiCalls.filter(path=>path.endsWith('/meet_posts')).length;

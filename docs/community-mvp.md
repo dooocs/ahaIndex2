@@ -452,12 +452,12 @@ Fonts are not requested. Scope remains MVP: no reply counts, contact requests,
 city filters, password flow, or invented statistics. City/age/gender remain
 required. Photo objects stay in private Storage, including publicly viewable photos.
 
-The public-photo update removes the community-only top border. Consented photos
-on approved, unexpired posts are viewable without login through `meet-public-photos`.
-Storage itself remains private. Apply migration 009 and deploy that standalone
-read-only function before releasing this frontend. Existing signed-in-only photo
-consent is retained until the author resubmits with `p_public_photos: true` under
-the revised form text; contacts still require a verified signed-in session.
+The list and detail pages always use `meet-public-photos`, including for signed-in
+visitors, full images and thumbnail retries. Only approved, unexpired posts with
+explicit public photo consent qualify. A positive `photo_count` alone does not
+grant access. Older submissions need the author's renewed consent and approval
+before their photos appear on these pages. Storage stays private. Apply migration
+009 and deploy the read-only function before releasing this frontend.
 
 - Browser accepts JPG/PNG/WebP up to 10 MB, re-encodes to JPEG to remove metadata,
   and writes a max-1600px main image plus a max-400px thumbnail. Both remain below
