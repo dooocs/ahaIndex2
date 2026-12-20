@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-20T08:28:20.175360+08:00",
+  "checkedAt": "2026-12-20T19:28:21.212407+08:00",
   "collectedAt": "2026-12-20T07:18:35.347087+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-20T08:28:20.175360+08:00",
-      "validUntil": "2026-12-27T08:28:20.175360+08:00",
+      "reviewedAt": "2026-12-20T19:28:21.212407+08:00",
+      "validUntil": "2026-12-27T19:28:21.212407+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -48,8 +48,8 @@
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
         "score": 77
       },
-      "reviewedAt": "2026-12-20T08:28:20.175360+08:00",
-      "validUntil": "2026-12-27T08:28:20.175360+08:00",
+      "reviewedAt": "2026-12-20T19:28:21.212407+08:00",
+      "validUntil": "2026-12-27T19:28:21.212407+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     },
     {
@@ -72,8 +72,8 @@
         "alternative": "下单前和已有会员红包比较实付金额。",
         "score": 65
       },
-      "reviewedAt": "2026-12-20T08:28:20.175360+08:00",
-      "validUntil": "2026-12-21T08:28:20.175360+08:00",
+      "reviewedAt": "2026-12-20T19:28:21.212407+08:00",
+      "validUntil": "2026-12-21T19:28:21.212407+08:00",
       "origin": "2dbc523bd956deba719ce53b"
     }
   ],
@@ -639,6 +639,20 @@
       "until": 1797808715347
     },
     {
+      "id": "1a8572af8df38fd797f8f043",
+      "group": "deal",
+      "name": "阳江市商务局：阳江餐饮券：满1500减300元起",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/3741.html",
+      "quota": "满1500减300元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2026-12-25 00:00（北京时间）",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
       "id": "9685165bf0b70731ba30ceac",
       "group": "deal",
       "name": "上海农商工会卡：缴费满100减10元",
@@ -877,34 +891,6 @@
       "until": 1797808715347
     },
     {
-      "id": "a75b096372e6d31fab6a5495",
-      "group": "deal",
-      "name": "最高立减500元！“乐游奉贤”住宿消费券重磅上线，邀你解锁奉贤N种松弛玩法",
-      "use": "支付优惠",
-      "domain": "www.shanghai.gov.cn",
-      "url": "https://www.shanghai.gov.cn/nw17239/20261218/a29dc1df64bd468da9c8622d303083c0.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1797808715347
-    },
-    {
-      "id": "f5874e1bcfab1debcf13c1b2",
-      "group": "deal",
-      "name": "虹口消费券本周上新，三平台齐发，各类优惠薅不停！",
-      "use": "支付优惠",
-      "domain": "www.shanghai.gov.cn",
-      "url": "https://www.shanghai.gov.cn/nw17239/20261218/eede8a89cba6471bb41d306ca49f780f.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1797808715347
-    },
-    {
       "id": "8453fbefb34e5e9e94d37940",
       "group": "deal",
       "name": "永宁县商务和投资促进局：永宁县消费券：满100减10元起",
@@ -943,6 +929,20 @@
       "cycle": "限时活动",
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
+      "id": "5acd65f025558ef94c9a79ec",
+      "group": "deal",
+      "name": "上海市宝山区商务委员会：宝山消费券：美妆减至高1000元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/3740.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
       "source": "news",
       "until": 1797808715347
     },
@@ -1409,6 +1409,34 @@
       "until": 1797808715347
     },
     {
+      "id": "a75b096372e6d31fab6a5495",
+      "group": "deal",
+      "name": "最高立减500元！“乐游奉贤”住宿消费券重磅上线，邀你解锁奉贤N种松弛玩法",
+      "use": "支付优惠",
+      "domain": "www.shanghai.gov.cn",
+      "url": "https://www.shanghai.gov.cn/nw17239/20261218/a29dc1df64bd468da9c8622d303083c0.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1797808715347
+    },
+    {
+      "id": "f5874e1bcfab1debcf13c1b2",
+      "group": "deal",
+      "name": "虹口消费券本周上新，三平台齐发，各类优惠薅不停！",
+      "use": "支付优惠",
+      "domain": "www.shanghai.gov.cn",
+      "url": "https://www.shanghai.gov.cn/nw17239/20261218/eede8a89cba6471bb41d306ca49f780f.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1797808715347
+    },
+    {
       "id": "0e08b0164eb40e0ae7360356",
       "group": "deal",
       "name": "国家补贴：苹果 Watch Ultra 3 智能手表蜂窝款 49毫米 黑色钛金属表壳 黑色高山回环式表带 M MF0W4CH/B",
@@ -1437,20 +1465,6 @@
       "until": 1797808715347
     },
     {
-      "id": "1a8572af8df38fd797f8f043",
-      "group": "deal",
-      "name": "阳江市商务局：阳江餐饮券：满1500减300元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/3741.html",
-      "quota": "满1500减300元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2026-12-25 00:00（北京时间）",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
       "id": "15dac31b061b4d68bbfdb101",
       "group": "deal",
       "name": "重庆银行借记卡：美团门票满50减5元",
@@ -1461,20 +1475,6 @@
       "cycle": "限时活动",
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "5acd65f025558ef94c9a79ec",
-      "group": "deal",
-      "name": "上海市宝山区商务委员会：宝山消费券：美妆减至高1000元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/3740.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
       "source": "news",
       "until": 1797808715347
     },
@@ -2263,20 +2263,6 @@
       "until": 1797808715347
     },
     {
-      "id": "2117349f6cd546f89fde9965",
-      "group": "deal",
-      "name": "《哈利波特》20周年纪念版（全20册）",
-      "use": "商品比价",
-      "domain": "www.smzdm.com",
-      "url": "https://www.smzdm.com/p/188025388/",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
       "id": "835ce39a88d46f1c9179b6c7",
       "group": "deal",
       "name": "交通银行信用卡：中免满1000减100元",
@@ -2655,6 +2641,34 @@
       "until": 1797808715347
     },
     {
+      "id": "39ae2b6cac7394e6cd23f6bb",
+      "group": "deal",
+      "name": "DueNext: Task Tracker",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/KvEVrAKz0v4n7POx",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
+      "id": "b4eb779abf322790dcd33359",
+      "group": "deal",
+      "name": "MoneyMate Elite",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/9LDakA2q5dEnzQ48",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
       "id": "3fc3eb3621bbe9657c8149d7",
       "group": "deal",
       "name": "ROLLCA",
@@ -2689,6 +2703,20 @@
       "use": "应用优惠",
       "domain": "mergeek.com",
       "url": "https://mergeek.com/projects/gQrk1AllgPxAx9DV",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
+      "id": "ff47b86cfc24ec6710b85651",
+      "group": "deal",
+      "name": "日理",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/37y9Pm5LGQvW4wZj",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2739,12 +2767,40 @@
       "until": 1797808715347
     },
     {
+      "id": "aa71bf2bb929fba3b57d094b",
+      "group": "deal",
+      "name": "Koabit - 家庭管理",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/KvEVrAKz3Rgn7POx",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
       "id": "986fdf6f62dc24fbc5ecc9ac",
       "group": "deal",
       "name": "声态 - 让生活成为作品",
       "use": "应用优惠",
       "domain": "mergeek.com",
       "url": "https://mergeek.com/projects/BkQR6WyE6rpWrX1e",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
+      "id": "4e8eee14c1e8f772f9b589ac",
+      "group": "deal",
+      "name": "Whengram",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/Q8LDRAklD36Wp40P",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2805,6 +2861,20 @@
       "cycle": "限时活动",
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-07-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1797808715347
+    },
+    {
+      "id": "3da21681d5cfb8732bf0f285",
+      "group": "deal",
+      "name": "支付宝：河北缴医保抽最高5000元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/3744.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1797808715347
     },
@@ -2875,90 +2945,6 @@
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "39ae2b6cac7394e6cd23f6bb",
-      "group": "deal",
-      "name": "DueNext: Task Tracker",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/KvEVrAKz0v4n7POx",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "b4eb779abf322790dcd33359",
-      "group": "deal",
-      "name": "MoneyMate Elite",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/9LDakA2q5dEnzQ48",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "ff47b86cfc24ec6710b85651",
-      "group": "deal",
-      "name": "日理",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/37y9Pm5LGQvW4wZj",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "aa71bf2bb929fba3b57d094b",
-      "group": "deal",
-      "name": "Koabit - 家庭管理",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/KvEVrAKz3Rgn7POx",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "4e8eee14c1e8f772f9b589ac",
-      "group": "deal",
-      "name": "Whengram",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/Q8LDRAklD36Wp40P",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797808715347
-    },
-    {
-      "id": "3da21681d5cfb8732bf0f285",
-      "group": "deal",
-      "name": "支付宝：河北缴医保抽最高5000元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/3744.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1797808715347
     },
