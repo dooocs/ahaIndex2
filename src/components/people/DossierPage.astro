@@ -20,7 +20,14 @@ const dbPerson = people.find((person) => person.slug === slug);
 const account = dbPerson ? accountAvatar(dbPerson.slug, dbPerson.avatar_url) : undefined;
 const avatarSrc = d.avatarUrl ?? dbPerson?.avatar_url ?? account?.src;
 const canonical = `${SITE_URL}${PEOPLE_PATH}/${d.slug}`;
-const otherDossiers = PERSON_DOSSIERS.filter((item) => item.slug !== d.slug);
+const categoryURL = `${PEOPLE_PATH}?group=${encodeURIComponent(d.category)}`;
+const sameCategory = PERSON_DOSSIERS.filter((item) => item.slug !== d.slug && item.category === d.category);
+const crossCategory = PERSON_DOSSIERS.filter((item) => item.slug !== d.slug && item.category !== d.category);
+const seed = [...d.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+const rotatedCross = crossCategory.length
+  ? [...crossCategory.slice(seed % crossCategory.length), ...crossCategory.slice(0, seed % crossCategory.length)]
+  : [];
+const otherDossiers = [...sameCategory.slice(0, 2), ...rotatedCross].slice(0, 4);
 const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`人物深度档案勘误或补充：${d.name}`)}`;
 ---
@@ -31,7 +38,7 @@ const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`�
   <article class="ds-article">
     <div class="ds-topbar">
       <nav class="ds-back" aria-label="所在栏目">
-        <a href={PEOPLE_PATH}>← 人物</a><span>/</span><span>{d.category}</span>
+        <a href={PEOPLE_PATH}>← 人物</a><span>/</span><a href={categoryURL}>{d.category}</a>
       </nav>
       <div class="ds-topbar-right">
         <span class="ds-stage-pill" data-stage={d.stage}>{d.stage}</span>

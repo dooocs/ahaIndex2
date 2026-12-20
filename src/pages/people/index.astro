@@ -3,9 +3,10 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { directoryCards } from '../../lib/people-home';
+import { DOSSIER_CATEGORIES, directoryCategoryOf, isCuratedOut } from '../../lib/people-curation';
 import { PERSON_DOSSIERS } from '../../lib/people-dossiers';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
-import { PEOPLE_PATH, PRACTICE_GROUPS } from '../../lib/people';
+import { PEOPLE_PATH } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/people.css';
 import '../../styles/people-practice.css';
@@ -25,8 +26,7 @@ const dossierDirectoryCards = PERSON_DOSSIERS.map((d, i) => {
     avatar: existing?.avatar ?? null,
     cover: d.avatarUrl ?? existing?.cover ?? '',
     reason: d.headline,
-    category: d.filterGroup,
-    badge: d.category,
+    category: d.category,
     worksPreview: d.cardWorks,
     isDossier: true,
     role: d.role,
@@ -37,14 +37,16 @@ const dossierDirectoryCards = PERSON_DOSSIERS.map((d, i) => {
 });
 const cards = [
   ...dossierDirectoryCards,
-  ...baseCards.filter((c) => !dossierSlugs.has(c.slug)).map((c) => ({
-    ...c,
-    badge: c.category as string | undefined,
-    worksPreview: undefined as string | undefined,
-    isDossier: false,
-  })),
+  ...baseCards
+    .filter((c) => !dossierSlugs.has(c.slug) && !isCuratedOut(c.slug))
+    .map((c) => ({
+      ...c,
+      category: c.category ? directoryCategoryOf(c.slug, c.category) : undefined,
+      worksPreview: undefined as string | undefined,
+      isDossier: false,
+    })),
 ];
-const categories = PRACTICE_GROUPS.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
+const categories = DOSSIER_CATEGORIES.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
 const practices = categories.length > 0;
 const filters = [{ name: '', count: cards.length }, ...categories];
 const creditItems = cards.filter((c) => c.credit || c.reasonSource);
@@ -85,7 +87,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
                 <span class="practice-signature">
                   <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 3 ? 'eager' : 'lazy'} />
                   <span class="practice-identity">
-                    <span class="practice-name"><strong>{c.name}</strong><span class:list={["practice-category", { "is-dossier": c.isDossier }]}>{c.badge ?? c.category}</span></span>
+                    <span class="practice-name"><strong>{c.name}</strong><span class:list={["practice-category", { "is-dossier": c.isDossier }]}>{c.category}</span></span>
                     <span class="practice-role">{c.role}</span>
                   </span>
                 </span>
@@ -187,7 +189,16 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     const prev = pager.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = pager.querySelector<HTMLButtonElement>('[data-next]')!;
     const url = new URL(location.href);
-    const initial = url.searchParams.get('group') || '';
+    const legacyGroupAliases: Record<string, string> = {
+      '独立开发': '独立创造 / 创业',
+      '一人经营': '独立创造 / 创业',
+      '副业实践': '独立创造 / 创业',
+      '内容创作': '专业深耕 / 内容复利',
+      '职业转型': '转型与破局',
+      '日常习惯': '身体与精力重塑',
+    };
+    const rawInitial = url.searchParams.get('group') || '';
+    const initial = legacyGroupAliases[rawInitial] || rawInitial;
     let group = buttons.some((b) => b.dataset.group === initial) ? initial : '';
     input.value = url.searchParams.get('q') || '';
     let page = 1;

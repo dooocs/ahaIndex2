@@ -927,13 +927,14 @@
 
 @media (max-width: 670px) {
   .practice-filters {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-    gap: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 2px 14px;
+    white-space: normal;
   }
   .practice-filters button {
-    justify-self: start;
-    min-height: 42px;
+    min-height: 38px;
   }
 }
 
