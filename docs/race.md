@@ -90,24 +90,12 @@ of every corner slower than 150 km/h: 1–3 arrows by severity and the grip spee
 
 ## Leaderboard (个人最佳 + 总榜)
 
-Scores live in the community project (Alibaba Cloud Supabase), schema in `sql/race/001_race_scores.sql`
-(run once in its SQL editor, then `sql/race/001_race_scores.test.sql` to self-check; it rolls back). `002_reset_for_real_physics.sql` cleared the board when braking and grip went realistic and accepts only `version = '2'` from then on; the local best moved to `race.best.v2`. The browser
-talks to PostgREST directly with the public publishable key, which `race.astro` hands to the game by postMessage
-(`race:config`); opened outside the site, the game keeps only the local best.
+Scores live in the community project (Alibaba Cloud Supabase), schema in `sql/race/001_race_scores.sql`, `sql/race/002_reset_for_real_physics.sql`, and `sql/race/003_race_scores_edge_guard.sql` (self-check with `003_race_scores_edge_guard.test.sql`; it rolls back). `race.astro` hands `{ url, key, captchaKey }` to the game by postMessage (`race:config`); opened outside the site, the game keeps only the local best.
 
-- `race_scores`: one row per finished two-lap race — nickname, per-lap times, total, best lap. Browser roles may
-  insert and read, never update or delete. That image forbids SECURITY DEFINER, so everything is plain RLS plus
-  column grants.
-- Identity without login: the browser keeps a random key in localStorage and sends it only with an insert; a trigger
-  stores its sha256 as `player_id` and drops the key, so nobody can post under someone else's id.
-  The game requires the site's signed-in state before submitting. Guests can still read the board and save local
-  bests; the board and result card show “登录后才能提交个人成绩” with a login link returning to `/race`.
-  The parent sends only a boolean via same-origin `race:auth`; no session token is sent to the game.
-- Checks (stop casual tampering, not a determined forger — the game runs in the browser): each lap 60 s–10 min,
-  total = sum of laps (±1.5 s), best lap = the fastest lap, one submission per player per 100 s, nickname 1–12 chars.
-- `race_leaderboard` (security-invoker view): each player's best run, ranked by total time, earliest first on ties.
-  The title screen shows 个人最佳 (local, then the server's best and rank); after a race the result card asks for a
-  nickname once, then uploads automatically; 排行榜 shows the top 50 and your own best.
+- `race_scores`: one row per finished two-lap race — nickname, per-lap times, total, best lap. After `003_race_scores_edge_guard.sql`, browser roles (`anon`, `authenticated`) have read-only `SELECT` on public columns (`player_key` and `ip_hash` are unreadable) and cannot insert, update, or delete directly.
+- Identity without login: players do not need to sign in to submit scores. The browser keeps a random key in localStorage and sends it to the Edge Function `/functions/v1/meet-api/race` (`sql/race/edge.ts`), which verifies origin, nickname policy, score bounds, and Cloudflare Turnstile (when `RACE_TURNSTILE_SECRET_KEY` or `TURNSTILE_SECRET_KEY` is configured), hashes the client IP with a server salt, and invokes the `service_role`-only `public.race_submit_score(...)` RPC. A trigger stores `sha256(player_key)` as `player_id` and drops `player_key`.
+- Checks (stop casual tampering and automated flooding — the physics still run in the browser): each lap 60 s–10 min, total = sum of laps (±1.5 s), best lap = fastest lap, nickname 1–12 chars without URLs/contact spam/control chars, 1 submission per player per 100 s, max 3 per IP per 10 min (10/hour), and global 30 per 10 min circuit breaker.
+- `race_leaderboard` (security-invoker view): each player's best run, ranked by total time, earliest first on ties. The title screen shows 个人最佳 (local, then the server's best and rank); after a race the result card lets guests enter a nickname directly (plus Turnstile verification when `PUBLIC_COMMUNITY_TURNSTILE_KEY` is configured); 排行榜 shows the top 50 and your own best.
 - Only real runs upload: not with `?auto`, a non-default `?laps`, or the test hooks.
 
 ## Checking it

@@ -13,7 +13,7 @@ import { AICar, AI_DRIVERS } from './ai.js';
 import { Smoke, Skids } from './effects.js';
 import { Sound } from './audio.js';
 import { damp, makeRand, slice } from './noise.js';
-import * as LB from './board.js';
+import * as LB from './board.js?v=race-guard-1';
 import { TUNE, isAdvanced, applyTuning } from './tuning.js';
 import { readQuality, qualityProfile, bindQualityButton } from './quality.js';
 import { createTour, LANDMARKS } from './tour.js';
@@ -219,7 +219,7 @@ function lapOf(c) { return clamp(Math.floor(progressOf(c) / track.length) + 1, 1
 function ranking() { return [...cars].sort((a, b) => (a.finished && b.finished ? a.time - b.time : b.finished - a.finished || progressOf(b) - progressOf(a))); }
 
 $('start').addEventListener('click', () => startRace());
-$('again').addEventListener('click', () => { $('result').hidden = true; resetRace(); startRace(); });
+$('again').addEventListener('click', () => { lastRun = null; resetCaptcha(); $('result').hidden = true; resetRace(); startRace(); });
 // 每次进入页面先静音；只有主动点击喇叭（或按 M）才开声音，不恢复旧的自动播放偏好。
 const syncMute = () => { const on = !!sound.ctx && sound.on; $('mute').classList.toggle('off', !on); $('mute').classList.toggle('short', state !== 'title'); $('mute').title = on ? '关掉声音（M）' : '打开声音和音乐（M）'; };
 $('mute').addEventListener('click', () => {
@@ -578,51 +578,136 @@ function recordTime(value) {
   return `<time class="lb-record-time" datetime="${date.toISOString()}" title="${full}（北京时间）" aria-label="记录时间：${full}（北京时间）">${full.slice(5)}</time>`;
 }
 let lastRun = null;
-const loginHint = '登录后才能提交个人成绩。<a href="/login?next=%2Frace" target="_top">登录 / 注册</a>';
-function syncLoginHint() {
-  $('lb-login').hidden = LB.signedIn();
-  if (!$('result').hidden && lastRun && !lastRun.uploaded) {
-    if (!LB.signedIn()) { $('up').hidden = true; status(`本机已记下这次成绩。${loginHint}`); }
-    else { $('up').hidden = false; status('填写昵称，提交个人成绩'); }
+let captchaToken = '', captchaWidget = null, captchaLoader = null, captchaRequired = false;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (captchaLoader) return captchaLoader;
+  captchaLoader = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    const timer = setTimeout(() => { captchaLoader = null; reject(new Error('captcha_unavailable')); }, 15000);
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.turnstile) resolve(window.turnstile);
+      else { captchaLoader = null; reject(new Error('captcha_unavailable')); }
+    };
+    script.onerror = () => { clearTimeout(timer); captchaLoader = null; reject(new Error('captcha_unavailable')); };
+    document.head.append(script);
+  });
+  return captchaLoader;
+}
+function resetCaptcha() {
+  captchaToken = '';
+  if (captchaWidget !== null && window.turnstile) {
+    try { window.turnstile.reset(captchaWidget); } catch { /* 忽略重置失败 */ }
   }
 }
-addEventListener('race:authchange', syncLoginHint);
-syncLoginHint();
+async function mountCaptcha(sitekey) {
+  const box = $('race-captcha');
+  if (!box || !sitekey) return;
+  captchaRequired = true;
+  captchaToken = '';
+  box.hidden = false;
+  $('upbtn').disabled = true;
+  try {
+    const ts = await loadTurnstile();
+    if (!lastRun || lastRun.uploaded || $('result').hidden) return;
+    if (captchaWidget !== null) {
+      ts.reset(captchaWidget);
+    } else {
+      captchaWidget = ts.render(box, {
+        sitekey,
+        theme: 'light',
+        size: 'flexible',
+        callback: token => {
+          captchaToken = token;
+          if (lastRun && !lastRun.uploaded && !$('result').hidden) {
+            $('upbtn').disabled = false;
+            if ($('ustatus').classList.contains('bad')) status('');
+          }
+        },
+        'expired-callback': () => {
+          captchaToken = '';
+          $('upbtn').disabled = true;
+          status('安全验证已过期，请重新验证后再上传', 'bad');
+        },
+        'error-callback': () => {
+          captchaToken = '';
+          $('upbtn').disabled = true;
+          status('安全验证暂时不可用，请稍后再试', 'bad');
+        },
+      });
+    }
+  } catch {
+    captchaToken = '';
+    $('upbtn').disabled = true;
+    status('安全验证加载失败，请稍后再试', 'bad');
+  }
+}
 function afterRace() {
-  $('up').hidden = true; status('');
+  $('up').hidden = true; $('race-captcha').hidden = true; status('');
+  captchaRequired = false; captchaToken = '';
   if (!canUpload()) { if (ADVANCED) status('高级模式试跑：不计个人纪录，也不上传总榜。可继续调参后重新试跑。'); else if (AUTO) status('自动驾驶的成绩不上榜'); return; }
   const laps = player.laps.slice(0, 2), total = laps[0] + laps[1];
   const { newTotal } = LB.saveLocalBest(total, Math.min(...laps));
   lastRun = { laps, total, uploaded: false };
   if (newTotal) $('rbest').innerHTML = `最快单圈 ${fmt(bestLap)} · <b style="color:var(--accent)">个人新纪录！</b>`;
   updatePB();
-  LB.online().then(on => {
+  Promise.all([LB.online(), LB.captchaSiteKey()]).then(([on, sitekey]) => {
+    if (!lastRun || lastRun.uploaded || $('result').hidden) return;
     if (!on) { status('本机已记下这次成绩。排行榜要在向上研究所站内（amazingindex.com/race）打开才能上传。'); return; }
-    if (!LB.signedIn()) { status(`本机已记下这次成绩。${loginHint}`); return; }
     const nick = LB.nickname();
     $('nick').value = nick;
-    if (nick) upload(nick); else { $('up').hidden = false; status(''); }
+    if (sitekey) {
+      $('up').hidden = false;
+      status('完成下方安全验证后点击「上传成绩」即可上榜');
+      void mountCaptcha(sitekey);
+      return;
+    }
+    if (nick) upload(nick);
+    else { $('up').hidden = false; $('upbtn').disabled = false; status('填写昵称即可上总榜，无需登录'); }
   });
 }
 async function upload(nick) {
   if (!lastRun || lastRun.uploaded) return;
-  if (!LB.signedIn()) { $('up').hidden = true; status(`本机已记下这次成绩。${loginHint}`); return; }
+  const clean = String(nick || '').trim();
+  if (!LB.validateNickname(clean)) {
+    $('up').hidden = false;
+    status(LB.why({ code: 'invalid_nickname' }), 'bad');
+    $('nick').focus();
+    return;
+  }
+  if (captchaRequired && !captchaToken) {
+    $('up').hidden = false;
+    status(LB.why({ code: 'captcha_required' }), 'bad');
+    return;
+  }
   $('upbtn').disabled = true;
   status('正在上传成绩……');
   try {
-    const me = await LB.submit({ nick, laps: lastRun.laps });
-    lastRun.uploaded = true; $('up').hidden = true;
-    LB.setNickname(nick);
+    const me = await LB.submit({ nick: clean, laps: lastRun.laps, captchaToken });
+    lastRun.uploaded = true; $('up').hidden = true; $('race-captcha').hidden = true;
+    LB.setNickname(clean);
     status(me ? `已上榜：<b>${esc(me.nickname)}</b> 的最佳是 <b>${fmt(me.total_ms / 1000)}</b>，总榜第 <b>${me.rank}</b> 名` : '成绩已上传', 'good');
     updatePB();
   } catch (err) {
     status(LB.why(err), 'bad');
-    if (!LB.nickname()) $('up').hidden = false;
-  } finally { $('upbtn').disabled = false; }
+    $('up').hidden = false;
+    if (captchaRequired) {
+      resetCaptcha();
+      $('upbtn').disabled = true;
+    } else {
+      $('upbtn').disabled = false;
+    }
+  } finally {
+    if (lastRun && lastRun.uploaded) $('upbtn').disabled = false;
+  }
 }
 $('up').addEventListener('submit', e => {
   e.preventDefault();
-  const nick = $('nick').value.trim().slice(0, 12);
+  const nick = [...$('nick').value.trim()].slice(0, 12).join('');
   if (!nick) { $('nick').focus(); return; }
   upload(nick);
 });
@@ -639,7 +724,6 @@ async function updatePB() {
 }
 async function openBoard() {
   $('lb').hidden = false;
-  syncLoginHint();
   const list = $('lb-list');
   list.innerHTML = '<li class="empty">加载中……</li>'; $('lb-me').textContent = '';
   if (!(await LB.online())) { list.innerHTML = '<li class="empty">总榜要在向上研究所站内（amazingindex.com/race）打开</li>'; return; }

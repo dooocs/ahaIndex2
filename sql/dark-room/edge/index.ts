@@ -2,6 +2,7 @@
 // /meet-api/dark-room uses separate game tables and the same verified account.
 import { handleBlog } from '../../blog/edge.ts';
 import { handleAfdianWebhook, handleMembership } from '../../membership/edge.ts';
+import { handleRaceScore } from '../../race/edge.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -311,5 +312,6 @@ if (typeof Deno !== 'undefined') Deno.serve(request => {
   if (path.includes('/afdian/')) return handleAfdianWebhook(request, env);
   if (path.endsWith('/membership')) return handleMembership(request, env, authorizeSiteOwner);
   if (path.endsWith('/people-photos')) return handlePeoplePhotos(request, env);
+  if (path.endsWith('/race')) return handleRaceScore(request, env);
   return path.endsWith('/dark-room') ? handleDarkRoom(request, env) : handleCommunity(request, env);
 });

@@ -9,8 +9,9 @@
 import GameLayout from '../layouts/GameLayout.astro';
 import { community } from '../lib/community-config';
 
-// 成绩榜在社区库（阿里云 Supabase）的 race_scores / race_leaderboard 上；只把公开地址和 publishable key 交给游戏
-const rest = community ? { url: community.url, key: community.key } : null;
+// 成绩榜在社区库（阿里云 Supabase）的 race_scores / race_leaderboard 上；
+// 读取走只读 PostgREST，提交走 meet-api/race（含昵称校验、限流与可选 Turnstile 人机验证）
+const rest = community ? { url: community.url, key: community.key, captchaKey: community.captchaKey || '' } : null;
 ---
 
 <GameLayout
@@ -32,26 +33,6 @@ const rest = community ? { url: community.url, key: community.key } : null;
   :global(html:has(.race-page)), :global(body:has(.race-page)) { overflow: hidden; scrollbar-gutter: auto; }
   .race-app { position: fixed; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #cfe9e4; }
 </style>
-
-<script>
-  import { communityClient } from '../lib/community-client';
-
-  const frame = document.getElementById('race-app') as HTMLIFrameElement | null;
-  let signedIn = false;
-  const sendAuth = () => frame?.contentWindow?.postMessage({ type: 'race:auth', signedIn }, location.origin);
-  frame?.addEventListener('load', sendAuth);
-  communityClient?.auth.onAuthStateChange((_event, session) => {
-    signedIn = Boolean(session);
-    sendAuth();
-  });
-  if (communityClient) {
-    void communityClient.auth.getSession().then(({ data, error }) => {
-      signedIn = !error && Boolean(data.session);
-      sendAuth();
-    });
-  }
-  sendAuth();
-</script>
 
 <script is:inline type="module" define:vars={{ rest }}>
   import { advancedSearch } from '/race/js/tuning.js';
