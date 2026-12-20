@@ -32,7 +32,7 @@ export interface Shelf {
   tabHref: string;
   /** Small "beta" mark after the tab label. */
   beta?: boolean;
-  labGroup?: '游戏' | '放松' | '社区';
+  labGroup?: '游戏' | '放松';
   /** Shown only when the community (login) service is enabled. */
   needsCommunity?: boolean;
   /** Taken out of navigation and shelf lists; its pages still work by direct URL. */
@@ -52,6 +52,10 @@ export const SHELVES: Shelf[] = [
     tab: '动态', tabHref: '/feed', paths: ['/feed'],
   },
   {
+    id: 'meet', href: '/meet', name: '社区', desc: '认真介绍自己，认识同频的人',
+    tab: '社区', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
+  },
+  {
     id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
     tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
@@ -68,12 +72,8 @@ export const SHELVES: Shelf[] = [
     tab: '福利', tabHref: '/deals', paths: ['/deals'],
   },
   {
-    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏、白噪音与社区实验',
+    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与白噪音',
     tab: '实验室', tabHref: '/lab', paths: ['/lab'],
-  },
-  {
-    id: 'meet', labGroup: '社区', href: '/meet', name: '相亲贴', desc: '别等遇见。去找，找一个喜欢的人',
-    tab: '相亲贴', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
   },
   {
     id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
@@ -99,7 +99,7 @@ export function visibleShelves(communityEnabled: boolean): Shelf[] {
 }
 
 export function labGroups(shelves: Shelf[]) {
-  return (['游戏', '放松', '社区'] as const)
+  return (['游戏', '放松'] as const)
     .map(label => ({ label, items: shelves.filter(s => s.labGroup === label) }))
     .filter(group => group.items.length > 0);
 }

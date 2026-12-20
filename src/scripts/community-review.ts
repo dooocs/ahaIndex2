@@ -147,7 +147,7 @@ function renderDetail(data: Detail) {
   const loaded = new Set<string>();
   for (const [index, photo] of data.photos.entries()) {
     const button = document.createElement('button'); button.className = 'photo-button'; button.setAttribute('aria-label', `查看第 ${index + 1} 张原图`);
-    const img = document.createElement('img'); img.alt = `相亲帖照片 ${index + 1}`; img.width = 144; img.height = 180; img.referrerPolicy = 'no-referrer';
+    const img = document.createElement('img'); img.alt = `社区帖照片 ${index + 1}`; img.width = 144; img.height = 180; img.referrerPolicy = 'no-referrer';
     img.addEventListener('load', () => { if (selected !== data) return; loaded.add(photo.id); photosReady = loaded.size === data.photos.length; syncButtons(); });
     img.addEventListener('error', () => { if (selected === data) { photosReady = false; syncButtons(); statusMessage('照片加载失败，请刷新列表后再审核。', true); } });
     img.src = photoUrl(photo.thumb); button.append(img);
@@ -159,7 +159,7 @@ function renderDetail(data: Detail) {
         if (latest.version !== data.version) { await loadDetail(post.id); throw new Error('post_changed'); }
         const start = latest.photos.findIndex(p => p.id === photo.id);
         if (start < 0) throw new Error('post_changed');
-        openLightbox(latest.photos.map((p, i) => ({ src: photoUrl(p.url), alt: `相亲帖原图 ${i + 1}` })), start, { label: '查看原图' });
+        openLightbox(latest.photos.map((p, i) => ({ src: photoUrl(p.url), alt: `社区帖原图 ${i + 1}` })), start, { label: '查看原图' });
       } catch (error) { statusMessage(explain(error), true); }
       finally { button.disabled = false; }
     });

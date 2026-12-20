@@ -235,7 +235,7 @@ body::before {
   .logo-icon { width: 24px; margin-inline-end: 5px; }
 }
 
-/* Reserve the scrollbar lane so short pages (e.g. 相亲贴) don't shift the header sideways. */
+/* Reserve the scrollbar lane so short pages (e.g. 社区) don't shift the header sideways. */
 html {
   scrollbar-gutter: stable;
 }

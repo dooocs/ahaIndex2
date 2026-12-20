@@ -33,7 +33,7 @@ export function validatePost(values: Record<string, unknown>) {
     result[`p_${key}`] = text;
   }
   const age = Number(values.age);
-  if (!Number.isInteger(age) || age < 18 || age > 100) throw new Error('相亲栏目仅限年满 18 周岁的成年人。');
+  if (!Number.isInteger(age) || age < 18 || age > 100) throw new Error('社区栏目仅限年满 18 周岁的成年人。');
   const gender = String(values.gender ?? '');
   if (!['女', '男', '其他'].includes(gender)) throw new Error('请选择性别。');
   if (values.consent !== true) throw new Error('请确认资料为本人发布，并同意展示规则。');
@@ -110,7 +110,7 @@ export function friendlyError(error: unknown): string {
   if (e?.code === 'captcha_failed') return '安全验证未通过，请刷新后重试。';
   if (e?.code === '42501' || e?.status === 401) return '请重新登录后再试。';
   if (e?.code === '23514' || e?.code === '22023') return '资料不符合发布要求，请检查后重试。';
-  if (e?.code === 'PGRST202' || e?.code === 'PGRST205') return '相亲服务尚未准备就绪，请稍后再试。';
+  if (e?.code === 'PGRST202' || e?.code === 'PGRST205') return '社区服务尚未准备就绪，请稍后再试。';
   return '服务暂时不可用，请稍后重试。';
 }
 

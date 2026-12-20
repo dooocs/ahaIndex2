@@ -117,7 +117,7 @@ try {
  assert.equal(await page.locator('#post-photos a').count(), 0);
  assert.equal(apiCalls.filter(path=>path.endsWith('/functions/v1/meet-photos')).length, 0);
  published.pop();
- await page.getByRole('link',{name:'返回相亲广场',exact:true}).click();
+ await page.getByRole('link',{name:'返回社区',exact:true}).click();
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
  if (checkHomepage) {
@@ -135,7 +135,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/feed','/startups','/people','/blog','/deals','/lab'];
+   const paths = ['/','/feed','/meet','/startups','/people','/blog','/deals','/lab'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -149,9 +149,9 @@ try {
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
      assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
-       ['AI 日报','动态','创业','人物','博客','福利','实验室']);
+       ['AI 日报','动态','社区','创业','人物','博客','福利','实验室']);
      assert.equal(await nav.locator('details').count(), 0);
-     await masthead.locator('a[href="/membership"]').waitFor();
+     assert.equal(await masthead.locator('a[href="/membership"]').count(), 0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
      const fits = await nav.getByRole('link').evaluateAll(links => {
        return links.every(link=>{
@@ -170,16 +170,16 @@ try {
        assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
      }
    }
-   for (const path of ['/feed','/people','/lab']) {
+   for (const path of ['/feed','/meet','/people','/lab']) {
      await nav.locator(`a[href="${path}"]`).click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
    }
    assert.deepEqual(await page.locator('.lab-directory a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
-     ['/dream','/race','/dark-room','/white-noise','/meet']);
-   await page.locator('.lab-directory a[href="/meet"]').click();
+     ['/dream','/race','/dark-room','/white-noise']);
+   await nav.locator('a[href="/meet"]').click();
    await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
-   assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/lab');
+   assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/meet');
    await page.setViewportSize({width:1365,height:900});
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }
@@ -190,11 +190,11 @@ try {
  const savedPosts = published;
  published = [];
  await page.reload();
- await page.getByText('还没有相亲帖，来写下第一份自我介绍吧。').waitFor();
+ await page.getByText('还没有社区帖，来写下第一份自我介绍吧。').waitFor();
  published = savedPosts;
  await page.reload();
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
- await page.getByRole('link',{name:'发布相亲帖',exact:true}).filter({visible:true}).click();
+ await page.getByRole('link',{name:'发布帖子',exact:true}).filter({visible:true}).click();
  await page.waitForURL('**/login**');
  assert.equal(loginNavigations,1,'Clearing a missing session must redirect to login only once');
  await page.getByText('邮箱登录',{exact:true}).click();
@@ -229,7 +229,7 @@ try {
  assert.equal(apiCalls.filter(path=>path.includes('/storage/v1/object/meet-photos/')).length,2);
  assert.equal(apiCalls.filter(path=>path.endsWith('/functions/v1/meet-photos')).length,photoListCallsBeforeUpload,'Uploading photos must not add FC requests');
  await page.locator('#photo-files').setInputFiles(Array.from({length:6},()=>fixtureFile));
- await page.getByText('每则启事最多 6 张照片。',{exact:true}).waitFor();
+ await page.getByText('每条帖子最多 6 张照片。',{exact:true}).waitFor();
  await page.getByRole('button',{name:'移除照片'}).click();
  await page.waitForFunction(()=>document.querySelector('#photo-counter')?.textContent==='0 / 6');
  await page.getByLabel('昵称',{exact:true}).fill('测试发布者');

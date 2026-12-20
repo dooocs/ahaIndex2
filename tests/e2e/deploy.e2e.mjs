@@ -177,26 +177,27 @@ test('reference: full builds into empty buckets', async () => {
   const intro = '面向独立个体的 AI 情报、创业案例与工具福利站。';
   assert.ok(home.includes(intro));
   assert.match(home, /class="home-intro-mobile"/);
-  assert.match(home, /向上研究所年度会员/);
+  assert.doesNotMatch(home, /向上研究所年度会员|可加入向上交流群|¥1\.99|href="\/membership"|data-membership-link/);
   assert.doesNotMatch(home, /近期福利|home-perks|data-perk-preview|data-perk-dialog|查看全部福利|\/deals#offer-/);
   assert.match(home, /href="\/deals" class="site-nav-link"/);
   assert.doesNotMatch(home, /data-mini-cal|data-lab-menu/);
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
+  assert.ok(!sitemap.includes(`${SITE}/membership`), 'membership must stay out of sitemap while offline');
   const membership = read(reference['2026-02-18'], 'membership/index.html');
+  assert.equal(indexableUrl(membership), null, 'membership must be noindex while offline');
   assert.match(membership, /data-perk-preview/);
   assert.match(membership.replace(/<[^>]+>/g, ''), /独立个体的全年\s*AI 情报、工具与算力补给/);
   for (const price of ['¥1.99','¥19.90']) assert.ok(membership.includes(price));
   assert.doesNotMatch(membership,/¥(?:298|398)\b|data-term="3"|1095 天/);
   assert.equal((membership.match(/data-term="[12]"/g) ?? []).length, 2);
-  assert.match(home, /可加入向上交流群/);
-  assert.match(home, /¥1\.99/);
   assert.match(membership, /申请加入向上交流群/);
   assert.match(membership, /mailto:hi@amazingindex\.com\?subject=/);
   assert.doesNotMatch(home, /¥199\b/);
-  for (const html of [membership, read(reference['2026-02-18'], 'deals/index.html')]) {
-    assert.doesNotMatch(html, /¥199\b/);
-    assert.match(html, /¥1\.99 \/ 年 开通领取/);
-  }
+  assert.doesNotMatch(membership, /¥199\b/);
+  assert.match(membership, /¥1\.99 \/ 年 开通领取/);
+  const deals = read(reference['2026-02-18'], 'deals/index.html');
+  assert.doesNotMatch(deals, /¥199\b|¥1\.99 \/ 年 开通领取|href="\/membership"|data-perk-dialog|data-pro-catalog/);
+  assert.doesNotMatch(read(reference['2026-02-18'], 'account/index.html'), /href="\/membership"/);
   assert.match(membership, /手动续费/);
   assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /clarity.ms|googletagmanager|pagead2|AFDIAN_API_TOKEN/);

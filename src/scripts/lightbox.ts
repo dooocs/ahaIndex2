@@ -4,7 +4,7 @@
 // fresh detail requests) and pass plain sources.
 //
 // Two ways in:
-// - openLightbox(items, index): from code (相亲帖 photos, the review page).
+// - openLightbox(items, index): from code (社区帖 photos, the review page).
 // - Declarative links: <a href="full.jpg" data-lightbox="group"><img …></a>.
 //   bindLightboxLinks() handles plain left-clicks on them; links in the same
 //   group (a 动态 post's photos) page together. Cmd/Ctrl/Shift/middle clicks,

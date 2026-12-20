@@ -74,7 +74,7 @@ async function init() {
     photo.href = `/meet/post?id=${post.id}`;
     photo.dataset.postPhoto = String(post.id);
     photo.textContent = [...post.city][0] || [...post.nickname][0];
-    photo.setAttribute('aria-label', `${post.nickname}的相亲帖`);
+    photo.setAttribute('aria-label', `${post.nickname}的社区帖`);
     const content = node('div', '', 'meet-card-main');
     const meta = node('p', '', 'post-meta');
     meta.append(node('span', String(post.id).padStart(3, '0'), 'post-number'), document.createTextNode(`${post.city} · ${post.age} 岁 · ${post.gender}${post.occupation ? ` · ${post.occupation}` : ''}`));
@@ -334,7 +334,7 @@ async function init() {
           cursor = posts.at(-1)?.id ?? cursor;
           more.hidden = posts.length < 20;
           more.textContent = '加载更多';
-          message(list.childElementCount ? '' : '还没有相亲帖，来写下第一份自我介绍吧。');
+          message(list.childElementCount ? '' : '还没有社区帖，来写下第一份自我介绍吧。');
         } catch (error) {
           if (request === generation) { message(friendlyError(error), true); more.hidden = false; more.textContent = '重试'; }
         }
@@ -458,7 +458,7 @@ async function init() {
         if (disposed || postLoaded || postLoading) return;
         postLoading = true;
         retryPost.hidden = true;
-        postMessage.textContent = '正在加载相亲帖…';
+        postMessage.textContent = '正在加载社区帖…';
         postMessage.dataset.error = 'false';
         try {
           const { data: post, error } = await client!.from('meet_posts').select('*').eq('owner_id', user!.id).maybeSingle();
@@ -466,8 +466,8 @@ async function init() {
           if (error) throw error;
           $('#my-post').replaceChildren();
           if (!post) {
-            postMessage.textContent = '你还没有发布相亲帖。';
-            const link = document.createElement('a'); link.href = '/meet/new'; link.dataset.astroReload = ''; link.className = 'community-button secondary'; link.textContent = '发布相亲帖';
+            postMessage.textContent = '你还没有发布社区帖。';
+            const link = document.createElement('a'); link.href = '/meet/new'; link.dataset.astroReload = ''; link.className = 'community-button secondary'; link.textContent = '发布帖子';
             $('#my-post').append(link);
           } else {
             const expired = post.status === 'published' && new Date(post.expires_at).getTime() <= Date.now();
@@ -479,7 +479,7 @@ async function init() {
             const withdraw = $<HTMLButtonElement>('#withdraw-post');
             withdraw.hidden = post.status === 'withdrawn';
             withdraw.addEventListener('click', () => {
-              if (!window.confirm('确认撤回这条相亲帖？撤回后其他用户将无法查看。')) return;
+              if (!window.confirm('确认撤回这条社区帖？撤回后其他用户将无法查看。')) return;
               void busy(withdraw, async () => { await rpc('withdraw_meet_post'); location.assign('/account?section=meet'); });
             });
           }
@@ -538,7 +538,7 @@ async function init() {
       }
       const report = $('#report-post');
       report.hidden = false;
-      report.querySelector('a')!.href = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`相亲帖举报 #${post.id}`)}`;
+      report.querySelector('a')!.href = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`社区帖举报 #${post.id}`)}`;
       // Published data is never saved locally; recheck after returning to a backgrounded tab.
       const visibility = () => { if (document.visibilityState === 'visible') location.reload(); };
       document.addEventListener('visibilitychange', visibility);

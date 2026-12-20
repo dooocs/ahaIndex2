@@ -70,7 +70,7 @@ export async function photoEditor(root: HTMLElement, form: HTMLFormElement) {
   }
   input.addEventListener('change', async () => {
     const files = Array.from(input.files || []); input.value = '';
-    if (items.length + files.length > MAX_PHOTOS) { status.textContent = `每则启事最多 ${MAX_PHOTOS} 张照片。`; return; }
+    if (items.length + files.length > MAX_PHOTOS) { status.textContent = `每条帖子最多 ${MAX_PHOTOS} 张照片。`; return; }
     for (const file of files) {
       if (disposed) break;
       const item: Item = { file, preview: URL.createObjectURL(file) }; items.push(item); await upload(item);
@@ -91,7 +91,7 @@ export function photoViewer(root: HTMLElement, scope: 'public' | 'account') {
   let disposed = false;
   // Display is the shared viewer; this only decides which (signed) URLs it gets.
   const view = (photos: MeetPhoto[], start: number) => openLightbox(
-    photos.map(photo => ({ src: photo.url!, alt: `相亲帖照片 ${photo.sort_order + 1}`, width: photo.width, height: photo.height })),
+    photos.map(photo => ({ src: photo.url!, alt: `社区帖照片 ${photo.sort_order + 1}`, width: photo.width, height: photo.height })),
     start, { label: '查看照片' },
   );
   // Only the account preview can contain private photos. Discard it on an identity change.
@@ -131,7 +131,7 @@ export function photoViewer(root: HTMLElement, scope: 'public' | 'account') {
       target.className = 'photo-gallery';
       for (const photo of rows) {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'post-photo'; button.setAttribute('aria-label', `查看第 ${photo.sort_order + 1} 张照片`);
-        const img = document.createElement('img'); img.src = photo.url!; img.alt = `相亲帖照片 ${photo.sort_order + 1}`; img.loading = 'lazy'; img.width = photo.width; img.height = photo.height;
+        const img = document.createElement('img'); img.src = photo.url!; img.alt = `社区帖照片 ${photo.sort_order + 1}`; img.loading = 'lazy'; img.width = photo.width; img.height = photo.height;
         refreshOnExpiry(img, photo);
         button.append(img);
         button.addEventListener('click', async () => {
@@ -150,7 +150,7 @@ export function photoViewer(root: HTMLElement, scope: 'public' | 'account') {
         const photo = rows.find(row => row.post_id === postId);
         const cover = root.querySelector<HTMLElement>(`[data-post-photo="${postId}"]`);
         if (!photo || !cover) continue;
-        const img = document.createElement('img'); img.src = photo.url!; img.alt = '启事照片'; img.loading = 'lazy'; img.width = 104; img.height = 130;
+        const img = document.createElement('img'); img.src = photo.url!; img.alt = '社区帖照片'; img.loading = 'lazy'; img.width = 104; img.height = 130;
         refreshOnExpiry(img, photo);
         cover.replaceChildren(img);
         const count = document.createElement('span'); count.className = 'photo-count'; count.textContent = String(rows.filter(row => row.post_id === postId).length); cover.append(count);

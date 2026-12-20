@@ -1,6 +1,5 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
-import PerkDialog from '../components/PerkDialog.astro';
 import Icon from '../components/DealIcon.astro';
 import { SITE_URL, siteTitle } from '../lib/site';
 import { checked, until, publicDeals } from '../lib/public-deals';
@@ -152,19 +151,5 @@ const official = (href: string) => /^https?:\/\//i.test(href);
     </dialog>
     <div class="toast" role="status"></div>
   </deal-board>
-  <section class="member-perks" data-pro-catalog hidden>
-    <h2>会员福利</h2><div data-pro-list></div>
-  </section>
-  <PerkDialog />
 </TabLayout>
 <script src="../scripts/deal-board.ts"></script>
-<style>
-  .member-perks[hidden] { display: none; }
-  .member-perks {
- padding-top: 12px; }
-  .member-perks h2 { font: 600 12px/1.5 var(--fd); }
-  .member-perks :global(button) { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; overflow-wrap: anywhere; }
-  .member-perks :global(button span) { font: 600 13px/1.5 var(--fd); }
-  .member-perks :global(button small) { font: 12px/1.45 var(--fd); color: #a33124; border: 1px solid #b85d50; border-radius: 2px; align-self: center; padding: 2px 6px; }
-  .member-perks :global(button p) { grid-column: 1/-1; color: #625b51; font: 12px/1.6 var(--fd); }
-</style>

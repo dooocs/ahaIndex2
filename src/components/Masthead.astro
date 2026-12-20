@@ -48,10 +48,6 @@ const ahaScore = items.length > 0
       {showScore && <span class="aha-score-mobile" title="推荐指数"><span class="sr-only">推荐指数 </span><span class="score-trigger">{ahaScore}</span></span>}
       <slot name="tools" />
       <time class="masthead-vol" datetime={editionDate}><span class="sr-only">{year}.</span>{shortDate}</time>
-      <a href="/membership" class="masthead-member" data-membership-link data-astro-reload
-        aria-current={Astro.url.pathname.replace(/\/$/, '') === '/membership' ? 'page' : undefined}>
-        <span>会员</span>
-      </a>
       {community && <a href="/login" class="masthead-account" data-community-account data-astro-reload>个人中心</a>}
     </div>
   </div>

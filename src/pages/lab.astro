@@ -6,13 +6,12 @@ import { labGroups, visibleShelves, SITE_URL, siteTitle, type SectionId } from '
 import dream from '../assets/lab/dream.webp';
 import race from '../assets/lab/race.webp';
 import darkRoom from '../assets/lab/dark-room.webp';
-import meet from '../assets/lab/meet.webp';
 import { tracks } from '../lib/white-noise';
 
 const groups = labGroups(visibleShelves(Boolean(community)));
-const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster, meet };
+const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster };
 ---
-<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏、白噪音与社区实验。"
+<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏与白噪音。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
   <div class="lab-directory">
     <h1>实验室 <span>LAB</span></h1>

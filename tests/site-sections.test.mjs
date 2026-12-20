@@ -39,8 +39,13 @@ test('community-only sections are hidden until community is enabled', () => {
   assert.deepEqual(visibleShelves(true).map((s) => s.id), SHELVES.filter((s) => !s.hidden).map((s) => s.id));
 });
 
-test('the 相亲贴 tab shows only when community is enabled', () => {
-  assert.ok(visibleShelves(true).some((s) => s.id === 'meet'));
+test('the 社区 tab sits after 动态 and shows only when community is enabled', () => {
+  const enabledTabs = visibleShelves(true).filter((s) => !s.labGroup);
+  assert.deepEqual(enabledTabs.map((s) => s.id), ['daily', 'feed', 'meet', 'startups', 'people', 'blog', 'deals', 'lab']);
+  assert.deepEqual(enabledTabs.map((s) => s.tab), ['AI 日报', '动态', '社区', '创业', '人物', '博客', '福利', '实验室']);
+  const meet = enabledTabs.find((s) => s.id === 'meet');
+  assert.equal(meet?.name, '社区');
+  assert.equal(meet?.tabHref, '/meet');
   assert.ok(!visibleShelves(false).some((s) => s.id === 'meet'));
 });
 
@@ -52,7 +57,8 @@ test('section ids are unique', () => {
   assert.equal(new Set(SHELVES.map((s) => s.id)).size, SHELVES.length);
 });
 
-test('Lab always lists games and white noise, and shows community only when enabled', () => {
-  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise'], ['meet']]);
+test('Lab lists games and white noise, without community', () => {
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.label), ['游戏', '放松']);
   assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.label), ['游戏', '放松']);
 });

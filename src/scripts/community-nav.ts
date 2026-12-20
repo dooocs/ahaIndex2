@@ -1,4 +1,3 @@
-import './membership';
 import { safeReturnPath } from '../lib/community-model';
 import { communityClient } from '../lib/community-client';
 

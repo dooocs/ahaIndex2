@@ -34,7 +34,7 @@ const faq = [
   ['保存的卡券在哪里？', '从个人中心进入「我的卡券」。年卡和活动都在有效期内时，可以查看和复制已保存的优惠码。'],
 ];
 ---
-<BaseLayout title={siteTitle('年度会员')} description={description} canonicalUrl={SITE_URL + '/membership'} analytics={false}>
+<BaseLayout title={siteTitle('年度会员')} description={description} canonicalUrl={SITE_URL + '/membership'} noindex analytics={false}>
   <Masthead />
   <main class="membership-page" data-membership-page>
     <header class="pro-hero">
@@ -189,6 +189,7 @@ const faq = [
     <noscript>请启用 JavaScript 后激活年卡和查看卡券。</noscript>
   </main>
   <Footer />
+  <script src="../scripts/membership.ts"></script>
 </BaseLayout>
 
 <style>

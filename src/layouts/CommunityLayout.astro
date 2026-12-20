@@ -13,7 +13,7 @@ const { title } = Astro.props;
   <div class="community-page">
   <Masthead showScore={false} />
   <main class="community" data-community>
-    {community ? <slot /> : <section class="community-empty"><h1>相亲栏目筹备中</h1><p>暂未开放注册与发布。</p><a href="/" data-astro-reload>返回首页</a></section>}
+    {community ? <slot /> : <section class="community-empty"><h1>社区筹备中</h1><p>暂未开放注册与发布。</p><a href="/" data-astro-reload>返回首页</a></section>}
     <noscript>此栏目需要启用 JavaScript 才能登录和加载帖子。</noscript>
   </main>
   </div>

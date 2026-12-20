@@ -1,6 +1,6 @@
 /* The site's image viewer (src/scripts/lightbox.ts): a dark full-screen
    dialog, the same on every page that uses it. Self-contained: it does not
-   rely on any page's tokens, so the review page and 相亲帖 can share it. */
+   rely on any page's tokens, so the review page and 社区帖 can share it. */
 .lightbox {
   position: fixed;
   inset: 0;
