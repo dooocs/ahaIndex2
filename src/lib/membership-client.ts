@@ -1,3 +1,4 @@
+import { timeoutSignal } from './browser-compat.ts';
 import { community } from './community-config';
 import { communityFunctionFetch } from './community-transport';
 
@@ -9,7 +10,7 @@ export async function memberRequest<T>(action: string, token?: string, params: R
   else if (!community.key.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + community.key;
   const response = await communityFunctionFetch(community)(community.url + '/functions/v1/meet-api/membership', {
     method: 'POST', headers, body: JSON.stringify({ ...params, action }),
-    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
+    cache: 'no-store', redirect: 'error', signal: timeoutSignal(15000),
   });
   const data = await response.json();
   if (!response.ok || !data || data.error) throw new Error(data?.error || 'unavailable_service');

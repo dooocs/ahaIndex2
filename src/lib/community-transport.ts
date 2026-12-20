@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { timeoutSignal } from './browser-compat.ts';
 
 export const usesCommunityEdgeApi = (url: string) => new URL(url).hostname.endsWith('.supabase.opentrust.net');
 // Only legacy anonymous JWTs can be used as bearer tokens.
@@ -26,7 +27,7 @@ export async function requestCommunityRpc(config: {url: string;key: string},clie
   const headers: Record<string,string> = {'Content-Type':'application/json',apikey:config.key};
   if (bearer) headers.Authorization = `Bearer ${bearer}`;
   const response=await communityFunctionFetch(config,fetcher)(`${config.url}/functions/v1/meet-api`,{
-    method:'POST',cache:'no-store',signal:AbortSignal.timeout(30000),
+    method:'POST',cache:'no-store',signal:timeoutSignal(30000),
     headers,
     body:JSON.stringify({action:name,params}),
   });

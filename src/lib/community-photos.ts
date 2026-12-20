@@ -1,3 +1,4 @@
+import { randomUuid, timeoutSignal } from './browser-compat.ts';
 import { communityClient } from './community-client';
 import { community } from './community-config';
 import { requestCommunityPhoto } from './community-transport';
@@ -26,12 +27,12 @@ async function token() {
   return session.access_token;
 }
 export async function photoRequest(body: Record<string, unknown>) {
-  return requestCommunityPhoto(community!,await token(),body,AbortSignal.timeout(30000));
+  return requestCommunityPhoto(community!,await token(),body,timeoutSignal(30000));
 }
 export async function listPhotos(posts: number[], scope: 'public' | 'account' | 'editor', full = false): Promise<MeetPhoto[]> {
   // Public pages must always use the consent-filtered signer, even with an active session.
   const result = scope === 'public'
-    ? await requestCommunityPhoto(community!, null, { action: 'list', posts, full }, AbortSignal.timeout(30000))
+    ? await requestCommunityPhoto(community!, null, { action: 'list', posts, full }, timeoutSignal(30000))
     : await photoRequest({ action: 'list', posts, own: scope === 'editor', full });
   return result.photos.map((photo: MeetPhoto) => {
     const url = new URL(photo.url!);
@@ -76,7 +77,7 @@ export async function uploadPhoto(file: PreparedPhoto, progress: (value: number 
   const { data: { session } } = await communityClient!.auth.getSession();
   if (!session) throw new Error('login_required');
   if (signal.aborted) throw new Error('aborted');
-  const id = crypto.randomUUID();
+  const id = randomUuid();
   const owner = session.user.id;
   const paths = [`${owner}/${id}/photo.jpg`, `${owner}/${id}/thumb.jpg`];
   const inserted = await communityClient!.from('meet_photos').insert({ id, owner_id: owner });

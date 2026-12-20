@@ -1,3 +1,4 @@
+import { randomUuid } from './browser-compat.ts';
 import { trackingSupabase } from './consolidated-supabase.ts';
 
 const VISITOR_COOKIE = 'aha_briefing_uid';
@@ -15,7 +16,9 @@ let memoryVisitor = '';
 let sessionWriteFailed = false;
 
 export function analyticsEnabled() {
-  return !document.querySelector('body[data-analytics-disabled], [data-community], [data-blog-view="edit"]');
+  return !document.querySelector(
+    'body[data-analytics-disabled], [data-community] [data-view="login"], [data-community] [data-view="callback"], [data-community] [data-view="account"], [data-community] [data-view="editor"], [data-blog-view="edit"]',
+  );
 }
 
 export function saveSiteSession(session: SiteSession) {
@@ -42,7 +45,7 @@ export function getSiteSession(): SiteSession {
     }
   } catch { /* A disabled or invalid store still permits in-page measurement. */ }
   if (memorySession) return memorySession;
-  const session = { id: globalThis.crypto?.randomUUID?.() ?? '', visibleMs: 0, visibleSent: false };
+  const session = { id: randomUuid(), visibleMs: 0, visibleSent: false };
   saveSiteSession(session);
   return session;
 }
@@ -55,7 +58,7 @@ function visitorId() {
     if (id && UUID.test(id)) return id;
   } catch { /* Cookies can be blocked independently of session storage. */ }
   if (!memoryVisitor) {
-    memoryVisitor = crypto.randomUUID();
+    memoryVisitor = randomUuid();
     try {
       document.cookie = prefix + memoryVisitor + ';Max-Age=31536000;Path=/;SameSite=None;Secure';
     } catch { /* Keep the same visitor for this document. */ }

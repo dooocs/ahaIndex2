@@ -2,6 +2,7 @@ import { Node } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 
 import { blogMediaSize, blogMediaTypes } from '../lib/blog-content.ts';
+import { randomUuid } from '../lib/browser-compat.ts';
 
 export const assets = new Map();
 
@@ -33,7 +34,7 @@ export function registerFiles(files) {
       rejected.push(file.name);
       continue;
     }
-    const id = crypto.randomUUID() + '.' + extension;
+    const id = randomUuid() + '.' + extension;
     const kind = type.startsWith('video/') ? 'video' : 'image';
     assets.set(id, {
       name: file.name.slice(0, 255),

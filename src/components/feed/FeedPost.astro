@@ -38,6 +38,10 @@ const dialogId = `feed-original-${p.id}`;
     <a class="feed-avatar" href={href} aria-hidden="true" tabindex="-1">
       {p.avatar_url ? <img src={p.avatar_url} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <span>{initial}</span>}
     </a>
+  ) : filterable ? (
+    <button type="button" class="feed-avatar feed-avatar-btn" data-feed-inline-author={p.author.toLowerCase()} aria-label={`只看 ${p.display_name} 的动态`}>
+      {p.avatar_url ? <img src={p.avatar_url} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <span>{initial}</span>}
+    </button>
   ) : (
     <span class="feed-avatar" aria-hidden="true">
       {p.avatar_url ? <img src={p.avatar_url} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <span>{initial}</span>}
@@ -45,8 +49,8 @@ const dialogId = `feed-original-${p.id}`;
   )}
   <div class="feed-post-body">
     <header class="feed-post-head">
-      {href ? <a class="feed-name" href={href} title={`${p.display_name} 的人物页`}>{p.display_name}</a> : <span class="feed-name">{p.display_name}</span>}
-      {nickname && <span class="feed-nickname">{nickname}</span>}
+      {href ? <a class="feed-name" href={href} title={`${p.display_name} 的人物页`}>{p.display_name}</a> : filterable ? <button type="button" class="feed-name feed-name-btn" data-feed-inline-author={p.author.toLowerCase()} title={`只看 ${p.display_name} 的动态`}>{p.display_name}</button> : <span class="feed-name">{p.display_name}</span>}
+      {nickname && (href ? <a class="feed-nickname" href={href} title={`${p.display_name} 的人物页`}>{nickname}</a> : filterable ? <button type="button" class="feed-nickname feed-nickname-btn" data-feed-inline-author={p.author.toLowerCase()} title={`只看 ${p.display_name} 的动态`}>{nickname}</button> : <span class="feed-nickname">{nickname}</span>)}
       {p.fitness ? <span class="feed-handle">{p.fitness.platform}</span> : <span class="feed-handle">@{p.author}</span>}
       <span class="feed-dot" aria-hidden="true">·</span>
       <time class="feed-time" datetime={photoDate ?? p.published_at}>{dateLabel}</time>
@@ -66,12 +70,12 @@ const dialogId = `feed-original-${p.id}`;
           </a>
         ) : m.video_url && m.type === 'animated_gif' ? (
           <div class="feed-video is-gif">
-            <video src={m.video_url} poster={m.url} autoplay loop muted playsinline preload="metadata" width={m.width ?? undefined} height={m.height ?? undefined}></video>
+            <video src={m.video_url} poster={m.url} autoplay loop muted playsinline preload="metadata" width={m.width ?? undefined} height={m.height ?? undefined} title="点击暂停或继续播放" aria-label="GIF 动图，点击暂停或继续播放"></video>
             <span class="feed-video-tag" aria-hidden="true">GIF</span>
           </div>
         ) : m.video_url ? (
           <div class="feed-video">
-            <video src={m.video_url} poster={m.url} controls playsinline preload="none" width={m.width ?? undefined} height={m.height ?? undefined}></video>
+            <video src={m.video_url} poster={m.url} controls playsinline preload="metadata" width={m.width ?? undefined} height={m.height ?? undefined}></video>
             {durationLabel(m.duration_ms) && <span class="feed-video-tag" aria-hidden="true">{durationLabel(m.duration_ms)}</span>}
           </div>
         ) : (

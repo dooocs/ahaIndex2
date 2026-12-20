@@ -1,3 +1,4 @@
+import { timeoutSignal } from '../lib/browser-compat';
 import { communityClient } from '../lib/community-client';
 import { community } from '../lib/community-config';
 import { communityFunctionFetch } from '../lib/community-transport';
@@ -50,7 +51,7 @@ function init() {
     }
     const multipart = body instanceof FormData;
     const response = await communityFunctionFetch(config!)(`${config!.url}/functions/v1/meet-api/people-photos`, {
-      method: 'POST', cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+      method: 'POST', cache: 'no-store', signal: timeoutSignal(30000, signal),
       headers: { apikey: config!.key, Authorization: `Bearer ${token}`, ...(!multipart ? { 'Content-Type': 'application/json' } : {}) },
       body: multipart ? body : JSON.stringify(body),
     });

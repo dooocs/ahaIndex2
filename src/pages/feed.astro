@@ -241,6 +241,17 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
         if (selected) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     }
+    stream.addEventListener('click', (event) => {
+      const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-feed-inline-author]');
+      if (!trigger) return;
+      const targetHandle = trigger.dataset.feedInlineAuthor;
+      const creator = creators.find((button) => button.dataset.feedAuthor === targetHandle);
+      if (!creator) return;
+      cancelLoad();
+      selected = selected === creator ? undefined : creator;
+      show();
+      if (selected) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     clear.addEventListener('click', () => { cancelLoad(); selected = undefined; show(); });
     window.addEventListener('pageshow', show);
     document.addEventListener('visibilitychange', show);

@@ -119,7 +119,7 @@ try {
  published.pop();
  await page.getByRole('link',{name:'返回社区',exact:true}).click();
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
- assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
+ assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
  if (checkHomepage) {
    for (const link of [page.getByRole('link',{name:'AI 日报',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
@@ -129,7 +129,7 @@ try {
      assert.ok(await page.locator('#article-list a.article').count(),'Homepage must contain real news articles');
      await page.goto(origin+'/meet');
      await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
-     assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
+     assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
    }
 
    await page.goto(origin+'/');

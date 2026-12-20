@@ -1,7 +1,7 @@
 import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONSOLIDATED_ORIGIN } from '../src/lib/consolidated-supabase.ts';
-import { trackSiteEvent } from '../src/lib/site-analytics.ts';
+import { analyticsEnabled, trackSiteEvent } from '../src/lib/site-analytics.ts';
 
 // Minimal DOM / IntersectionObserver fakes, installed before tracking.ts loads.
 const listeners = {};
@@ -12,6 +12,7 @@ const publicKey = 'sb_publishable_tracking_fixture';
 let trackingKey = publicKey;
 let clock = 0;
 let analyticsDisabled = false;
+let communityView = '';
 const gaCalls = [];
 const store = new Map();
 
@@ -26,6 +27,7 @@ globalThis.document = {
   addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
   querySelector(selector) {
     if (selector.includes('data-analytics-disabled') && analyticsDisabled) return {};
+    if (communityView && selector.includes(`[data-view="${communityView}"]`)) return {};
     if (selector === 'meta[name="aha-supabase-tracking-origin"]') return { content: CONSOLIDATED_ORIGIN };
     if (selector === 'meta[name="aha-supabase-tracking-key"]' && trackingKey) return { content: trackingKey };
     return null;
@@ -80,6 +82,7 @@ beforeEach(() => {
   gaCalls.length = 0;
   clock = 0;
   analyticsDisabled = false;
+  communityView = '';
   store.set('aha_site_session_v1', JSON.stringify({ id: crypto.randomUUID(), visibleMs: 0, visibleSent: false }));
   trackingKey = publicKey;
   globalThis.location = new URL('https://www.amazingindex.com/?utm_source=test&utm_medium=referral');
@@ -252,4 +255,15 @@ test('a readable but unwritable session store still measures an in-document visi
     advance(16_000);
     assert.equal(visibleEvents().length, 1);
   } finally { write.mock.restore(); }
+});
+
+test('public community pages allow analytics while private community views remain opted out', () => {
+  for (const view of ['list', 'detail']) {
+    communityView = view;
+    assert.equal(analyticsEnabled(), true, `view=${view} should allow analytics`);
+  }
+  for (const view of ['login', 'callback', 'account', 'editor']) {
+    communityView = view;
+    assert.equal(analyticsEnabled(), false, `view=${view} should block analytics`);
+  }
 });

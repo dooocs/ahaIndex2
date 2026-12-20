@@ -1,4 +1,5 @@
 import { LogOut, RefreshCw, createElement } from 'lucide';
+import { timeoutSignal } from '../lib/browser-compat';
 import { communityClient } from '../lib/community-client';
 import { community } from '../lib/community-config';
 import { communityStorageKey } from '../lib/community-model';
@@ -32,7 +33,7 @@ async function sendLink(input: Record<string, unknown>, token = '') {
     method: 'POST',
     cache: 'no-store',
     referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(20000),
+    signal: timeoutSignal(20000),
     headers: {
       'Content-Type': 'application/json',
       apikey: community.key,

@@ -25,11 +25,16 @@
   display: block;
   width: 40px;
   height: 40px;
+  padding: 0;
   border-radius: 50%;
   overflow: hidden;
   background: var(--paper-dark);
   border: 1px solid var(--border);
   text-decoration: none;
+}
+
+button.feed-avatar-btn {
+  cursor: pointer;
 }
 
 .feed-avatar img {
@@ -68,7 +73,15 @@
   text-decoration: none;
 }
 
-a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+a.feed-name:hover,
+button.feed-name-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+button.feed-name-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
 
 /* 外号 after the name: who this is, for readers who do not know the name. */
 .feed-nickname {
@@ -80,7 +93,18 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-weight: 600;
   line-height: 1.5;
   color: var(--ink);
+  text-decoration: none;
   white-space: nowrap;
+}
+
+button.feed-nickname-btn {
+  border: 0;
+  cursor: pointer;
+}
+
+a.feed-nickname:hover,
+button.feed-nickname-btn:hover {
+  color: var(--accent);
 }
 
 /* On a phone the nickname says more than the @handle (which is not a link):
@@ -264,6 +288,8 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .feed-media video { background: #000; }
 
 /* Videos and GIFs play inline from the site's own copy. */
+.feed-video.is-gif video { cursor: pointer; }
+.feed-video.is-gif.is-paused video { opacity: 0.72; }
 .feed-video-tag {
   position: absolute;
   left: 8px;
@@ -295,6 +321,15 @@ a.feed-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .feed-mention,
 .feed-xlink { color: var(--muted); }
+.feed-xlink { cursor: pointer; }
+.feed-xlink:hover { color: var(--ink); }
+
+.feed-xlink-hint {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
 
 .feed-empty {
   padding: 48px 0;

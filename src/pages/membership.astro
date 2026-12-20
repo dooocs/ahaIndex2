@@ -34,7 +34,7 @@ const faq = [
   ['保存的卡券在哪里？', '从个人中心进入「我的卡券」。年卡和活动都在有效期内时，可以查看和复制已保存的优惠码。'],
 ];
 ---
-<BaseLayout title={siteTitle('年度会员')} description={description} canonicalUrl={SITE_URL + '/membership'} noindex analytics={false}>
+<BaseLayout title={siteTitle('年度会员')} description={description} canonicalUrl={SITE_URL + '/membership'} noindex analytics={true}>
   <Masthead />
   <main class="membership-page" data-membership-page>
     <header class="pro-hero">
@@ -120,7 +120,7 @@ const faq = [
 
     <MembershipAdmin />
 
-    <dialog class="pro-dialog" data-checkout-dialog aria-labelledby="checkout-title">
+    <dialog class="pro-dialog" data-checkout-dialog data-clarity-mask="true" aria-labelledby="checkout-title">
       <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
       <div class="eyebrow">NO. PRO · AFDIAN</div>
       <h2 id="checkout-title">选择会员期限</h2>
@@ -149,7 +149,7 @@ const faq = [
       </div>
       <p role="status" data-checkout-message></p>
     </dialog>
-    <dialog class="pro-dialog" data-activation-dialog aria-labelledby="activate-title">
+    <dialog class="pro-dialog" data-activation-dialog data-clarity-mask="true" aria-labelledby="activate-title">
       <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
       <div class="eyebrow">NO. PRO · MEMBERSHIP</div>
       <h2 id="activate-title">激活年度会员</h2>
@@ -177,7 +177,7 @@ const faq = [
       </div>
       <p role="status" data-activation-message></p>
     </dialog>
-    <dialog class="pro-dialog" data-wallet-dialog aria-labelledby="wallet-title">
+    <dialog class="pro-dialog" data-wallet-dialog data-clarity-mask="true" aria-labelledby="wallet-title">
       <button type="button" aria-label="关闭" class="pro-close" data-close>×</button>
       <div class="eyebrow">NO. PRO · WALLET</div>
       <h2 id="wallet-title">我的卡券</h2>

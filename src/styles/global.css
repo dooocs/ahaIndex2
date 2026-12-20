@@ -1298,13 +1298,14 @@ html {
   transition: border-color 0.18s, background 0.18s;
 }
 
-.snapshot-day-link:hover {
+a.snapshot-day-link:hover {
   border-color: var(--accent);
   background: rgba(192, 57, 43, 0.04);
 }
 
 .snapshot-day-link.disabled {
   color: rgba(26, 22, 18, 0.35);
+  cursor: default;
 }
 
 .snapshot-day-link span,

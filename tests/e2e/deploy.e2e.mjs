@@ -169,12 +169,13 @@ test('reference: full builds into empty buckets', async () => {
     assert.match(read(reference['2026-02-18'], resource), /name="robots" content="noindex/);
   }
 
-  for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html']) {
+  for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
     const html = read(reference['2026-02-18'], route);
     assert.match(html, /test-clarity-project/);
     assert.match(html, /www\.clarity\.ms\/tag\//);
+    assert.match(html, /googletagmanager\.com\/gtag\/js/);
   }
-  for (const route of ['login', 'auth/callback', 'account', 'meet', 'meet/new', 'meet/post', 'meet/review', 'blog/edit']) {
+  for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit']) {
     const html = read(reference['2026-02-18'], `${route}/index.html`);
     assert.doesNotMatch(html, /test-clarity-project|www\.clarity\.ms\/tag\/|name="astro-view-transitions-enabled"/);
   }
@@ -210,7 +211,8 @@ test('reference: full builds into empty buckets', async () => {
   assert.doesNotMatch(read(reference['2026-02-18'], 'account/index.html'), /href="\/membership"/);
   assert.match(membership, /手动续费/);
   assert.match(membership, /支付后回到本页自动核单/);
-  assert.doesNotMatch(membership, /clarity.ms|googletagmanager|pagead2|AFDIAN_API_TOKEN/);
+  assert.doesNotMatch(membership, /pagead2|AFDIAN_API_TOKEN/);
+  assert.match(membership, /data-clarity-mask="true"/);
   assert.match(home, /class="metric-label"[^>]*>Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
   assert.doesNotMatch(home, /⭐\s*Stars/);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));

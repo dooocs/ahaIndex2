@@ -72,6 +72,7 @@ async function init() {
     const photo = document.createElement('a');
     photo.className = 'post-photo';
     photo.href = `/meet/post?id=${post.id}`;
+    photo.dataset.astroReload = '';
     photo.dataset.postPhoto = String(post.id);
     photo.textContent = [...post.city][0] || [...post.nickname][0];
     photo.setAttribute('aria-label', `${post.nickname}的社区帖`);

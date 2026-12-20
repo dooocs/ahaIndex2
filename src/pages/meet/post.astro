@@ -1,12 +1,12 @@
 ---
 import CommunityLayout from '../../layouts/CommunityLayout.astro';
 ---
-<CommunityLayout title="社区帖">
+<CommunityLayout title="社区帖" analytics>
   <article data-view="detail" class="post-detail community-shell"><div class="community-main">
     <a href="/meet" class="community-back" data-astro-reload>返回社区</a>
     <p id="community-message" role="status" aria-live="polite" class="community-message">正在加载帖子…</p>
     <div id="post-detail"></div>
-    <section id="contact-section" class="contact-box" hidden>
+    <section id="contact-section" class="contact-box" data-clarity-mask="true" hidden>
       <h2>联系方式 <small>CONTACT</small></h2>
       <div class="contact-row"><p id="post-contact"></p><button type="button" id="copy-contact" class="community-button secondary">复制</button></div>
     </section>

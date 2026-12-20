@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { timeoutSignal } from './browser-compat.ts';
 import { communityFunctionFetch } from './community-transport.ts';
 import { isSiteOwnerCandidate } from './site-admin.ts';
 
@@ -102,8 +103,7 @@ export async function ownerReviewRequest<T = Record<string, unknown>>(
   if (error || !session || !isSiteOwnerCandidate(session.user)) {
     throw new Error('owner_required');
   }
-  const timeout = AbortSignal.timeout(20000);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const combined = timeoutSignal(20000, signal);
   const response = await communityFunctionFetch(config, fetcher)(`${config.url}/functions/v1/meet-api/meet-review`, {
     method: 'POST',
     cache: 'no-store',

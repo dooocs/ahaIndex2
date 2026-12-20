@@ -1,3 +1,4 @@
+import { timeoutSignal } from '../lib/browser-compat';
 import { communityClient } from '../lib/community-client';
 import { community } from '../lib/community-config';
 import { communityFunctionFetch } from '../lib/community-transport';
@@ -129,7 +130,7 @@ async function api(action: string, payload: object, expectedOwner: string): Prom
   const { data: { session } } = await communityClient.auth.getSession();
   if (!session || session.user.id !== expectedOwner) throw new Error('login_required');
   const response = await communityFunctionFetch(community)(`${community.url}/functions/v1/meet-api/dark-room`, {
-    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(25000),
+    method: 'POST', cache: 'no-store', signal: timeoutSignal(25000),
     headers: { apikey: community.key, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, payload }),
   });

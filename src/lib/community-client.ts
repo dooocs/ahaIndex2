@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { timeoutSignal } from './browser-compat.ts';
 import { community } from './community-config';
 import { communityStorageKey } from './community-model';
 import { communityFunctionFetch } from './community-transport';
@@ -10,5 +11,5 @@ export const communityClient = community ? createClient(community.url, community
     persistSession: true,
     autoRefreshToken: true,
   },
-  global: { fetch: communityFunctionFetch(community,(url, options) => fetch(url, { ...options, signal: options?.signal || AbortSignal.timeout(15000) })) },
+  global: { fetch: communityFunctionFetch(community,(url, options) => fetch(url, { ...options, signal: options?.signal || timeoutSignal(15000) })) },
 }) : null;

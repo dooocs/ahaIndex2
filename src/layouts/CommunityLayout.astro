@@ -5,10 +5,10 @@ import Footer from '../components/Footer.astro';
 import { community } from '../lib/community-config';
 import { siteTitle } from '../lib/site';
 import '../styles/community.css';
-interface Props { title: string; }
-const { title } = Astro.props;
+interface Props { title: string; analytics?: boolean; }
+const { title, analytics = false } = Astro.props;
 ---
-<BaseLayout title={siteTitle(title)} canonicalUrl={`https://www.amazingindex.com${Astro.url.pathname}`} noindex analytics={false}>
+<BaseLayout title={siteTitle(title)} canonicalUrl={`https://www.amazingindex.com${Astro.url.pathname}`} noindex analytics={analytics}>
   <div class="community-root">
   <div class="community-page">
   <Masthead showScore={false} />

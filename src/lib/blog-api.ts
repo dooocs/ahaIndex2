@@ -1,4 +1,5 @@
 import { BLOG_MEDIA_BUCKET } from './blog-content';
+import { timeoutSignal } from './browser-compat.ts';
 import { community } from './community-config';
 import { communityClient } from './community-client';
 import { CONSOLIDATED_ORIGIN } from './consolidated-supabase';
@@ -19,7 +20,7 @@ export async function blogRequest(body: Record<string, unknown>, signal: AbortSi
   }
   const request = await communityFunctionFetch(blogConfig)(blogConfig.url + '/functions/v1/meet-api/blog', {
     method: 'POST', cache: 'no-store',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+    signal: timeoutSignal(45000, signal),
     headers: { 'Content-Type': 'application/json', apikey: blogConfig.key, Authorization: 'Bearer ' + token },
     body: JSON.stringify(body),
   });
@@ -43,7 +44,7 @@ export async function uploadBlogMedia(id: string, media: string, file: Blob, sig
   const response = await fetch(upload, {
     method: 'PUT', body: form, redirect: 'error', credentials: 'omit',
     headers: { apikey: blogConfig.key, Authorization: 'Bearer ' + blogConfig.key, 'x-upsert': 'false' },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(180000)]),
+    signal: timeoutSignal(180000, signal),
   });
   // A retry can meet an existing immutable object. Save checks its metadata.
   if (response.ok || response.status === 409) return;

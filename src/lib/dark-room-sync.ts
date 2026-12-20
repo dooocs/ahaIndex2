@@ -1,3 +1,5 @@
+import { randomUuid } from './browser-compat.ts';
+
 export type GameState = Record<string, unknown>;
 export type SaveOperation = 'autosave' | 'manual' | 'import' | 'reset' | 'conflict';
 export interface CloudSave {
@@ -73,7 +75,7 @@ export class DarkRoomSync {
       // Never alter a request that may already have committed remotely.
       if (last?.operation === 'autosave' && last.expected_revision === undefined) this.record.pending.pop();
     }
-    this.record.pending.push({ request_id: crypto.randomUUID(), device_id: this.device, operation, state: snapshot });
+    this.record.pending.push({ request_id: randomUuid(), device_id: this.device, operation, state: snapshot });
     this.persist();
   }
 
