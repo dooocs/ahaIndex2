@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { accountAvatar } from '../src/lib/people-account-avatars.ts';
 import test from 'node:test';
-import { directoryCards, featuredCards } from '../src/lib/people-home.ts';
+import { directoryCards, featuredCards, lighthouseCards } from '../src/lib/people-home.ts';
+import { directoryEditorial, LIGHTHOUSE_ORDER } from '../src/lib/people-editorial.ts';
 import { practiceHighlight, reviewedHighlights } from '../src/lib/people-highlights.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { peopleFromRows, PRACTICE_GROUPS, practiceText } from '../src/lib/people.ts';
@@ -122,4 +123,35 @@ test('delivery amounts are gross receipts and the averages use the stated days a
     ['累计流水', '2,627 元'], ['日均流水', (2627 / 20).toFixed(2) + ' 元'],
     ['单均流水', '约 ' + (2627 / 56).toFixed(2) + ' 元'],
   ]);
+});
+
+test('lighthouseCards orders life-grid benchmarks, prefers career facts over age, and uses reachable portraits', () => {
+  const makeGrid = (slug, nameZh, eventsCount, extraFacts = []) => ({
+    slug, name: slug, nameZh, role: `${nameZh}简介`, group: '掌舵人', nickname: null,
+    avatarUrl: null, xHandle: null, fields: [], take: `${nameZh}的第一句话。第二句话。`,
+    takeUpdatedAt: null, lifeText: '', updatedAt: null, featuredRank: null,
+    labels: [], achievements: [], rows: [], lanes: 1, dimensions: [], valences: [], hasEstimate: false,
+    arcs: Array.from({ length: 3 }, (_, i) => ({ id: `a${i}` })),
+    events: Array.from({ length: eventsCount }, (_, i) => ({ id: `e${i}` })),
+    facts: [{ value: '57岁', label: '今年' }, ...extraFacts, { value: String(eventsCount), label: '个事件' }],
+  });
+  const cards = lighthouseCards([
+    makeGrid('xu-xiake', '徐霞客', 28, [{ value: '30年', label: '考察' }]),
+    makeGrid('lei-jun', '雷军', 43, [{ value: '16年+', label: '小米' }, { value: '16年', label: '金山' }]),
+    makeGrid('new-benchmark', '新灯塔', 15, []),
+  ]);
+  assert.deepEqual(cards.map(c => c.slug), ['lei-jun', 'xu-xiake', 'new-benchmark']);
+  assert.deepEqual(cards[0].facts.map(f => f.label), ['小米', '金山', '收录事件']);
+  assert.equal(cards[0].facts[2].value, '43 个');
+  assert.deepEqual(cards[2].facts.map(f => f.label), ['人生主线', '收录事件']);
+  assert.equal(cards[2].reason, '新灯塔的第一句话。');
+  for (const slug of LIGHTHOUSE_ORDER) {
+    const portrait = directoryEditorial[slug]?.portrait.src;
+    assert.ok(portrait, `missing editorial portrait for ${slug}`);
+    if (portrait.startsWith('/')) {
+      assert.ok(existsSync(new URL('../public' + portrait, import.meta.url)), `missing local portrait ${portrait}`);
+    } else {
+      assert.match(portrait, /^https:\/\/spb-/, `portrait for ${slug} must not rely on external wikimedia host`);
+    }
+  }
 });

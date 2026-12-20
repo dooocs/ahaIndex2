@@ -2,7 +2,8 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { PEOPLE_PATH, dotDate, practiceText } from '../../lib/people';
-import { directoryCards } from '../../lib/people-home';
+import { directoryCards, lighthouseCards } from '../../lib/people-home';
+import { practiceHighlight } from '../../lib/people-highlights';
 import { accountAvatar } from '../../lib/people-account-avatars';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import PhotoManager from './PhotoManager.astro';
@@ -12,59 +13,158 @@ import '../../styles/people-practice.css';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
-const { people, featured } = await getPeople();
+const { people, grids, featured } = await getPeople();
 const p = people.find((person) => person.slug === slug)!;
 const account = accountAvatar(p.slug, p.avatar_url);
 const [headline, exercise] = practiceText(p.take?.text);
+const highlight = practiceHighlight(p.slug, headline, p.record);
 const canonical = `${SITE_URL}${PEOPLE_PATH}/${p.slug}`;
 const categoryURL = `${PEOPLE_PATH}?group=${encodeURIComponent(p.group)}`;
 const peers = directoryCards(featured, people).filter((card) => card.category === p.group);
 const index = peers.findIndex((c) => c.slug === slug);
 const related = [...peers.slice(index + 1), ...peers.slice(0, Math.max(0, index))].slice(0, 3);
+const allLighthouses = lighthouseCards(grids);
+const seed = [...p.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+const bridgeLighthouses = allLighthouses.length
+  ? [...allLighthouses.slice(seed % allLighthouses.length), ...allLighthouses.slice(0, seed % allLighthouses.length)].slice(0, 2)
+  : [];
 const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+const stageHint = (period: string) => ({
+  '起点': '当时面对的处境与约束',
+  '实践': '做出的调整与实际做法',
+}[period] ?? '');
+const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`人物档案勘误或补充：${p.name}`)}`;
 ---
 <TabLayout tab="people" showScore={false} mainClass="people-page practice-detail"
   title={siteTitle(`${p.name} · ${headline}`)} description={`${p.role}。${p.record[0].text}`}
   canonicalUrl={canonical} ogUrl={canonical}>
   <article class="practice-story">
-    <nav class="practice-back" aria-label="所在栏目">
-      <a href={PEOPLE_PATH}>← 人物</a><span>/</span><a href={categoryURL}>{p.group}</a>
-    </nav>
-    <header>
-      <div class="practice-signature">
-        <PracticeAvatar slug={p.slug} name={p.name} src={p.avatar_url ?? account?.src} />
-        <div><h1>{p.name}</h1><p class="practice-role">{p.role}</p></div>
+    <div class="practice-topbar">
+      <nav class="practice-back" aria-label="所在栏目">
+        <a href={PEOPLE_PATH}>← 人物</a><span>/</span><a href={categoryURL}>{p.group}</a>
+      </nav>
+      <div class="practice-topbar-right">
+        <span class="practice-dossier-tag">同行者档案</span>
         <button type="button" class="portrait-entry" data-portrait-edit data-slug={p.slug} data-name={p.name} data-avatar={p.avatar_url || ''} hidden>{p.avatar_url ? '更换照片' : '添加照片'}</button>
       </div>
+    </div>
+
+    <header class="practice-hero">
+      <div class="practice-signature">
+        <PracticeAvatar slug={p.slug} name={p.name} src={p.avatar_url ?? account?.src} />
+        <div class="practice-hero-who">
+          <div class="practice-hero-name-row">
+            <h1>{p.name}</h1>
+            <a class="practice-hero-group" href={categoryURL}>{p.group}</a>
+          </div>
+          <p class="practice-role">{p.role}</p>
+        </div>
+      </div>
       <h2 class="practice-title">{headline}</h2>
+      {highlight && (
+        <dl class="practice-fact-strip" aria-label="关键事实快照">
+          {highlight.facts.map(([label, value]) => (
+            <div><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      )}
     </header>
-    {p.record.map((r) => (
-      <section class="practice-entry"><h3>{r.period}</h3><p>{r.text}</p></section>
-    ))}
-    <section class="practice-entry practice-exercise">
-      <h3>可以试试</h3><p>{exercise}</p>
+
+    <div class="practice-trajectory">
+      {p.record.map((r, i) => {
+        const hint = stageHint(r.period);
+        return (
+          <section class="practice-step">
+            <div class="practice-step-head">
+              <span class="practice-step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{r.period}</h3>
+              {hint && <span class="practice-step-hint">{hint}</span>}
+            </div>
+            <p>{r.text}</p>
+          </section>
+        );
+      })}
+    </div>
+
+    <section class="practice-entry practice-exercise" aria-labelledby="practice-try-heading">
+      <div class="practice-exercise-eyebrow">以人为镜 · 本周最小一步</div>
+      <h3 id="practice-try-heading">可以试试</h3>
+      <p>{exercise}</p>
+      <p class="practice-exercise-note">不必全盘照抄，挑出最贴近你当下处境的那一个动作先试几天。</p>
     </section>
+
     <footer class="practice-sources">
-      <h3>公开资料</h3>
-      <ul>
+      <div class="practice-sources-head">
+        <h3>延伸阅读与公开出处</h3>
+        <p>向上研究所只搭一座桥，顺着原始分享可直接读本人原文。</p>
+      </div>
+      <ul class="practice-source-list">
         {p.sources?.map((s) => (
-          <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a> <small>{origin(s.url)}</small></li>
-        ))}
-        {account && (
-          <li data-portrait-credit={p.slug} data-photo-url={account.src}>
-            头像来源 · <a href={account.source} target="_blank" rel="noopener noreferrer">{account.credit} ↗</a>
+          <li>
+            <a class="practice-source-card" href={s.url} target="_blank" rel="noopener noreferrer">
+              <span class="practice-source-title">{s.title}</span>
+              <span class="practice-source-host">{origin(s.url)} ↗</span>
+            </a>
           </li>
-        )}
-      </ul>
-      <p>经历据公开资料整理，反映分享时的情况。「可以试试」为本站建议。</p>
-      <time datetime={p.updated_at}>更新于 {dotDate(p.updated_at)}</time>
-    </footer>
-    {related.length > 0 && (
-      <section class="practice-related">
-        <h3>继续读 · {p.group}</h3>
-        {related.map((card) => (
-          <a href={`${PEOPLE_PATH}/${card.slug}`}><span>{card.reason}</span><small>{card.name} →</small></a>
         ))}
+      </ul>
+      <div class="practice-source-meta">
+        {account && (
+          <span data-portrait-credit={p.slug} data-photo-url={account.src}>
+            头像来源 · <a href={account.source} target="_blank" rel="noopener noreferrer">{account.credit} ↗</a>
+          </span>
+        )}
+        <span>经历据公开资料整理，反映分享时的情况。「可以试试」为本站建议。</span>
+        <span class="practice-source-foot">
+          <time datetime={p.updated_at}>更新于 {dotDate(p.updated_at)}</time>
+          <span aria-hidden="true">·</span>
+          <a href={feedbackHref}>勘误或本人补充 →</a>
+        </span>
+      </div>
+    </footer>
+
+    {related.length > 0 && (
+      <section class="practice-related" aria-labelledby="practice-peers-heading">
+        <div class="practice-related-head">
+          <h3 id="practice-peers-heading">继续照镜子 · {p.group}</h3>
+          <a href={categoryURL}>查看全部 {peers.length} 位 →</a>
+        </div>
+        <div class="practice-related-grid">
+          {related.map((card) => (
+            <a class="practice-peer-card" href={`${PEOPLE_PATH}/${card.slug}`}>
+              <span class="practice-peer-top">
+                <PracticeAvatar slug={card.slug} name={card.name} src={card.cover} />
+                <span class="practice-peer-who">
+                  <strong>{card.name}</strong>
+                  <small>{card.role}</small>
+                </span>
+              </span>
+              <span class="practice-peer-hook">{card.highlight?.summary ?? card.reason}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {bridgeLighthouses.length > 0 && (
+      <section class="practice-bridge" aria-labelledby="practice-bridge-heading">
+        <div class="practice-related-head">
+          <h3 id="practice-bridge-heading">也去看看人生长卷</h3>
+          <a href={`${PEOPLE_PATH}#sec-lighthouse`}>全部 {allLighthouses.length} 份灯塔档案 →</a>
+        </div>
+        <div class="practice-bridge-grid">
+          {bridgeLighthouses.map((c) => (
+            <a class="practice-bridge-card" href={`${PEOPLE_PATH}/${c.slug}`}>
+              <span class="lh-portrait" data-person-photo={c.slug} aria-hidden="true">
+                {c.cover ? <img src={c.cover} alt="" loading="lazy" decoding="async" /> : <span>{[...c.name][0]}</span>}
+              </span>
+              <span class="practice-bridge-copy">
+                <strong>{c.name} <small>{c.eventsCount} 个事件 · {c.arcsCount} 条主线</small></strong>
+                <span>{c.reason}</span>
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
     )}
   </article>

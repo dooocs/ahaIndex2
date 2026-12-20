@@ -1,8 +1,8 @@
 ---
-// 两类人物都由线上排位决定。
+// 人物首页（/people）：灯塔人物（人生长卷）+ 同行者档案（个人实践）。
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
-import { FEATURED_LIMIT, directoryCards } from '../../lib/people-home';
+import { directoryCards, lighthouseCards } from '../../lib/people-home';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
 import { PEOPLE_PATH, PRACTICE_GROUPS } from '../../lib/people';
 import { SITE_URL, siteTitle } from '../../lib/site';
@@ -11,111 +11,194 @@ import '../../styles/people-practice.css';
 import PhotoManager from '../../components/people/PhotoManager.astro';
 import PracticeAvatar from '../../components/people/PracticeAvatar.astro';
 
-const { people, featured } = await getPeople();
+const { people, grids, featured } = await getPeople();
+const lighthouses = lighthouseCards(grids);
 const cards = directoryCards(featured, people);
 const categories = PRACTICE_GROUPS.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
 const practices = categories.length > 0;
 const filters = [{ name: '', count: cards.length }, ...categories];
+const creditItems = [
+  ...lighthouses.map((c) => ({ slug: c.slug, name: c.name, cover: c.cover, credit: c.credit, reasonSource: c.reasonSource })),
+  ...cards.map((c) => ({ slug: c.slug, name: c.name, cover: c.cover, credit: c.credit, reasonSource: c.reasonSource })),
+].filter((c) => c.credit || c.reasonSource);
 
-const pageTitle = siteTitle(practices ? '人物 · 个人实践' : '人物 · 以人为镜');
-const metaIntro = practices ? '从独立开发、业余创作到转行，读他们的起点、尝试和取舍。' : '以人为镜，可以明得失。';
-const pageDesc = cards.length > 0
-  ? `${metaIntro}收录了${cards.slice(0, 5).map((c) => c.name).join('、')}${cards.length > 5 ? ` 等 ${cards.length} 人` : ''}。`
+const manifestoUrl = '/blog/post?id=bda576cb-16a5-4f77-b14c-6b85867a10c6';
+const pageTitle = siteTitle('人物 · 三人行，必有我师');
+const metaIntro = '所谓向上，无非是学到一些东西，改变一些东西；而这些东西，别人身上有。';
+const leadNames = [...lighthouses.slice(0, 4).map((c) => c.name), ...cards.slice(0, 2).map((c) => c.name)];
+const totalCount = lighthouses.length + cards.length;
+const pageDesc = totalCount > 0
+  ? `${metaIntro}收录 ${leadNames.join('、')}等 ${lighthouses.length} 份人生长卷与 ${cards.length} 位同行者实践档案。`
   : metaIntro;
 const canonical = `${SITE_URL}${PEOPLE_PATH}`;
 ---
 
 <TabLayout tab="people" showScore={false} mainClass="people-page people-home" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
-  {practices ? (
-    <h1 class="sr-only">人物</h1>
-  ) : (
-    <header class="pd-head">
-      <div>
-        <div class="people-k">人物 / People</div>
-        <h1 class="pd-title">以人为镜，可以明得失</h1>
-      </div>
-      <div class="pd-count"><b>{cards.length}</b><span>/ {FEATURED_LIMIT} 人</span></div>
-    </header>
-  )}
-
-  {practices && (
-    <div class="practice-tools" data-practice-tools hidden>
-      <div class="practice-filters" role="group" aria-label="按方向筛选">
-        {filters.map((g) => <button type="button" data-group={g.name} aria-pressed={g.name === ''}>{g.name || '全部'} <small>{g.count}</small></button>)}
-      </div>
-      <label class="practice-search">
-        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m13.3 13.3 5 5" stroke="currentColor" stroke-width="1.6"/></svg>
-        <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="姓名、项目或关键词" />
-      </label>
-      <span class="sr-only" role="status" data-practice-count></span>
+  <header class="people-masthead">
+    <div class="people-masthead-main">
+      <div class="people-eyebrow">人物 · 以人为镜</div>
+      <h1 class="people-h1">三人行，必有我师</h1>
+      <p class="people-lead">所谓向上，无非是学到一些东西，改变一些东西；而这些东西，别人身上有。</p>
     </div>
-  )}
-  {cards.length === 0 ? (
-    <p class="people-empty">名单还在整理，很快上线。</p>
-  ) : (
-    <ol class:list={["pd-grid", { "practice-grid": practices }]} data-practice-list tabindex="-1" aria-label="人物列表">
-      {cards.map((c, index) => (
-        <li data-category={c.category ?? ''} data-later={practices && index >= PEOPLE_PAGE_SIZE ? '' : undefined}>
-          {c.category ? (
-            <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason}>
-              <span class="practice-signature">
-                <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 4 ? 'eager' : 'lazy'} />
-                <span class="practice-identity">
-                  <span class="practice-name"><strong>{c.name}</strong><span class="practice-category">{c.category}</span></span>
-                  <span class="practice-role">{c.role}</span>
+    <div class="people-masthead-aside">
+      <div class="people-stats" aria-label="档案收录概览">
+        {lighthouses.length > 0 && <span><b>{lighthouses.length}</b> 份人生长卷</span>}
+        {lighthouses.length > 0 && cards.length > 0 && <i aria-hidden="true">·</i>}
+        {cards.length > 0 && <span><b>{cards.length}</b> 位同行者</span>}
+      </div>
+      <a class="people-manifesto-link" href={manifestoUrl} data-astro-reload>为什么做「人物」 →</a>
+    </div>
+  </header>
+
+  {lighthouses.length > 0 && (
+    <section class="people-section lighthouse-section" aria-labelledby="sec-lighthouse">
+      <div class="people-sec-head">
+        <div>
+          <div class="people-sec-title-row">
+            <span class="people-sec-num" aria-hidden="true">01</span>
+            <h2 id="sec-lighthouse">人生长卷 · 灯塔标杆</h2>
+          </div>
+          <p class="people-sec-desc">以几十年为尺度，把人生主线、低谷转折与当时现场按年份排开。</p>
+        </div>
+        <span class="people-sec-meta">{lighthouses.length} 份深度档案</span>
+      </div>
+
+      <ol class="lighthouse-grid" aria-label="灯塔人物列表">
+        {lighthouses.map((c, index) => (
+          <li>
+            <a class="lh-card" href={`${PEOPLE_PATH}/${c.slug}`}>
+              <div class="lh-top">
+                <span class="lh-portrait" data-person-photo={c.slug} aria-hidden="true">
+                  {c.cover
+                    ? <img src={c.cover} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
+                    : <span>{[...c.name][0]}</span>}
                 </span>
-              </span>
-              <span class="practice-hook">{c.highlight?.summary ?? c.reason}</span>
-              {c.highlight && (
-                <dl class="practice-facts">
-                  {c.highlight.facts.map(([label, value]) => (
-                    <div><dt>{label}</dt><dd>{value}</dd></div>
-                  ))}
-                </dl>
-              )}
+                <div class="lh-identity">
+                  <div class="lh-name-row">
+                    <strong>{c.name}</strong>
+                    <span class="lh-group">{c.group}</span>
+                  </div>
+                  {c.role && <span class="lh-role">{c.role}</span>}
+                </div>
+              </div>
+              <p class="lh-quote">{c.reason}</p>
+              <dl class="lh-facts">
+                {c.facts.map((f) => (
+                  <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
+                ))}
+              </dl>
             </a>
-          ) : (
-          <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
-            <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
-              <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
-            </span>
-            <span class="pd-reason">{c.reason}</span>
-          </a>
-          )}
-        </li>
-      ))}
-    </ol>
-  )}
-  {practices && (
-    <nav class="practice-pager" aria-label="人物分页" hidden>
-      <button type="button" data-prev aria-label="上一页"><span aria-hidden="true">←</span><span>上一页</span></button>
-      <div class="practice-pages"></div>
-      <button type="button" data-next aria-label="下一页"><span>下一页</span><span aria-hidden="true">→</span></button>
-    </nav>
-  )}
-  {cards.some((c) => c.credit || c.reasonSource) && (
-    <details class="pd-credits">
-      <summary>肖像与引文来源</summary>
-      <ul>
-        {cards.map((c) => c.credit && (
-          <li data-portrait-credit={c.slug} data-photo-url={c.cover}>
-            {c.name}{' · '}<a href={c.credit.source}>{c.credit.credit}</a>
-            {c.credit.license && c.credit.licenseUrl && <>{' · '}<a href={c.credit.licenseUrl}>{c.credit.license}</a></>}
-            {' · 裁切展示'}
           </li>
         ))}
-        {cards.map((c) => c.reasonSource && (
-          <li>引文{' · '}<a href={c.reasonSource.url}>{c.reasonSource.title}</a></li>
-        ))}
-      </ul>
-    </details>
+      </ol>
+
+      {creditItems.length > 0 && (
+        <details class="pd-credits">
+          <summary>肖像与引文来源</summary>
+          <ul>
+            {creditItems.map((c) => c.credit && (
+              <li data-portrait-credit={c.slug} data-photo-url={c.cover}>
+                {c.name}{' · '}<a href={c.credit.source} target="_blank" rel="noopener noreferrer">{c.credit.credit}</a>
+                {c.credit.license && c.credit.licenseUrl && <>{' · '}<a href={c.credit.licenseUrl} target="_blank" rel="noopener noreferrer">{c.credit.license}</a></>}
+                {' · 裁切展示'}
+              </li>
+            ))}
+            {creditItems.map((c) => c.reasonSource && (
+              <li>引文{' · '}<a href={c.reasonSource.url} target="_blank" rel="noopener noreferrer">{c.reasonSource.title}</a></li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
   )}
 
-  {practices && (
-    <div class="practice-empty" data-practice-empty hidden>
-      没找到符合条件的人物。<button type="button">清除筛选</button>
-    </div>
+  {cards.length === 0 && lighthouses.length === 0 ? (
+    <p class="people-empty">名单还在整理，很快上线。</p>
+  ) : cards.length > 0 && (
+    <section class="people-section practice-section" aria-labelledby="sec-practice">
+      {practices && (
+        <div class="people-sec-head">
+          <div>
+            <div class="people-sec-title-row">
+              <span class="people-sec-num" aria-hidden="true">{lighthouses.length > 0 ? '02' : '01'}</span>
+              <h2 id="sec-practice">同行者档案 · 身边可学的实践</h2>
+            </div>
+            <p class="people-sec-desc">同样朝九晚五、时间琐碎，按你当下的处境挑一两位，借走一个小动作。</p>
+          </div>
+          <span class="people-sec-meta">{cards.length} 位实践者</span>
+        </div>
+      )}
+
+      {practices && (
+        <div class="practice-tools" data-practice-tools hidden>
+          <div class="practice-filters" role="group" aria-label="按方向筛选">
+            {filters.map((g) => <button type="button" data-group={g.name} aria-pressed={g.name === ''}>{g.name || '全部'} <small>{g.count}</small></button>)}
+          </div>
+          <label class="practice-search">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m13.3 13.3 5 5" stroke="currentColor" stroke-width="1.6"/></svg>
+            <input type="search" maxlength="80" aria-label="搜索姓名、项目或关键词" placeholder="搜姓名、处境或关键词" />
+          </label>
+          <span class="sr-only" role="status" data-practice-count></span>
+        </div>
+      )}
+
+      <ol class:list={["pd-grid", { "practice-grid": practices }]} data-practice-list tabindex="-1" aria-label="人物列表">
+        {cards.map((c, index) => (
+          <li data-category={c.category ?? ''} data-later={practices && index >= PEOPLE_PAGE_SIZE ? '' : undefined}>
+            {c.category ? (
+              <a class="practice-card" href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason}>
+                <span class="practice-signature">
+                  <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 3 ? 'eager' : 'lazy'} />
+                  <span class="practice-identity">
+                    <span class="practice-name"><strong>{c.name}</strong><span class="practice-category">{c.category}</span></span>
+                    <span class="practice-role">{c.role}</span>
+                  </span>
+                </span>
+                <span class="practice-hook">{c.highlight?.summary ?? c.reason}</span>
+                {c.highlight && (
+                  <dl class="practice-facts">
+                    {c.highlight.facts.map(([label, value]) => (
+                      <div><dt>{label}</dt><dd>{value}</dd></div>
+                    ))}
+                  </dl>
+                )}
+              </a>
+            ) : (
+              <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
+                <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
+                  <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
+                </span>
+                <span class="pd-reason">{c.reason}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      {practices && (
+        <nav class="practice-pager" aria-label="人物分页" hidden>
+          <button type="button" data-prev aria-label="上一页"><span aria-hidden="true">←</span><span>上一页</span></button>
+          <div class="practice-pages"></div>
+          <button type="button" data-next aria-label="下一页"><span>下一页</span><span aria-hidden="true">→</span></button>
+        </nav>
+      )}
+
+      {practices && (
+        <div class="practice-empty" data-practice-empty hidden>
+          没找到符合条件的人物。<button type="button">清除筛选</button>
+        </div>
+      )}
+    </section>
   )}
+
+  <aside class="people-contribute" aria-label="提名与勘误">
+    <div>
+      <strong>一起擦亮这面镜子</strong>
+      <p>如果你心里有值得被更多人看见的标杆人物，或本人希望勘误、补充近况，欢迎来信。</p>
+    </div>
+    <a class="people-contribute-btn" href="/contact">提名人物 / 勘误补充 →</a>
+  </aside>
+
   {/* Keep live photo refresh here. Editing is available only on the profile. */}
   <PhotoManager />
 </TabLayout>
@@ -198,7 +281,9 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       if (target === page) return;
       apply(target);
       list.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      const section = document.querySelector<HTMLElement>('.practice-section');
+      if (section) section.scrollIntoView({ behavior: 'auto', block: 'start' });
+      else window.scrollTo(0, 0);
     }
     prev.addEventListener('click', () => goTo(page - 1));
     next.addEventListener('click', () => goTo(page + 1));

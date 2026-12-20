@@ -7,15 +7,30 @@ export interface ReasonSource {
 
 interface DirectoryEditorial {
   reason: string;
+  take?: string;
   reasonSource?: ReasonSource;
   usePortraitOnDetail?: boolean;
   portrait: typeof LEI_JUN_PORTRAIT;
 }
 
+/** 人生长卷（灯塔人物）在目录里的推荐顺序。 */
+export const LIGHTHOUSE_ORDER: readonly string[] = [
+  'lei-jun',
+  'jensen-huang',
+  'lisa-su',
+  'elon-musk',
+  'warren-buffett',
+  'charlie-munger',
+  'cristiano-ronaldo',
+  'karl-bushby',
+  'xu-xiake',
+];
+
 // 入选理由和目录用的授权肖像。站主上传的照片优先使用。
 export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | undefined>> = {
   'lei-jun': {
     reason: '优秀的企业赚取利润，伟大的企业赢得人心。',
+    take: '从金山十六年到小米十六年，雷军的主线不是一夜成名，而是把一件事做够长。经历过盘古组件失败、卓越网出售与供应链低谷，他每次转弯都留在牌桌上，把长期兑现攒成了护城河。',
     portrait: LEI_JUN_PORTRAIT,
   },
   'elon-musk': {
@@ -96,7 +111,7 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
     reason: '他把自己买错一家纺织厂的经过，写进了五十年后的股东信。',
     usePortraitOnDetail: true,
     portrait: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/9/9f/Warren_Buffett_in_2010_%28cropped_2%29.jpg',
+      src: '/people/portraits/warren-buffett.jpg',
       credit: '美国白宫，Nagae Iku 裁切',
       source: 'https://commons.wikimedia.org/wiki/File:Warren_Buffett_in_2010_(cropped_2).jpg',
       license: '公有领域',
@@ -107,7 +122,7 @@ export const directoryEditorial: Readonly<Record<string, DirectoryEditorial | un
     reason: '一盒巧克力值多少钱？他让巴菲特看见了账本上没有的东西。',
     usePortraitOnDetail: true,
     portrait: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/5/56/Charlie_Munger_%28cropped%29.jpg',
+      src: '/people/portraits/charlie-munger.jpg',
       credit: 'Nick',
       source: 'https://commons.wikimedia.org/wiki/File:Charlie_Munger_(cropped).jpg',
       license: 'CC BY 2.0',

@@ -80,9 +80,11 @@ function init() {
     const slugs = [...new Set(slots.map(slot => slot.dataset.personPhoto!))];
     if (!slugs.length) return;
     try {
-      const result = await request({ action: 'list', slugs });
-      if (disposed || current !== photoGeneration) return;
-      for (const photo of result.photos || []) if (slugs.includes(photo.slug)) updatePhoto(photo.slug, photo.avatar_url);
+      for (let i = 0; i < slugs.length; i += 100) {
+        const result = await request({ action: 'list', slugs: slugs.slice(i, i + 100) });
+        if (disposed || current !== photoGeneration) return;
+        for (const photo of result.photos || []) if (slugs.includes(photo.slug)) updatePhoto(photo.slug, photo.avatar_url);
+      }
     } catch { /* Keep the build-time image or initial when the service is unavailable. */ }
   }
   // The directory only needs public portraits. Do not start the editor or check owner access.

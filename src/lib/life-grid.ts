@@ -180,6 +180,7 @@ export interface LifeGrid {
   name: string;
   nameZh: string | null;
   role: string | null;
+  group: string | null;
   nickname: string | null;
   avatarUrl: string | null;
   xHandle: string | null;
@@ -388,6 +389,7 @@ export function buildLifeGrid(snapshot: Pick<SnapshotRow, 'slug' | 'payload'>, t
     name: p.name,
     nameZh: p.name_zh ?? null,
     role: p.role ?? null,
+    group: p.person_group ?? null,
     nickname: p.nickname ?? null,
     avatarUrl: p.avatar_url ?? null,
     xHandle: p.x_handle ?? null,

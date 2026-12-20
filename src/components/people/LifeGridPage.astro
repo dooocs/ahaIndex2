@@ -13,6 +13,7 @@ import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { PEOPLE_PATH } from '../../lib/people';
 import { directoryEditorial } from '../../lib/people-editorial';
+import { lighthouseCards } from '../../lib/people-home';
 import { leiJunPortraitCredit } from '../../lib/people-portrait-credits';
 import SourceCard from './SourceCard.astro';
 import { VALENCES, dotDate } from '../../lib/life-grid';
@@ -30,7 +31,13 @@ const pages = new Set([...people.map((p) => p.slug), ...grids.map((x) => x.slug)
 
 const display = g.nameZh ?? g.name;
 const editorial = directoryEditorial[g.slug];
-const fallback = editorial?.usePortraitOnDetail ? editorial.portrait : null;
+const mirrorTake = g.take ?? editorial?.take ?? null;
+const allLighthouses = lighthouseCards(grids);
+const lhIndex = allLighthouses.findIndex((c) => c.slug === g.slug);
+const moreLighthouses = lhIndex >= 0
+  ? [...allLighthouses.slice(lhIndex + 1), ...allLighthouses.slice(0, lhIndex)].slice(0, 3)
+  : allLighthouses.filter((c) => c.slug !== g.slug).slice(0, 3);
+const fallback = editorial?.portrait ?? null;
 const portraitUrl = g.avatarUrl || fallback?.src;
 const portraitCredit = g.slug === 'lei-jun' ? leiJunPortraitCredit(g.avatarUrl)
   : portraitUrl === fallback?.src ? fallback : null;
@@ -87,6 +94,13 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}/${g.slug}`;
         ))}
       </ul>
     </div>
+  )}
+
+  {mirrorTake && (
+    <aside class="lg-take" aria-label="编者镜鉴">
+      <div class="lg-take-kicker">以人为镜 · 为什么看他</div>
+      <p>{mirrorTake}</p>
+    </aside>
   )}
 
   <div class="lg-legend">
@@ -239,6 +253,28 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}/${g.slug}`;
       )))}
     </div>
   </section>
+
+  {moreLighthouses.length > 0 && (
+    <section class="lg-more" aria-labelledby="lg-more-heading">
+      <div class="lg-more-head">
+        <h2 id="lg-more-heading">继续读其他人生长卷</h2>
+        <a href={PEOPLE_PATH}>返回全部人物 →</a>
+      </div>
+      <div class="lg-more-grid">
+        {moreLighthouses.map((c) => (
+          <a class="lg-more-card" href={`${PEOPLE_PATH}/${c.slug}`}>
+            <span class="lg-more-photo" data-person-photo={c.slug} aria-hidden="true">
+              {c.cover ? <img src={c.cover} alt="" loading="lazy" decoding="async" /> : <span>{[...c.name][0]}</span>}
+            </span>
+            <span class="lg-more-copy">
+              <strong>{c.name}<small>{c.eventsCount} 个事件 · {c.arcsCount} 条主线</small></strong>
+              <span>{c.reason}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
   <PhotoManager />
 </TabLayout>
 
