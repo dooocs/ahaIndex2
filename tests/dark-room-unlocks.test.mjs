@@ -64,3 +64,70 @@ test('a new game has no discoveries from the previous game', () => {
   assert.equal(game.context.Room.craftUnlocked('trading post'), false);
   assert.equal(game.context.Room.craftUnlocked('workshop'), false);
 });
+
+test('path embark hint explains why embark is disabled and clears once cured meat is packed', () => {
+  const notifications = [];
+  const elements = new Map();
+  const makeEl = (id) => {
+    const el = {
+      id, textValue: '', visible: true, disabled: false,
+      attr(k, v) { if (typeof k === 'object') { if (k.id) this.id = k.id; return this; } if (v !== undefined) { this[k] = v; return this; } return this[k]; },
+      addClass() { return this; },
+      appendTo() { if (this.id) elements.set(`#${this.id}`, this); return this; },
+      text(v) { if (v === undefined) return this.textValue; this.textValue = v; return this; },
+      show() { this.visible = true; return this; },
+      hide() { this.visible = false; return this; },
+    };
+    return el;
+  };
+  let translator = text => text;
+  const _ = Object.assign((text, ...args) => translator(text).replace(/\{(\d+)\}/g, (_, i) => args[i] ?? ''), {
+    setDynamicTranslator(fn) { translator = fn; },
+  });
+  const jquery = Object.assign(sel => {
+    if (sel === '<div>') return makeEl('');
+    if (!elements.has(sel)) elements.set(sel, makeEl(sel.replace(/^#/, '')));
+    return elements.get(sel);
+  }, { extend: Object.assign, Dispatch: () => ({ subscribe() {} }) });
+
+  let meatStock = 0;
+  const context = vm.createContext({
+    _, $: jquery,
+    World: { dir: 'north', DEATH_COOLDOWN: 120, init() {} },
+    Header: { addLocation() { return makeEl('tab'); } },
+    Button: {
+      Button: function (opts) { return makeEl(opts.id); },
+      setDisabled(el, disabled) { el.disabled = disabled; },
+    },
+    Engine: { updateSlider() {}, event() {} },
+    Notifications: { notify: (_room, text) => notifications.push(text) },
+    Room: {},
+    $SM: { get: (key) => (key === 'stores["cured meat"]' ? meatStock : key === 'outfit' ? {} : 0) },
+  });
+  vm.runInContext(readFileSync(new URL('../public/dark-room/lang/zh_cn/site-strings.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(readFileSync(new URL('../public/dark-room/script/path.js', import.meta.url), 'utf8'), context);
+
+  context.Path.openPath();
+  assert.equal(notifications.at(-1), '村外浮现出一条漫漫尘途，可以带上补给启程了。');
+
+  const btn = elements.get('#embarkButton');
+  const hint = elements.get('#embarkHint');
+
+  context.Path.outfit = {};
+  context.Path.updateBagSpace(0);
+  assert.equal(btn.disabled, true);
+  assert.equal(hint.visible, true);
+  assert.equal(hint.textValue, '需要先备好熏肉，带上才能出发。');
+
+  meatStock = 10;
+  context.Path.updateBagSpace(0);
+  assert.equal(btn.disabled, true);
+  assert.equal(hint.visible, true);
+  assert.equal(hint.textValue, '需要带上熏肉才能出发。');
+
+  context.Path.outfit = { 'cured meat': 5 };
+  context.Path.updateBagSpace(5);
+  assert.equal(btn.disabled, false);
+  assert.equal(hint.visible, false);
+  assert.equal(hint.textValue, '');
+});
