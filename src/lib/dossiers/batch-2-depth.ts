@@ -1,0 +1,362 @@
+import type { PersonDossier } from './types.ts';
+
+/** 第二批 · 专业深耕 / 内容复利（2 位）+ 转型与破局（2 位） */
+export const BATCH_2_DEPTH: readonly PersonDossier[] = [
+  {
+    slug: 'brock-mcgoff',
+    name: 'Brock McGoff',
+    alias: 'The Modest Man',
+    role: '男装垂直内容创业者，The Modest Man 创始人、52 万订阅 YouTuber',
+    category: '专业深耕 / 内容复利',
+    stage: '中阶标杆',
+    originTags: ['极窄切口', '10 年内容复利', '7 位数现金退出', '保留个人 IP'],
+    headline: '从 3.8 万美元起薪小职员起步，深耕“小个子男生穿搭”博客 10 年做到月收 3 万美元并七位数现金退出，同时保留 52 万订阅 YouTube',
+    cardWorks: 'The Modest Man（退出）· YouTube 52 万',
+    cardSummary: '把自身“身高不占优势买不到合身衣服”的痛点写成十年垂直博客与评测库，高点打包卖出文字资产套现，只保留轻资产个人视频 IP。',
+    cardFacts: [
+      ['博客退出', '七位数现金'],
+      ['巅峰月收', '约 $30K/月'],
+      ['YouTube', '52 万+ 订阅'],
+    ],
+    profiles: [
+      { label: '个人官网', url: 'https://brockmcgoff.com' },
+      { label: '退出复盘全文', url: 'https://brockmcgoff.com/sold-my-blog/' },
+      { label: 'YouTube 频道', url: 'https://www.youtube.com/@BrockMcGoff' },
+      { label: 'The Modest Man', url: 'https://www.themodestman.com' },
+    ],
+    works: [
+      {
+        name: 'The Modest Man & The Slender Wrist',
+        tagline: '聚焦小个子男生穿搭指南与细手腕腕表评测的两个高垂直度内容媒体网站。',
+        status: '已退出',
+        metric: '巅峰月访客 40–50 万+ · 月营收约 $30K · 2024 年初公布七位数美元退出',
+        url: 'https://brockmcgoff.com/sold-my-blog/',
+        note: '先用 10 年打磨出 The Modest Man，2021 年顺势收购并放大腕表博客 The Slender Wrist，打包完成大额退出',
+      },
+      {
+        name: 'Brock McGoff YouTube & 个人通讯',
+        tagline: '围绕男装品味、极简生活与独立创业的个人视频频道与 Newsletter。',
+        status: '主力在跑',
+        metric: '52 万+ YouTube 订阅者 · 轻团队/个人主理',
+        url: 'https://www.youtube.com/@BrockMcGoff',
+        note: '特意在出售博客资产时拆出个人 YouTube 频道保留，既兑现 10 年资产又摆脱写手团队与 SEO 算法焦虑',
+      },
+    ],
+    ledger: {
+      title: '真实账本 · 十年垂直内容从副业到七位数退出的复利账',
+      asOf: '综合 brockmcgoff.com 公开退出长文（2024.02）与频道公开数据核验',
+      items: [
+        { label: '博客资产退出', value: '七位数美元（$1M+）', detail: '打包出售 The Modest Man 与 The Slender Wrist 两个文字内容站点', tone: 'accent' },
+        { label: '巅峰月度规模', value: '约 $30,000 / 月', detail: '联盟佣金 + 展示广告 + 品牌赞助 + 电子指南组合变现，月访客 40–50 万+' },
+        { label: '副业起跳节点', value: '$3K/月辞职全职', detail: '2008 年 $38K 年薪入行，2012 年起步写博，2016 年副业到 $3K/月才辞职' },
+        { label: '退出前后成本差', value: '卸下编辑团队包袱', detail: '博客扩张期需养编辑与写手且受 Google 算法波动牵制；未披露精确税后净利额' },
+      ],
+      caveat: '2008 年 $38K 薪资、2016 年 $3K/月辞职、2019–2021 流量翻倍、收购 The Slender Wrist 以及 2024 年 2 月公布的博客业务出售均来自 brockmcgoff.com 本人长文；精确交割金额与税后净利率本人按保密约定未公开具体尾数。',
+    },
+    verdict: {
+      summary: '普通人做内容最常犯的错，是去跟大机构抢“时尚”“财经”“职场”这种泛大词。Brock McGoff 拿自己最普通甚至曾自卑的起点——“身高不占优势、普通成衣总不合身”——切出了一个极其精准、商业转化率极高的细分人群，坚持写评测、拍试穿、建尺码数据库十年。更值得学的是他的**资产拆分意识**：赶在 SEO 内容站遭遇搜索算法与 AI 摘要剧烈冲击之前，把重人力、吃搜索流量的博客资产卖了个好价钱，只留住绑在自己身上的 YouTube 频道。',
+      correction: '旧档案仅描述为“男装网站 The Modest Man 作者”；核验其 2024.02 个人长文《Why I Sold My Blogging Business》后，补全了十年起步路径、收购腕表站 The Slender Wrist、七位数退出博客资产并保留 52 万粉个人频道的完整闭环。',
+    },
+    steps: [
+      {
+        phase: '01 起点：经济危机下的低薪打工族',
+        title: '2008 年毕业拿 $38K 年薪，把自身“买不到合身男装”的烦恼写成博客',
+        body: '从马里兰大学心理学系毕业正撞上 2008 年金融危机，他在华盛顿一家小公关公司拿 3.8 万美元年薪。2012 年他建起 The Modest Man，不讲空泛时尚理论，专门实测并整理适合小个子男生的剪裁、品牌尺码与搭配方案。',
+      },
+      {
+        phase: '02 熬出 $3K/月副业再转全职',
+        title: '听从同行建议用手机在客厅拍 YouTube，2016 年月收 $3K 时辞职',
+        body: '做了几年图文后，在同行创作者 Alpha M 鼓励下，他拿手机在客厅笨拙地拍起穿搭视频。随着图文联盟佣金与视频影响力叠加，2016 年副业收入达到每月 3,000 美元，他辞去全职工作搬到生活成本更低的亚利桑那州全力投入。',
+      },
+      {
+        phase: '03 流量翻倍与横向复制',
+        title: '2019–2021 博客流量翻倍，顺手买下细手腕腕表站 The Slender Wrist',
+        body: '借着居家电商潮与多年积累的搜索权重，主站流量在两年内翻倍。他用赚到的利润从另一位博主手里收购了定位高度重合的腕表博客 The Slender Wrist，把同一套内容 SOP 与联盟变现快速复制上去，组合业务冲上约 3 万美元/月。',
+      },
+      {
+        phase: '04 审时度势打包退出博客资产',
+        title: '在精疲力竭与算法变天前完成七位数退出，保留 52 万粉个人视频 IP',
+        body: '他坦诚自己早已对管理写手、盯 SEO 排名感到厌倦。最终果断将两家博客网站作为可独立运转的数字资产出售变现，同时保留个人 YouTube 频道，重新回到更小、更自由的创作状态。',
+      },
+    ],
+    pitfalls: [
+      { title: '高增长期盲目扩写手团队会抽干创作乐趣', body: '他坦言博客做成大生意后，自己从热爱的创作者变成了天天管稿子、盯 Google 更新的内容工厂老板，这也是他选择出售站点而非继续硬撑的核心动因。' },
+      { title: '过度依赖单一搜索引擎算法的脆弱性', body: '纯靠 Google SEO 吃流量的内容站随时面临核心算法更新和 AI 搜索截流的风险。把内容拆成“可出售的 SEO 媒体资产”和“强绑定信任的个人视频/邮件列表”两套盘子，抗风险能力高出一个量级。' },
+    ],
+    toolkit: [
+      { label: '选题心法', value: '把自己的真实局限（小个子、细手腕）当成最精准的细分市场过滤器' },
+      { label: '变现组合', value: '高客单实体品牌联盟佣金（服饰/腕表）+ 展示广告 + 品牌商单 + 自有指南' },
+      { label: '资产思维', value: '让内容网站脱离创始人个人也能运转（可出售），同时用个人频道沉淀长期信任' },
+    ],
+    tryThis: '别再去写泛泛而谈的“行业干货”：挑一个你自己因为身材、预算、地域或职业限制而长期踩坑的具体消费/生活难题，连写 20 篇带实拍对比与实测数据的避坑指南，它天然离商业转化最近。',
+    sources: [
+      { title: 'Why I Sold My Blogging Business (My Story)', url: 'https://brockmcgoff.com/sold-my-blog/', platform: '个人博客', date: '2024.02' },
+      { title: 'Brock McGoff 个人简介与项目页', url: 'https://brockmcgoff.com/about/', platform: '个人主页', date: '2026.12 核验' },
+      { title: 'Brock McGoff YouTube 官方频道', url: 'https://www.youtube.com/@BrockMcGoff', platform: 'YouTube', date: '2026.12 核验' },
+      { title: 'The Modest Man（已出售原站点）', url: 'https://www.themodestman.com', platform: '代表作品', date: '2026.12 核验' },
+    ],
+    verifiedAt: '2026-12-20',
+  },
+  {
+    slug: 'milly-tamati',
+    name: 'Milly Tamati',
+    alias: 'Generalist World',
+    role: '苏格兰小岛独立社群创始人，Generalist World 主理人',
+    category: '专业深耕 / 内容复利',
+    stage: '中阶标杆',
+    originTags: ['191人小岛起步', '年收40万美元', '下午2:30下班', '终身会员制'],
+    headline: '住在仅 191 人的苏格兰小岛，用“通才职业社群”Generalist World 做到年收 40 万美元、聚起 15 万全球网络，每天下午 2:30 准点收工',
+    cardWorks: 'Generalist World（15 万网络 · 社群）',
+    cardSummary: '把“自己不够专精”的职场焦虑反向做成通才职业社区：放弃订阅制改走终身买断，靠 40+ 国志愿者线下局把小而美生意做到 $400K/年。',
+    cardFacts: [
+      ['年营收', '约 $400K'],
+      ['付费会员', '约 1,000 人'],
+      ['全球网络', '15 万+ / 40 国'],
+    ],
+    profiles: [
+      { label: '个人官网', url: 'https://millytamati.com' },
+      { label: 'Generalist World', url: 'https://generalist.world/' },
+      { label: 'Creator Science #323', url: 'https://podfollow.com/creator/episode/97af63cb3eab174a9f5b0b0d7e42da92f76f7a8c/view' },
+    ],
+    works: [
+      {
+        name: 'Generalist World（通讯 + 付费社群 + 招聘板）',
+        tagline: '专为“跨界通才 / 非标准职业路径人群”打造的全球通讯、终身会员社群、本地线下聚会与小众岗位招聘板。',
+        status: '主力在跑',
+        metric: '约 $400K 年收 · 150,000+ 全球网络 · ~1,000 名终身付费会员 · 40+ 国志愿者聚会',
+        url: 'https://generalist.world/',
+        note: '从订阅制果断转型阶梯式终身会员费（如 $250/$500/$950 档位），大幅降低续费焦虑与运营内耗',
+      },
+    ],
+    ledger: {
+      title: '真实账本 · 年收 40 万美元且下午 2:30 下班的轻商业结构',
+      asOf: '综合 millytamati.com 与 Creator Science #323（2026.11 专访）核验',
+      items: [
+        { label: '年度营收规模', value: '约 $400,000 / 年', detail: '折合约 $30K+/月，来自终身社群会费、企业招聘板、品牌合作与演讲咨询', tone: 'accent' },
+        { label: '付费会员基盘', value: '约 1,000 名终身会员', detail: '主动告别按年/按月催续费模式，改为一次买断进入社区，靠口碑滚雪球' },
+        { label: '流量与线下杠杆', value: '150,000+ 全球网络', detail: '40+ 个国家由社区志愿者自发组织本地聚会，创始人几乎零差旅人力支出' },
+        { label: '时间与净利边界', value: '下午 2:30 结束工作', detail: '居住在极低成本小屋并严守每日工时上限；具体年度净利率未公开披露' },
+      ],
+      caveat: '$400K/年营收、“下午 2:30 下班”与 2022 年从 191 人苏格兰小岛起步均核验自 Creator Science #323（2026.11.03 发布）；150,000+ 网络、1,000 付费会员与 40+ 国志愿者聚会核验自 millytamati.com 官网；税后净利与外包协作成本未公开具体数字。',
+    },
+    verdict: {
+      summary: '社群生意最常见的死法，是创始人累成“24 小时陪聊群主”，会员第二年照样流失。Milly Tamati 在 2022–2026 年交出了一份反常识的高分答卷：她先用极其精准的身份共鸣（“你不是不够专一，你是跨界通才”）圈出 15 万高粘性人群，再果断**砍掉让人疲于奔命的订阅制、改用终身制并把线下活动放权给 40 多个国家的志愿者**。结果她不仅住在极简小屋里把年收做到 40 万美元，还能每天下午 2:30 准点合上电脑生活。',
+      correction: '旧档案仅简单提及“Generalist World 主理人”；核验 millytamati.com 与 2026.11 Creator Science #323 播客后，补全了 191 人小岛起步背景、年收 $400K、15 万全球网络、千名终身会员转型及下午 2:30 下班的轻资产经营模型。',
+    },
+    steps: [
+      {
+        phase: '01 起点：把 30 年的自我怀疑翻译成群体身份',
+        title: '在仅 191 人的苏格兰小岛起步，为“没有单一标签的跨界者”命名',
+        body: 'Milly 前三十年一直以为“什么都会一点、没法塞进一张标准名片”是职业缺陷。2022 年她搬到苏格兰一座不到两百人的偏远小岛，干脆把这种群体焦虑做成专门的通讯与讨论区 Generalist World，结果瞬间击中了大量创业运营、幕僚长与复合型人才。',
+      },
+      {
+        phase: '02 跑出“内容 + 招聘板 + 社群”三层漏斗',
+        title: '用免费通讯和“非标准好岗位招聘板”滚出 15 万全球关注网络',
+        body: '光靠情绪共鸣留不住人，她顺势搭建了专门收集“需要通才的有趣岗位”的招聘板（Job Board），既帮成员解决最现实的求职问题，又自然吸引招聘方与精准职场人持续涌入免费网络。',
+      },
+      {
+        phase: '03 反直觉重构：放弃订阅制、去中心化办活动',
+        title: '转向终身会员制 + 40 国志愿者线下聚会，从高频催续费里解脱',
+        body: '运营一段时间后，她发现按年续费不仅制造会员心理负担，还逼着创始人不断制造短期热闹来证明“今年值回票价”。改成阶梯终身会员制并赋能全球 40+ 国热心成员自主办局后，社区氛围反而更松弛、留存更强。',
+      },
+      {
+        phase: '04 反向设计生意来配合生活',
+        title: '年收站稳 $400K 同时守住下午 2:30 收工红线',
+        body: '她把住在极简小屋、下午 2:30 结束工作当成硬约束，拒绝一切需要重团队或全天候在线的扩张诱惑，反过来倒逼产品与运营流程高度精简。',
+      },
+    ],
+    pitfalls: [
+      { title: '付费社群做订阅制极易陷入“内容交付内卷”', body: '只要收着月费/年费，群主就会被迫每周强行搞直播、写长文、拉活跃，最后会员审美疲劳、群主彻底燃尽。转成“一次性入场 + 连接网络”或低频高质权益，反而能跑得更久。' },
+      { title: '终身制极度考验持续获新能力', body: '没有老会员复购的“保底经常性现金流”，终身制意味着必须保持头部免费通讯（15 万网络）和招聘板的持续获客势能，否则现金流会在淡季断档。' },
+    ],
+    toolkit: [
+      { label: '定位杠杆', value: '给一群原本边缘化/自我怀疑的人一个正向身份标签（Generalist）' },
+      { label: '增长飞轮', value: '免费深度通讯 + 稀缺岗位招聘板 → 终身付费社群 → 40+ 国志愿者线下自运转' },
+      { label: '效率红线', value: '先锁死生活边界（如每日下午 2:30 下班），再反推精简商业模式' },
+    ],
+    tryThis: '如果你想做垂直社群或知识付费，别只卖“每周更新的资料包”：想想这群人最缺什么现实连接（比如小众工作机会、同类线下饭局、互助名录），把能脱离你一个人也能自然发生的连接放在核心。',
+    sources: [
+      { title: 'Creator Science #323: $400K Per Year and Done by 2:30 — Inside Milly Tamati’s Generalist World', url: 'https://podfollow.com/creator/episode/97af63cb3eab174a9f5b0b0d7e42da92f76f7a8c/view', platform: 'Podcast', date: '2026.11' },
+      { title: 'Milly Tamati 个人主页（150K+ 网络与 1,000 付费会员数据）', url: 'https://millytamati.com', platform: '个人主页', date: '2026.12 核验' },
+      { title: 'Generalist World 官网', url: 'https://generalist.world/', platform: '官方产品', date: '2026.12 核验' },
+    ],
+    verifiedAt: '2026-12-20',
+  },
+  {
+    slug: 'kookybread',
+    name: 'KookyBread',
+    alias: 'sspai @gyzmcm9r · Me 开发者',
+    role: '视觉设计师转独立开发者，iOS 健康可视化应用「Me」作者',
+    category: '转型与破局',
+    stage: '0→1 已跑通',
+    originTags: ['38 岁自学代码', '1.5 月瘦 20 斤', 'AI 辅助开发', '迭代至 v4.6'],
+    headline: '38 岁视觉设计师因减肥跑步 1 个半月瘦下 20 斤，嫌苹果健康数据割裂便借 AI 跨界自学，把「Me」一路迭代到 v4.6、524 条 4.7★ 评分',
+    cardWorks: 'Me - 让健康更直观（4.7★ · 524 评）',
+    cardSummary: '十年前看 Objective-C 两页就劝退的设计师，38 岁借 AI 与翻译插件跨界上架 iOS 应用，两年持续进化出液态玻璃版与游戏化运动年报。',
+    cardFacts: [
+      ['跨界起点', '38 岁转行'],
+      ['App 评分', '4.71★'],
+      ['最新版本', 'v4.6 (2026)'],
+    ],
+    profiles: [
+      { label: 'Me（App Store）', url: 'https://apps.apple.com/cn/app/me-%E8%AE%A9%E5%81%A5%E5%BA%B7%E6%9B%B4%E7%9B%B4%E8%A7%82/id6468550888' },
+      { label: 'Me 产品站', url: 'https://mehealthapp.cn' },
+      { label: '少数派专栏', url: 'https://sspai.com/u/gyzmcm9r/posts' },
+    ],
+    works: [
+      {
+        name: 'Me - 让健康更直观（iOS / Apple Watch）',
+        tagline: '把苹果官方分散在「健康」与「健身」两个 App 里的步数、跑步、VO₂ Max、HRV、睡眠与体脂收进同一页的高颜值可视化工具。',
+        status: '主力在跑',
+        metric: 'App Store 4.71★（524 条真实评分）· 已迭代至 v4.6',
+        url: 'https://apps.apple.com/cn/app/me-%E8%AE%A9%E5%81%A5%E5%BA%B7%E6%9B%B4%E7%9B%B4%E8%A7%82/id6468550888',
+        note: '2025.09 迅速适配 iOS 26 Liquid Glass（Me 3.0）；2026 年底更是把运动年度报告做成了可倾斜手机收集金币的滑板游戏关卡',
+      },
+    ],
+    ledger: {
+      title: '真实转型账 · 跨界产出与未披露边界',
+      asOf: '综合 Apple App Store 接口（2026.12 实测）与少数派 4 篇公开复盘核验',
+      items: [
+        { label: '产品市场验证', value: '4.71★ · 524 条评分', detail: '纯业余个人跨界作品在竞争激烈的健康榜拿下高口碑，稳定更新至 v4.6', tone: 'accent' },
+        { label: '副产品级体能账', value: '1.5 个月减重 20 斤', detail: '2023 年对抗中年发福开始坚持跑步 + 监测体脂，亲身痛点直接催生产品' },
+        { label: '商业营收口径', value: '未披露具体收入', detail: 'App 含内购付费能力，但作者未公开具体下载量与人民币净利，此处不猜测' },
+        { label: '跨界时间账', value: '10 年前放弃 → 38 岁跑通', detail: '十年前看 Objective-C 两页劝退，借 AI 编程与沉浸式翻译补齐英文与代码短板' },
+      ],
+      caveat: 'App Store 评分 4.71★（524 条）及 v4.6 版本号核验自 Apple iTunes API（2026.12 实时查询）；减肥 10kg、38 岁自学及 Me 3.0/2026 游戏化年报均核验自少数派原文；产品实际营收与净利本人未公开。',
+    },
+    verdict: {
+      summary: 'AI 时代最常被问的问题是“非程序员 35+ 岁学写产品还来得及吗？”KookyBread 给出了极具说服力的中文一线答案。他没把 AI 当成一键生成垃圾壳子的魔法，而是**充分发挥自己十几年的视觉设计审美优势，再用 AI + 翻译工具补齐 Swift 代码和英文文档短板**。更难得的是，很多跨界者上架 v1.0 就草草收尾，他却一路迭代了两年多冲到 v4.6，连 2026 年度运动报告都做成了像《白日梦想家》滑板收金币一样的创意交互——“品味 + 持续打磨”才是设计师转型开发者最锋利的武器。',
+      correction: '旧档案仅停留在 2025.03 “38 岁上架 Me”；追踪其少数派全部专栏与 App Store 实时数据发现，2025.09 他已完成 Me 3.0 液态玻璃全局重构，2026.12 已更新至 v4.6 并攒下 524 条 4.71★ 真实评分，甚至做出了爆款级游戏化年度运动报告。',
+    },
+    steps: [
+      {
+        phase: '01 起点：先从自己身体痛点出发',
+        title: '2023 年对抗中年发福靠跑步 1.5 月瘦下 20 斤，天天被苹果双健康 App 折磨',
+        body: '原本是资深视觉设计师，十年前曾买过 Objective-C 书但翻了两页就彻底劝退。2023 年为了减肥他开始认真跑步、用 Apple Watch 和体脂秤盯数据，却烦透了每次看一眼运动和体重都要在「健康」和「健身」之间来回切。',
+      },
+      {
+        phase: '02 38 岁借 AI 敲开编程大门',
+        title: '用 AI 当私人导师 +「沉浸式翻译」啃苹果英文文档，把设计稿变成真实 App',
+        body: '38 岁那年他决定自己动手。英语不好就挂着沉浸式翻译查 Apple HealthKit 文档，代码报错就逐行问 AI 理解原理而不是盲目粘贴，硬是从零跑通了 SwiftUI 与 HealthKit 授权读取，把「Me」成功送进 App Store。',
+      },
+      {
+        phase: '03 把设计师审美做成护城河',
+        title: '不和运动大厂比课程数量，专攻极致视觉与 2025 液态玻璃重构',
+        body: '上线后他没有止步于“能用就行”。2025 年 6 月 WWDC 一推出 Liquid Glass 设计语言，他立刻在 Xcode 26 里通盘重构 Me 3.0，用黑白渐变点阵底图平衡玻璃光影，在性能与高级感之间反复打磨。',
+      },
+      {
+        phase: '04 2026 持续进化：把运动年报做成游戏',
+        title: '拒绝年年发千篇一律的图表，把用户的 12 个月运动数据变成滑板金币关卡',
+        body: '2026 年底 v4.6 版本中，他结合自己尝试真滑板摔骨折的真实糗事，用《白日梦想家》公路滑行灵感把每个用户的年度运动频次生成专属滑板收集金币游戏——让一款独立小工具持续拥有令人惊艳的口碑传播力。',
+      },
+    ],
+    pitfalls: [
+      { title: '非科班盲目靠 AI 堆代码极易失控', body: 'AI 能极大拉低冷启动门槛，但一旦进入 HealthKit 复杂权限、液态玻璃 Beta 版性能卡顿与架构重构，依然需要花时间真正看懂底层逻辑与官方文档，否则版本一多就会改不动。' },
+      { title: '高饱和炫技视觉看久了反成负担', body: '他在 Me 3.0 复盘中坦诚，早期为了突出磨砂质感用了高饱和图片背景，初次惊艳但久看易疲劳，后来果断改成更克制的黑白渐变点阵才耐看。' },
+    ],
+    toolkit: [
+      { label: '跨界学习栈', value: 'SwiftUI + Apple HealthKit + AI 对话排错 + 沉浸式翻译读官方文档' },
+      { label: '差异化优势', value: '用十余年视觉设计功底做降维打击（磨砂/液态玻璃/游戏化数据可视化）' },
+      { label: '社区连接', value: '在少数派高频写真诚的开发与设计复盘，参加 Let’s Vision 等开发者活动汲取灵感' },
+    ],
+    tryThis: '如果你是设计师、产品经理或运营，别为了“学编程”去刷枯燥的语法课：挑一个你手机上每天都在嫌丑、嫌难用的单点痛点，先画出你理想中的 3 张核心界面，再让 AI 陪你把它做成能装进自己手机的最小版本。',
+    sources: [
+      { title: 'Me - 让健康更直观（App Store 4.71★ / 524 条评分，v4.6）', url: 'https://apps.apple.com/cn/app/me-%E8%AE%A9%E5%81%A5%E5%BA%B7%E6%9B%B4%E7%9B%B4%E8%A7%82/id6468550888', platform: 'App Store', date: '2026.12 核验' },
+      { title: '38 岁的我，如何自学编程上架了一款叫做 Me 的 App', url: 'https://sspai.com/post/97076', platform: '少数派', date: '2025.03' },
+      { title: 'Me 3.0 升级技术分享：从「液态玻璃」开始', url: 'https://sspai.com/post/102505', platform: '少数派', date: '2025.09' },
+      { title: '2026 年，「Me」把你的运动年度报告做成了一款游戏', url: 'https://sspai.com/post/120066', platform: '少数派', date: '2026.12' },
+    ],
+    verifiedAt: '2026-12-20',
+  },
+  {
+    slug: 'kaleb-garner',
+    name: 'Kaleb Garner',
+    alias: 'kalebgarner.dev',
+    role: '受伤棒球特长生转行工程师，医疗科技 Senior Engineer / 架构师',
+    category: '转型与破局',
+    stage: '中阶标杆',
+    originTags: ['无学位转行', '全免费自学', '19 岁拿 Offer', '工程负责人与讲者'],
+    headline: '大学第一学期膝伤断送棒球奖学金被迫退学，在视光诊所打工期间靠免费课程 19 岁入行开发，一路成长为医疗科技高级工程师与系统架构师',
+    cardWorks: '医疗科技系统架构 · 技术演讲与专栏',
+    cardSummary: '没有计算机学位、没花上万美元报训练营：靠 freeCodeCamp 与 100Devs 社群死磕项目和人脉，19 岁拿下首份前端岗并跃升架构师。',
+    cardFacts: [
+      ['转行学费', '$0 免费课'],
+      ['入行年龄', '19 岁首岗'],
+      ['当前职级', '资深架构师'],
+    ],
+    profiles: [
+      { label: '个人主站', url: 'https://www.kalebgarner.dev/' },
+      { label: 'freeCodeCamp #193', url: 'https://www.freecodecamp.org/news/from-injured-athlete-to-software-engineer-with-kaleb-garner-podcast-193/' },
+    ],
+    works: [
+      {
+        name: '医疗科技工程领导与系统架构实践（HaloMD 等）',
+        tagline: '从零基础入门前端一路进阶为医疗科技行业高级软件工程师、工程负责人与系统解决方案架构师。',
+        status: '主力在跑',
+        metric: '无 CS 学位 · 19 岁入行 → 成长为 Senior / Systems Architect',
+        url: 'https://www.kalebgarner.dev/',
+        note: '跨越“自学转行只能做初级切图”的天花板，深入设计系统、系统设计与架构定价等高阶工程领域',
+      },
+      {
+        name: '技术写作与大会演讲（kalebgarner.dev）',
+        tagline: '在 Substack、DEV 及 ThunderPlains / Commit Your Code 等技术大会持续输出系统思维与团队工程实践。',
+        status: '持续迭代',
+        metric: '2026.12 仍保持高频原创技术文章与线下 Meetup 演讲',
+        url: 'https://www.kalebgarner.dev/',
+        note: '近期文章《What is Architecture Pricing?》（2026.12）聚焦把架构成本翻译为业务语言',
+      },
+    ],
+    ledger: {
+      title: '真实转行账 · 零学费逆袭的投入与职级复利',
+      asOf: '综合 kalebgarner.dev（2026.12 更新）与 freeCodeCamp Podcast #193 核验',
+      items: [
+        { label: '转行直接现金成本', value: '$0 培训费', detail: '完全使用 freeCodeCamp 与 Leon Noel 的免费 100Devs 课程，未背负高价 Bootcamp 贷款', tone: 'accent' },
+        { label: '入行前生计兜底', value: '全职视光诊所助理', detail: '膝伤退学后先找全职诊所工作养活自己，全部下班和周末时间投入学代码与社交求职' },
+        { label: '职级跃迁轨迹', value: '19 岁初级 → 资深架构师', detail: '从初级前端成长为医疗软件工程负责人/系统解决方案架构师与行业大会讲者' },
+        { label: '薪资披露边界', value: '未披露具体年薪', detail: '本人未公开具体年薪总额，仅强调软件工程彻底改写了无学位退学后的职业天花板' },
+      ],
+      caveat: '膝伤退学、视光诊所工作、freeCodeCamp 与 100Devs 零学费路径及 19 岁入行核验自 freeCodeCamp 官方 Podcast #193；其高级工程师/系统架构师头衔与 2026.12 活跃文章核验自 kalebgarner.dev。具体薪资未公开。',
+    },
+    verdict: {
+      summary: '自学转行故事最容易让人误以为“只要刷完免费课就能自动拿到 Offer”。Kaleb Garner 真正可复制的地方，在于他把**运动员的刻意练习纪律**直接移植到了求职上：零学费啃完 freeCodeCamp 和 100Devs 只是底线，他更用“每周主动社交聊工程师（Coffee Chats）+ 做真实落地项目 + 持续写技术博客演讲”打穿了无学位的简历筛子——并且入行后没有停留在初级框架搬砖，一路把系统架构和业务思维补成了长期铁饭碗。',
+      correction: '旧档案仅一句“从棒球运动转向软件开发”；交叉核验 freeCodeCamp Podcast #193 与其个人站 kalebgarner.dev（2026.12 仍在更新）后，补齐了无学位 19 岁入行、零培训费路线，以及如今已跃升 Senior Engineer / Systems Architect 与高频技术讲者的长期复利。',
+    },
+    steps: [
+      {
+        phase: '01 起点：人生原本剧本突然中断',
+        title: '大学第一学期严重膝伤毁掉棒球奖学金，退学去视光诊所做助理',
+        body: '原本靠棒球奖学金读大学、规划走体育路径的 Kaleb，在大一第一学期遭遇严重膝伤不得不退出球队并辍学。他没有在家消沉，而是先到一家视光诊所当助理养活自己，同时在 Reddit 上寻找不靠高额学费也能翻身的技能。',
+      },
+      {
+        phase: '02 零学费啃完两条最硬的免费主线',
+        title: '把运动员的打卡训练纪律搬到 freeCodeCamp 与 100Devs',
+        body: '面对动辄一两万美元的编程训练营，他选择了完全免费的 freeCodeCamp 打基础，加上强调“做真实客户项目 + 主动约咖啡聊行业人脉”的 100Devs 免费训练营，下班后日复一日敲代码、改简历、约业内工程师请教。',
+      },
+      {
+        phase: '03 19 岁拿下首份前端工作',
+        title: '靠可演示作品与主动社交绕开学历筛选，敲开医疗软件大门',
+        body: '无 CS 学位海投简历几乎石沉大海。他依靠社群指导把重心转向作品展示与精准人脉内推，年仅 19 岁就拿到第一份正式前端开发工作，跨进了对稳定性和合规要求极高的医疗软件行业。',
+      },
+      {
+        phase: '04 跳出“转行初级工”陷阱，迈向系统架构师',
+        title: '从写页面升级为懂业务成本的系统架构师与技术大会讲者',
+        body: '入行只是起点。接下来数年他持续深挖设计系统、后端与系统架构，并在 2025–2026 频频登上技术大会与本地 Meetup 分享《Systems Thinking》《What is Architecture Pricing?》，把自己锻造成高辨识度的资深架构师。',
+      },
+    ],
+    pitfalls: [
+      { title: '陷入“教程地狱”却不敢做项目、不敢找人聊', body: '很多零基础转行者刷了一年视频课却一份能上线演示的作品都没有，也不敢主动给行业前辈发消息。100Devs 帮他破局的关键恰恰是强制要求“学 30% + 建项目与拓展人脉 70%”。' },
+      { title: '以为拿到第一份 Offer 就大功告成', body: 'AI 编程普及后，只停留在初级切图或照抄模板的转行者最容易被替代。他坚持把学习重点上移到系统设计、架构成本评估与跨团队沟通，才真正站稳脚跟。' },
+    ],
+    toolkit: [
+      { label: '零成本路线', value: 'freeCodeCamp（系统刷题）+ 100Devs（真实项目 + 约业内人 Coffee Chat）' },
+      { label: '求职杠杆', value: '公开写技术复盘 + 个人作品站 + 主动向目标公司工程师请教而非盲目海投' },
+      { label: '进阶护城河', value: '把纯技术问题（架构/设计系统）翻译成产品经理和老板听得懂的业务成本与速度账' },
+    ],
+    tryThis: '如果你正在跨行找工作，本周先停掉新增课程：花 10 小时做一个能真实打开链接的垂直小项目，再给目标行业里 5 位正在干这份活的一线从业者发一封真诚简短的请教信，问他们“入行前最该先补哪一块”。',
+    sources: [
+      { title: 'From Injured Athlete to Software Engineer with Kaleb Garner [Podcast #193]', url: 'https://www.freecodecamp.org/news/from-injured-athlete-to-software-engineer-with-kaleb-garner-podcast-193/', platform: 'freeCodeCamp', date: '2025' },
+      { title: 'Kaleb Garner 个人官网（含 2026.12 架构文章与演讲记录）', url: 'https://www.kalebgarner.dev/', platform: '个人主页', date: '2026.12 核验' },
+    ],
+    verifiedAt: '2026-12-20',
+  },
+];

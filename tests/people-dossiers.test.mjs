@@ -9,7 +9,7 @@ import {
 import { PERSON_DOSSIERS, getPersonDossier } from '../src/lib/people-dossiers.ts';
 
 test('every person dossier leads with verified works, transparent ledger, cross-web sources, and pitfalls', () => {
-  assert.ok(PERSON_DOSSIERS.length >= 12);
+  assert.ok(PERSON_DOSSIERS.length >= 24);
   const slugs = new Set();
   const byCategory = new Map(DOSSIER_CATEGORIES.map((c) => [c, 0]));
   for (const d of PERSON_DOSSIERS) {
@@ -33,7 +33,7 @@ test('every person dossier leads with verified works, transparent ledger, cross-
     }
   }
   for (const [category, count] of byCategory) {
-    assert.ok(count >= 2, `category ${category} should have at least 2 benchmark dossiers, got ${count}`);
+    assert.ok(count >= 3, `category ${category} should have at least 3 benchmark dossiers, got ${count}`);
   }
 });
 

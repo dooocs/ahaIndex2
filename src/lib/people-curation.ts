@@ -40,16 +40,20 @@ export const RETIRED_FROM_DIRECTORY: ReadonlySet<string> = new Set([
 const SLUG_CATEGORY_OVERRIDE: Readonly<Record<string, DossierCategory>> = {
   // 校园起步
   'dai-canglong': '校园起步',
+  'zach-yadegari': '校园起步',
   'alex-hu-weplate': '校园起步',
   'yani-campus': '校园起步',
   'rourou-bakery': '校园起步',
 
   // 身体与精力重塑
   'huanxi-run': '身体与精力重塑',
+  'fangzheng-xunji': '身体与精力重塑',
   'xiaobao-sports': '身体与精力重塑',
   'ivan-first-marathon': '身体与精力重塑',
 
-  // 专业深耕 / 内容复利（含设计模板、咨询、播客、游学等专业复利实践）
+  // 专业深耕 / 内容复利（含设计模板、咨询、播客、游学与垂直社群复利）
+  'milly-tamati': '专业深耕 / 内容复利',
+  'brock-mcgoff': '专业深耕 / 内容复利',
   'tiancai-nini': '专业深耕 / 内容复利',
   'simon-awen': '专业深耕 / 内容复利',
   'weixin-shenzhen': '专业深耕 / 内容复利',
