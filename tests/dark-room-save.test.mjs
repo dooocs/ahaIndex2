@@ -54,3 +54,14 @@ test('account saves isolate progress while retaining the browser language', () =
   assert.equal(context.GameStorage.gameState, null);
   assert.equal(JSON.parse(values.get('amazingindex.dark-room.gameState')).stores.wood, 42);
 });
+
+test('legacy saves with retired companion state still load without error', () => {
+  const legacy = JSON.stringify({
+    version: 1.3,
+    stores: { wood: 120 },
+    game: { companions: { version: 1, prompted: true, partnerId: 'xutang', people: { xutang: { status: 'known', level: 3 } } } },
+  });
+  const { context } = game(legacy);
+  context.Engine.loadGame();
+  assert.equal(context.State.stores.wood, 120);
+});

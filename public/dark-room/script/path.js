@@ -47,6 +47,7 @@ var Path = {
 			width: '80px',
 			cooldown: World.DEATH_COOLDOWN
 		}).appendTo(this.scroller);
+		$('<div>').attr({'id': 'embarkHint', 'role': 'status', 'aria-live': 'polite'}).appendTo(this.scroller);
 		
 		Path.outfit = $SM.get('outfit');
 		
@@ -60,6 +61,7 @@ var Path = {
 		Path.init();
 		Engine.event('progress', 'path');
 		Notifications.notify(Room, _('the compass points ' + World.dir));
+		Notifications.notify(Room, _('a dusty path opens beyond the village.'));
 	},
 	
 	getWeight: function(thing) {
@@ -242,10 +244,14 @@ var Path = {
 		// Update bagspace
 		$('#bagspace').text(_('free {0}/{1}', Math.floor(Path.getCapacity() - currentBagCapacity) , Path.getCapacity()));
 
+		var hint = $('#embarkHint');
 		if(Path.outfit['cured meat'] > 0) {
 			Button.setDisabled($('#embarkButton'), false);
+			hint.text('').hide();
 		} else {
 			Button.setDisabled($('#embarkButton'), true);
+			var haveMeat = $SM.get('stores["cured meat"]', true) > 0;
+			hint.text(_(haveMeat ? 'pack cured meat to embark.' : 'prepare cured meat to embark.')).show();
 		}
 
 	},

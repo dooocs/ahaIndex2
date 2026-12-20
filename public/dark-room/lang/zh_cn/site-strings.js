@@ -246,7 +246,10 @@
     'immortal wanderer': '不死的流浪者',
     'the crystal pulses brightly, then goes dark. the assailant shimmers as its shape becomes less defined.': '晶体猛然闪亮，随即暗了下去。袭击者的身影摇曳闪烁，轮廓逐渐模糊。',
     'then it is gone.': '随后，它消失了。',
-    'time to get out of here.': '该离开这里了。'
+    'time to get out of here.': '该离开这里了。',
+    'a dusty path opens beyond the village.': '村外浮现出一条漫漫尘途，可以带上补给启程了。',
+    'pack cured meat to embark.': '需要带上熏肉才能出发。',
+    'prepare cured meat to embark.': '需要先备好熏肉，带上才能出发。'
   };
   _.setDynamicTranslator(function (text) {
     return Object.prototype.hasOwnProperty.call(translations, text) ? translations[text] : text;

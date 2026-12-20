@@ -54,6 +54,7 @@ div#buildBtns:before, div#craftBtns:before, div#buyBtns:before, div#fabricateBut
 div#stores, div#weapons, div#village, div#perks, div#blueprints, #outfitting { line-height: 1.55; padding-top: 10px; padding-bottom: 10px; }
 div#workers { left: 160px; width: 250px; }
 #pathScroller { max-height: none; }
+#embarkHint { display: none; max-width: 222px; margin-top: 2px; font-size: 13px; line-height: 1.6; opacity: .7; }
 div#fabricateButtons { top: 0; }
 
 /* Dialogs use the viewport centre, not the old wrapper's left offset. */
