@@ -61,6 +61,56 @@ import CommunityLayout from '../layouts/CommunityLayout.astro';
         <p class="community-note account-support">需要删除账号或资料？<br />请联系 <a href="mailto:hi@amazingindex.com">hi@amazingindex.com</a>。</p>
         <a href="/privacy" class="community-link" data-astro-reload>隐私政策 <span aria-hidden="true">↗</span></a>
       </aside>
+      <section id="account-admin" class="account-admin" data-owner-review hidden aria-labelledby="account-admin-title"></section>
+      <template id="account-review-template">
+        <details id="account-review-panel" class="account-admin-panel">
+          <summary class="account-admin-summary">
+            <div class="account-admin-heading">
+              <span class="community-eyebrow">站主后台 <em>OWNER ADMIN</em></span>
+              <h2 id="account-admin-title">社区帖审核</h2>
+            </div>
+            <div class="account-admin-meta">
+              <span id="account-review-badge" class="account-review-badge" data-pending="false"></span>
+              <span class="account-manage-indicator" aria-hidden="true">+</span>
+            </div>
+          </summary>
+          <div class="account-admin-body">
+            <div class="account-admin-topbar">
+              <p id="account-review-message" class="community-message" role="status" aria-live="polite"></p>
+              <div class="account-admin-tools">
+                <a href="/meet/review" class="community-link" data-astro-reload>独立审核页 ↗</a>
+                <button type="button" id="account-review-refresh" class="community-button secondary account-review-refresh" title="刷新列表" aria-label="刷新列表">刷新列表</button>
+              </div>
+            </div>
+            <nav class="account-review-tabs" role="tablist" aria-label="审核状态">
+              <button type="button" role="tab" data-review-status="pending" aria-selected="true">待审核</button>
+              <button type="button" role="tab" data-review-status="published" aria-selected="false">已发布</button>
+              <button type="button" role="tab" data-review-status="rejected" aria-selected="false">未通过</button>
+              <button type="button" role="tab" data-review-status="withdrawn" aria-selected="false">已下架</button>
+            </nav>
+            <div class="account-review-columns">
+              <aside class="account-review-sidebar" aria-label="帖子列表">
+                <div id="account-review-list" class="account-review-list"></div>
+                <button type="button" id="account-review-more" class="community-button secondary account-review-more" hidden>加载更多</button>
+              </aside>
+              <section id="account-review-detail" class="account-review-detail" aria-label="审核详情">
+                <p class="empty-state">选择一条帖子</p>
+              </section>
+            </div>
+          </div>
+        </details>
+        <dialog id="account-review-confirm" class="account-review-dialog" aria-labelledby="account-review-confirm-title">
+          <form method="dialog">
+            <h3 id="account-review-confirm-title">确认审核决定</h3>
+            <p id="account-review-confirm-message"></p>
+            <div class="account-review-dialog-actions">
+              <button class="community-button secondary" value="cancel" autofocus>取消</button>
+              <button class="community-button" value="confirm">确认</button>
+            </div>
+          </form>
+        </dialog>
+      </template>
     </div>
   </section>
+  <script src="../scripts/account-review.ts"></script>
 </CommunityLayout>

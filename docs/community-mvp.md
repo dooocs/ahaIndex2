@@ -115,7 +115,23 @@ existing users to sign in again; it does not delete their accounts or posts.
    inappropriate content, and contact details accidentally placed in public text.
    Publication starts a 30-day window; edits require another review.
 
-## Private moderation link
+## Owner moderation in Account Center
+
+Site owner moderation uses the pinned owner account (`szqsunny@outlook.com`) via
+`meet-api/meet-review` (`sql/community/edge.ts`) and `public.meet_review_owner_api`
+(`sql/community/20261220_owner_meet_review.sql`), reusing `authorizeSiteOwner` and
+`site_admin_authorize`.
+
+- On `/account`, the moderation panel (`[data-owner-review]`) starts hidden and makes
+  no review API calls for ordinary users. It reveals only after both `auth.getUser()`
+  matches `szqsunny@outlook.com` and `meet-api/meet-review` confirms `access`.
+- On `/meet/review`, signed-in owner sessions are accepted automatically without a
+  `#key=` fragment; legacy private links remain supported until `COMMUNITY_REVIEW_KEY_HASH`
+  is removed from the standalone `meet-review` function.
+- Audit records in `meet_review_events.reviewer` store `owner:<owner-uuid>`.
+- See [sql/community/README.md](../sql/community/README.md) for the Aliyun rollout order.
+
+## Private moderation link (legacy)
 
 `/meet/review/#key=<64 random hex characters>` is a long-lived bearer credential:
 anyone holding it can read private submissions/photos and moderate them. It is

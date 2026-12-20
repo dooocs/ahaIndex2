@@ -16,8 +16,9 @@ import { SITE_NAME, siteTitle } from '../../lib/site';
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <header class="review-header"><a href="/meet">{SITE_NAME}</a><h1>社区帖审核</h1><span id="review-session"></span><button id="review-exit" class="icon-button" title="退出审核" aria-label="退出审核" hidden></button></header>
+    <header class="review-header"><a href="/meet">{SITE_NAME}</a><h1>社区帖审核</h1><a id="review-account-link" class="review-header-link" href="/account" hidden>返回个人中心</a><span id="review-session"></span><button id="review-exit" class="icon-button" title="退出审核" aria-label="退出审核" hidden></button></header>
     <p id="review-message" role="status" aria-live="polite">正在验证审核权限…</p>
+    <p id="review-login-prompt" class="review-login-prompt" hidden><a href="/login?next=%2Fmeet%2Freview">使用站主账号登录审核 →</a></p>
     <main id="review-workspace" hidden>
       <nav class="review-toolbar" aria-label="审核状态">
         <div role="tablist" aria-label="帖子状态">
