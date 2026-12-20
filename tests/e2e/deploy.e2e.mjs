@@ -141,6 +141,16 @@ test('reference: full builds into empty buckets', async () => {
   assert.equal(indexableUrl(noise), SITE + '/white-noise');
   assert.ok(sitemap.includes(`<loc>${SITE}/white-noise</loc>`));
   assert.match(noise, /<video [^>]*src="\/media\/white-noise\/[^"]+\.mp4"/);
+  for (const [slug, mediaPrefix] of [
+    ['kirin-camp-rain', 'kirin-camp-rain-'],
+    ['fireplace', 'fireplace-'],
+    ['go4x4-rain', 'go4x4-rain-'],
+  ]) {
+    const html = read(reference['2026-02-18'], `white-noise/${slug}/index.html`);
+    assert.equal(indexableUrl(html), `${SITE}/white-noise/${slug}`);
+    assert.ok(sitemap.includes(`<loc>${SITE}/white-noise/${slug}</loc>`));
+    assert.match(html, new RegExp(`<video [^>]*src="/media/white-noise/${mediaPrefix}[^"]+\\.mp4"`));
+  }
   for (const [route, landmark] of [
     ['dream', '西溪湿地'], ['race', '龙翔桥'], ['race/multiplayer', '加入排队'], ['dark-room', 'A Dark Room'],
   ]) {
