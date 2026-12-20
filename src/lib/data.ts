@@ -37,7 +37,7 @@ export const getFeedProfiles = () => memo('feed-profiles', async () => {
   const settings: CreatorSetting[] = [];
   for (;;) {
     const { data, error } = await db().from('octp_feed_creators')
-      .select('creator_key,platform,account,name,tag,category,visible')
+      .select('creator_key,platform,account,name,tag,category,visible,followers_count')
       .order('creator_key').range(settings.length, settings.length + 199);
     if (error) throw new Error('Failed to read creator visibility: ' + error.message);
     settings.push(...(data ?? []));

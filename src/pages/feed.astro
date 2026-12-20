@@ -7,7 +7,7 @@ import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
 import { getFeedPage } from '../lib/feed-page';
 import FeedPost from '../components/feed/FeedPost.astro';
-import { FEED_PATH, FEED_WINDOW_HOURS } from '../lib/feed.ts';
+import { FEED_PATH, FEED_WINDOW_HOURS, formatFollowers } from '../lib/feed.ts';
 import { FEED_AUTHOR_TYPES } from '../lib/feed-authors';
 import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/feed.css';
@@ -52,13 +52,15 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
         {FEED_AUTHOR_TYPES.map((type) => <button type="button" data-feed-type={type.id} aria-pressed="false">{type.label}</button>)}
       </div>
       <ol class="feed-authors">
-        {authors.map((author) => (
+        {authors.map((author) => {
+          const followersLabel = formatFollowers(author.followers);
+          return (
           <li hidden={!author.posts}>
             <button
               type="button"
               class="feed-author-btn"
               aria-pressed="false"
-              aria-label={`${author.display_name}，${author.tag}，${author.posts} 条动态`}
+              aria-label={[author.display_name, author.tag, followersLabel, `${author.posts} 条动态`].filter(Boolean).join('，')}
               data-feed-author={author.handle}
               data-feed-author-types={author.types.join(' ')}
               data-feed-name={author.display_name}
@@ -67,13 +69,17 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
                 {author.avatar_url ? <img src={author.avatar_url} alt="" width="22" height="22" loading="lazy" decoding="async" /> : initial(author.display_name)}
               </span>
               <span class="feed-author-info">
-                <span class="feed-author-name">{author.display_name}</span>
-                <span class="feed-author-tag" title={author.tag}>{author.tag}</span>
+                <span class="feed-author-top">
+                  <span class="feed-author-name">{author.display_name}</span>
+                  <span class="feed-author-tag" title={author.tag}>{author.tag}</span>
+                </span>
+                {followersLabel && <span class="feed-author-followers">{followersLabel}</span>}
               </span>
               <span class="feed-author-count">{author.posts}</span>
             </button>
           </li>
-        ))}
+          );
+        })}
       </ol>
       <p class="panel-note" data-feed-ranking-note hidden={!posts.length}>点名字只看这位博主。</p>
       <p class="panel-note" data-feed-ranking-empty hidden={posts.length > 0}>暂无排行。</p>

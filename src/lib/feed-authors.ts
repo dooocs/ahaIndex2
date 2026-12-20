@@ -30,6 +30,7 @@ export interface FeedProfile {
   types: string[];
   visible?: boolean;
   displayName?: string;
+  followers?: number | null;
 }
 
 export interface CreatorSetting {
@@ -40,6 +41,7 @@ export interface CreatorSetting {
   tag: string;
   category: string;
   visible: boolean;
+  followers_count?: number | null;
 }
 
 export function applyCreatorSettings(profiles: Map<string, FeedProfile>, creators: CreatorSetting[]) {
@@ -49,9 +51,13 @@ export function applyCreatorSettings(profiles: Map<string, FeedProfile>, creator
     const previous = profiles.get(handle);
     const types = row.category === 'auto' ? previous?.types ?? (isX ? [] : ['fitness'])
       : row.category === 'other' ? [] : [row.category];
+    const followers = typeof row.followers_count === 'number' && Number.isFinite(row.followers_count) && row.followers_count >= 0
+      ? Math.round(row.followers_count)
+      : previous?.followers ?? null;
     profiles.set(handle, {
       tag: row.tag || previous?.tag || '', types, visible: row.visible,
       displayName: isX && row.name.toLowerCase() === handle ? undefined : row.name,
+      followers,
     });
   }
   return profiles;

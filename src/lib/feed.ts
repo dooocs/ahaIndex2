@@ -157,6 +157,16 @@ export function durationLabel(ms: number | null): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
+/** Compact Chinese follower count: "2.4亿粉", "455万粉", "44.2万粉", "4,713粉"; '' when unknown. */
+export function formatFollowers(count: number | null | undefined): string {
+  if (typeof count !== 'number' || !Number.isFinite(count) || count <= 0) return '';
+  const n = Math.round(count);
+  if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(1).replace(/\.0$/, '')}亿粉`;
+  if (n >= 1_000_000) return `${Math.round(n / 10_000)}万粉`;
+  if (n >= 10_000) return `${(n / 10_000).toFixed(1).replace(/\.0$/, '')}万粉`;
+  return `${n.toLocaleString('en-US')}粉`;
+}
+
 // For sources with account-scoped permalinks, capture the author in the first group.
 const FITNESS_SOURCES = [
   { platform: 'instagram', label: 'Instagram', format: 'author_original', url: /^https:\/\/www\.instagram\.com\/([\w.]+)\/p\/[\w-]+\/$/ },

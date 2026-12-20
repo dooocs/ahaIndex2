@@ -19,7 +19,13 @@ export async function getFeedPage() {
   }
   const card = (post: FeedPost) => {
     const handle = post.author.toLowerCase();
-    return { post, href: personHref.get(handle) ?? null, nickname: post.fitness?.tag || profiles.get(handle)?.tag || null };
+    const profile = profiles.get(handle);
+    return {
+      post,
+      href: personHref.get(handle) ?? null,
+      nickname: post.fitness?.tag || profile?.tag || null,
+      followers: profile?.followers ?? null,
+    };
   };
   const current = rankFeedAuthors(recent);
   const active = new Set(current.map(a => a.handle.toLowerCase()));
@@ -30,6 +36,7 @@ export async function getFeedPage() {
     return {
       ...author, handle, posts: active.has(handle) ? author.posts : 0,
       tag: profile?.tag || `@${author.handle}`, types: profile?.types ?? [],
+      followers: profile?.followers ?? null,
     };
   });
 

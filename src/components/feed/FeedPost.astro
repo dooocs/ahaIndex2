@@ -11,7 +11,7 @@
 // author's 人物 page when `href` is given, otherwise they are plain.
 // `nickname` (people.nickname, e.g. "Claude Code 之父") follows the name, so a
 // reader who does not know the name still knows who this is.
-import { beijingTime, durationLabel, FEED_WINDOW_MS, renderPostText, type FeedPost } from '../../lib/feed.ts';
+import { beijingTime, durationLabel, FEED_WINDOW_MS, formatFollowers, renderPostText, type FeedPost } from '../../lib/feed.ts';
 
 interface Props {
   post: FeedPost;
@@ -19,16 +19,19 @@ interface Props {
   href?: string | null;
   /** The author's 外号, shown after the name; omitted on their own 人物 page. */
   nickname?: string | null;
+  /** The author's follower count on their source platform, when known. */
+  followers?: number | null;
   /** Adds data-author for the side panel's "only this blogger" filter. */
   filterable?: boolean;
 }
 
-const { post: p, href = null, nickname = null, filterable = false } = Astro.props;
+const { post: p, href = null, nickname = null, followers = null, filterable = false } = Astro.props;
 const initial = Array.from(p.display_name.trim())[0]?.toUpperCase() ?? '?';
 const unavailable = (tooLarge: boolean) => (tooLarge ? '视频较长，未收录' : '视频暂未收录');
 const translated = Boolean(p.text_zh);
 const photoDate = p.fitness?.published;
 const dateLabel = photoDate ? photoDate.slice(0, 16).replace('T', ' ') : beijingTime(p.published_at);
+const followersLabel = formatFollowers(followers);
 const dialogId = `feed-original-${p.id}`;
 ---
 
@@ -51,6 +54,7 @@ const dialogId = `feed-original-${p.id}`;
     <header class="feed-post-head">
       {href ? <a class="feed-name" href={href} title={`${p.display_name} 的人物页`}>{p.display_name}</a> : filterable ? <button type="button" class="feed-name feed-name-btn" data-feed-inline-author={p.author.toLowerCase()} title={`只看 ${p.display_name} 的动态`}>{p.display_name}</button> : <span class="feed-name">{p.display_name}</span>}
       {nickname && (href ? <a class="feed-nickname" href={href} title={`${p.display_name} 的人物页`}>{nickname}</a> : filterable ? <button type="button" class="feed-nickname feed-nickname-btn" data-feed-inline-author={p.author.toLowerCase()} title={`只看 ${p.display_name} 的动态`}>{nickname}</button> : <span class="feed-nickname">{nickname}</span>)}
+      {followersLabel && <span class="feed-followers">{followersLabel}</span>}
       {p.fitness ? <span class="feed-handle">{p.fitness.platform}</span> : <span class="feed-handle">@{p.author}</span>}
       <span class="feed-dot" aria-hidden="true">·</span>
       <time class="feed-time" datetime={photoDate ?? p.published_at}>{dateLabel}</time>

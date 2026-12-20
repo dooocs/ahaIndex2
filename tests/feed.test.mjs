@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { queryRows } from '../scripts/dev/mock-supabase.mjs';
 import { applyCreatorSettings, feedAuthorProfiles } from '../src/lib/feed-authors.ts';
 import { containsBlockedFeedTerm } from '../src/lib/feed-blocklist.ts';
-import { beijingTime, durationLabel, getFeedPosts, getOverviewPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText } from '../src/lib/feed.ts';
+import { beijingTime, durationLabel, formatFollowers, getFeedPosts, getOverviewPosts, groupByAuthor, isXUrl, linkLabel, normalizePost, rankFeedAuthors, renderPostText } from '../src/lib/feed.ts';
 
 const post = (author, updated, extra = {}) => normalizePost({
   id: `${author}-${updated}`, author, display_name: author.toUpperCase(), avatar_url: null,
@@ -309,4 +309,25 @@ test('sina/weibo fitness posts are excluded from feed and people queries', async
   assert.deepEqual(recent.map(p => p.id), ['x-1']);
   assert.deepEqual(earlier, []);
   assert.deepEqual((await getFeedPosts(db)).map(p => p.id), ['x-1']);
+});
+
+test('follower counts format cleanly in Chinese and flow through creator settings', () => {
+  assert.equal(formatFollowers(239_258_822), '2.4亿粉');
+  assert.equal(formatFollowers(100_000_000), '1亿粉');
+  assert.equal(formatFollowers(4_549_310), '455万粉');
+  assert.equal(formatFollowers(947_078), '94.7万粉');
+  assert.equal(formatFollowers(441_796), '44.2万粉');
+  assert.equal(formatFollowers(10_000), '1万粉');
+  assert.equal(formatFollowers(4_713), '4,713粉');
+  assert.equal(formatFollowers(0), '');
+  assert.equal(formatFollowers(null), '');
+
+  const profiles = applyCreatorSettings(new Map(), [
+    { creator_key: 'x-karpathy', platform: 'x', account: 'karpathy', name: 'Andrej Karpathy', category: 'ai', tag: 'AI 导师', visible: true, followers_count: 4_549_310 },
+    { creator_key: 'aya-fitness', platform: 'instagram', account: 'aya_fitness', name: 'AYA', category: 'fitness', tag: '健身', visible: true, followers_count: 441_796 },
+    { creator_key: 'x-unknown', platform: 'x', account: 'unknown', name: 'unknown', category: 'auto', tag: '', visible: true, followers_count: null },
+  ]);
+  assert.equal(profiles.get('karpathy')?.followers, 4_549_310);
+  assert.equal(profiles.get('fitness-aya-fitness')?.followers, 441_796);
+  assert.equal(profiles.get('unknown')?.followers, null);
 });

@@ -114,6 +114,17 @@ button.feed-nickname-btn:hover {
   .feed-nickname ~ .feed-handle + .feed-dot { display: none; }
 }
 
+.feed-followers {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .feed-handle,
 .feed-dot,
 .feed-time {
@@ -466,6 +477,12 @@ button.feed-nickname-btn:hover {
 }
 
 .feed-author-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.feed-author-top {
   /* Show one line. A tag that cannot fit moves entirely outside this clip. */
   display: flex;
   flex-wrap: wrap;
@@ -473,9 +490,17 @@ button.feed-nickname-btn:hover {
   align-items: center;
   column-gap: 6px;
   min-width: 0;
-  font: 700 13px/1.6 var(--fs);
-  block-size: 1.6em;
+  font: 700 13px/1.5 var(--fs);
+  block-size: 1.5em;
   overflow: clip;
+}
+
+.feed-author-followers {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .feed-author-name {
