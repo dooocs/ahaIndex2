@@ -1,4 +1,4 @@
-/* 人物首页（灯塔人生长卷 + 同行者档案）与同行者详情页。
+/* 人物首页（同行者档案）与同行者详情页。
    遵循向上研究所 v2.0 暖调数字纸媒：#F0EBE0 主纸面 / #F8F5EE 浮起纸卡 / 暖墨与朱砂点睛。 */
 
 .people-home,
@@ -17,309 +17,7 @@
   color: var(--p-ink);
 }
 
-/* ─── 人物刊头 ─────────────────────────────────────────── */
-
-.people-masthead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px 36px;
-  padding: 6px 0 22px;
-  border-bottom: 2px solid var(--p-ink);
-  margin-bottom: 28px;
-}
-
-.people-eyebrow {
-  font-family: var(--fm);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: var(--p-accent);
-  margin-bottom: 8px;
-}
-
-.people-h1 {
-  margin: 0;
-  font-family: var(--fs);
-  font-size: clamp(26px, 3.2vw, 34px);
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
-  color: var(--p-ink);
-}
-
-.people-lead {
-  margin: 10px 0 0;
-  max-width: 580px;
-  font-size: 14.5px;
-  line-height: 1.72;
-  color: var(--p-ink-body);
-}
-
-.people-masthead-aside {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.people-stats {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--p-muted);
-  white-space: nowrap;
-}
-
-.people-stats b {
-  font-family: var(--fm);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--p-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.people-stats i {
-  font-style: normal;
-  color: var(--p-line);
-}
-
-.people-manifesto-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  border: 1px solid var(--p-line);
-  border-radius: 3px;
-  background: var(--p-card);
-  color: var(--p-accent);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.people-manifesto-link:hover {
-  border-color: var(--p-accent);
-  background: var(--p-card-hover);
-}
-
-/* ─── 分章节头 ─────────────────────────────────────────── */
-
-.people-section + .people-section {
-  margin-top: 40px;
-  padding-top: 30px;
-  border-top: 1px solid var(--p-line);
-}
-
-.people-sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 18px;
-}
-
-.people-sec-title-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.people-sec-num {
-  font-family: var(--fm);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--p-accent);
-  letter-spacing: 0.08em;
-}
-
-.people-sec-head h2 {
-  margin: 0;
-  font-family: var(--fs);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--p-ink);
-}
-
-.people-sec-desc {
-  margin: 5px 0 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--p-muted);
-}
-
-.people-sec-meta {
-  flex: none;
-  font-family: var(--fm);
-  font-size: 12px;
-  color: var(--p-muted);
-  white-space: nowrap;
-}
-
-/* ─── 01 · 灯塔人物（人生长卷 3×3 档案卡）──────────────── */
-
-.lighthouse-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.lighthouse-grid > li {
-  min-width: 0;
-}
-
-.lh-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: var(--p-card);
-  border: 1px solid var(--p-line);
-  border-radius: 3px;
-  color: var(--p-ink);
-  text-decoration: none;
-  overflow: hidden;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.lh-card:focus-visible {
-  outline: 2px solid var(--p-accent);
-  outline-offset: 2px;
-}
-
-.lh-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 15px 15px 0;
-}
-
-.lh-portrait {
-  flex: none;
-  width: 54px;
-  height: 66px;
-  border-radius: 3px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: #e6dfd2;
-  border: 1px solid rgba(40, 35, 30, 0.12);
-  font-family: var(--fs);
-  font-size: 22px;
-  font-weight: 700;
-  color: #5b4838;
-}
-
-.lh-portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-  transition: transform 240ms ease;
-}
-
-.lh-identity {
-  min-width: 0;
-  flex: 1;
-}
-
-.lh-name-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.lh-name-row strong {
-  min-width: 0;
-  font-family: var(--fs);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--p-ink);
-  transition: color 160ms ease;
-}
-
-.lh-group {
-  flex: none;
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: #ece6db;
-  color: var(--p-muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.lh-role {
-  display: block;
-  margin-top: 4px;
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--p-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.lh-quote {
-  margin: 12px 15px 14px;
-  font-size: 13.5px;
-  line-height: 1.68;
-  color: var(--p-ink-body);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.lh-facts {
-  margin: auto 0 0;
-  padding: 10px 15px 11px;
-  display: flex;
-  gap: 4px;
-  background: var(--p-sunk);
-  border-top: 1px solid var(--p-line-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.lh-facts > div {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.lh-facts > div + div {
-  padding-left: 10px;
-  border-left: 1px solid #dfd7c8;
-}
-
-.lh-facts dt {
-  font-size: 11px;
-  color: var(--p-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lh-facts dd {
-  margin: 2px 0 0;
-  font-family: var(--fm);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--p-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ─── 02 · 同行者档案筛选与列表 ────────────────────────── */
+/* ─── 筛选与列表 ───────────────────────────────────────── */
 
 .practice-tools:not([hidden]) {
   display: flex;
@@ -1014,8 +712,7 @@
   gap: 8px;
 }
 
-.practice-related,
-.practice-bridge {
+.practice-related {
   margin-top: 34px;
   padding-top: 22px;
   border-top: 1px solid var(--p-line);
@@ -1111,95 +808,25 @@
   overflow: hidden;
 }
 
-.practice-bridge-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.practice-bridge-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px;
-  background: var(--p-card);
-  border: 1px solid var(--p-line);
-  border-radius: 3px;
-  color: var(--p-ink);
-  text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.practice-bridge-card .lh-portrait {
-  width: 44px;
-  height: 54px;
-  font-size: 18px;
-}
-
-.practice-bridge-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.practice-bridge-copy strong {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  font-family: var(--fs);
-  font-size: 15.5px;
-  font-weight: 700;
-  transition: color 160ms ease;
-}
-
-.practice-bridge-copy small {
-  font-family: var(--fm);
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--p-muted);
-}
-
-.practice-bridge-copy > span {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--p-ink-body);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* ─── Hover 交互 ───────────────────────────────────────── */
 
 @media (hover: hover) {
-  .lh-card:hover,
   .practice-card:hover,
-  .practice-peer-card:hover,
-  .practice-bridge-card:hover {
+  .practice-peer-card:hover {
     border-color: #b79680;
     background: var(--p-card-hover);
   }
-  .lh-card:hover .lh-name-row strong,
   .practice-card:hover strong,
   .practice-peer-card:hover strong,
-  .practice-bridge-card:hover strong,
   .practice-back a:hover,
   .practice-filters button:hover {
     color: var(--p-accent);
   }
-  .lh-card:hover .lh-portrait img {
-    transform: scale(1.04);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lh-card,
-  .lh-portrait img,
   .practice-card,
-  .practice-peer-card,
-  .practice-bridge-card {
+  .practice-peer-card {
     transition: none;
   }
 }
@@ -1216,17 +843,6 @@
 }
 
 @media (max-width: 930px) {
-  .people-masthead {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .people-masthead-aside {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-  }
-  .lighthouse-grid,
   .pd-grid.practice-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1251,17 +867,11 @@
 }
 
 @media (max-width: 768px) {
-  .people-sec-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
   .people-contribute {
     flex-direction: column;
     align-items: flex-start;
   }
-  .practice-related-grid,
-  .practice-bridge-grid {
+  .practice-related-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .practice-fact-strip {
@@ -1288,7 +898,6 @@
 }
 
 @media (max-width: 640px) {
-  .lighthouse-grid,
   .pd-grid.practice-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 11px;
@@ -1327,8 +936,7 @@
   .practice-filters small {
     display: none;
   }
-  .practice-facts > div + div,
-  .lh-facts > div + div {
+  .practice-facts > div + div {
     padding-left: 7px;
   }
 }

@@ -2,7 +2,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { PEOPLE_PATH, dotDate, practiceText } from '../../lib/people';
-import { directoryCards, lighthouseCards } from '../../lib/people-home';
+import { directoryCards } from '../../lib/people-home';
 import { practiceHighlight } from '../../lib/people-highlights';
 import { accountAvatar } from '../../lib/people-account-avatars';
 import { SITE_URL, siteTitle } from '../../lib/site';
@@ -13,7 +13,7 @@ import '../../styles/people-practice.css';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
-const { people, grids, featured } = await getPeople();
+const { people, featured } = await getPeople();
 const p = people.find((person) => person.slug === slug)!;
 const account = accountAvatar(p.slug, p.avatar_url);
 const [headline, exercise] = practiceText(p.take?.text);
@@ -23,11 +23,6 @@ const categoryURL = `${PEOPLE_PATH}?group=${encodeURIComponent(p.group)}`;
 const peers = directoryCards(featured, people).filter((card) => card.category === p.group);
 const index = peers.findIndex((c) => c.slug === slug);
 const related = [...peers.slice(index + 1), ...peers.slice(0, Math.max(0, index))].slice(0, 3);
-const allLighthouses = lighthouseCards(grids);
-const seed = [...p.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-const bridgeLighthouses = allLighthouses.length
-  ? [...allLighthouses.slice(seed % allLighthouses.length), ...allLighthouses.slice(0, seed % allLighthouses.length)].slice(0, 2)
-  : [];
 const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 const stageHint = (period: string) => ({
   '起点': '当时面对的处境与约束',
@@ -140,28 +135,6 @@ const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`�
                 </span>
               </span>
               <span class="practice-peer-hook">{card.highlight?.summary ?? card.reason}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {bridgeLighthouses.length > 0 && (
-      <section class="practice-bridge" aria-labelledby="practice-bridge-heading">
-        <div class="practice-related-head">
-          <h3 id="practice-bridge-heading">也去看看人生长卷</h3>
-          <a href={`${PEOPLE_PATH}#sec-lighthouse`}>全部 {allLighthouses.length} 份灯塔档案 →</a>
-        </div>
-        <div class="practice-bridge-grid">
-          {bridgeLighthouses.map((c) => (
-            <a class="practice-bridge-card" href={`${PEOPLE_PATH}/${c.slug}`}>
-              <span class="lh-portrait" data-person-photo={c.slug} aria-hidden="true">
-                {c.cover ? <img src={c.cover} alt="" loading="lazy" decoding="async" /> : <span>{[...c.name][0]}</span>}
-              </span>
-              <span class="practice-bridge-copy">
-                <strong>{c.name} <small>{c.eventsCount} 个事件 · {c.arcsCount} 条主线</small></strong>
-                <span>{c.reason}</span>
-              </span>
             </a>
           ))}
         </div>
