@@ -1,0 +1,266 @@
+---
+// 深度人物档案页：作品 + 利润/账本置顶，全网交叉核验评价与路径拆解在后。
+import TabLayout from '../../layouts/TabLayout.astro';
+import { getPeople } from '../../lib/people-data';
+import { PEOPLE_PATH, dotDate } from '../../lib/people';
+import { PERSON_DOSSIERS, getPersonDossier } from '../../lib/people-dossiers';
+import { accountAvatar } from '../../lib/people-account-avatars';
+import { SITE_URL, siteTitle } from '../../lib/site';
+import PhotoManager from './PhotoManager.astro';
+import PracticeAvatar from './PracticeAvatar.astro';
+import '../../styles/people.css';
+import '../../styles/people-practice.css';
+import '../../styles/people-dossier.css';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const d = getPersonDossier(slug)!;
+const { people } = await getPeople();
+const dbPerson = people.find((person) => person.slug === slug);
+const account = dbPerson ? accountAvatar(dbPerson.slug, dbPerson.avatar_url) : undefined;
+const avatarSrc = d.avatarUrl ?? dbPerson?.avatar_url ?? account?.src;
+const canonical = `${SITE_URL}${PEOPLE_PATH}/${d.slug}`;
+const otherDossiers = PERSON_DOSSIERS.filter((item) => item.slug !== d.slug);
+const origin = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`人物深度档案勘误或补充：${d.name}`)}`;
+---
+<TabLayout tab="people" showScore={false} mainClass="people-page dossier-detail"
+  title={siteTitle(`${d.name} · ${d.headline}`)}
+  description={`${d.role}。${d.verdict.summary}`}
+  canonicalUrl={canonical} ogUrl={canonical}>
+  <article class="ds-article">
+    <div class="ds-topbar">
+      <nav class="ds-back" aria-label="所在栏目">
+        <a href={PEOPLE_PATH}>← 人物</a><span>/</span><span>{d.category}</span>
+      </nav>
+      <div class="ds-topbar-right">
+        <span class="ds-stage-pill" data-stage={d.stage}>{d.stage}</span>
+        {dbPerson && (
+          <button type="button" class="portrait-entry" data-portrait-edit data-slug={dbPerson.slug} data-name={d.name} data-avatar={dbPerson.avatar_url || ''} hidden>
+            {dbPerson.avatar_url ? '更换照片' : '添加照片'}
+          </button>
+        )}
+      </div>
+    </div>
+
+    <header class="ds-hero">
+      <div class="ds-identity-row">
+        <div class="ds-person">
+          <PracticeAvatar slug={d.slug} name={d.name} src={avatarSrc} loading="eager" />
+          <div class="ds-who">
+            <div class="ds-name-line">
+              <h1>{d.name}</h1>
+              {d.alias && <span class="ds-alias">{d.alias}</span>}
+            </div>
+            <p class="ds-role">{d.role}</p>
+          </div>
+        </div>
+        <div class="ds-profiles" aria-label="本人公开主页">
+          {d.profiles.map((p) => (
+            <a class="ds-profile-link" href={p.url} target="_blank" rel="noopener noreferrer">{p.label} ↗</a>
+          ))}
+        </div>
+      </div>
+
+      {d.originTags.length > 0 && (
+        <div class="ds-tags" aria-label="人物特征标签">
+          {d.originTags.map((tag) => <span>{tag}</span>)}
+        </div>
+      )}
+
+      <h2 class="ds-headline">{d.headline}</h2>
+    </header>
+
+    {/* 01 · 代表作品 / 硬交付物（第一顺位） */}
+    <section class="ds-section" aria-labelledby="ds-works-title">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">WORKS</span>
+          <h3 id="ds-works-title">代表作品与硬成果</h3>
+        </div>
+        <span class="ds-sec-meta">共 {d.works.length} 项公开核验</span>
+      </div>
+
+      <div class="ds-works-list">
+        {d.works.map((w) => w.url ? (
+          <a class="ds-work-card" href={w.url} target="_blank" rel="noopener noreferrer">
+            <div class="ds-work-top">
+              <span class="ds-work-name">{w.name}<span class="ds-work-ext" aria-hidden="true">↗</span></span>
+              <span class="ds-work-status" data-status={w.status}>{w.status}</span>
+            </div>
+            <p class="ds-work-tagline">{w.tagline}</p>
+            <div class="ds-work-metric">{w.metric}</div>
+            {w.note && <p class="ds-work-note">{w.note}</p>}
+          </a>
+        ) : (
+          <div class="ds-work-card">
+            <div class="ds-work-top">
+              <span class="ds-work-name">{w.name}</span>
+              <span class="ds-work-status" data-status={w.status}>{w.status}</span>
+            </div>
+            <p class="ds-work-tagline">{w.tagline}</p>
+            <div class="ds-work-metric">{w.metric}</div>
+            {w.note && <p class="ds-work-note">{w.note}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* 02 · 真实账本（营收 / 成本 / 利润或硬产出） */}
+    <section class="ds-section" aria-labelledby="ds-ledger-title">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">LEDGER</span>
+          <h3 id="ds-ledger-title">{d.ledger.title}</h3>
+        </div>
+        <span class="ds-sec-meta">{d.ledger.asOf}</span>
+      </div>
+
+      <div class="ds-ledger-box">
+        <dl class="ds-ledger-grid">
+          {d.ledger.items.map((item) => (
+            <div class:list={['ds-ledger-cell', { 'is-accent': item.tone === 'accent' }]}>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+              {item.detail && <p class="ds-ledger-detail">{item.detail}</p>}
+            </div>
+          ))}
+        </dl>
+        <p class="ds-ledger-caveat">口径说明：{d.ledger.caveat}</p>
+      </div>
+    </section>
+
+    {/* 03 · 编者镜鉴（全网遍历后的精准评价） */}
+    <section class="ds-section" aria-label="编者镜鉴">
+      <aside class="ds-verdict">
+        <div class="ds-verdict-kicker">以人为镜 · 编者镜鉴</div>
+        <p>{d.verdict.summary}</p>
+      </aside>
+    </section>
+
+    {/* 04 · 起点约束与关键路径 */}
+    <section class="ds-section" aria-labelledby="ds-steps-title">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">PATH</span>
+          <h3 id="ds-steps-title">从 0 到 1 怎么干出来的</h3>
+        </div>
+        <span class="ds-sec-meta">{d.steps.length} 个关键节点</span>
+      </div>
+
+      <div class="ds-steps">
+        {d.steps.map((step) => (
+          <section class="ds-step-card">
+            <span class="ds-step-phase">{step.phase}</span>
+            <h4>{step.title}</h4>
+            <p>{step.body}</p>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    {/* 05 · 踩过的坑与真实代价 */}
+    <section class="ds-section" aria-labelledby="ds-pitfalls-title">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">TRADE-OFFS</span>
+          <h3 id="ds-pitfalls-title">踩过的坑、代价与取舍</h3>
+        </div>
+      </div>
+
+      <ul class="ds-pitfalls">
+        {d.pitfalls.map((pit) => (
+          <li>
+            <strong>{pit.title}</strong>
+            <p>{pit.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {/* 06 · 工具箱 / 操作系统 */}
+    <section class="ds-section" aria-labelledby="ds-toolkit-title">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">SYSTEM</span>
+          <h3 id="ds-toolkit-title">工具箱与日常系统</h3>
+        </div>
+      </div>
+
+      <dl class="ds-toolkit">
+        {d.toolkit.map((item) => (
+          <div>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {/* 07 · 可以试试 */}
+    <section class="ds-section" aria-labelledby="ds-try-title">
+      <div class="ds-try">
+        <div class="ds-try-kicker">以人为镜 · 本周最小一步</div>
+        <h3 id="ds-try-title">可以试试</h3>
+        <p>{d.tryThis}</p>
+      </div>
+    </section>
+
+    {/* 08 · 全网交叉核验一手出处 */}
+    <footer class="ds-sources">
+      <div class="ds-sec-head">
+        <div class="ds-sec-title">
+          <span class="ds-sec-kicker">SOURCES</span>
+          <h3>全网交叉核验一手出处</h3>
+        </div>
+        <span class="ds-sec-meta">{d.sources.length} 个独立信源</span>
+      </div>
+
+      <ul class="ds-source-list">
+        {d.sources.map((s) => (
+          <li>
+            <a class="ds-source-item" href={s.url} target="_blank" rel="noopener noreferrer">
+              <span class="ds-source-left">
+                <span class="ds-source-plat">{s.platform}</span>
+                <span class="ds-source-title">{s.title}</span>
+              </span>
+              <span class="ds-source-right">{s.date ? `${s.date} · ` : ''}{origin(s.url)} ↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="ds-foot-meta">
+        <span>全网核验于 {dotDate(d.verifiedAt)} · 全部数据与链接均来自公开一手资料，未披露项如实留空</span>
+        <a href={feedbackHref}>勘误或本人补充 →</a>
+      </div>
+    </footer>
+
+    {/* 09 · 其他深度样板 */}
+    {otherDossiers.length > 0 && (
+      <section class="ds-more" aria-labelledby="ds-more-title">
+        <div class="ds-sec-head">
+          <div class="ds-sec-title">
+            <span class="ds-sec-kicker">MORE</span>
+            <h3 id="ds-more-title">继续照镜子 · 其他深度标杆</h3>
+          </div>
+          <a href={PEOPLE_PATH} style="font-size:13px;color:var(--d-accent);text-decoration:none;">返回人物列表 →</a>
+        </div>
+
+        <div class="ds-more-grid">
+          {otherDossiers.map((item) => (
+            <a class="ds-more-card" href={`${PEOPLE_PATH}/${item.slug}`}>
+              <div class="ds-more-top">
+                <strong>{item.name}</strong>
+                <span>{item.category}</span>
+              </div>
+              <p>{item.headline}</p>
+              <span class="ds-more-metric">{item.works[0]?.metric}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+  <PhotoManager />
+</TabLayout>

@@ -1,22 +1,40 @@
 ---
 // One person (/people/<slug>). People with a life grid (主线 / 状态 in the
-// Aliyun database, src/lib/life-grid.ts) get the grid page; everyone else the
-// classic page.
+// Aliyun database, src/lib/life-grid.ts) get the grid page; slugs with a
+// cross-web verified dossier get DossierPage; everyone else gets PracticePage
+// or the classic PersonPage.
 import PracticePage from '../../components/people/PracticePage.astro';
+import DossierPage from '../../components/people/DossierPage.astro';
 import { isPracticeGroup } from '../../lib/people';
 import PersonPage from '../../components/people/PersonPage.astro';
 import LifeGridPage from '../../components/people/LifeGridPage.astro';
 import { getPeople } from '../../lib/people-data';
+import { PERSON_DOSSIERS, getPersonDossier } from '../../lib/people-dossiers';
 
 export async function getStaticPaths() {
   const { people, grids } = await getPeople();
-  return [
-    ...people.map((p) => ({ params: { slug: p.slug }, props: { slug: p.slug, grid: false, practice: isPracticeGroup(p.group) } })),
-    ...grids.map((g) => ({ params: { slug: g.slug }, props: { slug: g.slug, grid: true } })),
-  ];
+  const seen = new Set<string>();
+  const paths: { params: { slug: string }; props: { slug: string; grid: boolean; practice?: boolean; dossier?: boolean } }[] = [];
+  for (const p of people) {
+    seen.add(p.slug);
+    paths.push({
+      params: { slug: p.slug },
+      props: { slug: p.slug, grid: false, practice: isPracticeGroup(p.group), dossier: Boolean(getPersonDossier(p.slug)) },
+    });
+  }
+  for (const g of grids) {
+    seen.add(g.slug);
+    paths.push({ params: { slug: g.slug }, props: { slug: g.slug, grid: true } });
+  }
+  for (const d of PERSON_DOSSIERS) {
+    if (!seen.has(d.slug)) {
+      paths.push({ params: { slug: d.slug }, props: { slug: d.slug, grid: false, dossier: true } });
+    }
+  }
+  return paths;
 }
 
-const { slug, grid, practice } = Astro.props as { slug: string; grid: boolean; practice?: boolean };
+const { slug, grid, practice, dossier } = Astro.props as { slug: string; grid: boolean; practice?: boolean; dossier?: boolean };
 ---
 
-{grid ? <LifeGridPage slug={slug} /> : practice ? <PracticePage slug={slug} /> : <PersonPage slug={slug} />}
+{grid ? <LifeGridPage slug={slug} /> : dossier ? <DossierPage slug={slug} /> : practice ? <PracticePage slug={slug} /> : <PersonPage slug={slug} />}

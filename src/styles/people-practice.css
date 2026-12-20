@@ -206,6 +206,46 @@
   color: var(--p-muted);
   font-size: 11px;
   line-height: 1.4;
+  white-space: nowrap;
+}
+
+.practice-category.is-dossier {
+  background: rgba(163, 49, 36, 0.09);
+  color: var(--p-accent);
+  font-weight: 600;
+}
+
+.practice-card.is-dossier {
+  border-top: 2px solid var(--p-accent);
+}
+
+.practice-works-line {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 9px;
+  background: var(--p-sunk);
+  border-radius: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--p-ink);
+}
+
+.practice-works-line b {
+  flex: none;
+  font-family: var(--fm);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--p-accent);
+  letter-spacing: 0.04em;
+}
+
+.practice-works-line span {
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .practice-role {

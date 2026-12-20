@@ -1,0 +1,787 @@
+/* 深度人物档案页（DossierPage）：作品 + 真实账本置顶，全网交叉核验评价与路径在后。
+   延续向上研究所 v2.0 暖调数字纸媒语言。 */
+
+.dossier-detail {
+  --d-paper: #f0ebe0;
+  --d-card: #f8f5ee;
+  --d-card-hover: #fffdf8;
+  --d-sunk: #efeae0;
+  --d-line: #d8cfc0;
+  --d-line-soft: #e6dfd2;
+  --d-ink: #1e1a16;
+  --d-ink-body: #3c362f;
+  --d-muted: #6c6358;
+  --d-accent: #a33124;
+  --d-ok: #2e6b46;
+  --d-ok-bg: #e7f1ea;
+  --d-exit: #7c4a15;
+  --d-exit-bg: #f4ebd8;
+  font-family: var(--fd);
+  color: var(--d-ink);
+}
+
+.ds-article {
+  max-width: 820px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* ─── 顶栏 ─────────────────────────────────────────────── */
+
+.ds-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--d-line-soft);
+}
+
+.ds-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--d-muted);
+}
+
+.ds-back a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ds-back a:hover {
+  color: var(--d-accent);
+}
+
+.ds-back span {
+  color: #b7b0a5;
+}
+
+.ds-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ds-stage-pill {
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-family: var(--fm);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(163, 49, 36, 0.09);
+  color: var(--d-accent);
+  border: 1px solid rgba(163, 49, 36, 0.22);
+  white-space: nowrap;
+}
+
+.ds-stage-pill[data-stage='0→1 已跑通'] {
+  background: var(--d-ok-bg);
+  color: var(--d-ok);
+  border-color: rgba(46, 107, 70, 0.22);
+}
+
+.ds-stage-pill[data-stage='进行中'] {
+  background: var(--d-exit-bg);
+  color: var(--d-exit);
+  border-color: rgba(124, 74, 21, 0.24);
+}
+
+/* ─── 名片与主命题 ─────────────────────────────────────── */
+
+.ds-hero {
+  margin-bottom: 24px;
+}
+
+.ds-identity-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+}
+
+.ds-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ds-person .people-avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 22px;
+  border: 1px solid var(--d-line);
+}
+
+.ds-who {
+  min-width: 0;
+}
+
+.ds-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ds-who h1 {
+  margin: 0;
+  font-family: var(--fs);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--d-ink);
+}
+
+.ds-alias {
+  font-family: var(--fm);
+  font-size: 12.5px;
+  color: var(--d-muted);
+}
+
+.ds-role {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--d-muted);
+}
+
+.ds-profiles {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.ds-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--d-ink-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.ds-profile-link:hover {
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+  background: var(--d-card-hover);
+}
+
+.ds-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ds-tags span {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--d-sunk);
+  border: 1px solid var(--d-line-soft);
+  font-size: 11.5px;
+  color: var(--d-muted);
+}
+
+.ds-headline {
+  margin: 18px 0 0;
+  font-family: var(--fs);
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: var(--d-ink);
+}
+
+/* ─── 通用区块头 ───────────────────────────────────────── */
+
+.ds-section {
+  margin-top: 26px;
+}
+
+.ds-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ds-sec-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ds-sec-kicker {
+  font-family: var(--fm);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--d-accent);
+  text-transform: uppercase;
+}
+
+.ds-sec-head h2,
+.ds-sec-head h3 {
+  margin: 0;
+  font-family: var(--fs);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.ds-sec-meta {
+  font-family: var(--fm);
+  font-size: 11.5px;
+  color: var(--d-muted);
+}
+
+/* ─── 01 · 代表作品（第一顺位）─────────────────────────── */
+
+.ds-works-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ds-work-card {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-radius: 3px;
+  color: var(--d-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ds-work-card:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+a.ds-work-card:hover {
+  border-color: var(--d-accent);
+  background: var(--d-card-hover);
+}
+
+a.ds-work-card:hover .ds-work-name {
+  color: var(--d-accent);
+}
+
+.ds-work-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ds-work-name {
+  font-family: var(--fs);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--d-ink);
+  transition: color 150ms ease;
+}
+
+.ds-work-ext {
+  font-family: var(--fm);
+  font-size: 12px;
+  color: var(--d-muted);
+  margin-left: 4px;
+}
+
+.ds-work-status {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--d-sunk);
+  color: var(--d-muted);
+  white-space: nowrap;
+}
+
+.ds-work-status[data-status='主力在跑'],
+.ds-work-status[data-status='成果凭证'],
+.ds-work-status[data-status='持续迭代'] {
+  background: var(--d-ok-bg);
+  color: var(--d-ok);
+}
+
+.ds-work-status[data-status='已退出'] {
+  background: var(--d-exit-bg);
+  color: var(--d-exit);
+}
+
+.ds-work-tagline {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--d-ink-body);
+}
+
+.ds-work-metric {
+  margin-top: 12px;
+  padding: 7px 10px;
+  background: var(--d-sunk);
+  border-left: 2px solid var(--d-accent);
+  font-family: var(--fm);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-work-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--d-muted);
+}
+
+/* ─── 02 · 真实账本（营收 / 成本 / 利润）───────────────── */
+
+.ds-ledger-box {
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-top: 2px solid var(--d-ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ds-ledger-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-ledger-cell {
+  padding: 15px 15px 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-ledger-cell + .ds-ledger-cell {
+  border-left: 1px solid var(--d-line-soft);
+}
+
+.ds-ledger-cell.is-accent {
+  background: rgba(163, 49, 36, 0.045);
+}
+
+.ds-ledger-cell dt {
+  font-size: 11.5px;
+  color: var(--d-muted);
+  letter-spacing: 0.03em;
+}
+
+.ds-ledger-cell dd {
+  margin: 6px 0 0;
+  font-family: var(--fm);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--d-ink);
+  overflow-wrap: anywhere;
+}
+
+.ds-ledger-cell.is-accent dd {
+  color: var(--d-accent);
+}
+
+.ds-ledger-detail {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.52;
+  color: var(--d-muted);
+}
+
+.ds-ledger-caveat {
+  margin: 0;
+  padding: 10px 15px;
+  background: var(--d-sunk);
+  border-top: 1px solid var(--d-line-soft);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--d-muted);
+}
+
+/* ─── 03 · 编者镜鉴 ────────────────────────────────────── */
+
+.ds-verdict {
+  padding: 18px 20px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-left: 3px solid var(--d-accent);
+  border-radius: 0 3px 3px 0;
+}
+
+.ds-verdict-kicker {
+  font-family: var(--fm);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--d-accent);
+  margin-bottom: 8px;
+}
+
+.ds-verdict p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--d-ink);
+}
+
+/* ─── 04 · 起点与关键路径 ──────────────────────────────── */
+
+.ds-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-step-card {
+  padding: 16px 18px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line-soft);
+  border-radius: 3px;
+}
+
+.ds-step-phase {
+  font-family: var(--fm);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--d-accent);
+}
+
+.ds-step-card h4 {
+  margin: 5px 0 8px;
+  font-family: var(--fs);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--d-ink);
+}
+
+.ds-step-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.82;
+  color: var(--d-ink-body);
+}
+
+/* ─── 05 · 踩过的坑与真实代价 ─────────────────────────── */
+
+.ds-pitfalls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-pitfalls li {
+  padding: 14px 16px;
+  background: #f4eee4;
+  border: 1px solid #dfd4c3;
+  border-left: 3px solid #8a6a4b;
+  border-radius: 0 3px 3px 0;
+}
+
+.ds-pitfalls strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--d-ink);
+  margin-bottom: 5px;
+}
+
+.ds-pitfalls p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.75;
+  color: var(--d-ink-body);
+}
+
+/* ─── 06 · 工具箱 / 操作系统 ──────────────────────────── */
+
+.ds-toolkit {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ds-toolkit > div {
+  padding: 12px 14px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line-soft);
+  border-radius: 3px;
+}
+
+.ds-toolkit dt {
+  font-family: var(--fm);
+  font-size: 11.5px;
+  color: var(--d-muted);
+  margin-bottom: 4px;
+}
+
+.ds-toolkit dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--d-ink);
+}
+
+/* ─── 07 · 可以试试 + 出处 ─────────────────────────────── */
+
+.ds-try {
+  padding: 18px 20px;
+  background: rgba(163, 49, 36, 0.055);
+  border: 1px solid rgba(163, 49, 36, 0.22);
+  border-left: 3px solid var(--d-accent);
+  border-radius: 0 3px 3px 0;
+}
+
+.ds-try-kicker {
+  font-family: var(--fm);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--d-accent);
+  margin-bottom: 6px;
+}
+
+.ds-try h3 {
+  margin: 0 0 8px;
+  font-family: var(--fs);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+
+.ds-try p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--d-ink);
+}
+
+.ds-sources {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--d-line);
+}
+
+.ds-source-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-source-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-radius: 3px;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ds-source-item:hover {
+  border-color: var(--d-accent);
+  background: var(--d-card-hover);
+}
+
+.ds-source-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ds-source-plat {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--d-sunk);
+  font-family: var(--fm);
+  font-size: 11px;
+  color: var(--d-muted);
+}
+
+.ds-source-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--d-accent);
+  overflow-wrap: anywhere;
+}
+
+.ds-source-right {
+  flex: none;
+  font-family: var(--fm);
+  font-size: 11.5px;
+  color: var(--d-muted);
+  white-space: nowrap;
+}
+
+.ds-foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--d-muted);
+}
+
+.ds-foot-meta a {
+  color: var(--d-accent);
+  text-decoration: none;
+}
+
+.ds-foot-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ─── 继续看其他深度标杆 ───────────────────────────────── */
+
+.ds-more {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--d-line);
+}
+
+.ds-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ds-more-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 15px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-radius: 3px;
+  color: var(--d-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ds-more-card:hover {
+  border-color: var(--d-accent);
+  background: var(--d-card-hover);
+}
+
+.ds-more-card:hover strong {
+  color: var(--d-accent);
+}
+
+.ds-more-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ds-more-top strong {
+  font-family: var(--fs);
+  font-size: 15.5px;
+  font-weight: 700;
+  transition: color 150ms ease;
+}
+
+.ds-more-top span {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--d-sunk);
+  color: var(--d-muted);
+  white-space: nowrap;
+}
+
+.ds-more-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--d-ink-body);
+}
+
+.ds-more-metric {
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--fm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d-accent);
+}
+
+/* ─── 响应式 ───────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .ds-works-list,
+  .ds-toolkit,
+  .ds-more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-work-card:first-child:nth-last-child(odd) {
+    grid-column: auto;
+  }
+  .ds-ledger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-ledger-cell:nth-child(3) {
+    border-left: 0;
+  }
+  .ds-ledger-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--d-line-soft);
+  }
+  .ds-source-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ds-ledger-cell {
+    padding: 12px;
+  }
+  .ds-ledger-cell dd {
+    font-size: 14.5px;
+  }
+  .ds-verdict,
+  .ds-try {
+    padding: 15px 16px;
+  }
+}
