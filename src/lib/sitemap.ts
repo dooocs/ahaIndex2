@@ -3,9 +3,10 @@
 import type { ProcessedItem } from './types.ts';
 import { selectDailyItems } from './daily-items.ts';
 import type { ArticleRouteItem } from './queries.ts';
+import { WHITE_NOISE_PATHS } from './white-noise-tracks.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise'];
+export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 export type SitemapIndexEntry = { url: string; lastmod?: string };

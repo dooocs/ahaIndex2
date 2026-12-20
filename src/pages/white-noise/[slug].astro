@@ -1,0 +1,18 @@
+---
+import WhiteNoiseRoom from '../../components/WhiteNoiseRoom.astro';
+import { tracks, type WhiteNoiseTrack } from '../../lib/white-noise';
+
+export function getStaticPaths() {
+  return tracks.map((track) => ({
+    params: { slug: track.slug },
+    props: { track },
+  }));
+}
+
+interface Props {
+  track: WhiteNoiseTrack;
+}
+
+const { track } = Astro.props;
+---
+<WhiteNoiseRoom track={track} />

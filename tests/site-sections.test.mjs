@@ -21,6 +21,7 @@ test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/subjects/company:xiaomi'), null);
   assert.equal(sectionForPath('/lab'), 'lab');
   assert.equal(sectionForPath('/white-noise/'), 'white-noise');
+  assert.equal(sectionForPath('/white-noise/fireplace'), 'white-noise');
   assert.equal(sectionForPath('/meet/new'), 'meet');
   assert.equal(sectionForPath('/dream'), 'dream');
   assert.equal(sectionForPath('/dream/app.html'), 'dream');
