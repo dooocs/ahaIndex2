@@ -39,8 +39,8 @@
 
   .panel {
     position: fixed;
-    top: calc(14px + env(safe-area-inset-top, 0px) + var(--inset-top, 0px));
-    right: max(16px, env(safe-area-inset-right, 0px));
+    top: calc(54px + env(safe-area-inset-top, 0px) + var(--inset-top, 0px));
+    right: max(14px, env(safe-area-inset-right, 0px));
     width: 220px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     font-size: 13px;
@@ -151,7 +151,15 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 50%; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .me-btn:hover, .me-btn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #f4f7f2; }
-  .me-btn:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
+  .me-btn:focus-visible, .mood-btn:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
+  .mood-btn {
+    height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 0 11px; cursor: pointer;
+    font: 400 13px/1 var(--display); letter-spacing: 0.04em; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .mood-btn:hover { background: var(--accent); border-color: var(--accent); color: #f4f7f2; }
+  .mood-btn svg { width: 14px; height: 14px; flex: none; }
   .online .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb36b; box-shadow: 0 0 0 3px rgba(63, 179, 107, 0.2); }
   .online small { font-size: 12px; opacity: 0.7; }
   .who { padding: 4px 4px 4px 10px; gap: 4px; }
@@ -276,6 +284,7 @@
 <aside class="company" aria-label="在线">
   <div class="company-row">
     <div class="online" id="online" hidden><span class="dot"></span><span id="online-count">1 人在线</span><small id="online-sub"></small></div>
+    <button type="button" class="mood-btn" id="mood-btn" title="切换时段：白天 / 黄昏 / 夜晚" aria-label="切换时段"></button>
     <button type="button" class="me-btn" id="me-btn" aria-expanded="false" aria-controls="who" title="我的形象">i</button>
   </div>
   <div class="who" id="who" role="group" aria-label="我的形象" hidden><span>我是</span><button type="button" data-kind="m">男生</button><button type="button" data-kind="f">女生</button><button type="button" id="reroll" title="随机换一套发型和衣服" aria-label="换一套">换一套</button></div>
@@ -375,6 +384,7 @@ function placeCamera() {
 placeCamera();
 camera.layers.enable(1);
 camera.layers.enable(2);   // TREE_LAYER (trees)
+camera.layers.enable(3);   // FX_LAYER (always-on atmosphere & lighting effects, no ink outlines)
 
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true;
@@ -571,6 +581,7 @@ const CUT_GLSL = /* glsl */`
 const CUT_UNIFORMS_GLSL = 'uniform vec2 uCutPos; uniform float uCutR; uniform float uCutZ; uniform vec2 uCutRes; varying float vCut;';
 const G = {   // uniforms shared by every toon material
   uToon: { value: 1 }, uBreak: { value: 1 }, uPlanetInv: { value: new THREE.Matrix4() }, uInk: { value: new THREE.Color(0x2a3238) },
+  uLitMul: { value: new THREE.Color(1, 1, 1) }, uShadeMul: { value: new THREE.Color(1, 1, 1) }, uDusk: { value: 0 }, uNight: { value: 0 },
   uYardEx: { value: new THREE.Vector3(0, 0, 1) }, uTime: { value: 0 }, uR: { value: R }, uWater: { value: WATER },
   uCutPos: { value: new THREE.Vector2(-1e4, -1e4) }, uCutR: { value: 1 }, uCutZ: { value: 0 }, uCutRes: { value: new THREE.Vector2(1, 1) },
 };
@@ -615,8 +626,11 @@ const TOON_FRAG = /* glsl */`
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uInk;
-uniform float uToon; uniform float uBreak; uniform float uBreakMul; uniform float uNoiseScale;
+uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uInk; uniform vec3 uLitMul; uniform vec3 uShadeMul;
+uniform float uToon; uniform float uBreak; uniform float uBreakMul; uniform float uNoiseScale; uniform float uDusk; uniform float uNight;
+#ifdef GLOW
+  uniform vec3 uGlowCol;
+#endif
 uniform mat4 uPlanetInv; uniform vec3 uYardEx; uniform float uTime; uniform float uR; uniform float uWater;
 varying vec3 vN; varying vec3 vW; varying vec3 vObj; varying vec3 vCol; varying float vPath; varying float vYard; varying float vRoad;
 ${NOISE_GLSL}
@@ -697,24 +711,32 @@ void main(){
     sc = mix(sc, mix(sc, lc, 0.35), step(0.8, vn(P * 7.0 + 9.0)) * uBreak);
   #endif
 
+  lc *= uLitMul;
+  sc *= uShadeMul;
   vec3 c = mix(sc, lc, l);
 
   #ifdef GROUND
     c = mix(c, uInk, edge * 0.55 * uBreak);
-    c = mix(c, vec3(0.94, 0.94, 0.9), clamp(kerb * 0.8 + dash * 0.85, 0.0, 1.0));
+    c = mix(c, vec3(0.94, 0.94, 0.9) * mix(vec3(1.0), uLitMul, 0.72), clamp(kerb * 0.8 + dash * 0.85, 0.0, 1.0));
   #endif
   #ifdef WATER
-    c = mix(c, vec3(0.93, 0.97, 0.96), stroke * 0.8);
+    vec3 wSpark = mix(vec3(0.93, 0.97, 0.96), vec3(1.0, 0.82, 0.62), uDusk);
+    wSpark = mix(wSpark, vec3(0.76, 0.88, 1.0), uNight);
+    c = mix(c, wSpark, stroke * (0.8 - 0.15 * uNight));
   #endif
   #ifdef GLASS
     float s1 = fract(dot(P, vec3(0.55, 0.9, 0.35)) * 0.9);
     float sheen = step(0.86, s1) * step(s1, 0.93) + step(0.95, s1) * step(s1, 0.97);
-    c = mix(c, vec3(0.95, 0.97, 0.98), sheen * (0.2 + 0.4 * l));
+    c = mix(c, vec3(0.95, 0.97, 0.98) * mix(vec3(1.0), uLitMul, 0.65), sheen * (0.2 + 0.4 * l));
   #endif
   #ifdef ROCK
     float crack = 1.0 - smoothstep(0.0, 0.018, abs(fbm(P * 2.6) - 0.5));
     crack *= step(0.45, vn(P * 1.3 + 4.0));
     c = mix(c, uInk, crack * 0.75 * uBreak);
+  #endif
+  #ifdef GLOW
+    float glowW = smoothstep(0.08, 0.85, uDusk * 0.65 + uNight);
+    c = mix(c, uGlowCol * (1.0 + 0.16 * uNight), glowW);
   #endif
 
   gl_FragColor = vec4(c, 1.0);
@@ -733,12 +755,14 @@ function toon(hex, opts = {}) {
     uShade: { value: opts.shade != null ? new THREE.Color(opts.shade) : shadeOf(hex) },
     uBreakMul: { value: opts.breakMul ?? 0.45 },
     uNoiseScale: { value: opts.noiseScale ?? 1 },
+    ...(opts.glow ? { uGlowCol: { value: new THREE.Color(opts.glow === true ? hex : opts.glow) } } : {}),
   }]);
   Object.assign(uniforms, G);
   const defines = {};
   if (opts.kind) defines[opts.kind] = '';
   if (opts.local) defines.LOCALNOISE = '';
   if (opts.cut) defines.CUT = '';
+  if (opts.glow) defines.GLOW = '';
   if (opts.defs) opts.defs.forEach(x => { defines[x] = ''; });
   const m = new THREE.ShaderMaterial({ uniforms, defines, vertexShader: TOON_VERT, fragmentShader: TOON_FRAG, lights: true, side: opts.side ?? THREE.FrontSide });
   matCache.set(key, m);
@@ -1433,7 +1457,7 @@ const rtColor = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
 const rtNormal = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
 const normalMat = new THREE.MeshNormalMaterial();
 // trees live on their own layer (TREE_LAYER) and go through the line pass with this one, which cuts the window
-const TREE_LAYER = 2;
+const TREE_LAYER = 2, FX_LAYER = 3;
 const normalCutMat = new THREE.MeshNormalMaterial();
 normalCutMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, { uCutPos: G.uCutPos, uCutR: G.uCutR, uCutZ: G.uCutZ, uCutRes: G.uCutRes });
@@ -1461,12 +1485,12 @@ const post = new THREE.ShaderMaterial({
     uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uLineFar: { value: 30 },
     uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
     uTime: { value: 0 }, uLine: { value: 1 }, uLineW: { value: 1.2 }, uSky: { value: 1 }, uGrain: { value: 1 },
-    uSkyYaw: { value: 0 }, uSkyDrift: { value: 0 }, uInk: G.uInk,
+    uSkyYaw: { value: 0 }, uSkyDrift: { value: 0 }, uInk: G.uInk, uDusk: G.uDusk, uNight: G.uNight,
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: /* glsl */`
     uniform sampler2D tColor, tNormal, tDepth;
-    uniform vec2 uRes; uniform float uNear, uFar, uTime, uLine, uLineW, uSky, uGrain, uSkyYaw, uSkyDrift, uLineFar;
+    uniform vec2 uRes; uniform float uNear, uFar, uTime, uLine, uLineW, uSky, uGrain, uSkyYaw, uSkyDrift, uLineFar, uDusk, uNight;
     uniform mat4 uInvProj, uCamWorld; uniform vec3 uInk;
     varying vec2 vUv;
     ${NOISE_GLSL}
@@ -1475,16 +1499,51 @@ const post = new THREE.ShaderMaterial({
     vec3 skyCol(vec3 dir){
       float y = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
       vec3 top = vec3(0.40, 0.73, 0.80), hor = vec3(0.80, 0.93, 0.90);
+      top = mix(top, vec3(0.27, 0.28, 0.50), uDusk);
+      hor = mix(hor, vec3(0.96, 0.62, 0.43), uDusk);
+      top = mix(top, vec3(0.06, 0.11, 0.24), uNight);
+      hor = mix(hor, vec3(0.16, 0.27, 0.44), uNight);
       vec3 c = mix(hor, top, smoothstep(0.45, 0.95, y));
-      if (uSky < 0.5) return c;
       float cs = cos(uSkyYaw), sn = sin(uSkyYaw);
       vec3 d = vec3(cs * dir.x + sn * dir.z, dir.y, -sn * dir.x + cs * dir.z);
+      // golden sunset sun halo near the western horizon
+      if (uDusk > 0.02) {
+        vec3 sunDir = normalize(vec3(-0.38, 0.05, -0.92));
+        float sd = max(0.0, dot(d, sunDir));
+        c += vec3(1.0, 0.76, 0.42) * (pow(sd, 10.0) * 0.46 + smoothstep(0.9960, 0.9985, sd) * 0.88) * uDusk;
+      }
+      // night stars & glowing moon (visible above the small planet's curved horizon)
+      if (uNight > 0.05) {
+        float starMask = smoothstep(-0.24, 0.04, d.y) * uNight;
+        vec2 suv = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0))) * vec2(44.0, 44.0);
+        vec2 scell = floor(suv), sf = fract(suv) - 0.5;
+        float sh = hash2(scell);
+        if (sh > 0.82) {
+          vec2 off = vec2(hash2(scell + 7.1), hash2(scell + 13.7)) - 0.5;
+          float dist = length(sf - off * 0.55);
+          float tw = 0.65 + 0.35 * sin(uTime * (2.0 + fract(sh * 19.0) * 2.5) + sh * 40.0);
+          float star = smoothstep(0.12, 0.02, dist) * tw * starMask;
+          c += mix(vec3(0.96, 0.97, 1.0), vec3(1.0, 0.9, 0.72), fract(sh * 31.0)) * star * 1.15;
+        }
+        vec3 moonDir = normalize(vec3(0.32, 0.07, -0.94));
+        float md = dot(d, moonDir);
+        float moonHalo = pow(max(0.0, md), 24.0) * 0.36;
+        float moonDisc = smoothstep(0.9978, 0.9987, md);
+        // subtle crescent cutout
+        vec3 cutDir = normalize(moonDir + vec3(0.028, 0.015, 0.0));
+        float crescent = moonDisc * (1.0 - smoothstep(0.9981, 0.9988, dot(d, cutDir)) * 0.82);
+        c += vec3(0.99, 0.95, 0.80) * (crescent * 0.98 + moonHalo) * uNight;
+      }
+      if (uSky < 0.5) return c;
       vec2 p = d.xz / (d.y + 0.55) * 1.3 + vec2(uTime * 0.012, uSkyDrift * 0.35);
       float f = fbm(vec3(p * 0.9, 1.7)) + (vn(vec3(p * 7.0, 3.0)) - 0.5) * 0.07;
       float f2 = fbm(vec3(p * 0.9 + vec2(0.0, 0.12), 1.7));
       float body = smoothstep(0.585, 0.595, f) * smoothstep(-0.35, 0.0, d.y);
-      vec3 cloud = mix(vec3(0.95, 0.985, 0.965), vec3(0.78, 0.89, 0.90), 1.0 - smoothstep(0.6, 0.61, f2));
-      return mix(c, cloud, body);
+      vec3 clLit = vec3(0.95, 0.985, 0.965), clSh = vec3(0.78, 0.89, 0.90);
+      clLit = mix(clLit, vec3(0.99, 0.78, 0.56), uDusk); clSh = mix(clSh, vec3(0.62, 0.43, 0.54), uDusk);
+      clLit = mix(clLit, vec3(0.26, 0.37, 0.54), uNight); clSh = mix(clSh, vec3(0.14, 0.21, 0.35), uNight);
+      vec3 cloud = mix(clLit, clSh, 1.0 - smoothstep(0.6, 0.61, f2));
+      return mix(c, cloud, body * (1.0 - 0.35 * uNight));
     }
     void main(){
       vec4 col = texture2D(tColor, vUv);
@@ -1661,7 +1720,7 @@ function busModel(body, trim, label) {
   // the front: bonnet, a windscreen, lights, the route board
   bx(W, 0.95, 0.7, body, 0, FLOOR + 0.2, L / 2 - 0.35);
   const ws = new THREE.BoxGeometry(W - 0.12, 0.62, 0.06); ws.rotateX(-0.3); ws.translate(0, WALL_TOP + 0.28, L / 2 - 0.62); put(ws, GLASS, G_OPTS);
-  [-0.72, 0.72].forEach(x => bx(0.32, 0.14, 0.04, trim, x, 0.72, L / 2 + 0.01));
+  [-0.72, 0.72].forEach(x => bx(0.32, 0.14, 0.04, trim, x, 0.72, L / 2 + 0.01, { glow: 0xfff0b8 }));
   bx(W - 0.3, 0.1, 0.04, DARK, 0, 0.42, L / 2 + 0.01);
   // seats: six rows of two either side of the aisle, and one at the back on the left: 13
   const SEAT = 0x2f7f7a, rows = [-2.0, -1.2, -0.4, 0.4, 1.2, 2.0];
@@ -1809,8 +1868,8 @@ function buildShelter(line, stop) {
 
 // ======================= 杭州星球 =======================
 async function buildHangzhou() {
-  // R = 90 (shrunk from 200): a cozy small planet with noticeable curvature, keeping all five places,
-  // a 4× 西湖 with 湖滨城区 & 南山路, and the 1314 / 520 bus lines.
+  // R = 90 (shrunk from 200): a cozy small planet with noticeable curvature, keeping home, sports centre,
+  // Xixi wetland, a 4× 西湖 with 湖滨城区 & 南山路, and the 1314 / 520 bus lines.
   R = 90; AW = 26 / R;
   const AREA = (R / 26) ** 2;   // vegetation counts were tuned at R = 26
   const TRIES = Math.max(0.8, AREA / (100 / 26) ** 2);   // scatter attempts were tuned at R = 100
@@ -1824,18 +1883,18 @@ async function buildHangzhou() {
   const treeFill = fill(0.3, 0.14), grassFill = fill(0.08, 0.28);   // the lake's hills get their own forest
   W.walkSpeed = 10; W.travelSpeed = 24;                       // units/s: keyboard walk, autopilot cruise
   W.tagCos = [Math.cos(24.0 / R), Math.cos(20.0 / R)];        // stop and landmark labels show within ~24 / 20 units
-  const MALL_NAME = '向上天街';      // fictional mall name
   // roadZ: how far the place's centre sits from the ring road; side: north (+1) or south (-1) of it.
   // Tighter spacing round the smaller planet keeps every walk brisk while leaving open meadow between places.
   const lonAt = units => units / (R * D2R);
   sites = makeSites([
     { key: 'home', roadZ: 6.9, side: 1, lon: 0 },
-    { key: 'mall', roadZ: 4.58, side: -1, lon: lonAt(46) },
-    { key: 'sports', roadZ: 6.0, side: 1, lon: lonAt(90) },
-    { key: 'xixi', roadZ: 7.46, side: -1, lon: lonAt(138) },
-    { key: 'lake', roadZ: 33, side: 1, lon: lonAt(220) },
+    { key: 'sports', roadZ: 6.0, side: 1, lon: lonAt(54) },
+    { key: 'xixi', roadZ: 7.46, side: -1, lon: lonAt(106) },
+    { key: 'lake', roadZ: 33, side: 1, lon: lonAt(190) },
+    { key: 'tea', roadZ: 14.5, side: 1, lon: lonAt(332) },
+    { key: 'camp', roadZ: 8.5, side: -1, lon: lonAt(494) },
   ]);
-  const [HOME, MALL, SPORTS, XIXI, LAKE] = sites;
+  const [HOME, SPORTS, XIXI, LAKE, TEA, CAMP] = sites;
   const LAKE_AREA = { x0: -56, x1: 58, z0: -58, z1: LAKE.roadZ + 28 };   // 西湖, its hills and the 湖滨 city in the lake site's plane
   nearLake = d => { const p = local(LAKE, d); return !!p && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1); };
   // mean density over the sphere, which scales the vegetation totals (a Fibonacci sphere: no random numbers used)
@@ -1857,8 +1916,6 @@ const HOME_WELL = [8.8, -4.1];
 const HOME_POND = { x: 4.5, z: -3.6, r: 1.75 };
 const HOME_GARDEN = { x0: -10.8, x1: -3.6, z0: -1.8, z1: 0.6 };
 const CAR = [9.5, -0.8];
-// 天街
-const MALL_BOX = { x0: -6.0, x1: 6.0, z0: -4.6, z1: -0.4 };
 // 西湖文体中心: round plan of two halves under a square roof plate
 const DRUM = { cx: 0, cz: -1.0, r: 3.9 };
 // 西溪湿地: channels [polyline, half-width] and ponds [x, z, r]
@@ -1871,6 +1928,10 @@ const XIXI_CH = [
 const XIXI_PONDS = [[2.9, 3.2, 1.6], [-4.3, 2.9, 1.9], [-7.4, -2.8, 1.0]];
 const BOARDWALK = [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4], [1.0, 1.05]];
 const XIXI_HOUSES = [[-2.6, -3.1, 1.9, 1.3, 1.25], [0.1, -3.4, 1.6, 1.2, 1.9], [-5.2, -3.0, 1.7, 1.2, 1.2]];
+// 龙井茶山 (terraced tea hill & hillside tea pavilion) and 山野书屋 · 星空露营地 (bookshop & glamping meadow)
+const TEA_PEAK = [0, -3.5];
+const TEA_TRAIL = [[0, TEA.roadZ], [0.3, 11.2], [3.6, 8.8], [5.0, 4.2], [2.4, 0.4], [0, -0.8]];
+const CAMP_SHOP = [-5.2, -3.2], CAMP_FIRE = [2.2, -1.2], CAMP_TENT = [5.4, -5.2], CAMP_TARP = [8.2, 0.2];
 // 西湖, traced from a north-up map of the lake. mp(px, py) turns the map's pixels into the site's plane:
 // x runs north, z east (toward the ring road, which here is 湖滨路 / 南山路), 1 unit ≈ 50 m. The water is
 // about 67 × 52 units (4× the first pond), keeping every landmark and causeway clear on the smaller planet.
@@ -1946,11 +2007,10 @@ const YGD_BR = LK_CHANNELS.map(([a, b]) => {                                    
 
 await slice();
 // ---------- ground paint: asphalt roads, stone lanes and plazas ----------
-const ringKind = ['road', 'road', 'road', 'road', 'road'];   // segment from place i to i+1 (all asphalt: the 1314 bus runs the whole ring)
-// in pieces of at most 60°: an arc between two points always takes the short way, and 西湖 → home is 223°
+// in pieces of at most 60°: an arc between two points always takes the short way
 sites.forEach((s, i) => {
-  const gap = ((sites[(i + 1) % 5].lon - s.lon) % 360 + 360) % 360, n = Math.ceil(gap / 60);
-  for (let k = 0; k < n; k++) (ringKind[i] === 'road' ? ROADS : STONES).push([sph(0, s.lon + gap * k / n), sph(0, s.lon + gap * (k + 1) / n), ringKind[i] === 'road' ? 0.05 : 0.03]);
+  const gap = ((sites[(i + 1) % sites.length].lon - s.lon) % 360 + 360) % 360, n = Math.ceil(gap / 60);
+  for (let k = 0; k < n; k++) ROADS.push([sph(0, s.lon + gap * k / n), sph(0, s.lon + gap * (k + 1) / n), 0.05]);
 });
 arcsIn(HOME, [[0, HOME.roadZ], [0, HOME_FENCE.z1 + 0.1]], 0.025, STONES);
 // rural courtyard flagstone paths: entry walk to the main house veranda, branches to the west wing,
@@ -1964,11 +2024,17 @@ const HOME_PATHS = [
 HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.022 : 0.017, STONES));
 STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.6], [HOME, -4.6, 4.6, -9.0, -4.6]);
 STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.0]);
-STONE_RECTS.push([MALL, -6.4, 6.4, -0.6, MALL.roadZ - 0.7]);
 STONE_RECTS.push([SPORTS, -4.3, 4.3, 2.4, SPORTS.roadZ - 0.7]);
 STONE_CIRCS.push([SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.7]);
 arcsIn(XIXI, [[0, XIXI.roadZ], [0.4, 6.0]], 0.022, STONES);
 arcsIn(XIXI, [[-6.8, -1.95], [-2.0, -1.9], [3.0, -2.1], [5.2, -2.05]], 0.013, STONES);
+arcsIn(TEA, TEA_TRAIL, 0.017, STONES);
+STONE_RECTS.push([TEA, -2.2, 2.2, 11.0, TEA.roadZ - 0.6]);
+STONE_CIRCS.push([TEA, TEA_PEAK[0], TEA_PEAK[1], 3.8]);
+arcsIn(CAMP, [[0, CAMP.roadZ], [-0.8, 4.4], [-3.2, 1.4], [-5.2, 0.4]], 0.018, STONES);
+arcsIn(CAMP, [[-0.8, 4.4], [1.4, 1.8], CAMP_FIRE], 0.015, STONES);
+STONE_RECTS.push([CAMP, -8.3, -2.1, -5.8, 1.4]);
+STONE_CIRCS.push([CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 2.7]);
 // 西湖: 湖滨 promenade, 北山街 and 南山路 along the shore, lanes on the causeways and 杨公堤, paths in from the ring road.
 // Every lane is also kept in LAKE_LANES, so the hill forest can keep clear of it.
 const LAKE_LANES = [];
@@ -2061,14 +2127,23 @@ function xixiShape(p, h) {
   const base = h + (-0.22 + 0.12 * (vnoise(p.x * 0.5, p.z * 0.5, 7) - 0.5) - h) * region;
   return base + (-1.25 - base) * xixiWater(p) * region;
 }
+function teaShape(p, h) {
+  const reg = (1 - sstep(13.8, 16.8, Math.hypot(p.x, p.z + 2.0))) * (1 - sstep(10.8, 13.6, p.z));
+  if (reg <= 0) return h;
+  const r = Math.hypot(p.x * 0.88, p.z - TEA_PEAK[1]);
+  const hill = 3.2 * (1 - sstep(3.3, 13.0, r));
+  const knolls = (bump(p, [-7.8, -7.2], 4.6, 1.35) + bump(p, [8.2, -6.5], 4.4, 1.15)) * sstep(3.2, 5.8, r) * (1 - sstep(9.5, 12.8, p.z));
+  return h + (0.05 + hill + knolls - h) * reg;
+}
 terrainH = function (d, w = pathWeight(d)) {
   let flat = Math.min(1, w * 1.6), p;
   if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FLAT.x0, HOME_FLAT.x1, HOME_FLAT.z0, HOME_FLAT.z1, 2.5));
-  if ((p = local(MALL, d))) flat = Math.max(flat, rectFall(p, -6.8, 6.8, -5.2, MALL.roadZ, 2.5));
   if ((p = local(SPORTS, d))) flat = Math.max(flat, clamp01(1 - Math.max(0, Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) - 5.0) / 2.5), rectFall(p, -4.8, 4.8, 2, SPORTS.roadZ, 2.5));
+  if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -12.5, 12.5, -10.5, CAMP.roadZ, 2.6));
   const lp = local(LAKE, d), lr = lp ? lakeReach(lp) : 0;
   let h = lr < 1 ? (hillsBase(d) - 0.42) * 1.2 * (1 - flat) + 0.05 : 0.05;   // deep inside 西湖's area its own shape replaces the hills
   if ((p = local(XIXI, d))) h = xixiShape(p, h);
+  if ((p = local(TEA, d))) h = teaShape(p, h);
   if (lr > 0) h = lakeShape(lp, h, w, lr);
   return h;
 };
@@ -2099,10 +2174,16 @@ await slice();
   disc(HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 1.25, 2.4);
   disc(HOME, HOME_WELL[0], HOME_WELL[1], 0.85, 1.8);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
-  box(MALL, MALL_BOX.x0 - 0.1, MALL_BOX.x1 + 0.1, MALL_BOX.z0 - 0.1, MALL_BOX.z1 + 0.15, 3.6);
-  disc(MALL, 0, -0.6, 2.1, 4.5);
   disc(SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.12, 3.2);
   XIXI_HOUSES.forEach(([x, z, w, d, h]) => box(XIXI, x - w / 2 - 0.15, x + w / 2 + 0.15, z - d / 2 - 0.1, z + d / 2 + 0.1, h + 0.8));
+  // 龙井茶山: hilltop tea pavilion back/tables (front viewing deck stays walkable) & trailhead archway posts
+  box(TEA, -2.55, 2.55, TEA_PEAK[1] - 2.6, TEA_PEAK[1] + 0.55, 3.8);
+  [-1.45, 1.45].forEach(px => box(TEA, px - 0.28, px + 0.28, 10.9, 11.5, 2.8));
+  // 山野书屋 · 星空露营地: bookshop cabin, glamping tent, tarp coffee table, campfire pit
+  box(CAMP, CAMP_SHOP[0] - 3.1, CAMP_SHOP[0] + 3.1, CAMP_SHOP[1] - 2.5, CAMP_SHOP[1] + 2.4, 4.6);
+  disc(CAMP, CAMP_TENT[0], CAMP_TENT[1], 2.0, 2.8);
+  box(CAMP, CAMP_TARP[0] - 1.35, CAMP_TARP[0] + 1.35, CAMP_TARP[1] - 1.1, CAMP_TARP[1] + 1.1, 2.2);
+  disc(CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 1.05, 1.1);
   // the courtyard wall is the same polyline that buildHome draws; the gatehouse piers close its ends
   walk.barrier(HOME, shapes.polyline(HOME_RAIL, 0.16));
   [-1, 1].forEach(sd => walk.barrier(HOME, shapes.box(sd * (HOME_GATE + 0.34) - 0.34, sd * (HOME_GATE + 0.34) + 0.34, HOME_FENCE.z1 - 0.34, HOME_FENCE.z1 + 0.34)));
@@ -2114,10 +2195,11 @@ await slice();
 zones = [
   { name: '家', s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8]], stand: [0, -4.6], look: [HOME_MAIN.x, HOME_MAIN.z], zoom: 1.8, label: [HOME_MAIN.x, HOME_MAIN.z], h: 5.8 },
   { name: '车子', noTag: true, s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8], [CAR[0] - 2.6, CAR[1] + 1.2]], stand: [CAR[0] - 2.2, CAR[1] + 0.6], look: CAR, zoom: 1.0, label: CAR, h: 1.9 },
-  { name: '天街', s: MALL, via: [], stand: [0.9, 3.0], look: [0, -1.8], zoom: 1.75, label: [0, -0.6], h: 5.9 },
   { name: '文体中心', s: SPORTS, via: [], stand: [0.9, 4.4], look: [0, -1], zoom: 1.85, label: [0, -1], h: 5.9 },
   { name: '西溪湿地', s: XIXI, via: [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4]], stand: [1.0, 1.25], look: [-1.2, -3.2], zoom: 1.35, label: [0.1, -3.4], h: 3.2 },
   { name: '西湖', s: LAKE, via: [[mp(1312, 690)[0], LAKE.roadZ - 1.6]], stand: mp(1312, 690), look: mp(1000, 330), zoom: 2.1, label: mp(1060, 520), h: 1.2 },
+  { name: '龙井茶山', s: TEA, via: [[0.3, 11.2], [3.6, 8.8], [5.0, 4.2], [2.4, 0.4]], stand: [0, -1.2], look: [0, -4.6], zoom: 2.0, label: TEA_PEAK, h: 4.8 },
+  { name: '山野书屋', s: CAMP, via: [[-0.8, 4.4], [-1.8, 2.4]], stand: [-0.8, 1.4], look: [-4.5, -3.0], zoom: 2.15, label: CAMP_SHOP, h: 4.8 },
 ];
 LANDMARKS = [
   { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 8.6 },
@@ -2141,6 +2223,8 @@ LANDMARKS = [
   { name: '双峰插云', s: LAKE, at: STELES.shuangfeng, h: 1.8 },
   { name: '音乐喷泉', s: LAKE, at: [YF.x, YF.z], h: 5.2 },
   { name: '苹果旗舰店', s: LAKE, at: APPLE, h: 3.2 },
+  { name: '龙井问茶', s: TEA, at: [0, 11.2], h: 3.3 },
+  { name: '星空露营地', s: CAMP, at: [5.4, -2.6], h: 3.0 },
 ];
 
 // ---------- 湖滨: the city across 湖滨路 (here the ring road) from the lake, compact for the 4× lake ----------
@@ -2217,12 +2301,13 @@ const onBusway = d => arcW(BUSWAY, d) > 0;
 const LINES = [
   { name: '1314', body: 0xc8433a, loop: Array.from({ length: 180 }, (_, i) => sph(0, i * 2)), stops: [
     { name: '家', at: L(HOME, 6.5, HOME.roadZ) },                     // by the courtyard gate
-    { name: '天街', at: L(MALL, 9, MALL.roadZ) },
     { name: '文体中心', at: L(SPORTS, 8.5, SPORTS.roadZ) },
     { name: '西溪湿地', at: L(XIXI, 9.5, XIXI.roadZ) },
     { name: '湖滨·音乐喷泉', at: L(LAKE, 29.5, LAKE.roadZ), transfer: '520' },
     { name: '钱王祠', at: L(LAKE, -6.5, LAKE.roadZ) },
+    { name: '龙井茶山', at: L(TEA, 8.5, TEA.roadZ) },
     { name: '星球背面', at: sph(0, LON_FAR - 6 * unitDeg), transfer: '520' },
+    { name: '山野书屋', at: L(CAMP, 9.5, CAMP.roadZ) },
   ] },
   { name: '520', body: 0xe57a9b, loop: LOOP_520, stops: [
     { name: '湖滨·平海路', at: L(LAKE, 30.8, LAKE.roadZ), transfer: '1314' },
@@ -2257,8 +2342,9 @@ const heroTrees = [];
 function buildHome() {
   const WALL = 0xf5f0e5, BRICK = 0x8c9298, STONE = 0xbdb7a9, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
   const WOOD = 0x6b432e, WOOD_LT = 0x8c5d3e, DOOR = 0x7b4530, WIN_GLOW = 0xf5dfb0, RED = 0xc93c2f, GOLD = 0xe4bc5e;
-  const winOpts = { shade: 0xdec086, breakMul: 0 };
+  const winOpts = { shade: 0xdec086, breakMul: 0, glow: 0xffe49e };
   const redOpts = { shade: 0x992a22, breakMul: 0 };
+  const lanternOpts = { shade: 0x992a22, breakMul: 0, glow: 0xff623e };
 
   // pitched dark clay-tile roof (双坡小青瓦屋顶) with tile ribs (瓦垄), ridge beam and upturned corners
   const ruralRoof = (k, w, d, rise, y, z = 0, x = 0, ribs = 11) => {
@@ -2312,7 +2398,7 @@ function buildHome() {
     k.cyl(0.012, 0.012, 0.22 * sc, 0x3a2c24, lx, ly + 0.22 * sc, lz, 5);
     k.cyl(0.085 * sc, 0.085 * sc, 0.04 * sc, GOLD, lx, ly + 0.12 * sc, lz, 10);
     const body = new THREE.SphereGeometry(0.15 * sc, 12, 8); body.scale(1, 1.18, 1); body.translate(lx, ly, lz);
-    k.add(body, 0xdc4432, redOpts);
+    k.add(body, 0xdc4432, lanternOpts);
     k.cyl(0.08 * sc, 0.08 * sc, 0.04 * sc, GOLD, lx, ly - 0.13 * sc, lz, 10);
     k.cyl(0.018 * sc, 0.032 * sc, 0.16 * sc, 0xdc4432, lx, ly - 0.23 * sc, lz, 6, redOpts);
   };
@@ -2620,46 +2706,6 @@ function buildHome() {
     .forEach(([tx, tz, kind]) => heroTrees.push([HOME, tx, tz, kind]));
 }
 
-// ---------- 天街: a mall of the user's own design, on the road opposite ----------
-function buildMall() {
-  const cz = (MALL_BOX.z0 + MALL_BOX.z1) / 2, W = MALL_BOX.x1 - MALL_BOX.x0, D = MALL_BOX.z1 - MALL_BOX.z0, H = 3.4;
-  const k = kit(MALL, 0, cz), front = D / 2;
-  const CLAD = 0xf2ede5, ACC = 0xd47b57, GLASS = 0x8ab6c2, DARK = 0x46505a, WHITE = 0xfaf8f3;
-  k.box(W, H + 1, D, CLAD, 0, (H - 1) / 2, 0);
-  k.box(W - 0.3, 1.0, 0.06, GLASS, 0, 0.55, front + 0.02, G_OPTS);
-  [1.75, 2.75].forEach(y => k.box(W - 0.5, 0.42, 0.06, GLASS, 0, y, front + 0.02, G_OPTS));
-  for (let i = 0; i <= 16; i++) {
-    const x = -W / 2 + 0.35 + i * (W - 0.7) / 16;
-    if (Math.abs(x) < 2.35) continue;
-    k.box(0.12, 2.2, 0.24, ACC, x, 2.3, front + 0.12);
-  }
-  k.box(W - 0.2, 0.09, 0.95, WHITE, 0, 1.13, front + 0.46);
-  k.box(W + 0.1, 0.22, D + 0.1, CLAD, 0, H + 0.11, 0);
-  [[-4.2, -0.6], [-2.8, -1.2], [3.4, -0.8], [4.6, -1.4]].forEach(([x, z]) => k.box(0.9, 0.45, 0.7, 0xc9cdd0, x, H + 0.45, z));
-  // the rotunda: a tall glass drum on the entrance axis
-  const rz = -0.6 - cz;
-  k.cyl(2.0, 2.0, 5.3, GLASS, 0, 1.65, rz, 36, G_OPTS);
-  [1.15, 2.25, 3.35].forEach(y => k.cyl(2.06, 2.06, 0.1, CLAD, 0, y, rz, 36));
-  for (let i = 0; i < 18; i++) { const a = (i + 0.5) / 18 * Math.PI * 2; k.box(0.05, 4.3, 0.05, DARK, Math.sin(a) * 2.02, 2.15, rz + Math.cos(a) * 2.02, null, a); }
-  k.cyl(2.2, 2.2, 0.24, ACC, 0, 4.42, rz, 36);
-  k.box(3.0, 0.1, 1.4, WHITE, 0, 1.25, rz + 2.45);
-  [-1.3, 1.3].forEach(px => k.cyl(0.05, 0.05, 1.2, DARK, px, 0.62, rz + 3.0, 8));
-  k.box(4.1, 1.0, 0.2, DARK, 0, 5.1, rz + 0.2);
-  k.place(signMesh(MALL_NAME, 3.85, 0.85, '#2f6f78', '#fbf7ee'), 0, 5.1, rz + 0.31);
-  // planters, trees and benches on the plaza
-  [[-4.6, 1.4], [4.6, 1.4], [-2.6, 2.9], [2.6, 2.9]].forEach(([x, z]) => {
-    const p = kit(MALL, x, z);
-    p.cyl(0.62, 0.56, 0.42, 0xd8cfbe, 0, 0.21, 0, 20);
-    p.cyl(0.54, 0.54, 0.05, 0x6b5442, 0, 0.42, 0, 20);
-    heroTrees.push([MALL, x, z, 'small']);
-  });
-  [[-3.6, 2.6], [3.6, 2.6]].forEach(([x, z]) => {
-    const b = kit(MALL, x, z);
-    b.box(1.2, 0.08, 0.4, 0xb98d60, 0, 0.42, 0);
-    [-0.5, 0.5].forEach(px => b.box(0.08, 0.4, 0.36, 0x46505a, px, 0.2, 0));
-  });
-}
-
 // ---------- 西湖文体中心: two half-drums under a square roof, arcs up to a diamond lantern ----------
 function buildSports() {
   const k = kit(SPORTS, DRUM.cx, DRUM.cz);
@@ -2703,7 +2749,7 @@ function buildSports() {
     k.add(new THREE.TubeGeometry(c, 28, 0.09, 8), STEEL);
   });
   const oct = new THREE.OctahedronGeometry(1, 0); oct.scale(0.72, 1.2, 0.72); oct.rotateY(Math.PI / 4); oct.translate(0, H + 1.85, 0);
-  k.add(oct, 0xfde9c4, { shade: 0xe9bf8a, breakMul: 0.1 });
+  k.add(oct, 0xfde9c4, { shade: 0xe9bf8a, breakMul: 0.1, glow: 0xffe6a8 });
   k.cyl(0.06, 0.06, 0.6, STEEL, 0, H + 0.55, 0, 8);
   k.cyl(0.015, 0.04, 0.55, STEEL, 0, H + 3.3, 0, 6);
   // name stone on the plaza
@@ -2736,7 +2782,7 @@ function buildJiangnan(x, z, w, d, h, site = XIXI, steps = true) {
   // lattice windows and a door on the water side
   const win = (wx, wy) => {
     k.box(0.5, 0.44, 0.04, WOOD, wx, wy, d / 2 + 0.02);
-    k.box(0.4, 0.34, 0.04, 0xd8c7a4, wx, wy, d / 2 + 0.035);
+    k.box(0.4, 0.34, 0.04, 0xd8c7a4, wx, wy, d / 2 + 0.035, { shade: 0xb8a078, breakMul: 0, glow: 0xffe2a2 });
     k.box(0.4, 0.025, 0.03, WOOD, wx, wy, d / 2 + 0.06); k.box(0.025, 0.34, 0.03, WOOD, wx, wy, d / 2 + 0.06);
   };
   [-0.28, 0.28].forEach(f => win(f * w, h > 1.6 ? 0.6 : 0.65));
@@ -2777,14 +2823,14 @@ function buildLeifeng() {
   for (let i = 0; i < 5; i++) {
     const r = 0.68 - i * 0.065, hb = 0.5 - i * 0.02;
     octo(k, r, r, hb, BODY, y + hb / 2);
-    octo(k, r + 0.14, r + 0.14, 0.05, 0xe8dcc0, y + 0.03);
+    octo(k, r + 0.14, r + 0.14, 0.05, 0xe8dcc0, y + 0.03, { glow: 0xffdf90 });
     octo(k, r * 0.62, r + 0.44, 0.17, ROOF, y + hb + 0.085, { shade: ROOF_SH });
     upturn(k, (r + 0.44) * 1.08, y + hb + 0.1, ROOF);
     y += hb + 0.17;
   }
   octo(k, 0.06, 0.52, 0.52, ROOF, y + 0.26, { shade: ROOF_SH });
-  k.cyl(0.035, 0.035, 0.95, 0xd8b65e, 0, y + 0.95, 0, 6);
-  [0.62, 0.78, 0.94, 1.1].forEach((o, i) => k.cyl(0.1 - i * 0.015, 0.1 - i * 0.015, 0.04, 0xd8b65e, 0, y + o, 0, 10));
+  k.cyl(0.035, 0.035, 0.95, 0xd8b65e, 0, y + 0.95, 0, 6, { glow: 0xf5cc6c });
+  [0.62, 0.78, 0.94, 1.1].forEach((o, i) => k.cyl(0.1 - i * 0.015, 0.1 - i * 0.015, 0.04, 0xd8b65e, 0, y + o, 0, 10, { glow: 0xf5cc6c }));
   walk.footprint(LAKE, shapes.circle(LEIFENG[0], LEIFENG[1], 2.0), { h: 8.0 });
 }
 function buildBaochu() {
@@ -2897,8 +2943,9 @@ function buildGlassStore(x, z) {
 const C_TRIM = 0xf2efe8, C_BAND = 0x56707e, C_ROOF = 0xc9ccd0;
 // a dark window band round all four faces at height y
 function cityBand(k, w, d, y, hgt = 0.2, hex = C_BAND) {
-  k.box(w + 0.03, hgt, 0.04, hex, 0, y, d / 2 + 0.01); k.box(w + 0.03, hgt, 0.04, hex, 0, y, -d / 2 - 0.01);
-  k.box(0.04, hgt, d + 0.03, hex, w / 2 + 0.01, y, 0); k.box(0.04, hgt, d + 0.03, hex, -w / 2 - 0.01, y, 0);
+  const o = { glow: 0xc2a874 };
+  k.box(w + 0.03, hgt, 0.04, hex, 0, y, d / 2 + 0.01, o); k.box(w + 0.03, hgt, 0.04, hex, 0, y, -d / 2 - 0.01, o);
+  k.box(0.04, hgt, d + 0.03, hex, w / 2 + 0.01, y, 0, o); k.box(0.04, hgt, d + 0.03, hex, -w / 2 - 0.01, y, 0, o);
 }
 const cityFoot = (x, z, w, d, h) => walk.footprint(LAKE, shapes.box(x - w / 2, x + w / 2, z - d / 2, z + d / 2), { h });
 // shops: a glass ground floor under a canopy, stone floors with window bands and fins above, a roof plant
@@ -3121,7 +3168,7 @@ function buildLake() {
     for (let j = 0; j < 5; j++) {
       const a = j / 5 * Math.PI * 2, g = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
       g.rotateX(Math.PI / 2); g.rotateY(a); g.translate(Math.sin(a) * 0.235, 0.5, Math.cos(a) * 0.235);
-      k.add(g, 0x34383d);
+      k.add(g, 0x34383d, { glow: 0xffe49c });
     }
     k.cyl(0.08, 0.2, 0.06, ST, 0, 0.77, 0, 12);
     k.ball(0.1, ST, 0, 0.88, 0); k.ball(0.065, ST, 0, 1.0, 0);
@@ -3198,9 +3245,393 @@ function buildLake() {
 }
 const lakeTrees = [];
 
+// ---------- 龙井茶山: 梯田茶垄、山石古道、龙井问茶牌坊与半山茶寮 ----------
+function buildTea() {
+  const WOOD = 0x6b432e, WOOD_LT = 0x8f5f3e, STONE = 0xc5bfb1, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
+  const BAMB = 0xc7a368, GLOW_LANTERN = { shade: 0xd9b36c, breakMul: 0, glow: 0xffdb82 };
+
+  const teaRoof = (k, w, d, rise, y, z = 0, ribs = 9) => {
+    const tri = new THREE.Shape();
+    tri.moveTo(-(d / 2 + 0.36), 0); tri.lineTo(d / 2 + 0.36, 0); tri.lineTo(0, rise); tri.closePath();
+    const rg = new THREE.ExtrudeGeometry(tri, { depth: w + 0.42, bevelEnabled: false });
+    rg.translate(0, 0, -(w + 0.42) / 2); rg.rotateY(Math.PI / 2); rg.translate(0, y, z);
+    k.add(rg, TILE, { shade: TILE_SH });
+    const halfD = d / 2 + 0.36, slopeLen = Math.hypot(halfD, rise), slopeAng = Math.atan2(rise, halfD);
+    for (let i = 0; i < ribs; i++) {
+      const rx = -w / 2 - 0.08 + (w + 0.16) * (i / Math.max(1, ribs - 1));
+      [-1, 1].forEach(sd => {
+        const rib = new THREE.BoxGeometry(0.055, 0.045, slopeLen);
+        rib.rotateX(sd * slopeAng); rib.translate(rx, y + rise / 2 + 0.02, z + sd * halfD / 2);
+        k.add(rib, RIDGE);
+      });
+    }
+    k.box(w + 0.58, 0.12, 0.16, RIDGE, 0, y + rise + 0.04, z);
+    [-1, 1].forEach(sd => {
+      const tip = new THREE.ConeGeometry(0.065, 0.3, 6);
+      tip.rotateZ(sd * -0.85); tip.translate(sd * (w / 2 + 0.34), y + rise + 0.13, z);
+      k.add(tip, RIDGE);
+    });
+    [-1, 1].forEach(sd => k.box(w + 0.36, 0.07, 0.07, WOOD, 0, y - 0.03, z + sd * (d / 2 + 0.22)));
+  };
+
+  const paperLantern = (k, lx, ly, lz, sc = 1) => {
+    k.cyl(0.012, 0.012, 0.24 * sc, 0x3a2c24, lx, ly + 0.22 * sc, lz, 5);
+    k.cyl(0.09 * sc, 0.09 * sc, 0.04 * sc, WOOD, lx, ly + 0.12 * sc, lz, 8);
+    k.cyl(0.12 * sc, 0.12 * sc, 0.22 * sc, 0xfae2a8, lx, ly, lz, 10, GLOW_LANTERN);
+    k.cyl(0.09 * sc, 0.09 * sc, 0.04 * sc, WOOD, lx, ly - 0.12 * sc, lz, 8);
+  };
+
+  const teaBasket = (k, bx, by, bz) => {
+    k.cyl(0.24, 0.16, 0.36, BAMB, bx, by + 0.18, bz, 10, { shade: 0x997948 });
+    k.cyl(0.25, 0.24, 0.04, 0x8f6b3e, bx, by + 0.36, bz, 10);
+    const leaves = lump(0.21, 1, 0.22, 145); leaves.scale(1.05, 0.55, 1.05); leaves.translate(bx, by + 0.38, bz);
+    k.add(leaves, 0x88cf5c, { kind: 'FOLIAGE', shade: 0x4e8e4c });
+  };
+
+  // 1) concentric terraced tea bush rows hugging the hillside
+  const teaGeo = blobify(lump(0.5, 1, 0.2, 131), new THREE.Vector3(0, 0, 0), 0.24);
+  teaGeo.scale(0.88, 0.68, 1.38); teaGeo.translate(0, 0.2, 0);
+  const youngM = [], deepM = [];
+  const rings = [4.5, 5.85, 7.2, 8.55, 9.9, 11.25, 12.6];
+  rings.forEach((r, ri) => {
+    const n = Math.max(16, Math.round((2 * Math.PI * r) / 1.02));
+    for (let i = 0; i < n; i++) {
+      const a = (i + (ri % 2) * 0.5) / n * Math.PI * 2;
+      const x = (r * Math.cos(a)) / 0.88, z = TEA_PEAK[1] + r * Math.sin(a);
+      if (z > 10.1 || z < -13.2 || Math.abs(x) > 13.6) continue;
+      if (polyD({ x, z }, TEA_TRAIL) < 1.38) continue;
+      const tx = -Math.sin(a) / 0.88, tz = Math.cos(a), tl = Math.hypot(tx, tz) || 1;
+      const sc = 0.86 + ((i * 7 + ri * 3) % 5) * 0.05;
+      const m = frameMatrix(L(TEA, x, z), LT(TEA, tx / tl, tz / tl), new THREE.Vector3(sc, sc * 0.92, sc), 0.14);
+      (ri % 2 === 0 ? youngM : deepM).push(m);
+    }
+  });
+  [[youngM, 0x7ec958, 0x46894c], [deepM, 0x58a64c, 0x2e6c48]].forEach(([list, lit, sh], gi) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(teaGeo, toon(lit, { kind: 'FOLIAGE', shade: sh, breakMul: 0.65, noiseScale: 1.5 }), list.length);
+    const tc = new THREE.Color(), tints = [0xffffff, 0xf3f9e6, 0xe8f3da];
+    list.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, tc.setHex(tints[(i + gi) % tints.length])); });
+    im.castShadow = im.receiveShadow = true;
+    addObj(im);
+  });
+
+  // 2) trailhead wooden archway (龙井问茶) & roadside baskets
+  {
+    const a = kit(TEA, 0, 11.2);
+    [-1.45, 1.45].forEach(px => {
+      a.box(0.32, 0.2, 0.32, STONE, px, 0.1, 0);
+      a.cyl(0.095, 0.11, 2.4, WOOD, px, 1.3, 0, 8);
+    });
+    a.box(3.4, 0.2, 0.22, WOOD, 0, 2.26, 0);
+    a.box(3.1, 0.1, 0.14, WOOD_LT, 0, 1.98, 0);
+    a.place(signMesh('龙井问茶', 1.46, 0.34, '#3d281c', '#f7dfa4'), 0, 2.24, 0.13);
+    teaRoof(a, 3.6, 0.96, 0.56, 2.48, 0, 7);
+    [-1.08, 1.08].forEach(lx => paperLantern(a, lx, 1.8, 0.28, 0.92));
+    teaBasket(a, -2.05, 0, -0.45);
+    teaBasket(a, -2.48, 0, -0.82);
+  }
+
+  // 3) hilltop viewing deck & open timber tea pavilion (龙井茶寮)
+  {
+    const k = kit(TEA, TEA_PEAK[0], TEA_PEAK[1]);
+    const dy = 0.22, dw = 5.8, dd = 5.4;
+    // elevated cedar deck + wide front steps facing south toward the tea slopes
+    k.box(dw, dy + 0.65, dd, WOOD_LT, 0, (dy - 0.65) / 2, 0);
+    k.box(dw + 0.16, 0.08, dd + 0.16, WOOD, 0, dy - 0.02, 0);
+    k.box(2.5, 0.14, 0.44, WOOD_LT, 0, 0.07, dd / 2 + 0.22);
+    k.box(2.3, 0.08, 0.34, STONE, 0, 0.04, dd / 2 + 0.52);
+    // low deck balustrade along sides, back & flanking front corners (wide central entry open)
+    const rail = (rx, rz, rw, rd) => {
+      k.box(rw, 0.07, rd, WOOD, rx, dy + 0.58, rz);
+      k.box(rw, 0.05, rd, WOOD_LT, rx, dy + 0.26, rz);
+    };
+    rail(-dw / 2 + 0.08, 0, 0.08, dd - 0.16);
+    rail(dw / 2 - 0.08, 0, 0.08, dd - 0.16);
+    rail(0, -dd / 2 + 0.08, dw - 0.16, 0.08);
+    [-2.02, 2.02].forEach(rx => rail(rx, dd / 2 - 0.08, 1.64, 0.08));
+    for (let z = -2.4; z <= 2.41; z += 1.2) [-1, 1].forEach(sd => k.box(0.08, 0.62, 0.08, WOOD, sd * (dw / 2 - 0.08), dy + 0.31, z));
+    [-1.22, 1.22].forEach(px => k.box(0.09, 0.64, 0.09, WOOD, px, dy + 0.32, dd / 2 - 0.08));
+
+    // open timber tea pavilion over the back half (z = -0.8)
+    const pz = -0.78, pw = 4.6, pd = 3.1, ph = 2.35;
+    [-2.15, 0, 2.15].forEach(cx => [-pd / 2, pd / 2].forEach(cz => {
+      k.box(0.24, 0.12, 0.24, STONE, cx, dy + 0.06, pz + cz);
+      k.cyl(0.085, 0.095, ph, WOOD, cx, dy + ph / 2, pz + cz, 8);
+    }));
+    k.box(pw + 0.25, 0.14, 0.16, WOOD, 0, dy + ph - 0.06, pz + pd / 2);
+    k.box(pw + 0.25, 0.14, 0.16, WOOD, 0, dy + ph - 0.06, pz - pd / 2);
+    [-2.15, 2.15].forEach(cx => k.box(0.14, 0.14, pd + 0.2, WOOD, cx, dy + ph - 0.06, pz));
+    k.place(signMesh('龙井茶寮', 1.48, 0.36, '#3d261a', '#f7dfa4'), 0, dy + ph - 0.08, pz + pd / 2 + 0.1);
+    teaRoof(k, pw + 0.45, pd + 0.55, 1.28, dy + ph + 0.04, pz, 11);
+    // warm hanging paper lanterns at the four pavilion corners
+    [[-1.95, pz + pd / 2 + 0.06], [1.95, pz + pd / 2 + 0.06], [-1.95, pz - pd / 2 - 0.06], [1.95, pz - pd / 2 - 0.06]]
+      .forEach(([lx, lz]) => paperLantern(k, lx, dy + ph - 0.42, lz, 0.96));
+    // tea brewing counter, celadon teapot, tea caddies & glowing bamboo table lamp
+    k.box(2.5, 0.72, 0.58, WOOD, 0, dy + 0.36, pz - 0.92);
+    k.box(2.62, 0.07, 0.68, WOOD_LT, 0, dy + 0.75, pz - 0.92);
+    k.ball(0.1, 0x82b8a8, -0.35, dy + 0.88, pz - 0.92);
+    k.cyl(0.08, 0.08, 0.18, 0x9c553b, 0.15, dy + 0.87, pz - 0.95, 8);
+    k.cyl(0.07, 0.07, 0.16, 0x5c8058, 0.38, dy + 0.86, pz - 0.95, 8);
+    k.cyl(0.1, 0.11, 0.24, 0xffe8a8, -0.92, dy + 0.9, pz - 0.9, 10, GLOW_LANTERN);
+    // two low timber tea tables with cushions & tiny porcelain cups
+    [-1.2, 1.2].forEach((tx, ti) => {
+      k.box(0.95, 0.06, 0.65, WOOD_LT, tx, dy + 0.36, pz + 0.22);
+      [[-0.38, -0.24], [0.38, -0.24], [-0.38, 0.24], [0.38, 0.24]].forEach(([dx, dz]) => k.box(0.06, 0.34, 0.06, WOOD, tx + dx, dy + 0.17, pz + 0.22 + dz));
+      [-0.58, 0.58].forEach((cx, ci) => k.cyl(0.2, 0.2, 0.09, (ti + ci) % 2 ? 0xc46b4c : 0x6b8f71, tx + cx, dy + 0.05, pz + 0.22, 10));
+      k.cyl(0.045, 0.036, 0.055, 0xf4f1e8, tx - 0.15, dy + 0.42, pz + 0.24, 8);
+      k.cyl(0.045, 0.036, 0.055, 0xf4f1e8, tx + 0.16, dy + 0.42, pz + 0.2, 8);
+    });
+    teaBasket(k, 2.1, dy, 1.65);
+  }
+
+  // 4) tall ridge trees framing the north backdrop of the tea mountain
+  [[-10.5, -10.5], [-5.2, -12.6], [0.5, -13.2], [6.4, -12.2], [11.2, -9.8], [-12.6, -4.2, 'small'], [12.8, -3.5, 'small']]
+    .forEach(([tx, tz, kind]) => heroTrees.push([TEA, tx, tz, kind]));
+}
+
+// ---------- 山野书屋 · 星空露营地: 尖顶木屋书店、星空帐篷、天幕手冲咖啡、篝火与串灯 ----------
+const campfire = { flames: [], sparks: null, sparkBase: [], tmp: new THREE.Matrix4(), pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scl: new THREE.Vector3() };
+function buildCamp() {
+  const CEDAR = 0x9c6a42, CEDAR_DK = 0x684329, TRIM = 0x4a3121, SLATE = 0x3b424c, SLATE_SH = 0x262c34;
+  const CANVAS = 0xf4ece0, OLIVE = 0x5c7056, KHAKI = 0xd2bc92, STONE = 0xbdb7aa;
+  const shopGlass = { shade: 0xdab87c, breakMul: 0, glow: 0xffe094 };
+  const bulbGlow = { shade: 0xf7dc92, breakMul: 0, glow: 0xffea9c };
+
+  // 1) 山野书屋 (Timber & glowing-glass mountain bookshop)
+  {
+    const k = kit(CAMP, CAMP_SHOP[0], CAMP_SHOP[1], 0.18, 0.98);
+    const dy = 0.22, w = 5.2, d = 3.2, h = 2.25, zc = -0.45, fz = zc + d / 2;
+    // raised cedar deck & wide front entrance steps
+    k.box(w + 0.9, dy + 0.6, d + 1.75, CEDAR, 0, (dy - 0.6) / 2, 0.22);
+    k.box(w + 1.0, 0.06, d + 1.85, CEDAR_DK, 0, dy - 0.01, 0.22);
+    k.box(2.4, 0.13, 0.44, CEDAR, 0.55, 0.065, 2.24);
+    // main cedar walls + vertical timber cladding battens
+    k.box(w, h, d, CEDAR, 0, dy + h / 2, zc, { shade: 0x6f4b32 });
+    for (let i = -5; i <= 5; i++) {
+      k.box(0.055, h, 0.05, CEDAR_DK, i * 0.48, dy + h / 2, zc - d / 2 - 0.01);
+      if (Math.abs(i) >= 4) k.box(0.055, h, 0.05, CEDAR_DK, i * 0.48, dy + h / 2, fz + 0.01);
+    }
+    // steep dramatic pitched slate roof (two open-underside sloped slabs overhanging the front porch)
+    const rise = 1.88, roofD = d + 1.65, roofZ = zc + 0.44, hw = w / 2 + 0.48;
+    const sLen = Math.hypot(hw, rise), sAng = Math.atan2(rise, hw);
+    [-1, 1].forEach(sd => {
+      const slab = new THREE.BoxGeometry(sLen + 0.14, 0.13, roofD);
+      slab.rotateZ(-sd * sAng);
+      slab.translate(sd * hw / 2, dy + h + rise / 2, roofZ);
+      k.add(slab, SLATE, { shade: SLATE_SH });
+      const fascia = new THREE.BoxGeometry(sLen + 0.08, 0.1, 0.1);
+      fascia.rotateZ(-sd * sAng);
+      fascia.translate(sd * hw / 2, dy + h + rise / 2 - 0.06, roofZ + roofD / 2 - 0.06);
+      k.add(fascia, TRIM);
+    });
+    k.box(0.18, 0.16, roofD + 0.12, SLATE_SH, 0, dy + h + rise + 0.04, roofZ);
+    // warm timber gable wall filling the upper triangle + glowing triangular attic skylight window
+    const gTri = new THREE.Shape();
+    gTri.moveTo(-w / 2, 0); gTri.lineTo(w / 2, 0); gTri.lineTo(0, rise - 0.12); gTri.closePath();
+    const gg = new THREE.ExtrudeGeometry(gTri, { depth: d, bevelEnabled: false });
+    gg.translate(0, dy + h - 0.02, zc - d / 2);
+    k.add(gg, CEDAR, { shade: 0x6f4b32 });
+    const skyTri = new THREE.Shape();
+    skyTri.moveTo(-1.18, 0); skyTri.lineTo(1.18, 0); skyTri.lineTo(0, 0.94); skyTri.closePath();
+    const skg = new THREE.ExtrudeGeometry(skyTri, { depth: 0.06, bevelEnabled: false });
+    skg.translate(0, dy + h + 0.2, fz - 0.01);
+    k.add(skg, 0xf7e0a8, shopGlass);
+    // timber porch columns supporting the overhanging gable roof
+    [-w / 2 + 0.12, w / 2 - 0.12].forEach(px => k.cyl(0.085, 0.095, h, TRIM, px, dy + h / 2, fz + 0.74, 8));
+    k.box(w + 0.35, 0.12, 0.14, TRIM, 0, dy + h - 0.04, fz + 0.74);
+    k.place(signMesh('山野书屋', 1.56, 0.36, '#3b281d', '#fae4a8'), 0, dy + h - 0.04, fz + 0.84);
+    // large warm glowing floor-to-ceiling windows (front & east side facing the campfire) + bookshelves!
+    k.box(4.2, 1.88, 0.08, TRIM, 0, dy + 1.0, fz + 0.01);
+    k.box(4.02, 1.72, 0.05, 0xf6dfaa, 0, dy + 1.0, fz + 0.04, shopGlass);
+    [-1.34, 0, 1.34].forEach(mx => k.box(0.06, 1.78, 0.08, TRIM, mx, dy + 1.0, fz + 0.07));
+    k.box(4.06, 0.06, 0.08, TRIM, 0, dy + 1.48, fz + 0.07);
+    // colorful book spines displayed along two wooden window shelves (clearly visible day & night)
+    const bookCols = [0xc94f3d, 0x4b8a82, 0xe8b948, 0x5c72a6, 0xf2e6d0, 0x7d9e64, 0xd67c52];
+    [dy + 0.42, dy + 0.96].forEach((sy, row) => {
+      k.box(2.55, 0.045, 0.12, CEDAR_DK, -0.68, sy, fz + 0.09);
+      for (let b = 0; b < 13; b++) {
+        const bh = 0.22 + ((b * 5 + row * 3) % 4) * 0.035;
+        k.box(0.12, bh, 0.07, bookCols[(b + row * 3) % bookCols.length], -1.82 + b * 0.19, sy + 0.02 + bh / 2, fz + 0.095, { breakMul: 0.1 });
+      }
+    });
+    // east-facing side picture window looking out toward the campfire
+    k.box(0.08, 1.52, 2.15, TRIM, w / 2 + 0.01, dy + 1.02, zc);
+    k.box(0.05, 1.38, 1.98, 0xf6dfaa, w / 2 + 0.04, dy + 1.02, zc, shopGlass);
+    k.box(0.08, 1.42, 0.06, TRIM, w / 2 + 0.06, dy + 1.02, zc);
+    // glowing brass porch sconces, reading bench & chalkboard A-frame
+    [-2.2, 2.2].forEach(sx => k.ball(0.09, 0xfff0b8, sx, dy + 1.66, fz + 0.14, bulbGlow));
+    k.box(1.55, 0.07, 0.42, CEDAR, -1.2, dy + 0.38, fz + 0.52);
+    [-1.78, -0.62].forEach(bx => k.box(0.08, 0.36, 0.34, TRIM, bx, dy + 0.18, fz + 0.52));
+    k.box(0.42, 0.58, 0.06, 0x2f363c, 2.15, dy + 0.32, fz + 0.72, null, -0.25);
+    k.cyl(0.19, 0.15, 0.28, 0x8c573c, -2.4, dy + 0.14, fz + 0.65, 9);
+    k.ball(0.24, 0x5ca356, -2.4, dy + 0.42, fz + 0.65, { kind: 'FOLIAGE', shade: 0x336f56 });
+  }
+
+  // 2) 星空帐篷 (Cream canvas A-frame glamping tent with warm glowing interior)
+  {
+    const k = kit(CAMP, CAMP_TENT[0], CAMP_TENT[1], -0.52, 0.85);
+    const dy = 0.14, tw = 2.6, td = 2.9, wh = 0.55, peak = 2.05;
+    k.box(tw + 0.7, dy + 0.45, td + 0.7, CEDAR, 0, (dy - 0.45) / 2, 0);
+    // canvas tent body
+    const sh = new THREE.Shape();
+    sh.moveTo(-tw / 2, 0); sh.lineTo(-tw / 2, wh); sh.lineTo(0, peak); sh.lineTo(tw / 2, wh); sh.lineTo(tw / 2, 0); sh.closePath();
+    const tg = new THREE.ExtrudeGeometry(sh, { depth: td, bevelEnabled: false });
+    tg.translate(0, dy, -td / 2);
+    k.add(tg, CANVAS, { shade: 0xc4b8a0 });
+    // warm glowing triangular doorway opening + rolled-back olive flaps
+    const open = new THREE.Shape();
+    open.moveTo(-0.76, 0); open.lineTo(0.76, 0); open.lineTo(0, 1.38); open.closePath();
+    const og = new THREE.ExtrudeGeometry(open, { depth: 0.06, bevelEnabled: false });
+    og.translate(0, dy + 0.02, td / 2 - 0.02);
+    k.add(og, 0xf7dfa4, shopGlass);
+    [-1, 1].forEach(sd => {
+      const flap = new THREE.CylinderGeometry(0.11, 0.11, 1.48, 7);
+      flap.rotateZ(sd * 0.46); flap.translate(sd * 0.46, dy + 0.7, td / 2 + 0.06);
+      k.add(flap, OLIVE, { shade: 0x3f503c });
+    });
+    // wooden ridge pole & hanging warm brass camp lantern
+    const ridge = new THREE.CylinderGeometry(0.055, 0.055, td + 0.65, 7);
+    ridge.rotateX(Math.PI / 2); ridge.translate(0, dy + peak + 0.02, 0);
+    k.add(ridge, CEDAR_DK);
+    k.cyl(0.012, 0.012, 0.25, TRIM, 0, dy + peak - 0.14, td / 2 + 0.22, 5);
+    k.cyl(0.085, 0.095, 0.2, 0xfff0b8, 0, dy + peak - 0.34, td / 2 + 0.22, 8, bulbGlow);
+    // cozy patterned outdoor rug in front of the tent
+    k.box(1.5, 0.03, 0.9, 0xb95f44, 0, dy + 0.015, td / 2 + 0.42, { shade: 0x8c4230 });
+  }
+
+  // 3) 天幕咖啡角 (Khaki sun-tarp canopy + pour-over coffee table & 3 camp chairs)
+  {
+    const k = kit(CAMP, CAMP_TARP[0], CAMP_TARP[1], -0.45, 0.89);
+    const pw = 2.6, pd = 2.2;
+    [[-pw / 2, -pd / 2, 1.95], [pw / 2, -pd / 2, 1.95], [-pw / 2, pd / 2, 2.25], [pw / 2, pd / 2, 2.25]].forEach(([px, pz, ph]) => {
+      k.cyl(0.04, 0.045, ph, CEDAR_DK, px, ph / 2, pz, 6);
+    });
+    const tarp = new THREE.BoxGeometry(pw + 0.45, 0.05, pd + 0.5);
+    tarp.rotateX(-0.13); tarp.translate(0, 2.1, 0);
+    k.add(tarp, KHAKI, { shade: 0x9e8964 });
+    // folding wooden table + gooseneck pour-over kettle & 3 enamel mugs
+    k.box(1.38, 0.055, 0.78, CEDAR, 0, 0.5, 0);
+    [[-0.58, -0.3], [0.58, -0.3], [-0.58, 0.3], [0.58, 0.3]].forEach(([lx, lz]) => k.cyl(0.025, 0.025, 0.5, TRIM, lx, 0.25, lz, 5));
+    k.cyl(0.08, 0.1, 0.16, 0x34383d, -0.25, 0.61, -0.05, 10);
+    k.cyl(0.06, 0.075, 0.13, 0xd8eaf0, 0.06, 0.59, 0.04, 10, G_OPTS);
+    [[-0.36, 0.22, 0xc84b3a], [0.28, -0.14, 0xe6b84c], [0.34, 0.2, 0x4c8a7a]].forEach(([mx, mz, col]) => k.cyl(0.048, 0.045, 0.085, col, mx, 0.57, mz, 8));
+    // 3 low folding canvas chairs around the table
+    [[-0.82, 0.62, -2.6], [0.58, 0.68, 2.8], [0.05, -0.78, 0.1]].forEach(([cx, cz, ry], ci) => {
+      const col = ci % 2 ? KHAKI : OLIVE;
+      k.box(0.52, 0.05, 0.48, col, cx, 0.32, cz, null, ry);
+      k.box(0.52, 0.44, 0.05, col, cx - Math.sin(ry) * 0.22, 0.54, cz - Math.cos(ry) * 0.22, null, ry);
+      k.cyl(0.022, 0.022, 0.32, TRIM, cx, 0.16, cz, 5);
+    });
+  }
+
+  // 4) 篝火与原木长凳 (Stone-ringed campfire, animated flames & ember sparks, 3 log benches)
+  {
+    const k = kit(CAMP, CAMP_FIRE[0], CAMP_FIRE[1]);
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2, sr = 0.2 + (i % 3) * 0.04;
+      const st = lump(sr, 1, 0.28, 160 + i); st.scale(1.15, 0.62, 1.15); st.translate(Math.cos(a) * 0.68, 0.12, Math.sin(a) * 0.68);
+      k.add(st, i % 2 ? STONE : 0x9b9589, { kind: 'ROCK', shade: 0x6f747d, breakMul: 0.45 });
+    }
+    k.cyl(0.55, 0.6, 0.08, 0x463932, 0, 0.04, 0, 12);
+    k.cyl(0.32, 0.4, 0.1, 0xe04f24, 0, 0.1, 0, 10, { shade: 0xc93b1a, breakMul: 0, glow: 0xff5c24 });
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 4 + 0.2;
+      const log = new THREE.CylinderGeometry(0.075, 0.085, 0.92, 6);
+      log.rotateZ(1.18); log.rotateY(a); log.translate(Math.cos(a) * 0.12, 0.18, Math.sin(a) * 0.12);
+      k.add(log, 0x5c3c28);
+    }
+    // 3 rustic split-log benches around the campfire
+    [-2.35, -0.85, 2.25].forEach(ang => {
+      const bx = Math.cos(ang) * 2.0, bz = Math.sin(ang) * 2.0, yaw = Math.atan2(-bx, -bz);
+      const seat = new THREE.CylinderGeometry(0.18, 0.19, 1.38, 8);
+      seat.rotateZ(Math.PI / 2); seat.rotateY(yaw); seat.translate(bx, 0.34, bz);
+      k.add(seat, CEDAR, { shade: 0x6e4a31 });
+      [-0.45, 0.45].forEach(o => {
+        const px = bx + Math.cos(yaw) * o, pz = bz - Math.sin(yaw) * o;
+        k.cyl(0.11, 0.12, 0.28, CEDAR_DK, px, 0.14, pz, 7);
+      });
+    });
+
+    // animated layered toon flames + rising ember sparks
+    const fireRoot = new THREE.Group();
+    placeFrame(fireRoot, L(CAMP, CAMP_FIRE[0], CAMP_FIRE[1]), LT(CAMP, 0, 1));
+    campfire.flames = [];
+    [
+      { r: 0.32, h: 0.92, col: 0xff6a24, sh: 0xeb5218, glow: 0xff7426, off: [0, 0.16, 0], ph: 0 },
+      { r: 0.23, h: 0.74, col: 0xffaa2e, sh: 0xf29420, glow: 0xffb836, off: [0.07, 0.18, 0.04], ph: 1.9 },
+      { r: 0.16, h: 0.56, col: 0xfff08a, sh: 0xffe266, glow: 0xfff49a, off: [-0.05, 0.18, -0.04], ph: 3.7 },
+    ].forEach(f => {
+      const g = new THREE.ConeGeometry(f.r, f.h, 7); g.translate(0, f.h / 2, 0);
+      const fm = mesh(g, f.col, { shade: f.sh, breakMul: 0, glow: f.glow, cast: false });
+      fm.position.set(...f.off); fm.layers.set(FX_LAYER);
+      fireRoot.add(fm);
+      campfire.flames.push({ m: fm, ph: f.ph });
+    });
+    const sparkN = 14, spGeo = new THREE.OctahedronGeometry(0.045, 0);
+    const spMesh = new THREE.InstancedMesh(spGeo, toon(0xffd25a, { shade: 0xffb838, breakMul: 0, glow: 0xffe67a }), sparkN);
+    spMesh.layers.set(FX_LAYER); spMesh.frustumCulled = false;
+    campfire.sparks = spMesh;
+    campfire.sparkBase = Array.from({ length: sparkN }, (_, i) => ({ ph: i / sparkN, r: 0.1 + (i % 4) * 0.07, a: i * 2.399 }));
+    fireRoot.add(spMesh);
+    addObj(fireRoot);
+  }
+
+  // 5) 星空串灯 (4 timber poles with drooping catenary string lights across the camp clearing)
+  {
+    const poles = [[-1.4, 1.4], [3.6, 2.4], [6.2, -1.6], [1.8, -5.4]];
+    const poleH = 2.65;
+    poles.forEach(([px, pz]) => {
+      const pk = kit(CAMP, px, pz);
+      pk.cyl(0.05, 0.065, poleH, TRIM, 0, poleH / 2, 0, 7);
+      pk.cyl(0.12, 0.15, 0.14, STONE, 0, 0.07, 0, 8);
+    });
+    const ptAt = (x, z, h) => { const d = L(CAMP, x, z); return d.clone().multiplyScalar(R + terrainH(d) + h); };
+    const topPts = poles.map(([x, z]) => ptAt(x, z, poleH - 0.06));
+    const bulbGeo = new THREE.SphereGeometry(0.068, 7, 5), bulbMats = [];
+    for (let i = 0; i < poles.length; i++) {
+      const a = topPts[i], b = topPts[(i + 1) % poles.length];
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      const midDir = mid.clone().normalize();
+      mid.addScaledVector(midDir, -0.58);
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const cord = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.014, 4, false), toon(0x2c3036, { breakMul: 0 }));
+      cord.layers.set(FX_LAYER); addObj(cord);
+      for (let j = 1; j <= 7; j++) {
+        const bp = curve.getPoint(j / 8), up = bp.clone().normalize();
+        const m = new THREE.Matrix4().makeTranslation(bp.x - up.x * 0.07, bp.y - up.y * 0.07, bp.z - up.z * 0.07);
+        bulbMats.push(m);
+      }
+    }
+    const bulbs = new THREE.InstancedMesh(bulbGeo, toon(0xfff0b8, bulbGlow), bulbMats.length);
+    bulbMats.forEach((m, i) => bulbs.setMatrixAt(i, m));
+    bulbs.layers.set(FX_LAYER); addObj(bulbs);
+  }
+
+  // 6) framing pines & shade trees around the meadow perimeter
+  [[-10.8, -6.5], [-9.8, 2.2, 'small'], [-1.8, -8.4], [4.5, -9.0], [10.8, -7.2], [11.6, -1.2], [11.4, 2.6, 'small']]
+    .forEach(([tx, tz, kind]) => heroTrees.push([CAMP, tx, tz, kind]));
+}
+function updateCampfire(t) {
+  campfire.flames.forEach((f, i) => {
+    const p = t * (5.2 + i * 1.1) + f.ph;
+    f.m.scale.set(0.86 + 0.18 * Math.sin(p * 1.3), 0.8 + 0.28 * Math.sin(p) + 0.12 * Math.cos(p * 2.1), 0.86 + 0.18 * Math.cos(p * 1.1));
+    f.m.rotation.y = t * (1.2 + i * 0.5) + f.ph;
+    f.m.rotation.z = 0.08 * Math.sin(p * 0.9);
+  });
+  const sp = campfire.sparks; if (!sp) return;
+  campfire.sparkBase.forEach((b, i) => {
+    const k = (t * 0.42 + b.ph) % 1;
+    const ang = b.a + t * 1.6 + k * 2.5, rr = b.r + k * 0.24;
+    const sc = Math.sin(k * Math.PI) * (1.15 - 0.55 * k);
+    campfire.pos.set(Math.cos(ang) * rr, 0.32 + k * 2.35, Math.sin(ang) * rr);
+    campfire.scl.setScalar(Math.max(0.01, sc));
+    campfire.tmp.compose(campfire.pos, campfire.quat, campfire.scl);
+    sp.setMatrixAt(i, campfire.tmp);
+  });
+  sp.instanceMatrix.needsUpdate = true;
+}
+
 buildHome();
-await slice();
-buildMall();
 await slice();
 buildSports();
 await slice();
@@ -3208,10 +3639,305 @@ buildXixi();
 await slice();
 buildLake();
 await slice();
+buildTea();
+await slice();
+buildCamp();
+await slice();
 buildTransit();
 await slice();
 flushBatches();
 await slice();
+
+// ---------- 小院烟火气 & 星球生机: 袅袅炊烟、阿黄、大橘、游动锦鲤、白鹭与夜晚萤火虫 ----------
+const homeLife = { smoke: null, puffs: [], dog: null, cat: null, pondKoi: null, koiList: [], birds: [], tmp: new THREE.Matrix4() };
+function buildHomeLife() {
+  // 1) 袅袅炊烟 rising from the main house chimney & west kitchen wing chimney
+  const chimneys = [
+    { x: -2.92, z: -12.58, h: 5.52, n: 12, spread: 1.0 },
+    { x: -9.35, z: -4.4, h: 3.42, n: 10, spread: 0.78 },
+  ];
+  const puffGeo = lump(0.24, 1, 0.22, 13);
+  const pn = puffGeo.attributes.normal; for (let i = 0; i < pn.count; i++) pn.setXYZ(i, 0, 1, 0);
+  const totalPuffs = chimneys.reduce((s, c) => s + c.n, 0);
+  const smokeMesh = new THREE.InstancedMesh(puffGeo, toon(0xf6f3eb, { shade: 0xedeae2, breakMul: 0 }), totalPuffs);
+  smokeMesh.layers.set(FX_LAYER); smokeMesh.frustumCulled = false;
+  chimneys.forEach((c, ci) => {
+    const baseH = terrainH(L(HOME, c.x, c.z)) + c.h;
+    for (let i = 0; i < c.n; i++) homeLife.puffs.push({ x: c.x, z: c.z, h: baseH, ph: i / c.n + ci * 0.37, sp: c.spread });
+  });
+  homeLife.smoke = smokeMesh;
+  addObj(smokeMesh);
+
+  // 2) 乡间小黄狗「阿黄」patrolling the sunlit courtyard plaza & greeting visitors
+  {
+    const dog = new THREE.Group();
+    const FUR = 0xe3a852, FUR_SH = 0xb47936, CREAM = 0xf6ead2, EAR = 0xc98a3b, DARK = 0x2b2522;
+    const body = new THREE.Group(); dog.add(body);
+    const torso = mesh(new THREE.BoxGeometry(0.32, 0.26, 0.56), FUR, { shade: FUR_SH, local: true, breakMul: 0.25 });
+    torso.position.set(0, 0.34, 0); body.add(torso);
+    const chest = mesh(new THREE.SphereGeometry(0.15, 8, 6), CREAM, { local: true, breakMul: 0.2 });
+    chest.scale.set(0.95, 0.9, 0.85); chest.position.set(0, 0.33, 0.24); body.add(chest);
+    const collar = mesh(new THREE.TorusGeometry(0.13, 0.024, 6, 12), 0xc93c2f, { shade: 0x992a22, local: true, breakMul: 0 });
+    collar.position.set(0, 0.42, 0.24); collar.rotation.x = 0.55; body.add(collar);
+    const bell = mesh(new THREE.SphereGeometry(0.036, 7, 5), 0xefc34a, { local: true, breakMul: 0 });
+    bell.position.set(0, 0.32, 0.35); body.add(bell);
+    const head = new THREE.Group(); head.position.set(0, 0.5, 0.31); body.add(head);
+    head.add(mesh(new THREE.BoxGeometry(0.24, 0.22, 0.25), FUR, { shade: FUR_SH, local: true, breakMul: 0.2 }));
+    const muzzle = mesh(new THREE.BoxGeometry(0.14, 0.11, 0.14), CREAM, { local: true, breakMul: 0.15 });
+    muzzle.position.set(0, -0.04, 0.15); head.add(muzzle);
+    const nose = mesh(new THREE.SphereGeometry(0.034, 6, 5), DARK, { local: true, breakMul: 0 });
+    nose.position.set(0, -0.01, 0.225); head.add(nose);
+    [-1, 1].forEach(sd => {
+      const eye = mesh(new THREE.SphereGeometry(0.024, 6, 5), DARK, { local: true, breakMul: 0 });
+      eye.position.set(sd * 0.068, 0.04, 0.125); head.add(eye);
+      const ear = mesh(new THREE.ConeGeometry(0.055, 0.14, 4), EAR, { shade: FUR_SH, local: true, breakMul: 0.2 });
+      ear.position.set(sd * 0.095, 0.14, -0.02); ear.rotation.z = -sd * 0.22; ear.rotation.x = 0.15; head.add(ear);
+    });
+    const tail = new THREE.Group(); tail.position.set(0, 0.44, -0.27); body.add(tail);
+    const tCyl = mesh(new THREE.CylinderGeometry(0.032, 0.044, 0.26, 6), FUR, { shade: FUR_SH, local: true, breakMul: 0.2 });
+    tCyl.position.set(0, 0.11, -0.06); tCyl.rotation.x = -0.58; tail.add(tCyl);
+    const legs = [[-0.1, 0.2, 1], [0.1, 0.2, -1], [-0.1, -0.19, -1], [0.1, -0.19, 1]].map(([lx, lz, sg]) => {
+      const piv = new THREE.Group(); piv.position.set(lx, 0.24, lz); body.add(piv);
+      const lg = mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.24, 6), FUR, { shade: FUR_SH, local: true, breakMul: 0.2 });
+      lg.position.y = -0.12; piv.add(lg);
+      const paw = mesh(new THREE.SphereGeometry(0.044, 6, 5), CREAM, { local: true, breakMul: 0.15 });
+      paw.position.set(0, -0.23, 0.02); piv.add(paw);
+      return { piv, sg };
+    });
+    const pts = [[-2.4, -6.4], [-0.4, -7.2], [1.9, -6.5], [1.8, -4.3], [-1.2, -3.5], [-2.8, -4.9]];
+    const cum = polyLen([...pts, pts[0]]);
+    addObj(dog);
+    homeLife.dog = { root: dog, body, head, tail, legs, pts: [...pts, pts[0]], cum, len: cum.at(-1), x: pts[0][0], z: pts[0][1], fx: 1, fz: 0 };
+  }
+
+  // 3) 门廊晒太阳的小橘猫「大橘」on the sunny front stone step of the main house
+  {
+    const cat = new THREE.Group();
+    const OR = 0xeb9242, OR_SH = 0xc26a2a, CR = 0xf8eedb, DARK = 0x2b2522;
+    const body = new THREE.Group(); cat.add(body);
+    const torso = mesh(new THREE.SphereGeometry(0.16, 9, 7), OR, { shade: OR_SH, local: true, breakMul: 0.25 });
+    torso.scale.set(0.95, 1.05, 1.15); torso.position.set(0, 0.16, 0); body.add(torso);
+    const belly = mesh(new THREE.SphereGeometry(0.11, 8, 6), CR, { local: true, breakMul: 0.15 });
+    belly.position.set(0, 0.13, 0.11); body.add(belly);
+    [-0.06, 0.06].forEach(px => {
+      const paw = mesh(new THREE.SphereGeometry(0.044, 6, 5), CR, { local: true, breakMul: 0.15 });
+      paw.scale.set(1, 0.65, 1.35); paw.position.set(px, 0.032, 0.15); body.add(paw);
+    });
+    const head = new THREE.Group(); head.position.set(0, 0.32, 0.08); body.add(head);
+    const skull = mesh(new THREE.SphereGeometry(0.125, 9, 7), OR, { shade: OR_SH, local: true, breakMul: 0.2 });
+    skull.scale.set(1.06, 0.94, 0.96); head.add(skull);
+    const cheek = mesh(new THREE.SphereGeometry(0.065, 7, 5), CR, { local: true, breakMul: 0.1 });
+    cheek.scale.set(1.25, 0.72, 0.8); cheek.position.set(0, -0.035, 0.09); head.add(cheek);
+    const nose = mesh(new THREE.SphereGeometry(0.018, 5, 4), 0xe6888a, { local: true, breakMul: 0 });
+    nose.position.set(0, -0.015, 0.128); head.add(nose);
+    [-1, 1].forEach(sd => {
+      const ear = mesh(new THREE.ConeGeometry(0.044, 0.1, 4), OR, { shade: OR_SH, local: true, breakMul: 0.2 });
+      ear.position.set(sd * 0.078, 0.115, 0.0); ear.rotation.z = -sd * 0.24; head.add(ear);
+      const eye = mesh(new THREE.BoxGeometry(0.034, 0.012, 0.015), DARK, { local: true, breakMul: 0 });
+      eye.position.set(sd * 0.048, 0.015, 0.115); head.add(eye);
+    });
+    const tail = new THREE.Group(); tail.position.set(0, 0.07, -0.15); body.add(tail);
+    const tc = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.12, 0.04, -0.12), new THREE.Vector3(0.2, 0.16, -0.02));
+    tail.add(mesh(new THREE.TubeGeometry(tc, 10, 0.028, 6, false), OR, { shade: OR_SH, local: true, breakMul: 0.2 }));
+    const stepH = terrainH(L(HOME, 1.08, -8.32)) + 0.18;
+    placeFrame(cat, L(HOME, 1.08, -8.32), LT(HOME, -0.35, 0.94), 0, stepH);
+    addObj(cat);
+    homeLife.cat = { root: cat, body, head, tail };
+  }
+
+  // 4) 5 animated swimming koi gliding in the courtyard lotus pond
+  {
+    const fishBody = new THREE.SphereGeometry(0.115, 8, 5); fishBody.scale(0.36, 0.28, 1.05);
+    const fishTail = new THREE.ConeGeometry(0.075, 0.13, 3); fishTail.rotateX(Math.PI / 2); fishTail.scale(0.35, 1, 1); fishTail.translate(0, 0, -0.14);
+    const koiGeo = mergeGeometries([prep(fishBody), prep(fishTail)]);
+    const specs = [
+      { r: 0.56, sp: 0.42, ph: 0.2, col: 0xf26430, sc: 1.05 },
+      { r: 0.86, sp: -0.34, ph: 1.8, col: 0xf6b83c, sc: 0.96 },
+      { r: 0.42, sp: 0.54, ph: 3.1, col: 0xfff5ec, sc: 0.92 },
+      { r: 1.04, sp: 0.28, ph: 4.5, col: 0xf08a3c, sc: 1.0 },
+      { r: 0.72, sp: -0.45, ph: 5.4, col: 0xd94436, sc: 0.88 },
+    ];
+    const km = new THREE.InstancedMesh(koiGeo, toon(0xffffff, { shade: 0xc29274, breakMul: 0.2 }), specs.length);
+    const kc = new THREE.Color();
+    specs.forEach((s, i) => km.setColorAt(i, kc.setHex(s.col)));
+    km.receiveShadow = true;
+    addObj(km);
+    homeLife.pondKoi = km;
+    homeLife.koiList = specs;
+    homeLife.pondH = terrainH(L(HOME, HOME_POND.x, HOME_POND.z)) + 0.225;
+  }
+
+  // 5) 6 gliding white egrets (白鹭) soaring gracefully above 小院, 龙井茶山 & 西湖
+  {
+    const birdSpecs = [
+      { s: HOME, cx: 0, cz: -5, rx: 13, rz: 10, h: 9.8, sp: 0.22, ph: 0.4 },
+      { s: HOME, cx: -2, cz: -7, rx: 15, rz: 12, h: 11.4, sp: 0.19, ph: 3.2 },
+      { s: TEA, cx: 0, cz: -2, rx: 14, rz: 11, h: 11.8, sp: 0.21, ph: 1.5 },
+      { s: TEA, cx: 2, cz: -4, rx: 16, rz: 13, h: 13.4, sp: -0.18, ph: 4.4 },
+      { s: LAKE, cx: 10, cz: 4, rx: 18, rz: 15, h: 11.2, sp: 0.16, ph: 2.1 },
+      { s: LAKE, cx: -4, cz: 8, rx: 20, rz: 16, h: 12.8, sp: -0.15, ph: 5.1 },
+    ];
+    birdSpecs.forEach(sp => {
+      const root = new THREE.Group();
+      const bBody = mesh(new THREE.ConeGeometry(0.11, 0.72, 6).rotateX(Math.PI / 2), 0xf9faf7, { shade: 0xd2dce2, local: true, breakMul: 0.1, cast: false });
+      root.add(bBody);
+      const beak = mesh(new THREE.ConeGeometry(0.032, 0.2, 5).rotateX(Math.PI / 2), 0xe8a848, { local: true, breakMul: 0, cast: false });
+      beak.position.set(0, 0.01, 0.44); root.add(beak);
+      const wingL = new THREE.Group(), wingR = new THREE.Group();
+      [-1, 1].forEach(sd => {
+        const wg = new THREE.BoxGeometry(0.76, 0.035, 0.26); wg.translate(sd * 0.38, 0, -0.02);
+        const wm = mesh(wg, 0xf9faf7, { shade: 0xd0dce2, local: true, breakMul: 0.1, cast: false });
+        (sd < 0 ? wingL : wingR).add(wm);
+      });
+      root.add(wingL, wingR);
+      root.layers.set(FX_LAYER);
+      root.traverse(o => o.layers.set(FX_LAYER));
+      addObj(root);
+      homeLife.birds.push({ root, wingL, wingR, ...sp });
+    });
+  }
+
+  // 6) dusk & night glowing fireflies (萤火虫) hovering over 小院, 龙井茶山, 山野书屋, 西溪 & 西湖
+  {
+    const spots = [];
+    const addPatch = (s, n, x0, x1, z0, z1, h0, h1) => {
+      for (let i = 0; i < n; i++) {
+        const x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0);
+        const d = L(s, x, z), r = R + Math.max(terrainH(d), WATER) + h0 + rand() * (h1 - h0);
+        spots.push([d.x * r, d.y * r, d.z * r, rand()]);
+      }
+    };
+    addPatch(HOME, 48, -12.5, 12.5, -15.5, 2.5, 0.55, 3.2);
+    addPatch(TEA, 56, -12.0, 12.0, -11.0, 10.5, 0.55, 3.0);
+    addPatch(CAMP, 58, -10.5, 11.0, -8.5, 5.5, 0.55, 3.4);
+    addPatch(XIXI, 32, -8.5, 8.5, -7.0, 4.5, 0.45, 2.5);
+    addPatch(LAKE, 28, -16.0, 18.0, 12.0, 28.0, 0.65, 3.2);
+    const pos = new Float32Array(spots.length * 3), sd = new Float32Array(spots.length);
+    spots.forEach(([x, y, z, a], i) => { pos.set([x, y, z], i * 3); sd[i] = a; });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(sd, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: G.uTime, uDusk: G.uDusk, uNight: G.uNight },
+      vertexShader: /* glsl */`
+        uniform float uTime; uniform float uDusk; uniform float uNight;
+        attribute float aSeed; varying float vGlow;
+        void main(){
+          vec3 up = normalize(position);
+          vec3 ref = abs(up.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 t1 = normalize(cross(up, ref)), t2 = cross(up, t1);
+          float ph = aSeed * 62.8318;
+          vec3 p = position
+            + t1 * sin(uTime * (0.45 + aSeed * 0.4) + ph) * 0.65
+            + t2 * cos(uTime * (0.38 + aSeed * 0.35) + ph * 1.3) * 0.65
+            + up * sin(uTime * (0.7 + aSeed * 0.5) + ph * 0.7) * 0.35;
+          float pulse = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * (1.8 + aSeed * 1.9) + ph * 2.1), 2.0);
+          vGlow = smoothstep(0.12, 0.95, uDusk * 0.48 + uNight) * pulse;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = clamp((135.0 / max(1.0, -mv.z)) * (0.65 + 0.55 * vGlow), 2.0, 16.0) * step(0.02, vGlow);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */`
+        varying float vGlow;
+        void main(){
+          if (vGlow < 0.02) discard;
+          vec2 c = gl_PointCoord - 0.5;
+          float r = length(c);
+          if (r > 0.5) discard;
+          float core = exp(-r * r * 14.0);
+          float halo = smoothstep(0.5, 0.06, r) * 0.65;
+          vec3 col = mix(vec3(0.76, 0.98, 0.45), vec3(1.0, 0.98, 0.68), core);
+          gl_FragColor = vec4(col, (core + halo) * vGlow * 0.92);
+        }`,
+      transparent: true, depthWrite: false,
+    });
+    const ff = new THREE.Points(g, mat);
+    ff.frustumCulled = false; ff.layers.set(FX_LAYER);
+    addObj(ff);
+  }
+}
+
+function updateHomeLife(t) {
+  // chimney smoke
+  const sm = homeLife.smoke;
+  if (sm) {
+    homeLife.puffs.forEach((p, i) => {
+      const k = (t * 0.15 + p.ph) % 1;
+      const dx = 1.65 * k * p.sp + 0.26 * Math.sin(t * 1.1 + p.ph * 12.0) * k;
+      const dz = -0.68 * k * p.sp + 0.18 * Math.cos(t * 0.9 + p.ph * 9.0) * k;
+      const sc = Math.pow(Math.sin(k * Math.PI), 0.65) * (0.45 + 1.25 * k) * p.sp;
+      const m = frameMatrix(L(HOME, p.x + dx, p.z + dz), LT(HOME, 0, 1), Math.max(0.01, sc), 0, p.h + 3.5 * k * p.sp);
+      sm.setMatrixAt(i, m);
+    });
+    sm.instanceMatrix.needsUpdate = true;
+  }
+  // yellow dog 阿黄
+  const d = homeLife.dog;
+  if (d) {
+    // smooth cycle: walk smoothly along courtyard loop, brief playful pause every 1/2 loop
+    const raw = (t * 1.15) % d.len;
+    const { p, dir } = polyAtS(d.pts, d.cum, raw);
+    const dogDir = L(HOME, p[0], p[1]);
+    const nearMe = avatarDir && avatarDir.lengthSq() > 0.5 && dogDir.angleTo(avatarDir) * R < 6.5;
+    let fx = dir[0], fz = dir[1], stride = 1;
+    if (nearMe) {
+      const lp = local(HOME, avatarDir);
+      if (lp) {
+        const vx = lp.x - p[0], vz = lp.z - p[1], vl = Math.hypot(vx, vz);
+        if (vl > 0.25) { fx = vx / vl; fz = vz / vl; }
+      }
+      stride = 0.25;
+    }
+    d.fx += (fx - d.fx) * 0.12; d.fz += (fz - d.fz) * 0.12;
+    const fl = Math.hypot(d.fx, d.fz) || 1;
+    placeFrame(d.root, dogDir, LT(HOME, d.fx / fl, d.fz / fl));
+    const sw = Math.sin(t * 8.5) * 0.42 * stride;
+    d.legs.forEach(l => { l.piv.rotation.x = sw * l.sg; });
+    d.body.position.y = Math.abs(Math.sin(t * 8.5)) * 0.03 * stride;
+    d.tail.rotation.z = Math.sin(t * (nearMe ? 18 : 8)) * (nearMe ? 0.55 : 0.34);
+    d.head.rotation.z = nearMe ? 0.14 * Math.sin(t * 2.4) : 0;
+  }
+  // veranda orange cat 大橘
+  const ct = homeLife.cat;
+  if (ct) {
+    const breath = 1 + 0.025 * Math.sin(t * 2.2);
+    ct.body.scale.set(breath, 1 / breath, breath);
+    ct.tail.rotation.y = 0.45 * Math.sin(t * 1.85);
+    ct.head.rotation.y = 0.22 * Math.sin(t * 0.65);
+    ct.head.rotation.z = 0.08 * Math.sin(t * 1.1);
+  }
+  // swimming courtyard pond koi
+  const km = homeLife.pondKoi;
+  if (km) {
+    homeLife.koiList.forEach((k, i) => {
+      const a = t * k.sp + k.ph;
+      const wob = 0.1 * Math.sin(t * 2.6 + k.ph * 2);
+      const r = k.r + wob;
+      const x = HOME_POND.x + Math.cos(a) * r, z = HOME_POND.z + Math.sin(a) * r;
+      const sgn = k.sp >= 0 ? 1 : -1;
+      const tx = -Math.sin(a) * sgn, tz = Math.cos(a) * sgn;
+      const sway = 0.16 * Math.sin(t * 7.5 + k.ph * 3);
+      const fx = tx * Math.cos(sway) - tz * Math.sin(sway), fz = tx * Math.sin(sway) + tz * Math.cos(sway);
+      km.setMatrixAt(i, frameMatrix(L(HOME, x, z), LT(HOME, fx, fz), k.sc, 0, homeLife.pondH));
+    });
+    km.instanceMatrix.needsUpdate = true;
+  }
+  // gliding white egrets
+  homeLife.birds.forEach(b => {
+    const a = t * b.sp + b.ph;
+    const x = b.cx + Math.cos(a) * b.rx, z = b.cz + Math.sin(a) * b.rz;
+    const sgn = b.sp >= 0 ? 1 : -1;
+    const tx = -Math.sin(a) * b.rx * sgn, tz = Math.cos(a) * b.rz * sgn, tl = Math.hypot(tx, tz) || 1;
+    const bob = 0.45 * Math.sin(t * 0.8 + b.ph);
+    placeFrame(b.root, L(b.s, x, z), LT(b.s, tx / tl, tz / tl), 0, b.h + bob);
+    const burst = Math.max(0, Math.sin(t * 0.65 + b.ph * 1.7));
+    const flap = burst * Math.sin(t * 7.2 + b.ph * 3.0) * 0.52 + (1 - burst) * 0.12;
+    b.wingL.rotation.z = -flap; b.wingR.rotation.z = flap;
+  });
+}
+buildHomeLife();
+updateCampfire(0);
+updateHomeLife(0);
 
 await slice();
 // ---------- boats (moved every frame) ----------
@@ -3240,9 +3966,10 @@ siteKeepout = function (d, m = 0) {
   let p;
   if (onBusway(d) || nearStop(d, 3.2 + m)) return true;
   if ((p = local(HOME, d)) && inRect(p, HOME_FLAT.x0 - 0.6 - m, HOME_FLAT.x1 + 0.6 + m, HOME_FLAT.z0 - 0.6 - m, HOME.roadZ + 1)) return true;
-  if ((p = local(MALL, d)) && inRect(p, -6.6 - m, 6.6 + m, -5.2 - m, MALL.roadZ + 1)) return true;
   if ((p = local(SPORTS, d)) && (Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) < 5.0 + m || inRect(p, -4.8 - m, 4.8 + m, 2, SPORTS.roadZ + 1))) return true;
   if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.2 + m) return true;
+  if ((p = local(TEA, d)) && (Math.hypot(p.x, p.z + 2.5) < 15.5 + m || inRect(p, -5 - m, 5 + m, 9, TEA.roadZ + 1))) return true;
+  if ((p = local(CAMP, d)) && inRect(p, -12.5 - m, 12.5 + m, -10.5 - m, CAMP.roadZ + 1)) return true;
   if ((p = local(LAKE, d)) && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1)) {
     const sd = lakeSd(p);
     if (sd < 0.4 + m * 2 || polyD(p, YGD) < 1.2 + m) return true;
@@ -3401,13 +4128,12 @@ await slice();
       const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.35;
       koi.push(onWater(HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.3, rand() * 6.28, 0.75 + rand() * 0.35, -0.03));
     }
-    // courtyard lotus pond pads, blooms and koi
+    // courtyard lotus pond pads & blooms (swimming koi are animated in buildHomeLife)
     [[-0.65, -0.4, 0.85], [-0.3, -0.65, 0.7], [0.55, -0.5, 0.9], [0.85, 0.15, 0.75], [0.25, 0.75, 0.85], [-0.75, 0.45, 0.8], [-0.15, 0.3, 0.65], [0.65, -0.1, 0.7]]
       .forEach(([dx, dz, sc], i) => {
         pads.push(onHomePond(dx, dz, i * 1.1, sc, 0.24));
         if (i % 2 === 0) blooms.push(onHomePond(dx + 0.05, dz - 0.04, 0, 0.85, 0.39));
       });
-    [[-0.2, -0.15, 0.6], [0.3, 0.25, 2.5], [-0.4, 0.35, -0.9]].forEach(([dx, dz, yaw]) => koi.push(onHomePond(dx, dz, yaw, 0.85, 0.21)));
     const padG = new THREE.CylinderGeometry(0.24, 0.24, 0.03, 12); padG.translate(0, 0.015, 0);
     const bloomG = mergeGeometries([prep(new THREE.ConeGeometry(0.11, 0.2, 6).translate(0, 0.1, 0)), prep(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 4).translate(0, -0.1, 0))]);
     const koiG = new THREE.SphereGeometry(0.12, 8, 5); koiG.scale(0.35, 0.25, 1);
@@ -3466,7 +4192,7 @@ await slice();
   addObj(flowers);
 }
 
-W.update = t => { updateBoats(t); updateFountain(t); };
+W.update = t => { updateBoats(t); updateFountain(t); updateHomeLife(t); updateCampfire(t); };
 W.lines = LINES;
 // 西湖's overview: from anywhere round the lake, up and out over the water toward its middle
 W.overview = { s: LAKE, near: d => nearLake(d), centre: mp(1000, 760), label: '俯瞰西湖', zoom: 5.8, pitch: 1.22, ahead: 21 };
@@ -4205,9 +4931,56 @@ const PLANETS = {
   hangzhou: { name: '杭州', build: buildHangzhou },
   ski: { name: '滑雪', build: buildSki },
 };
+// ---------- time of day: 白天 / 黄昏 / 夜晚 ----------
+const MOODS = [
+  { key: 'day', label: '白天', dusk: 0, night: 0, lit: [1, 1, 1], sh: [1, 1, 1], ink: [0x2a / 255, 0x32 / 255, 0x38 / 255], sun: [-0.75, 1.1, 0.12],
+    icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>' },
+  { key: 'dusk', label: '黄昏', dusk: 1, night: 0, lit: [1.10, 0.85, 0.67], sh: [0.76, 0.58, 0.72], ink: [0x3b / 255, 0x28 / 255, 0x34 / 255], sun: [-0.95, 0.48, -0.32],
+    icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 11.5h12M4.2 11.5a3.8 3.8 0 0 1 7.6 0M8 4v1.8M3.4 6.4l1.2 1.1M12.6 6.4l-1.2 1.1"/></svg>' },
+  { key: 'night', label: '夜晚', dusk: 0, night: 1, lit: [0.46, 0.58, 0.80], sh: [0.25, 0.33, 0.50], ink: [0x10 / 255, 0x18 / 255, 0x28 / 255], sun: [0.42, 0.85, -0.52],
+    icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 9.8A5.2 5.2 0 0 1 6.2 3.4a5.3 5.3 0 1 0 6.4 6.4z"/></svg>' },
+];
+let moodIdx = 0;
+const moodCur = { dusk: 0, night: 0, lit: new THREE.Color(1, 1, 1), sh: new THREE.Color(1, 1, 1), ink: new THREE.Color(0x2a3238), sun: SUN.clone() };
+const moodTmp = { c: new THREE.Color(), v: new THREE.Vector3() };
+const moodBtn = document.getElementById('mood-btn');
+function renderMoodBtn() {
+  const m = MOODS[moodIdx];
+  moodBtn.innerHTML = `${m.icon}<span>${m.label}</span>`;
+  moodBtn.setAttribute('aria-label', `当前时段：${m.label}，点击切换`);
+}
+function setMood(keyOrIdx, instant = false) {
+  const i = typeof keyOrIdx === 'number' ? ((keyOrIdx % MOODS.length) + MOODS.length) % MOODS.length : MOODS.findIndex(m => m.key === keyOrIdx);
+  if (i < 0) return;
+  moodIdx = i;
+  renderMoodBtn();
+  if (instant) updateMood(10);
+}
+function updateMood(dt) {
+  const m = MOODS[moodIdx], k = Math.min(1, dt * 3.2);
+  moodCur.dusk += (m.dusk - moodCur.dusk) * k;
+  moodCur.night += (m.night - moodCur.night) * k;
+  moodCur.lit.lerp(moodTmp.c.setRGB(...m.lit), k);
+  moodCur.sh.lerp(moodTmp.c.setRGB(...m.sh), k);
+  moodCur.ink.lerp(moodTmp.c.setRGB(...m.ink), k);
+  const prevSunY = moodCur.sun.y;
+  moodCur.sun.lerp(moodTmp.v.set(...m.sun).normalize(), k).normalize();
+  G.uDusk.value = moodCur.dusk;
+  G.uNight.value = moodCur.night;
+  G.uLitMul.value.copy(moodCur.lit);
+  G.uShadeMul.value.copy(moodCur.sh);
+  G.uInk.value.copy(moodCur.ink);
+  if (Math.abs(moodCur.sun.y - prevSunY) > 1e-4) {
+    aimSun(-5 - (W && W.overview ? W.overview.ahead * 0.8 * ov : 0));
+    renderer.shadowMap.needsUpdate = true;
+  }
+}
+renderMoodBtn();
+moodBtn.addEventListener('click', e => { if (e.detail) moodBtn.blur(); setMood(moodIdx + 1); });
+
 function aimSun(ahead = -5) {
   sun.target.position.set(0, R - 1, ahead);
-  sun.position.copy(SUN).multiplyScalar(60).add(sun.target.position);
+  sun.position.copy(moodCur.sun).multiplyScalar(60).add(sun.target.position);
   sun.target.updateMatrixWorld();
 }
 function disposeWorld() {
@@ -4954,6 +5727,7 @@ function frame() {
   }
   cameraReach(dt);
   placeCamera();
+  updateMood(dt);
   if (W.update) W.update(elapsed);
 
   company.update(dt, elapsed);
@@ -4976,6 +5750,7 @@ function frame() {
     scene.overrideMaterial = null; camera.layers.set(0);
   }
   camera.layers.enable(TREE_LAYER);
+  camera.layers.enable(FX_LAYER);
   if (lowTier < 1) camera.layers.enable(1);
   // pass 2: colour (shadow map redrawn once per frame, here). In an overview the wide shadow box is costly
   // and nothing big moves under it unless the view turns, so it is redrawn then, or every sixth frame.
@@ -5041,6 +5816,7 @@ function frame() {
       // can the avatar stand at site-local [x, z]? (clearance >= 0 means yes)
       walkable(key, pts) { const st = sites.find(o => o.key === key); return pts.map(([x, z]) => +walk.clearance(L(st, x, z)).toFixed(2)); },
       overview(on) { setOverview(on); },
+      mood(key) { setMood(key, true); },
       // buses: their state now, and a clock shift (s) to see them anywhere in the timetable
       buses() { const t = serverNow(); return (W.lines || []).map(l => `${l.name}: period ${l.tt.period.toFixed(1)}s, length ${l.route.length.toFixed(0)} · ` + l.buses.map((_, k) => { const st = l.tt.at(k, t); return st.stop !== null ? `#${k} at ${l.stops[st.stop].name} ${st.dwellLeft.toFixed(1)}s` : `#${k} → ${l.stops[st.next].name} ${st.eta.toFixed(1)}s v${st.v.toFixed(0)}`; }).join(' | ')).join('\n'); },
       shiftClock(sec) { serverOffset += sec * 1000; },
@@ -5106,6 +5882,7 @@ function frame() {
         if (pitchGoal !== null) { camPitch = pitchGoal; pitchGoal = null; }
         if (overviewOn) { camZoom = W.overview.zoom * ovZoom; ovAhead = W.overview.ahead; }
         orbit(lookPending); lookPending = 0; camReach = 1;
+        updateMood(10);
         renderer.shadowMap.needsUpdate = true;
       },
       stats() { const i = renderer.info.render; return { calls: i.calls, tris: i.triangles }; },

@@ -1,7 +1,8 @@
 ---
 // 梦想人生: the site's masthead and tab bar on top, the 3D app below it.
 // The app is a self-contained page (public/dream/app.html: a small planet with
-// home, mall, sports centre, Xixi wetland and West Lake (traced from a map, with an overview; docs/dream.md), three.js r170 and a
+// rural courtyard home, sports centre, Xixi wetland, West Lake (traced from a map, with an overview; docs/dream.md),
+// Longjing tea hills and mountain bookshop camp, three.js r170 and a
 // subset font under public/dream/) shown in an iframe, so its full-screen styles
 // and render loop stay out of the site's layout and it needs no build-time data.
 // It holds several planets (杭州, 滑雪), switched inside the page; ?planet=ski opens the ski planet.
@@ -18,7 +19,7 @@ const realtime = community ? { url: community.url, key: community.key } : null;
 <GameLayout
   name="梦想人生"
   title="梦想人生｜在杭州漫游、去北海道滑雪的 3D 小星球"
-  description="在这款 3D 网页游戏里，西湖、西溪湿地和杭州的乡村小院都在一颗小星球上。拖动就能转动星球，用方向键行走，也可以点地面散步、点地名直接前往。"
+  description="在这款 3D 网页游戏里，西湖、西溪湿地、龙井茶山、山野书屋露营地和乡村小院都在一颗小星球上。拖动就能转动星球，切换白天黄昏夜晚，也可以散步、坐公交车或点地名直接前往。"
   pageClass="dream-page"
 >
   <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 3D 场景" allow="fullscreen"></iframe>
