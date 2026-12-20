@@ -4,11 +4,13 @@ import AppleGiftCardGuide from '../components/articles/AppleGiftCardGuide.astro'
 import PerfectPixelGuide from '../components/articles/PerfectPixelGuide.astro';
 import { guideForArticle, perfectPixel } from '../data/articles/guides';
 import ArticleComments from '../components/ArticleComments.astro';
+import V2exDigest from '../components/V2exDigest.astro';
 import Masthead from '../components/Masthead.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import Footer from '../components/Footer.astro';
 import { publishedLinks } from '../lib/article-links';
 import { getPublishedArticleIds } from '../lib/data';
+import { buildV2exViewModel, isV2exItem } from '../lib/v2ex';
 import type { ProcessedItem } from '../lib/types';
 import { SITE_NAME, siteTitle } from '../lib/site';
 
@@ -96,6 +98,8 @@ const dailyUrl = `https://www.amazingindex.com/daily/${date}`;
 const backUrl = Astro.props.hasEdition === false ? "/daily" : `/daily/${date}`;
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
+const hideOriginalJump = isV2exItem(item);
+const v2ex = buildV2exViewModel(item);
 const contentTypeLabel = item.content_type ? `#${item.content_type.toUpperCase()}` : '#SNAPSHOT';
 const metaDescription = guide?.summary ?? [
   summaryText.slice(0, 150),
@@ -135,6 +139,11 @@ if (lowerSource.includes('twitter') || lowerSource.includes('x')) {
   addMetric('Tweets', rawMetrics.tweet_count);
   addMetric('Likes', rawMetrics.likes);
   addMetric('Reposts', rawMetrics.retweets);
+}
+if (hideOriginalJump) {
+  addMetric('回复', rawMetrics.replies ?? v2ex?.replyCount);
+  addMetric('节点', extra.node ?? v2ex?.node);
+  if (item.author || v2ex?.author) addMetric('楼主', `@${(item.author || v2ex?.author || '').replace(/^@/, '')}`);
 }
 
 const paragraphs = (item.expert_insight || '').split('\n').filter((p: string) => p.trim());
@@ -223,7 +232,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           )}
         </div>
 
-        {summaryText && (
+        {!hideOriginalJump && summaryText && (
           <section class="snapshot-summary">
             <div class="snapshot-section-label">简介</div>
             <p>{summaryText}</p>
@@ -259,6 +268,8 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           </section>
         )}
 
+        {v2ex && <V2exDigest digest={v2ex} processedTitle={titleText} section="post" />}
+
         <section class="snapshot-editor-note">
           <div class="snapshot-section-label">编辑判断</div>
           <div class="snapshot-editor-body">
@@ -268,6 +279,8 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
             }
           </div>
         </section>
+
+        {v2ex && <V2exDigest digest={v2ex} processedTitle={titleText} section="discussion" />}
 
         {item.content_type === 'repo' && extra.star_history_url && (
           <section class="snapshot-media">
@@ -283,7 +296,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           </section>
         )}
 
-        {enrichment.sentiment && (
+        {!v2ex && enrichment.sentiment && (
           <section class="snapshot-enrichment">
             <div class="snapshot-section-label">社区反馈</div>
             <div class="enrichment-badges">
@@ -425,7 +438,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           <a href={backUrl} class="snapshot-return-link">{Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`} →</a>
         </nav>
 
-        {originalUrl && (
+        {originalUrl && !hideOriginalJump && (
           <a
             href={originalUrl}
             target="_blank"
@@ -472,9 +485,13 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
           </div>
         )}
 
-        <p class="snapshot-freeze-note">以上数据为 {dateText} 当日快照，不代表实时指标。</p>
+        <p class="snapshot-freeze-note">
+          {hideOriginalJump
+            ? `以上数据为 ${dateText} 当日快照，原帖与社区讨论已整理至本页，无需跳转 V2EX。`
+            : `以上数据为 ${dateText} 当日快照，不代表实时指标。`}
+        </p>
 
-        {originalUrl && (
+        {originalUrl && !hideOriginalJump && (
           <a
             href={originalUrl}
             target="_blank"

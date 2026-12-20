@@ -1,0 +1,504 @@
+---
+import type { V2exViewModel } from '../lib/v2ex';
+
+interface Props {
+  digest: V2exViewModel;
+  processedTitle?: string;
+  section?: 'all' | 'post' | 'discussion';
+}
+
+const { digest, processedTitle = '', section = 'all' } = Astro.props;
+
+const sentimentLabel: Record<string, string> = {
+  positive: '整体偏正面',
+  mixed: '观点分歧',
+  negative: '整体偏负面',
+};
+
+const showOriginalTitle =
+  Boolean(digest.originalTitle) &&
+  digest.originalTitle.trim() !== processedTitle.trim();
+
+const showPost = section === 'all' || section === 'post';
+const showDiscussion = section === 'all' || section === 'discussion';
+
+const hasPostSection = showPost && Boolean(
+  showOriginalTitle ||
+  digest.postSummaryParagraphs.length > 0 ||
+  digest.postHighlights.length > 0 ||
+  digest.postContentParagraphs.length > 0 ||
+  digest.subtles.length > 0,
+);
+
+const hasDiscussionSection = showDiscussion && Boolean(
+  digest.discussionSummaryParagraphs.length > 0 ||
+  digest.replyHighlights.length > 0 ||
+  digest.topCommentsRaw.length > 0 ||
+  digest.coreDebate ||
+  digest.keyResources.length > 0,
+);
+---
+
+{hasPostSection && (
+  <section class="snapshot-enrichment snapshot-v2ex-post" aria-label="V2EX 原帖内容整理">
+    <div class="v2ex-section-head">
+      <div class="snapshot-section-label">原帖内容整理 · 站内直读</div>
+      {(digest.node || digest.author || digest.replyCount > 0) && (
+        <div class="v2ex-byline">
+          {[
+            digest.node,
+            digest.author ? `@${digest.author}` : '',
+            digest.replyCount > 0 ? `${digest.replyCount} 条回复` : '',
+          ].filter(Boolean).join(' · ')}
+        </div>
+      )}
+    </div>
+
+    {showOriginalTitle && (
+      <p class="v2ex-original-title">
+        <span>原帖</span>
+        {digest.originalTitle}
+      </p>
+    )}
+
+    {digest.postSummaryParagraphs.length > 0 && (
+      <div class="v2ex-prose">
+        {digest.postSummaryParagraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    )}
+
+    {digest.postHighlights.length > 0 && (
+      <ul class="v2ex-highlights">
+        {digest.postHighlights.map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+    )}
+
+    {(digest.postContentParagraphs.length > 0 || digest.subtles.length > 0) && (
+      digest.postSummaryParagraphs.length > 0 ? (
+        <details class="v2ex-disclosure">
+          <summary>展开原帖原文{digest.subtles.length > 0 ? `（含 ${digest.subtles.length} 条附言）` : ''}</summary>
+          <div class="v2ex-raw-body">
+            {digest.postContentParagraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {digest.subtles.map((subtle, idx) => (
+              <div class="v2ex-subtle">
+                <div class="v2ex-subtle-label">附言 {idx + 1}</div>
+                <p>{subtle}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <div class="v2ex-raw-body is-inline">
+          {digest.postContentParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {digest.subtles.map((subtle, idx) => (
+            <div class="v2ex-subtle">
+              <div class="v2ex-subtle-label">附言 {idx + 1}</div>
+              <p>{subtle}</p>
+            </div>
+          ))}
+        </div>
+      )
+    )}
+  </section>
+)}
+
+{hasDiscussionSection && (
+  <section class="snapshot-enrichment snapshot-v2ex-discussion" aria-label="V2EX 社区讨论整理">
+    <div class="v2ex-section-head">
+      <div class="snapshot-section-label">社区讨论整理</div>
+      {(digest.sentiment || digest.replyCount > 0) && (
+        <div class="v2ex-head-badges">
+          {digest.sentiment && (
+            <span class={`v2ex-sentiment ${digest.sentiment}`}>
+              {sentimentLabel[digest.sentiment] || digest.sentiment}
+            </span>
+          )}
+          {digest.replyCount > 0 && (
+            <span class="v2ex-byline">共 {digest.replyCount} 条回复</span>
+          )}
+        </div>
+      )}
+    </div>
+
+    {digest.coreDebate && (
+      <p class="v2ex-debate">核心焦点：{digest.coreDebate}</p>
+    )}
+
+    {digest.discussionSummaryParagraphs.length > 0 && (
+      <div class="v2ex-prose">
+        {digest.discussionSummaryParagraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    )}
+
+    {digest.replyHighlights.length > 0 && (
+      <div class="v2ex-reply-highlights">
+        <div class="v2ex-sub-label">精选观点与实测</div>
+        {digest.replyHighlights.map((entry) => (
+          <div class="v2ex-reply-card">
+            {entry.author && <span class="v2ex-reply-author">@{entry.author}</span>}
+            <p class="v2ex-reply-point">{entry.point}</p>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {digest.keyResources.length > 0 && (
+      <div class="v2ex-resources">
+        <div class="v2ex-sub-label">提到的工具与项目</div>
+        <div class="v2ex-resource-list">
+          {digest.keyResources.map((res) => (
+            <div class="v2ex-resource-item">
+              {res.url ? (
+                <a href={res.url} target="_blank" rel="noopener noreferrer" class="v2ex-resource-link">
+                  {res.name} ↗
+                </a>
+              ) : (
+                <span class="v2ex-resource-name">{res.name}</span>
+              )}
+              {res.note && <span class="v2ex-resource-note">{res.note}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {digest.topCommentsRaw.length > 0 && (
+      digest.replyHighlights.length > 0 ? (
+        <details class="v2ex-disclosure">
+          <summary>查看 {digest.topCommentsRaw.length} 条精选原评论</summary>
+          <div class="enrichment-comments">
+            {digest.topCommentsRaw.map((comment) => (
+              <div class="enrichment-comment">
+                <div class="enrichment-comment-header">
+                  <span class="enrichment-comment-author">@{comment.author}</span>
+                  {comment.thanked > 0 && <span class="enrichment-comment-points">♥ {comment.thanked}</span>}
+                </div>
+                <p class="enrichment-comment-text">{comment.text}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <div class="enrichment-comments">
+          {digest.topCommentsRaw.map((comment) => (
+            <div class="enrichment-comment">
+              <div class="enrichment-comment-header">
+                <span class="enrichment-comment-author">@{comment.author}</span>
+                {comment.thanked > 0 && <span class="enrichment-comment-points">♥ {comment.thanked}</span>}
+              </div>
+              <p class="enrichment-comment-text">{comment.text}</p>
+            </div>
+          ))}
+        </div>
+      )
+    )}
+  </section>
+)}
+
+<style>
+  .snapshot-v2ex-post {
+    border-left-color: var(--ink);
+  }
+
+  .v2ex-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+  }
+
+  .v2ex-section-head .snapshot-section-label {
+    margin-bottom: 0;
+  }
+
+  .v2ex-byline {
+    font-family: var(--fm);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .v2ex-head-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .v2ex-sentiment {
+    font-family: var(--fm);
+    font-size: 10.5px;
+    line-height: 1.4;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .v2ex-sentiment.positive {
+    background: rgba(39, 103, 56, 0.11);
+    color: #245c34;
+    border: 1px solid rgba(39, 103, 56, 0.22);
+  }
+
+  .v2ex-sentiment.mixed {
+    background: rgba(161, 106, 20, 0.12);
+    color: #7c510d;
+    border: 1px solid rgba(161, 106, 20, 0.24);
+  }
+
+  .v2ex-sentiment.negative {
+    background: rgba(192, 57, 43, 0.1);
+    color: #9e2d22;
+    border: 1px solid rgba(192, 57, 43, 0.22);
+  }
+
+  .v2ex-original-title {
+    margin: 0 0 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--fs);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .v2ex-original-title span {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.32);
+    font-family: var(--fm);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    vertical-align: 2px;
+  }
+
+  .v2ex-prose {
+    font-family: var(--fs);
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+
+  .v2ex-prose p {
+    margin: 0 0 12px;
+  }
+
+  .v2ex-prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .v2ex-highlights {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    font-family: var(--fs);
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: rgba(26, 22, 18, 0.86);
+  }
+
+  .v2ex-highlights li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 6px;
+  }
+
+  .v2ex-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.72;
+  }
+
+  .v2ex-highlights li:last-child {
+    margin-bottom: 0;
+  }
+
+  .v2ex-debate {
+    margin: 0 0 12px;
+    font-family: var(--fs);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  .v2ex-sub-label {
+    font-family: var(--fm);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+
+  .v2ex-reply-highlights {
+    margin-top: 14px;
+  }
+
+  .v2ex-reply-card {
+    padding: 11px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .v2ex-reply-card:last-child {
+    padding-bottom: 0;
+  }
+
+  .v2ex-reply-author {
+    display: inline-block;
+    font-family: var(--fm);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .v2ex-reply-point {
+    margin: 0;
+    font-family: var(--fs);
+    font-size: 13.5px;
+    line-height: 1.78;
+    color: var(--ink);
+  }
+
+  .v2ex-resources {
+    margin-top: 18px;
+  }
+
+  .v2ex-resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .v2ex-resource-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 9px 12px;
+    background: rgba(255, 255, 255, 0.34);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .v2ex-resource-link,
+  .v2ex-resource-name {
+    font-family: var(--fm);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .v2ex-resource-link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .v2ex-resource-link:hover {
+    text-decoration: underline;
+  }
+
+  .v2ex-resource-note {
+    font-family: var(--fs);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .v2ex-disclosure {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .v2ex-disclosure summary {
+    cursor: pointer;
+    font-family: var(--fm);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    user-select: none;
+    list-style: none;
+  }
+
+  .v2ex-disclosure summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .v2ex-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .v2ex-disclosure summary::before {
+    content: '▸ ';
+  }
+
+  .v2ex-disclosure[open] summary::before {
+    content: '▾ ';
+  }
+
+  .v2ex-raw-body {
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid var(--border);
+    font-family: var(--fs);
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: rgba(26, 22, 18, 0.84);
+    word-break: break-word;
+  }
+
+  .v2ex-raw-body.is-inline {
+    margin-top: 10px;
+  }
+
+  .v2ex-raw-body p {
+    margin: 0 0 10px;
+  }
+
+  .v2ex-raw-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .v2ex-subtle {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .v2ex-subtle-label {
+    font-family: var(--fm);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+</style>

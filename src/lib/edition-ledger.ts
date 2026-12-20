@@ -9,6 +9,7 @@
 import { dayScore, getWeekNumber, itemTitle } from './archive.ts';
 import type { ScoreRow } from './queries.ts';
 import type { DailyArchive, GlobalStats, MonthlyArchive, WeeklyArchive } from './types.ts';
+import { isV2exItem } from './v2ex.ts';
 
 export interface TopItem {
   title: string;
@@ -41,7 +42,9 @@ export function editionRecord(date: string, rows: ScoreRow[]): EditionRecord {
       title: itemTitle(row),
       tags: (row.tags || []).slice(0, 2),
       source_name: row.source_name,
-      url: row.original_url || row.url || null,
+      url: isV2exItem(row) && row.processed_item_id
+        ? `/article/${row.processed_item_id}`
+        : (row.original_url || row.url || null),
     })),
   };
 }

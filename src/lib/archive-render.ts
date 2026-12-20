@@ -151,7 +151,7 @@ function dayBlock(day: DayData, items: DayTopItem[]): string {
       <div class="ir-title">${esc(item.title)}</div>
       <div class="ir-tags"> ${item.tags.map((tag) => `<span class="ir-tag">${esc(tag)}</span>`).join('')} </div>
       <div class="ir-src">${esc(item.source_name)}</div>
-      ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="ir-link">阅读全文 →</a>` : ''}
+      ${href ? `<a href="${esc(href)}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'} class="ir-link">阅读全文 →</a>` : ''}
     </div>`;
   }).join('');
   return `<div class="day-block">
