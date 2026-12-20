@@ -34,8 +34,10 @@
     left: max(16px, env(safe-area-inset-left, 0px));
     display: grid; gap: 2px; pointer-events: none;
   }
-  .brand h1 { margin: 0; font: 400 26px/1.1 var(--display); letter-spacing: 0.04em; color: var(--ink); }
-  .brand p { margin: 0; font-size: 12px; color: var(--ink-soft); letter-spacing: 0.06em; }
+  .brand h1 { margin: 0; font: 400 26px/1.1 var(--display); letter-spacing: 0.04em; color: var(--ink); transition: color .35s, text-shadow .35s; }
+  .brand p { margin: 0; font-size: 12px; color: var(--ink-soft); letter-spacing: 0.06em; transition: color .35s; }
+  body[data-mood="night"] .brand h1 { color: #f2f5fa; text-shadow: 0 1px 10px rgba(10, 18, 34, 0.55); }
+  body[data-mood="night"] .brand p { color: rgba(232, 240, 250, 0.78); }
 
   .panel {
     position: fixed;
@@ -66,7 +68,8 @@
   .reset:focus-visible { outline: 2px solid var(--sun); }
 
 
-  .hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--ink); opacity: 0.7; white-space: nowrap; pointer-events: none; }
+  .hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--ink); opacity: 0.7; white-space: nowrap; pointer-events: none; transition: color .35s, text-shadow .35s; }
+  body[data-mood="night"] .hint { color: rgba(238, 243, 250, 0.85); text-shadow: 0 1px 8px rgba(10, 18, 34, 0.55); }
 
   #labels { position: fixed; inset: 0; pointer-events: none; }
   .tag {
@@ -168,43 +171,6 @@
   .who button:hover { background: rgba(31, 111, 120, 0.1); }
   .who button[aria-pressed="true"] { background: var(--accent); color: #f4f7f2; }
   .who button:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
-  /* on a bus: which line, where next, how full */
-  .ride-card {
-    position: fixed; left: 14px; top: calc(14px + env(safe-area-inset-top, 0px) + var(--inset-top, 0px));
-    display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; max-width: min(360px, calc(100vw - 120px));
-    padding: 9px 12px; font: 400 14px/1.3 var(--display); color: var(--ink);
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  }
-  .ride-card[hidden] { display: none; }
-  .ride-card b { grid-row: span 2; padding: 6px 9px; border-radius: 8px; color: #fff; font-weight: 400; letter-spacing: 0.04em; }
-  .ride-card small { font-size: 12px; opacity: 0.7; }
-  .rc-acts { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 3px; }
-  .rc-acts button {
-    font: 400 13px/1 var(--display); letter-spacing: 0.04em; padding: 7px 11px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.6); color: var(--ink); white-space: nowrap;
-  }
-  .rc-acts button[hidden] { display: none; }
-  .rc-acts button:hover:not(:disabled), .rc-acts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #f4f7f2; }
-  .rc-acts button:disabled { cursor: default; opacity: 0.55; }
-  .rc-acts button:focus-visible, .bus-acts button:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
-  /* above the overview button: a passing hint, and the 上车 / 候车 buttons near a stop */
-  .bus-dock {
-    position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: calc(100vw - 24px);
-  }
-  .bus-hint {
-    margin: 0; padding: 7px 14px; border-radius: 999px; font: 400 14px/1.3 var(--display); color: #f4f7f2; background: rgba(31, 36, 40, 0.78);
-    white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
-  }
-  .bus-hint[hidden], .bus-acts[hidden] { display: none; }
-  .bus-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; }
-  .bus-acts button {
-    display: flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; cursor: pointer;
-    font: 400 14px/1.2 var(--display); letter-spacing: 0.04em; color: var(--ink);
-    background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  }
-  .bus-acts button:hover { border-color: var(--ink); }
-  .bus-acts i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   /* the overview toggle: shown while the avatar is somewhere that has one (西湖) */
   .overview-btn {
     position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -247,11 +213,6 @@
 <div id="labels" aria-hidden="true"></div>
 <div id="peer-tags" aria-hidden="true"></div>
 <div class="stick" id="stick" aria-hidden="true"><div class="knob"></div></div>
-<div class="ride-card" id="ride-card" hidden>
-  <b id="rc-line"></b><span id="rc-now"></span><small id="rc-sub"></small>
-  <div class="rc-acts"><button type="button" id="rc-go">立即发车</button><button type="button" id="rc-off" aria-pressed="false">下车</button></div>
-</div>
-<div class="bus-dock"><p class="bus-hint" id="bus-hint" hidden></p><div class="bus-acts" id="bus-acts" hidden></div></div>
 <p class="touch-hint" id="touch-hint" hidden>↑ 滑动看看　·　↓ 按住走路</p>
 
 <header class="brand">
@@ -313,10 +274,6 @@ import { createGestures } from './js/input/gestures.js';
 import { createPresence, activityOf } from './js/net/presence.js';
 import { createLocalConnect } from './js/net/local.js';
 import { lookupProvince } from './js/net/province.js';
-// Buses: timetables from the clock alone, a server-synced clock, and seat counting from presence (unit-tested in tests/dream-bus.test.mjs)
-import { makeTimetable } from './js/bus/timetable.js';
-import { syncClock } from './js/bus/clock.js';
-import { ridersOn, hasRoom, isBumped } from './js/bus/riders.js';
 
 // Authored hex colours are used as-is in every shader (no sRGB conversion), so the
 // palette on screen is exactly the palette written here.
@@ -1201,6 +1158,9 @@ function makeBoat(canopyHex, len = 1.4, wid = 0.5) {
   inner.add(mesh(can, canopyHex, { side: THREE.DoubleSide, breakMul: 0.2 }));
   const oar = new THREE.BoxGeometry(0.9, 0.03, 0.05); oar.rotateZ(-0.35); oar.translate(L2 - 0.05, 0.12, 0);
   inner.add(mesh(oar, 0x8a6a52));
+  const bowLnt = mesh(new THREE.SphereGeometry(0.068, 8, 6), 0xf8e2a4, { shade: 0xd9b36c, breakMul: 0, glow: 0xffdf82, cast: false });
+  bowLnt.position.set(L2 * 0.58, 0.34, 0);
+  inner.add(bowLnt);
   inner.rotation.y = Math.PI / 2;     // length along +z, the frame's heading
   g.add(inner);
   planet.add(g);
@@ -1613,190 +1573,7 @@ resizeForInset = resize;
 window.addEventListener('resize', resize);
 resize();
 
-// ======================= buses (js/bus): shared, timetabled, open-top =======================
-// Every visitor computes every bus from the same timetable on the same server-synced clock, so the buses are
-// shared without a server: everyone sees bus 2 of the 1314 leave 西溪湿地 at the same moment. Who is aboard
-// travels in presence (ride: { line, bus, since, u, v }); seats are counted from that (js/bus/riders.js).
-// A planet declares its lines in W.lines (see buildTransit in the 杭州 builder).
-let serverOffset = 0;                                           // ms, server − this browser
-let clockFreeze = null;                                         // ?debug only: hold the buses still for a screenshot
-const serverNow = () => clockFreeze ?? (Date.now() + serverOffset) / 1000;
-syncClock({
-  fetchDate: async () => {
-    const r = await fetch(`${location.pathname}?clock=${Math.random().toString(36).slice(2)}`, { method: 'HEAD', cache: 'no-store' });
-    const d = Date.parse(r.headers.get('date') || '');
-    return Number.isFinite(d) ? { date: d, age: +(r.headers.get('age') || 0) } : null;
-  },
-}).then(r => { serverOffset = r.offset; }, () => {});
-
-// the bus, in its own frame: +z forward, +y up, +x to the left (so the doors, on the right, are at −x)
-const BUS = { L: 7.2, W: 2.2, FLOOR: 0.9, FRONT: 2.75, REAR: -2.75, DOOR: 0.4, CAP: 13, SPEED: 5 };   // SPEED: × walking speed
-const slerpV = (a, b, t) => {
-  const ang = a.angleTo(b);
-  if (ang < 1e-9) return a.clone();
-  const s = Math.sin(ang);
-  return a.clone().multiplyScalar(Math.sin((1 - t) * ang) / s).addScaledVector(b, Math.sin(t * ang) / s).normalize();
-};
-/** round the corners of an open 2D polyline ([x, z] in a site's plane) with radius r (quadratic Béziers) */
-function fillet2(pts, r) {
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], [cx, cz] = pts[i + 1];
-    const lu = Math.hypot(bx - ax, bz - az), lw = Math.hypot(cx - bx, cz - bz);
-    const ux = (bx - ax) / lu, uz = (bz - az) / lu, wx = (cx - bx) / lw, wz = (cz - bz) / lw;
-    const th = Math.acos(Math.max(-1, Math.min(1, ux * wx + uz * wz)));
-    if (th < 0.04) { out.push(pts[i]); continue; }
-    const tl = Math.min(r * Math.tan(th / 2), lu * 0.45, lw * 0.45);
-    const p0 = [bx - ux * tl, bz - uz * tl], p1 = [bx + wx * tl, bz + wz * tl], n = Math.max(3, Math.ceil(th * tl / 0.8));
-    for (let k = 0; k <= n; k++) {
-      const t = k / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
-      out.push([a * p0[0] + b * bx + c * p1[0], a * p0[1] + b * bz + c * p1[1]]);
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-}
-/**
- * A closed route on the sphere: `loop` is a ring of unit directions (consecutive ones joined along great
- * circles); `lane` shifts it to the right of travel. at(s) gives the point and heading s units along it.
- */
-function makeRoute(loop, lane = 0) {
-  let pts = [];
-  for (let i = 0; i < loop.length; i++) {
-    const a = loop[i], b = loop[(i + 1) % loop.length], k = Math.max(1, Math.ceil(a.angleTo(b) * R / 1.2));
-    for (let j = 0; j < k; j++) pts.push(slerpV(a, b, j / k));
-  }
-  const n = pts.length, tan = (arr, i) => arr[(i + 1) % n].clone().sub(arr[(i - 1 + n) % n]);
-  if (lane) pts = pts.map((p, i) => { const right = new THREE.Vector3().crossVectors(tan(pts, i), p).normalize(); return p.clone().multiplyScalar(R).addScaledVector(right, lane).normalize(); });
-  // one pass of corner cutting softens what is left of the joins
-  pts = pts.map((p, i) => p.clone().multiplyScalar(2).add(pts[(i - 1 + n) % n]).add(pts[(i + 1) % n]).normalize());
-  const cum = [0];
-  for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + pts[i - 1].angleTo(pts[i % n]) * R);
-  const length = cum[n];
-  const route = {
-    pts, cum, length,
-    /** { d: unit direction, t: unit heading } s units along */
-    at(s) {
-      s = ((s % length) + length) % length;
-      let lo = 0, hi = n - 1;
-      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= s) lo = m; else hi = m - 1; }
-      const a = pts[lo], b = pts[(lo + 1) % n], f = (s - cum[lo]) / (cum[lo + 1] - cum[lo] || 1);
-      const d = slerpV(a, b, f), t = b.clone().sub(a);
-      t.addScaledVector(d, -t.dot(d)).normalize();
-      return { d, t };
-    },
-    /** arc length of the point of the route nearest to direction d */
-    nearest(d) {
-      let best = 0, bd = Infinity;
-      for (let i = 0; i < n; i++) { const a = pts[i].angleTo(d); if (a < bd) { bd = a; best = i; } }
-      return cum[best];
-    },
-    /** right of travel at s (unit, tangent to the sphere) */
-    right(s) { const { d, t } = route.at(s); return new THREE.Vector3().crossVectors(t, d).normalize(); },
-  };
-  return route;
-}
-
-// ---------- the bus model: built once per line colour, cloned per bus (a handful of draw calls each) ----------
-function busModel(body, trim, label) {
-  const parts = new Map();                 // material key → { hex, opts, geos }
-  const put = (g, hex, opts = {}) => { const key = hex + JSON.stringify(opts); if (!parts.has(key)) parts.set(key, { hex, opts, geos: [] }); parts.get(key).geos.push(prep(g)); };
-  const bx = (w, h, d, hex, x, y, z, opts) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); put(g, hex, opts); };
-  const { L, W, FLOOR } = BUS, WALL_TOP = FLOOR + 0.85, DARK = 0x2c3136, GLASS = 0x86b0bf;
-  // wheels and chassis
-  [-1, 1].forEach(sx => [-2.45, 2.45].forEach(z => { const g = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14); g.rotateZ(Math.PI / 2); g.translate(sx * (W / 2 - 0.12), 0.38, z); put(g, DARK); }));
-  bx(W, 0.62, L, body, 0, 0.62, 0);
-  bx(W + 0.04, 0.08, L + 0.04, trim, 0, 0.32, 0);
-  bx(W - 0.08, 0.06, L - 0.2, 0xb9b3a7, 0, FLOOR - 0.03, 0);             // deck
-  // walls: full on the left, with the two door openings on the right
-  bx(0.1, WALL_TOP - FLOOR, L, body, W / 2 - 0.05, (FLOOR + WALL_TOP) / 2, 0);
-  [[-L / 2, BUS.REAR - BUS.DOOR], [BUS.REAR + BUS.DOOR, BUS.FRONT - BUS.DOOR], [BUS.FRONT + BUS.DOOR, L / 2]].forEach(([z0, z1]) => bx(0.1, WALL_TOP - FLOOR, z1 - z0, body, -W / 2 + 0.05, (FLOOR + WALL_TOP) / 2, (z0 + z1) / 2));
-  bx(W, WALL_TOP - FLOOR, 0.1, body, 0, (FLOOR + WALL_TOP) / 2, -L / 2 + 0.05);
-  // white top rail round the open deck, and a stripe
-  bx(0.16, 0.08, L, trim, W / 2 - 0.05, WALL_TOP + 0.04, 0);
-  [[-L / 2, BUS.REAR - BUS.DOOR], [BUS.REAR + BUS.DOOR, BUS.FRONT - BUS.DOOR], [BUS.FRONT + BUS.DOOR, L / 2 - 0.6]].forEach(([z0, z1]) => bx(0.16, 0.08, z1 - z0, trim, -W / 2 + 0.05, WALL_TOP + 0.04, (z0 + z1) / 2));
-  bx(W, 0.08, 0.16, trim, 0, WALL_TOP + 0.04, -L / 2 + 0.05);
-  [W / 2 + 0.005, -W / 2 - 0.005].forEach(x => bx(0.02, 0.12, L - 0.3, trim, x, FLOOR + 0.1, 0));
-  // the front: bonnet, a windscreen, lights, the route board
-  bx(W, 0.95, 0.7, body, 0, FLOOR + 0.2, L / 2 - 0.35);
-  const ws = new THREE.BoxGeometry(W - 0.12, 0.62, 0.06); ws.rotateX(-0.3); ws.translate(0, WALL_TOP + 0.28, L / 2 - 0.62); put(ws, GLASS, G_OPTS);
-  [-0.72, 0.72].forEach(x => bx(0.32, 0.14, 0.04, trim, x, 0.72, L / 2 + 0.01, { glow: 0xfff0b8 }));
-  bx(W - 0.3, 0.1, 0.04, DARK, 0, 0.42, L / 2 + 0.01);
-  // seats: six rows of two either side of the aisle, and one at the back on the left: 13
-  const SEAT = 0x2f7f7a, rows = [-2.0, -1.2, -0.4, 0.4, 1.2, 2.0];
-  const seat = (x, z) => { bx(0.62, 0.12, 0.55, SEAT, x, FLOOR + 0.3, z); bx(0.62, 0.5, 0.08, SEAT, x, FLOOR + 0.55, z - 0.26); bx(0.08, 0.3, 0.08, DARK, x, FLOOR + 0.12, z); };
-  rows.forEach(z => { seat(0.72, z); seat(-0.72, z); });
-  seat(0.72, -2.85);
-  bx(0.45, 0.5, 0.4, DARK, 0.6, FLOOR + 0.25, 2.95);             // driver
-  const wheel = new THREE.TorusGeometry(0.16, 0.025, 6, 14); wheel.rotateX(-1.1); wheel.translate(0.6, FLOOR + 0.62, 3.1); put(wheel, DARK);
-  // steps under both doors
-  [BUS.FRONT, BUS.REAR].forEach(z => bx(0.35, 0.08, BUS.DOOR * 2 - 0.1, DARK, -W / 2 - 0.12, 0.45, z));
-  bx(1.6, 0.42, 0.06, DARK, 0, WALL_TOP + 0.62, L / 2 - 0.54);            // the route board's backing
-  [-0.75, 0.75].forEach(x => bx(0.05, 0.5, 0.05, DARK, x, WALL_TOP + 0.3, L / 2 - 0.54));
-  const g = new THREE.Group();
-  for (const { hex, opts, geos } of parts.values()) {
-    const m = mesh(mergeGeometries(geos), hex, opts); m.castShadow = true; m.receiveShadow = true; g.add(m);
-  }
-  // route boards, front and back (the only lettering)
-  const front = signMesh(label, 1.5, 0.34, '#1f2428', '#ffc65a'); front.position.set(0, WALL_TOP + 0.62, L / 2 - 0.5); front.userData.detail = true; g.add(front);
-  const back = signMesh(label, 1.2, 0.3, '#1f2428', '#ffc65a'); back.position.set(0, FLOOR + 0.45, -L / 2 - 0.02); back.rotation.y = Math.PI; back.userData.detail = true; g.add(back);
-  return g;
-}
-// one bus: the shared body plus two door leaves of its own; each slides along the outside of the wall at stops
-// (the front one back, the rear one forward, both onto the long wall between the doors)
-function makeBus(model, body) {
-  const root = new THREE.Group();
-  root.add(model.clone());
-  const doors = [];
-  [[BUS.FRONT, -1], [BUS.REAR, 1]].forEach(([z, side]) => {
-    const leaf = mesh(new THREE.BoxGeometry(0.06, 0.8, BUS.DOOR * 2 - 0.04), body, { cast: false });
-    leaf.userData = { z0: z, side };
-    leaf.position.set(-BUS.W / 2 - 0.04, BUS.FLOOR + 0.42, z);
-    root.add(leaf); doors.push(leaf);
-  });
-  root.userData.doors = doors;
-  // the small parts (door leaves, route boards) are only drawn near the avatar: further off they are specks
-  root.userData.detail = [...doors];
-  root.traverse(o => { if (o.userData.detail) root.userData.detail.push(o); });
-  root.userData.near = true;
-  planet.add(root);
-  return root;
-}
-const busM = new THREE.Matrix4(), busX = new THREE.Vector3(), busY = new THREE.Vector3(), busZ = new THREE.Vector3();
-/**
- * Where bus `bus` of `line` is now: { s, state, d, up, fwd, left, h, M } (planet space; M maps the bus's own
- * frame to planet space, with the deck tilted to follow the ground).
- */
-function busPose(line, bus, t) { return poseAt(line, null, line.tt.at(bus, t, line.go)); }
-/** the pose of a bus standing at arc length s on the line (or where `st` puts it) */
-function poseAt(line, s, st = null) {
-  st = st || { s };
-  const { d, t: fwd } = line.route.at(st.s);
-  const hf = terrainH(line.route.at(st.s + 2.6).d), hb = terrainH(line.route.at(st.s - 2.6).d), h = (hf + hb) / 2;
-  const up = d.clone(), f = fwd.clone().multiplyScalar(5.2).addScaledVector(up, hf - hb).normalize();
-  const left = new THREE.Vector3().crossVectors(up, f).normalize();
-  const y = new THREE.Vector3().crossVectors(f, left).normalize();
-  const M = new THREE.Matrix4().makeBasis(left, y, f).setPosition(d.clone().multiplyScalar(R + h + 0.02));
-  return { s: st.s, state: st, d, up: y, fwd: f, left, h, M };
-}
-/** a point on a bus's deck (u forward, v to the left) in planet space, and its height above R */
-function deckPoint(pose, u, v, lift = BUS.FLOOR) {
-  const p = new THREE.Vector3(v, lift, u).applyMatrix4(pose.M);
-  return { dir: p.clone().normalize(), r: p.length() };
-}
-// where you may stand on the deck: the aisle and the two door wells
-const DECK = [[-0.36, 0.36, -3.2, 2.6], [-1.0, 0.36, BUS.FRONT - BUS.DOOR + 0.05, BUS.FRONT + BUS.DOOR - 0.05], [-1.0, 0.36, BUS.REAR - BUS.DOOR + 0.05, BUS.REAR + BUS.DOOR - 0.05]];
-function clampDeck(v, u) {
-  let best = null, bd = Infinity;
-  for (const [x0, x1, z0, z1] of DECK) {
-    const cv = Math.max(x0, Math.min(x1, v)), cu = Math.max(z0, Math.min(z1, u)), d = (cv - v) ** 2 + (cu - u) ** 2;
-    if (d < bd) { bd = d; best = [cv, cu]; }
-  }
-  return best;
-}
-const inRearWell = (v, u) => v < -0.45 && u > BUS.REAR - BUS.DOOR && u < BUS.REAR + BUS.DOOR;
-
-// ---------- shelters: platform, glass roof, bench, a sign column with the route badges, a live countdown board ----------
+// ---------- local builder at any unit sphere direction d and tangent heading fwd ----------
 function kitDir(d, fwd, o = {}) {
   const M = frameMatrix(d, fwd, o.scale || 1, o.sink || 0, o.h ?? null);
   const K = {
@@ -1808,96 +1585,35 @@ function kitDir(d, fwd, o = {}) {
   };
   return K;
 }
-const LINE_HEX = { 1314: '#c8433a', 520: '#e57a9b' };
-function drawBoard(stop, t) {
-  const { cv, tex, line, i } = stop.board, x = cv.getContext('2d');
-  x.fillStyle = '#1f2428'; x.fillRect(0, 0, cv.width, cv.height);
-  x.textBaseline = 'middle'; x.font = '700 46px "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif';
-  x.fillStyle = LINE_HEX[line.name]; x.fillRect(16, 18, 150, 64);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(line.name, 91, 52);
-  const n = line.tt.nextAt(i, t, line.go);
-  x.textAlign = 'left'; x.fillStyle = '#ffc65a';
-  x.fillText(n.wait === 0 ? `进站 · 还停 ${Math.ceil(n.dwellLeft)} 秒` : `${Math.ceil(n.wait)} 秒后到站`, 186, 52);
-  x.font = '400 34px "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif'; x.fillStyle = '#c9d2d4';
-  x.fillText(`下一站 ${line.stops[(i + 1) % line.stops.length].name}${stop.transfer ? ` · 换乘 ${stop.transfer}` : ''}`, 20, 128);
-  tex.needsUpdate = true;
-}
-// the plate on the sign column: the stop's name over a band in the line's colour (one texture, one draw)
-function stopPlate(name, lineName) {
-  const cv = document.createElement('canvas'); cv.width = 768; cv.height = 384;
-  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
-  const draw = () => {
-    const x = cv.getContext('2d');
-    x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, 768, 220);
-    x.fillStyle = LINE_HEX[lineName]; x.fillRect(0, 220, 768, 164);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#1f2428'; x.font = '700 120px "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif'; x.fillText(name, 384, 116, 720);
-    x.fillStyle = '#ffffff'; x.font = '700 104px "ZCOOL KuaiLe", "PingFang SC", "Noto Sans SC", sans-serif'; x.fillText(`${lineName}路`, 384, 306, 720);
-    tex.needsUpdate = true;
-  };
-  draw();
-  if (document.fonts) document.fonts.load('700 40px "ZCOOL KuaiLe"', name + lineName + '路').then(draw, () => {});
-  return new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshBasicMaterial({ map: tex }));
-}
-function buildShelter(line, stop) {
-  const { d } = line.route.at(stop.s), right = line.route.right(stop.s), fwd = line.route.at(stop.s).t;
-  const c = d.clone().multiplyScalar(R).addScaledVector(right, 2.45).normalize();
-  // the shelter faces the road (its +z toward the lane), its +x runs against the direction of travel
-  const k = kitDir(c, right.clone().negate());
-  const STONE = 0xdcd8cf, POST = 0x5b646c, GL = 0x9cc3cf;
-  k.box(4.6, 0.16, 1.8, STONE, 0, 0.08, 0);
-  k.box(4.6, 0.17, 0.12, 0xe8c547, 0, 0.085, 0.86);
-  [-1.9, 0, 1.9].forEach(px => k.box(0.08, 2.1, 0.08, POST, px, 1.05, -0.72));
-  k.box(3.7, 1.4, 0.05, GL, 0, 0.95, -0.74, G_OPTS);
-  k.box(4.3, 0.08, 1.7, GL, 0, 2.15, -0.05, G_OPTS);
-  k.box(4.35, 0.12, 0.1, POST, 0, 2.14, 0.8);
-  k.box(2.4, 0.08, 0.42, 0x8a6448, -0.3, 0.52, -0.42);
-  [-1.3, 0.7].forEach(px => k.box(0.06, 0.44, 0.3, POST, px, 0.3, -0.42));
-  // the sign column just past the roof's front end, its plate (stop name over the line badge) clear above the roof
-  const sx = 2.45;
-  k.box(0.1, 3.05, 0.1, POST, sx, 1.525, 0.55);
-  k.place(stopPlate(stop.name, line.name), sx, 2.66, 0.62);
-  // the countdown board under the roof
-  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 160;
-  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: tex }));
-  k.place(board, -0.95, 1.78, -0.6);                // between the back posts, clear of the middle one
-  stop.board = { cv, tex, line, i: stop.i, mesh: board };
-  stop.at = c;
-}
 
-// ======================= 杭州星球 =======================
+// ======================= 杭州小星球 (R = 45 东方诗意田园微缩星球) =======================
 async function buildHangzhou() {
-  // R = 90 (shrunk from 200): a cozy small planet with noticeable curvature, keeping home, sports centre,
-  // Xixi wetland, a 4× 西湖 with 湖滨城区 & 南山路, and the 1314 / 520 bus lines.
-  R = 90; AW = 26 / R;
+  // R = 45 (cozy Little-Prince scale, C ≈ 283u): five cohesive, high-craft countryside & Jiangnan scenes
+  // linked by a lantern-lit flagstone trail — 中国乡村小院, 江南西溪水乡, 诗意微缩西湖, 龙井茶山, 山野书屋露营地.
+  R = 45; AW = 26 / R;
   const AREA = (R / 26) ** 2;   // vegetation counts were tuned at R = 26
-  const TRIES = Math.max(0.8, AREA / (100 / 26) ** 2);   // scatter attempts were tuned at R = 100
+  const TRIES = Math.max(0.8, AREA / (45 / 26) ** 2);
   WATER = -0.55;
   beginWalk();
-  const BAND = 22, FADE = 40;   // units from the equator: full detail inside BAND, coarse beyond FADE
+  const BAND = 16, FADE = 32;   // units from the equator: full detail inside BAND, coarse beyond FADE
   const bandFade = z => sstep(BAND, FADE, z);
   const fromRing = d => R * Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y))));
   let nearLake = () => false;   // 西湖 reaches north of the ring: its area keeps its own density (set below)
   const fill = (floor, lake) => d => (nearLake(d) ? lake : 1 - (1 - floor) * bandFade(fromRing(d)));
-  const treeFill = fill(0.3, 0.14), grassFill = fill(0.08, 0.28);   // the lake's hills get their own forest
-  W.walkSpeed = 10; W.travelSpeed = 24;                       // units/s: keyboard walk, autopilot cruise
-  W.tagCos = [Math.cos(24.0 / R), Math.cos(20.0 / R)];        // stop and landmark labels show within ~24 / 20 units
-  // roadZ: how far the place's centre sits from the ring road; side: north (+1) or south (-1) of it.
-  // Tighter spacing round the smaller planet keeps every walk brisk while leaving open meadow between places.
+  const treeFill = fill(0.35, 0.16), grassFill = fill(0.12, 0.3);
+  W.walkSpeed = 9; W.travelSpeed = 22;                       // brisk stroll (~31s around the whole planet!)
+  W.tagCos = [Math.cos(19.0 / R), Math.cos(14.5 / R)];       // stop and landmark labels show within ~19 / 14.5 units
   const lonAt = units => units / (R * D2R);
   sites = makeSites([
-    { key: 'home', roadZ: 6.9, side: 1, lon: 0 },
-    { key: 'sports', roadZ: 6.0, side: 1, lon: lonAt(54) },
-    { key: 'xixi', roadZ: 7.46, side: -1, lon: lonAt(106) },
-    { key: 'lake', roadZ: 33, side: 1, lon: lonAt(190) },
-    { key: 'tea', roadZ: 14.5, side: 1, lon: lonAt(332) },
-    { key: 'camp', roadZ: 8.5, side: -1, lon: lonAt(494) },
+    { key: 'home', roadZ: 6.2, side: 1, lon: 0 },
+    { key: 'xixi', roadZ: 7.2, side: -1, lon: lonAt(56) },
+    { key: 'lake', roadZ: 18.5, side: 1, lon: lonAt(118) },
+    { key: 'tea', roadZ: 13.0, side: 1, lon: lonAt(182) },
+    { key: 'camp', roadZ: 8.0, side: -1, lon: lonAt(232) },
   ]);
-  const [HOME, SPORTS, XIXI, LAKE, TEA, CAMP] = sites;
-  const LAKE_AREA = { x0: -56, x1: 58, z0: -58, z1: LAKE.roadZ + 28 };   // 西湖, its hills and the 湖滨 city in the lake site's plane
+  const [HOME, XIXI, LAKE, TEA, CAMP] = sites;
+  const LAKE_AREA = { x0: -28, x1: 28, z0: -28, z1: LAKE.roadZ + 4 };
   nearLake = d => { const p = local(LAKE, d); return !!p && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1); };
-  // mean density over the sphere, which scales the vegetation totals (a Fibonacci sphere: no random numbers used)
   const share = f => { const n = 6000, v = new THREE.Vector3(); let m = 0; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; m += f(v.set(r * Math.cos(a), y, r * Math.sin(a))); } return m / n; };
   const TREE_SHARE = share(treeFill), GRASS_SHARE = share(grassFill);
 
@@ -1905,9 +1621,7 @@ async function buildHangzhou() {
 // two-storey main hall (正房/堂屋) with wooden veranda & horse-head gables, west kitchen wing (西厢房),
 // east grape trellis & stone tea table, old stone well, fenced vegetable garden, lotus pond and parked car.
 const HOME_FENCE = { x0: -13, x1: 13, z0: -16.5, z1: 1.5 }, HOME_GATE = 1.4;
-// flat / keepout envelope around the rural courtyard
 const HOME_FLAT = { x0: HOME_FENCE.x0 - 1.2, x1: HOME_FENCE.x1 + 1.2, z0: HOME_FENCE.z0 - 1.0, z1: HOME.roadZ };
-// the courtyard wall all round except the gate: drawn by buildHome, walked against via walk.barrier
 const HOME_RAIL = (({ x0, x1, z0, z1 }, gw) => [[-gw, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [gw, z1]])(HOME_FENCE, HOME_GATE + 0.35);
 const HOME_MAIN = { x: 0, z: -11.8, w: 9.4, d: 3.8, h1: 2.05, h2: 1.35 };
 const HOME_WING = { x: -8.8, z: -6.0, w: 5.6, d: 2.9, h: 1.95 };
@@ -1916,62 +1630,53 @@ const HOME_WELL = [8.8, -4.1];
 const HOME_POND = { x: 4.5, z: -3.6, r: 1.75 };
 const HOME_GARDEN = { x0: -10.8, x1: -3.6, z0: -1.8, z1: 0.6 };
 const CAR = [9.5, -0.8];
-// 西湖文体中心: round plan of two halves under a square roof plate
-const DRUM = { cx: 0, cz: -1.0, r: 3.9 };
-// 西溪湿地: channels [polyline, half-width] and ponds [x, z, r]
+
+// 江南西溪水乡: winding canals, lotus ponds, lantern boardwalk, rotating waterwheel & high-craft waterside houses
 const XIXI_CH = [
-  [[[-9.5, -0.6], [-4, -0.2], [1, -0.9], [5, -0.4], [9.5, -1.0]], 0.85],
-  [[[-9.5, -5.0], [0, -5.4], [9.5, -4.7]], 0.6],
-  [[[-4.3, 2.9], [-3.4, -0.3]], 0.45],
-  [[[2.9, 3.2], [2.6, -0.8]], 0.42],
+  [[[-9.6, -0.5], [-4.2, -0.15], [1.0, -0.8], [5.2, -0.35], [9.6, -0.9]], 0.92],
+  [[[-9.6, -5.4], [0, -5.7], [9.6, -5.1]], 0.6],
+  [[[-4.4, 2.8], [-3.4, -0.2]], 0.48],
+  [[[3.2, 3.0], [2.8, -0.7]], 0.44],
 ];
-const XIXI_PONDS = [[2.9, 3.2, 1.6], [-4.3, 2.9, 1.9], [-7.4, -2.8, 1.0]];
-const BOARDWALK = [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4], [1.0, 1.05]];
-const XIXI_HOUSES = [[-2.6, -3.1, 1.9, 1.3, 1.25], [0.1, -3.4, 1.6, 1.2, 1.9], [-5.2, -3.0, 1.7, 1.2, 1.2]];
-// 龙井茶山 (terraced tea hill & hillside tea pavilion) and 山野书屋 · 星空露营地 (bookshop & glamping meadow)
-const TEA_PEAK = [0, -3.5];
-const TEA_TRAIL = [[0, TEA.roadZ], [0.3, 11.2], [3.6, 8.8], [5.0, 4.2], [2.4, 0.4], [0, -0.8]];
-const CAMP_SHOP = [-5.2, -3.2], CAMP_FIRE = [2.2, -1.2], CAMP_TENT = [5.4, -5.2], CAMP_TARP = [8.2, 0.2];
-// 西湖, traced from a north-up map of the lake. mp(px, py) turns the map's pixels into the site's plane:
-// x runs north, z east (toward the ring road, which here is 湖滨路 / 南山路), 1 unit ≈ 50 m. The water is
-// about 67 × 52 units (4× the first pond), keeping every landmark and causeway clear on the smaller planet.
-const LK_PX = 17;     // map pixels per unit (4× lake)
+const XIXI_PONDS = [[3.2, 3.0, 1.55], [-4.4, 2.8, 1.85], [-7.5, -2.9, 1.05]];
+const BOARDWALK = [[0.2, 5.8], [2.0, 4.0], [1.0, 2.2], [0.8, 0.95]];
+// [x, z, w, d, h1, twoStorey]
+const XIXI_HOUSES = [
+  [-5.6, -3.2, 3.0, 2.0, 1.75, false],
+  [-0.8, -3.4, 4.0, 2.3, 1.9, true],
+  [4.8, -3.1, 2.9, 1.95, 1.7, false],
+];
+
+// 龙井茶山 (flowing terraced tea hills & hillside tea pavilion) and 山野书屋 · 星空露营地 (bookshop & glamping meadow)
+const TEA_PEAK = [0, -2.5];
+const TEA_TRAIL = [[0, TEA.roadZ], [0.2, 10.2], [3.5, 7.8], [4.8, 3.8], [2.4, 0.5], [0, -0.1]];
+const CAMP_SHOP = [-5.0, -3.0], CAMP_FIRE = [2.0, -1.2], CAMP_TENT = [5.2, -5.0], CAMP_TARP = [7.8, 0.2];
+
+// 诗意微缩西湖 (LK_PX = 31, ~37 × 29u shimmering water): pure lake, causeways, pagodas, lakeside tea house & hills
+const LK_PX = 31;
 const mp = (px, py) => [(715 - py) / LK_PX, (px - 970) / LK_PX];
 const mpl = pts => pts.map(q => mp(q[0], q[1]));
-// the water's edge: 外湖, 北里湖, 西里湖 and 岳湖 as one outline (west → north → east → south)
 const LK_SHORE = mpl([[560, 470], [620, 452], [690, 440], [740, 398], [780, 378], [860, 328], [930, 270], [1000, 222], [1060, 198], [1110, 190],
   [1180, 163], [1265, 138], [1290, 175], [1340, 240], [1390, 330], [1440, 435], [1405, 520], [1340, 620], [1270, 720], [1205, 815], [1190, 900],
   [1188, 1030], [1205, 1160], [1150, 1140], [1100, 1118], [1055, 1068], [1000, 1110], [955, 1140], [925, 1180], [930, 1235], [905, 1275],
   [872, 1282], [840, 1232], [790, 1172], [700, 1122], [640, 1060], [605, 975], [585, 880], [565, 760], [555, 600]]);
-const LK_GUSHAN = mpl([[718, 470], [710, 503], [735, 518], [830, 522], [912, 497], [955, 428], [930, 408], [830, 392], [765, 405], [735, 440]]);   // 孤山
-const SUDI = mpl([[620, 452], [630, 580], [675, 700], [715, 850], [750, 1000], [790, 1100], [850, 1220], [872, 1282]]).reverse();   // 苏堤, south → north
-const BAIDI = mpl([[950, 428], [1000, 362], [1060, 282], [1097, 220]]);   // 白堤, 孤山 → 断桥
-const YGD = mpl([[470, 430], [463, 600], [478, 760], [498, 880], [480, 990], [500, 1080], [560, 1160], [640, 1260]]);   // 杨公堤: a lane on land
-// [x, z, rx, rz]: 茅家埠, 乌龟潭, 金沙港 and 浴鹄湾 west of 杨公堤, and 花港观鱼's fish pond
-const LK_PONDS = [[...mp(415, 852), 2.6, 4.4], [...mp(432, 1036), 1.6, 3.0], [...mp(420, 560), 3.4, 2.2], [...mp(525, 1172), 1.3, 1.8], [...mp(760, 1230), 1.25, 1.6]];
-const LK_CHANNELS = [[mp(415, 852), mp(600, 862)], [mp(432, 1036), mp(625, 1040)], [mp(420, 560), mp(578, 560)], [mp(525, 1172), mp(690, 1132)]];   // ponds → 西里湖, under 杨公堤
-const XYZ = { x: mp(912, 915)[0], z: mp(912, 915)[1], r0: 2.0, r1: 3.1 };   // 小瀛洲: a ring island quartered by dikes (田字)
-const HXT = { x: mp(885, 658)[0], z: mp(885, 658)[1], r: 1.05 };            // 湖心亭
-const RGD = { x: mp(792, 648)[0], z: mp(792, 648)[1], r: 1.1 };             // 阮公墩
-const SANTAN = mpl([[882, 1000], [913, 1011], [944, 999]]);                   // 三潭印月's three stone lanterns
-const LEIFENG = mp(1065, 1132), BAOCHU = mp(1015, 60), JINGCI = mp(1060, 1308);   // 雷峰塔, 保俶塔, 净慈寺 (南屏晚钟)
-const PHQY = mp(918, 490), QYFH = mp(588, 515), HGGY = mp(760, 1230);            // 平湖秋月, 曲院风荷 (lotus), 花港观鱼
-const STELES = { sudi: mp(886, 1302), duanqiao: [34.2, 7.6], shuangfeng: mp(398, 470) };   // 碑亭 of 苏堤春晓, 断桥残雪, 双峰插云
-const SHUANGFENG = [[17, -44, 5.2, 8.6], [-7, -43, 5.2, 7.8]];                  // 北高峰, 南高峰 [x, z, r, h]
-const LWYY = { x0: -16, x1: -8.0, z0: 17.5, z1: 28.5 };                         // 柳浪闻莺's willow grove
-// the music fountain runs along the shore off 湖滨; the glass store faces it across the road
-const YF = (() => {
-  const a = mp(1340, 240), b = mp(1440, 435), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [-t[1], t[0]];   // n points away from the land
-  const o = mp(1392, 334), out = n[1] < 0 ? n : [-n[0], -n[1]];
-  return { x: o[0] + out[0] * 1.9, z: o[1] + out[1] * 1.9, t, n: out, shore: o };
-})();
-const APPLE = [YF.x, LAKE.roadZ + 3.8];
-const QWC = [-3.8, 25.0];                           // 钱王祠, by 南山路
-const WUSHAN = [-15.5, LAKE.roadZ + 18.5];          // 吴山, with 城隍阁 on top, south-east of the lake
-const LK_PEAKS = [[...BAOCHU, 7.0, 3.8], [...LEIFENG, 2.8, 1.4], [...mp(1050, 1420), 7.5, 4.6], ...SHUANGFENG,
-  [-25, -40, 7.5, 4.4], [31, -37, 7.5, 4.2], [6, -40, 6.5, 3.6], [40, -12, 7.5, 3.4], [-40, -18, 7.5, 3.8]];   // 宝石山, 夕照山, 南屏山, 双峰, 西山
-// polylines with arc length: where along them a point is, and the point at a given length
+const LK_GUSHAN = mpl([[718, 470], [710, 503], [735, 518], [830, 522], [912, 497], [955, 428], [930, 408], [830, 392], [765, 405], [735, 440]]);
+const SUDI = mpl([[620, 452], [630, 580], [675, 700], [715, 850], [750, 1000], [790, 1100], [850, 1220], [872, 1282]]).reverse();
+const BAIDI = mpl([[950, 428], [1000, 362], [1060, 282], [1097, 220]]);
+const YGD = mpl([[470, 430], [463, 600], [478, 760], [498, 880], [480, 990], [500, 1080], [560, 1160], [640, 1260]]);
+const LK_PONDS = [[...mp(415, 852), 1.45, 2.4], [...mp(432, 1036), 0.95, 1.7], [...mp(420, 560), 1.85, 1.25], [...mp(525, 1172), 0.85, 1.05], [...mp(760, 1230), 0.85, 1.0]];
+const LK_CHANNELS = [[mp(415, 852), mp(600, 862)], [mp(432, 1036), mp(625, 1040)], [mp(420, 560), mp(578, 560)], [mp(525, 1172), mp(690, 1132)]];
+const XYZ = { x: mp(912, 915)[0], z: mp(912, 915)[1], r0: 1.25, r1: 2.05 };      // 小瀛洲
+const HXT = { x: mp(885, 658)[0], z: mp(885, 658)[1], r: 0.78 };                 // 湖心亭
+const RGD = { x: mp(792, 648)[0], z: mp(792, 648)[1], r: 0.8 };                  // 阮公墩
+const SANTAN = mpl([[882, 1000], [913, 1011], [944, 999]]);                       // 三潭印月
+const LEIFENG = mp(1065, 1132), BAOCHU = mp(1015, 60);                            // 雷峰塔, 保俶塔
+const PHQY = mp(918, 490), QYFH = mp(588, 515), HGGY = mp(760, 1230);            // 平湖秋月, 曲院风荷, 花港观鱼
+const LAKE_TEAHOUSE = [2.8, 15.6];                                                // 望湖茶轩 (east-shore lakeside tea pavilion)
+const SHUANGFENG = [[9.5, -21.5, 3.2, 5.2], [-4.5, -21.0, 3.2, 4.8]];            // 北高峰, 南高峰
+const LWYY = { x0: -9.5, x1: -4.2, z0: 9.8, z1: 15.6 };                          // 柳浪闻莺
+const LK_PEAKS = [[...BAOCHU, 4.2, 2.5], [...LEIFENG, 2.1, 1.35], [...mp(1050, 1420), 4.6, 2.9], ...SHUANGFENG,
+  [-14, -20, 4.6, 2.8], [17, -19, 4.6, 2.7], [3, -20, 4.0, 2.4], [21, -7, 4.4, 2.3], [-21, -10, 4.4, 2.5]];
 const polyLen = pts => pts.reduce((c, q, i) => (i ? [...c, c[i - 1] + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])] : [0]), []);
 function polyNear(p, pts, cum) {
   let d = Infinity, s = 0;
@@ -1987,7 +1692,7 @@ function polyAtS(pts, cum, s) {
   const a = pts[i], b = pts[i + 1], seg = cum[i + 1] - cum[i], t = (s - cum[i]) / seg;
   return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir: [(b[0] - a[0]) / seg, (b[1] - a[1]) / seg] };
 }
-function polySd(p, poly) {            // signed distance to a closed outline, < 0 inside
+function polySd(p, poly) {
   let m = Infinity, inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const a = poly[j], b = poly[i];
@@ -1997,176 +1702,167 @@ function polySd(p, poly) {            // signed distance to a closed outline, < 
   return inside ? -m : m;
 }
 const SUDI_S = polyLen(SUDI), BAIDI_S = polyLen(BAIDI), YGD_S = polyLen(YGD);
-const SUDI_BR = [0.1, 0.27, 0.44, 0.61, 0.78, 0.93].map(f => f * SUDI_S.at(-1));   // 映波 锁澜 望山 压堤 东浦 跨虹
+const SUDI_BR = [0.16, 0.38, 0.62, 0.84].map(f => f * SUDI_S.at(-1));             // 4 spacious arched stone bridges on 苏堤
 const BAIDI_BR = [0.52 * BAIDI_S.at(-1)];                                         // 锦带桥
-const YGD_BR = LK_CHANNELS.map(([a, b]) => {                                      // where each channel passes under 杨公堤
+const YGD_BR = LK_CHANNELS.map(([a, b]) => {
   let best = { d: Infinity, s: 0 };
   for (let i = 0; i <= 200; i++) { const t = i / 200, n = polyNear({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t }, YGD, YGD_S); if (n.d < best.d) best = n; }
   return best.s;
 });
 
 await slice();
-// ---------- ground paint: asphalt roads, stone lanes and plazas ----------
-// in pieces of at most 60°: an arc between two points always takes the short way
+// ---------- ground paint: warm countryside flagstone ring trail, village paths & lakeside promenades ----------
+// Equator ring is now a cozy countryside flagstone trail (STONES) instead of a grey asphalt road!
 sites.forEach((s, i) => {
-  const gap = ((sites[(i + 1) % sites.length].lon - s.lon) % 360 + 360) % 360, n = Math.ceil(gap / 60);
-  for (let k = 0; k < n; k++) ROADS.push([sph(0, s.lon + gap * k / n), sph(0, s.lon + gap * (k + 1) / n), 0.05]);
+  const gap = ((sites[(i + 1) % sites.length].lon - s.lon) % 360 + 360) % 360, n = Math.ceil(gap / 45);
+  for (let k = 0; k < n; k++) STONES.push([sph(0, s.lon + gap * k / n), sph(0, s.lon + gap * (k + 1) / n), 0.025]);
 });
-arcsIn(HOME, [[0, HOME.roadZ], [0, HOME_FENCE.z1 + 0.1]], 0.025, STONES);
-// rural courtyard flagstone paths: entry walk to the main house veranda, branches to the west wing,
-// east trellis tea corner and car parking pad (trees keep off them)
+arcsIn(HOME, [[0, HOME.roadZ], [0, HOME_FENCE.z1 + 0.1]], 0.022, STONES);
 const HOME_PATHS = [
   [[0.8, HOME_FENCE.z1 - 0.5], [CAR[0] - 1.5, CAR[1] + 0.4]],
   [[0, HOME_FENCE.z1], [0, HOME_MAIN.z + HOME_MAIN.d / 2 + 1.5]],
   [[-3.8, -6.0], [HOME_WING.x + HOME_WING.d / 2 + 0.8, HOME_WING.z]],
   [[3.8, -6.8], [HOME_TRELLIS.x - 1.4, HOME_TRELLIS.z]],
 ];
-HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.022 : 0.017, STONES));
-STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.6], [HOME, -4.6, 4.6, -9.0, -4.6]);
+HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.02 : 0.015, STONES));
+STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.4], [HOME, -4.6, 4.6, -9.0, -4.6]);
 STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.0]);
-STONE_RECTS.push([SPORTS, -4.3, 4.3, 2.4, SPORTS.roadZ - 0.7]);
-STONE_CIRCS.push([SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.7]);
-arcsIn(XIXI, [[0, XIXI.roadZ], [0.4, 6.0]], 0.022, STONES);
-arcsIn(XIXI, [[-6.8, -1.95], [-2.0, -1.9], [3.0, -2.1], [5.2, -2.05]], 0.013, STONES);
-arcsIn(TEA, TEA_TRAIL, 0.017, STONES);
-STONE_RECTS.push([TEA, -2.2, 2.2, 11.0, TEA.roadZ - 0.6]);
-STONE_CIRCS.push([TEA, TEA_PEAK[0], TEA_PEAK[1], 3.8]);
-arcsIn(CAMP, [[0, CAMP.roadZ], [-0.8, 4.4], [-3.2, 1.4], [-5.2, 0.4]], 0.018, STONES);
-arcsIn(CAMP, [[-0.8, 4.4], [1.4, 1.8], CAMP_FIRE], 0.015, STONES);
-STONE_RECTS.push([CAMP, -8.3, -2.1, -5.8, 1.4]);
-STONE_CIRCS.push([CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 2.7]);
-// 西湖: 湖滨 promenade, 北山街 and 南山路 along the shore, lanes on the causeways and 杨公堤, paths in from the ring road.
-// Every lane is also kept in LAKE_LANES, so the hill forest can keep clear of it.
+arcsIn(XIXI, [[0, XIXI.roadZ], [0.2, 5.8]], 0.02, STONES);
+arcsIn(XIXI, [[-7.2, -1.75], [-1.8, -1.75], [2.8, -1.85], [6.2, -1.8]], 0.014, STONES);
+arcsIn(TEA, TEA_TRAIL, 0.016, STONES);
+STONE_RECTS.push([TEA, -2.2, 2.2, 10.0, TEA.roadZ - 0.4]);
+STONE_CIRCS.push([TEA, TEA_PEAK[0], TEA_PEAK[1], 3.7]);
+arcsIn(CAMP, [[0, CAMP.roadZ], [-0.8, 4.2], [-3.0, 1.4], [-4.8, 0.4]], 0.017, STONES);
+arcsIn(CAMP, [[-0.8, 4.2], [1.2, 1.6], CAMP_FIRE], 0.014, STONES);
+STONE_RECTS.push([CAMP, -8.1, -1.9, -5.6, 1.4]);
+STONE_CIRCS.push([CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 2.6]);
+
+// 西湖: poetic lakeside flagstone walks, causeways & 杨公堤 (no asphalt highways!)
 const LAKE_LANES = [];
 const laneD = p => { let m = Infinity; for (const l of LAKE_LANES) if (p.x > l.x0 && p.x < l.x1 && p.z > l.z0 && p.z < l.z1) m = Math.min(m, polyD(p, l.pts)); return m; };
 const laneIn = (pts, hw, list = STONES) => {
   arcsIn(LAKE, pts, hw, list);
   const b = pts.reduce((o, [x, z]) => ({ x0: Math.min(o.x0, x), x1: Math.max(o.x1, x), z0: Math.min(o.z0, z), z1: Math.max(o.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
-  LAKE_LANES.push({ pts, x0: b.x0 - 6, x1: b.x1 + 6, z0: b.z0 - 6, z1: b.z1 + 6 });
+  LAKE_LANES.push({ pts, x0: b.x0 - 4, x1: b.x1 + 4, z0: b.z0 - 4, z1: b.z1 + 4 });
 };
-laneIn(mpl([[1287, 140], [1312, 175], [1362, 240], [1412, 330], [1462, 435], [1427, 520], [1362, 620], [1292, 720], [1227, 815], [1212, 900], [1210, 1030], [1225, 1175]]), 0.02);
-// 北山街 is a road now (the 520 bus runs along it), joined to the ring at its east end
+laneIn(mpl([[1287, 140], [1312, 175], [1362, 240], [1412, 330], [1462, 435], [1427, 520], [1362, 620], [1292, 720], [1227, 815], [1212, 900], [1210, 1030], [1225, 1175]]), 0.017);
 const BEISHAN = mpl([[560, 445], [620, 428], [690, 416], [740, 374], [780, 354], [860, 304], [930, 246], [1000, 198], [1060, 174], [1110, 166], [1180, 139], [1265, 114]]);
-laneIn(BEISHAN, 0.038, ROADS);
-laneIn([[34.5, LAKE.roadZ], [35.2, 20.5], BEISHAN.at(-1)], 0.038, ROADS);
-laneIn(mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]]), 0.018);
-laneIn(SUDI, 0.014); laneIn(BAIDI, 0.014); laneIn(YGD, 0.018);
-[[YF.shore[0], 28.0], [QWC[0] + 2.6, 17.5], [-27.5, 15.0], [6.0, 19.2], [-14.2, 17.0]].forEach(([x, z]) => laneIn([[x, LAKE.roadZ], [x, z]], 0.018));
-laneIn([[QWC[0], QWC[1] - 2.5], [QWC[0], QWC[1] - 7.5]], 0.018);
-laneIn([[JINGCI[0] + 2.6, JINGCI[1]], [JINGCI[0] + 4.0, JINGCI[1]]], 0.018);
-STONE_CIRCS.push([LAKE, YF.shore[0] + YF.n[0] * -1.8, YF.shore[1] + YF.n[1] * -1.8, 2.5]);
-STONE_RECTS.push([LAKE, APPLE[0] - 2.8, APPLE[0] + 2.8, LAKE.roadZ + 0.8, APPLE[1] + 1.9]);
-STONE_RECTS.push([LAKE, QWC[0] - 2.8, QWC[0] + 2.8, QWC[1] - 2.4, QWC[1] + 2.4], [LAKE, JINGCI[0] - 2.6, JINGCI[0] + 2.6, JINGCI[1] - 2.9, JINGCI[1] + 2.9]);
+laneIn(BEISHAN, 0.016);
+laneIn([[17.8, LAKE.roadZ], [18.5, 11.5], BEISHAN.at(-1)], 0.016);
+laneIn(mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]]), 0.015);
+laneIn(SUDI, 0.012); laneIn(BAIDI, 0.012); laneIn(YGD, 0.014);
+laneIn([[-1.5, LAKE.roadZ], [-1.5, 10.6]], 0.017);
+laneIn([[2.8, LAKE.roadZ], [2.8, 16.5]], 0.015);
+laneIn([[-9.0, LAKE.roadZ], [-9.0, 9.8]], 0.015);
+STONE_RECTS.push([LAKE, LAKE_TEAHOUSE[0] - 2.3, LAKE_TEAHOUSE[0] + 2.3, LAKE_TEAHOUSE[1] - 2.1, LAKE_TEAHOUSE[1] + 1.8]);
+STONE_CIRCS.push([LAKE, -1.5, 11.4, 2.2]);
 await slice();
 // ---------- terrain ----------
 const hillsBase = d => { const f = 2.6 / AW, g = 7.5 / AW; return 0.75 * fbm3(d.x * f + 5, d.y * f, d.z * f) + 0.25 * fbm3(d.x * g, d.y * g + 2, d.z * g); };
-// 西湖: open water (lake, ponds, channels) as a signed distance, causeways and islands inside it, hills round it
-const LK_BOX = LK_SHORE.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: -44, z1: -Infinity });   // z0 reaches the ponds west of 杨公堤
+const LK_BOX = LK_SHORE.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: -24, z1: -Infinity });
 const LK_GUSHAN_BOX = LK_GUSHAN.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
-function lakeSd(p) {           // < 0 in open water
+function lakeSd(p) {
   const out = Math.max(LK_BOX.x0 - p.x, p.x - LK_BOX.x1, LK_BOX.z0 - p.z, p.z - LK_BOX.z1);
-  if (out > 14) return out;
+  if (out > 10) return out;
   let d = polySd(p, LK_SHORE);
   for (const [x, z, rx, rz] of LK_PONDS) d = Math.min(d, (Math.hypot((p.x - x) / rx, (p.z - z) / rz) - 1) * Math.min(rx, rz));
-  for (const [a, b] of LK_CHANNELS) d = Math.min(d, segD(p, a, b) - 0.55);
+  for (const [a, b] of LK_CHANNELS) d = Math.min(d, segD(p, a, b) - 0.38);
   return d;
 }
-function lakeLand(p) {         // causeways and islands inside the water (1 = land)
+function lakeLand(p) {
   let l = 0, n;
-  if ((n = polyNear(p, SUDI, SUDI_S)).d < 1.0) {
-    let c = 1 - sstep(0.56, 0.72, n.d);
-    for (const s of SUDI_BR) c *= sstep(0.5, 0.85, Math.abs(n.s - s));
+  if ((n = polyNear(p, SUDI, SUDI_S)).d < 0.9) {
+    let c = 1 - sstep(0.46, 0.62, n.d);
+    for (const s of SUDI_BR) c *= sstep(0.4, 0.72, Math.abs(n.s - s));
     l = Math.max(l, c);
   }
-  if ((n = polyNear(p, BAIDI, BAIDI_S)).d < 1.0) {
-    let c = 1 - sstep(0.52, 0.68, n.d);
-    for (const s of BAIDI_BR) c *= sstep(0.5, 0.85, Math.abs(n.s - s));
+  if ((n = polyNear(p, BAIDI, BAIDI_S)).d < 0.9) {
+    let c = 1 - sstep(0.44, 0.6, n.d);
+    for (const s of BAIDI_BR) c *= sstep(0.4, 0.72, Math.abs(n.s - s));
     l = Math.max(l, c);
   }
-  if (inRect(p, LK_GUSHAN_BOX.x0 - 1, LK_GUSHAN_BOX.x1 + 1, LK_GUSHAN_BOX.z0 - 1, LK_GUSHAN_BOX.z1 + 1)) l = Math.max(l, 1 - sstep(-0.12, 0.06, polySd(p, LK_GUSHAN)));
+  if (inRect(p, LK_GUSHAN_BOX.x0 - 1, LK_GUSHAN_BOX.x1 + 1, LK_GUSHAN_BOX.z0 - 1, LK_GUSHAN_BOX.z1 + 1)) l = Math.max(l, 1 - sstep(-0.1, 0.06, polySd(p, LK_GUSHAN)));
   const rx = Math.hypot(p.x - XYZ.x, p.z - XYZ.z);
   if (rx < XYZ.r1 + 0.2) {
     l = Math.max(l, sstep(XYZ.r0 - 0.08, XYZ.r0 + 0.08, rx) * (1 - sstep(XYZ.r1 - 0.1, XYZ.r1 + 0.08, rx)));
-    if (rx < XYZ.r0 + 0.1) l = Math.max(l, 1 - sstep(0.28, 0.42, Math.min(Math.abs(p.x - XYZ.x), Math.abs(p.z - XYZ.z))));   // the 田 dikes
+    if (rx < XYZ.r0 + 0.1) l = Math.max(l, 1 - sstep(0.22, 0.34, Math.min(Math.abs(p.x - XYZ.x), Math.abs(p.z - XYZ.z))));
   }
   for (const c of [HXT, RGD]) l = Math.max(l, 1 - sstep(c.r - 0.1, c.r + 0.06, Math.hypot(p.x - c.x, p.z - c.z)));
   return l;
 }
 function lakeHills(p, sd) {
-  const away = sstep(2, 9, sd) * (1 - sstep(10, 18, p.z));    // rising away from the water, never in the city on the east shore
-  let h = away > 0 ? away * (0.8 + 2.8 * fbm3(p.x * 0.08 + 3, p.z * 0.08, 9.1)) : 0;
-  if (sd > 1.0) for (const [x, z, r, a] of LK_PEAKS) if (Math.abs(p.x - x) < 3 * r && Math.abs(p.z - z) < 3 * r) h += bump(p, [x, z], r, a) * sstep(1.0, 4.0, sd);
+  const away = sstep(1.4, 6.0, sd) * (1 - sstep(6.5, 11.5, p.z));
+  let h = away > 0 ? away * (0.65 + 2.1 * fbm3(p.x * 0.11 + 3, p.z * 0.11, 9.1)) : 0;
+  if (sd > 0.7) for (const [x, z, r, a] of LK_PEAKS) if (Math.abs(p.x - x) < 3 * r && Math.abs(p.z - z) < 3 * r) h += bump(p, [x, z], r, a) * sstep(0.7, 2.8, sd);
   return h;
 }
-// 1 where 西湖 shapes the ground alone, 0 beyond it; also faded before local() stops answering (at 0.96 R)
-const lakeReach = p => rectFall(p, -46, 48, -48, LAKE.roadZ + 26, 12) * (1 - sstep(0.8 * R, 0.94 * R, Math.hypot(p.x, p.z)));
-const YGD_BOX = YGD.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x - 3.6), x1: Math.max(b.x1, x + 3.6), z0: Math.min(b.z0, z - 3.6), z1: Math.max(b.z1, z + 3.6) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
+const lakeReach = p => rectFall(p, -23, 23, -23, LAKE.roadZ + 2, 6) * (1 - sstep(0.76 * R, 0.92 * R, Math.hypot(p.x, p.z)));
+const YGD_BOX = YGD.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x - 2.6), x1: Math.max(b.x1, x + 2.6), z0: Math.min(b.z0, z - 2.6), z1: Math.max(b.z1, z + 2.6) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
 function lakeShape(p, h, w, reg = lakeReach(p)) {
   if (reg <= 0) return h;
-  const sd = lakeSd(p) + 0.22 * (vnoise(p.x * 0.5, p.z * 0.5, 3.3) - 0.5);
-  const keep = (1 - Math.min(1, w * 1.6)) * (inRect(p, YGD_BOX.x0, YGD_BOX.x1, YGD_BOX.z0, YGD_BOX.z1) ? sstep(1.2, 3.2, polyD(p, YGD)) : 1);   // lanes and 杨公堤 stay level
+  const sd = lakeSd(p) + 0.16 * (vnoise(p.x * 0.6, p.z * 0.6, 3.3) - 0.5);
+  const keep = (1 - Math.min(1, w * 1.6)) * (inRect(p, YGD_BOX.x0, YGD_BOX.x1, YGD_BOX.z0, YGD_BOX.z1) ? sstep(1.0, 2.4, polyD(p, YGD)) : 1);
   h += (0.05 + lakeHills(p, sd) * keep - h) * reg;
-  if (Math.abs(p.x - WUSHAN[0]) < 16 && Math.abs(p.z - WUSHAN[1]) < 16) h += bump(p, WUSHAN, 5.2, 3.4) * reg;   // 吴山
-  const wet = 1 - sstep(-0.25, 0.08, sd);
+  const wet = 1 - sstep(-0.22, 0.08, sd);
   if (wet > 0) {
-    const t = lakeLand(p), isl = WATER + 0.26;
-    h += (-1.45 + (isl + 1.45) * t - h) * wet;
+    const t = lakeLand(p), isl = WATER + 0.28;
+    h += (-1.35 + (isl + 1.35) * t - h) * wet;
   }
   return h;
 }
 function xixiWater(p) {
-  const wob = 0.22 * (vnoise(p.x * 0.9 + 11, p.z * 0.9, 4.2) - 0.5);
+  const wob = 0.2 * (vnoise(p.x * 0.9 + 11, p.z * 0.9, 4.2) - 0.5);
   let w = 0;
   for (const [pts, hw] of XIXI_CH) w = Math.max(w, 1 - sstep(hw - 0.2, hw + 0.15, polyD(p, pts) + wob));
   for (const [x, z, r] of XIXI_PONDS) w = Math.max(w, 1 - sstep(r - 0.25, r + 0.15, Math.hypot(p.x - x, p.z - z) + wob));
   return w;
 }
 function xixiShape(p, h) {
-  const region = (1 - sstep(8.8, 10.2, Math.hypot(p.x, p.z))) * (1 - sstep(5.6, 6.8, p.z));
+  const region = (1 - sstep(9.2, 10.8, Math.hypot(p.x, p.z))) * (1 - sstep(5.5, 6.7, p.z));
   if (region <= 0) return h;
-  const base = h + (-0.22 + 0.12 * (vnoise(p.x * 0.5, p.z * 0.5, 7) - 0.5) - h) * region;
+  const base = h + (-0.2 + 0.1 * (vnoise(p.x * 0.5, p.z * 0.5, 7) - 0.5) - h) * region;
   return base + (-1.25 - base) * xixiWater(p) * region;
 }
 function teaShape(p, h) {
-  const reg = (1 - sstep(13.8, 16.8, Math.hypot(p.x, p.z + 2.0))) * (1 - sstep(10.8, 13.6, p.z));
+  const reg = (1 - sstep(12.6, 15.2, Math.hypot(p.x, p.z + 1.5))) * (1 - sstep(9.8, 12.2, p.z));
   if (reg <= 0) return h;
   const r = Math.hypot(p.x * 0.88, p.z - TEA_PEAK[1]);
-  const hill = 3.2 * (1 - sstep(3.3, 13.0, r));
-  const knolls = (bump(p, [-7.8, -7.2], 4.6, 1.35) + bump(p, [8.2, -6.5], 4.4, 1.15)) * sstep(3.2, 5.8, r) * (1 - sstep(9.5, 12.8, p.z));
+  const hill = 3.1 * (1 - sstep(3.2, 12.0, r));
+  const knolls = (bump(p, [-7.2, -6.4], 4.2, 1.3) + bump(p, [7.6, -5.8], 4.0, 1.15)) * sstep(3.1, 5.5, r) * (1 - sstep(8.8, 11.6, p.z));
   return h + (0.05 + hill + knolls - h) * reg;
 }
 terrainH = function (d, w = pathWeight(d)) {
   let flat = Math.min(1, w * 1.6), p;
-  if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FLAT.x0, HOME_FLAT.x1, HOME_FLAT.z0, HOME_FLAT.z1, 2.5));
-  if ((p = local(SPORTS, d))) flat = Math.max(flat, clamp01(1 - Math.max(0, Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) - 5.0) / 2.5), rectFall(p, -4.8, 4.8, 2, SPORTS.roadZ, 2.5));
-  if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -12.5, 12.5, -10.5, CAMP.roadZ, 2.6));
+  if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FLAT.x0, HOME_FLAT.x1, HOME_FLAT.z0, HOME_FLAT.z1, 2.4));
+  if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -11.8, 11.8, -9.8, CAMP.roadZ, 2.4));
   const lp = local(LAKE, d), lr = lp ? lakeReach(lp) : 0;
-  let h = lr < 1 ? (hillsBase(d) - 0.42) * 1.2 * (1 - flat) + 0.05 : 0.05;   // deep inside 西湖's area its own shape replaces the hills
+  let h = lr < 1 ? (hillsBase(d) - 0.42) * 1.15 * (1 - flat) + 0.05 : 0.05;
   if ((p = local(XIXI, d))) h = xixiShape(p, h);
   if ((p = local(TEA, d))) h = teaShape(p, h);
   if (lr > 0) h = lakeShape(lp, h, w, lr);
   return h;
 };
 const DECK_H = WATER + 0.42;
-for (let i = 0; i < BOARDWALK.length - 1; i++) walk.deck(XIXI, BOARDWALK[i], BOARDWALK[i + 1], 0.42, 0, DECK_H);
-walk.deck(XIXI, [0.3, 1.0], [1.7, 1.0], 0.7, 0, DECK_H);
-const XIXI_BRIDGE = walk.deck(XIXI, [3.4, 0.5], [3.4, -2.0], 0.4, 0.7);
-// 西湖's bridges: 苏堤's six, 锦带桥 on 白堤, 断桥, 西泠桥 to 孤山, and 杨公堤's over the channels to its ponds
+for (let i = 0; i < BOARDWALK.length - 1; i++) walk.deck(XIXI, BOARDWALK[i], BOARDWALK[i + 1], 0.45, 0, DECK_H);
+walk.deck(XIXI, [-0.1, 0.95], [1.7, 0.95], 0.85, 0, DECK_H);
+const XIXI_BRIDGE = walk.deck(XIXI, [2.8, 0.55], [2.8, -1.85], 0.46, 0.72);
+// 西湖's bridges: 苏堤's four, 锦带桥 on 白堤, 断桥, 西泠桥 to 孤山, and 杨公堤's over the channels
 const deckOn = (pts, cum, s, half, hw, rise) => { const { p, dir } = polyAtS(pts, cum, s); return walk.deck(LAKE, [p[0] - dir[0] * half, p[1] - dir[1] * half], [p[0] + dir[0] * half, p[1] + dir[1] * half], hw, rise); };
 const LAKE_BRIDGES = [
-  ...SUDI_BR.map(s => [deckOn(SUDI, SUDI_S, s, 1.2, 0.54, 0.52), 1.08]),
-  ...BAIDI_BR.map(s => [deckOn(BAIDI, BAIDI_S, s, 1.2, 0.52, 0.5), 1.04]),
-  [walk.deck(LAKE, BAIDI.at(-1), [30.9, 8.1], 0.58, 0.54), 1.15],   // 断桥, landing short of 北山街
-  [walk.deck(LAKE, mp(740, 448), mp(708, 418), 0.52, 0.5), 1.04],
-  ...YGD_BR.map(s => [deckOn(YGD, YGD_S, s, 1.2, 0.54, 0.42), 1.08]),
+  ...SUDI_BR.map(s => [deckOn(SUDI, SUDI_S, s, 0.9, 0.46, 0.46), 0.92]),
+  ...BAIDI_BR.map(s => [deckOn(BAIDI, BAIDI_S, s, 0.88, 0.45, 0.45), 0.9]),
+  [walk.deck(LAKE, BAIDI.at(-1), mp(1148, 175), 0.5, 0.48), 1.02],   // 断桥
+  [walk.deck(LAKE, mp(740, 448), mp(708, 418), 0.44, 0.44), 0.88],
+  ...YGD_BR.map(s => [deckOn(YGD, YGD_S, s, 0.88, 0.45, 0.36), 0.9]),
 ];
+// East-shore wooden boat jetty beside 望湖茶轩
+walk.deck(LAKE, [2.0, 11.9], [2.0, 9.4], 0.65, 0, WATER + 0.44);
 await slice();
-// ---------- what blocks walking: building footprints (also keep grass off floors), the courtyard wall ----------
+// ---------- what blocks walking: building footprints & the courtyard wall ----------
 {
-  // h: roughly how tall each thing is, so the camera can move in front of what would hide you
   const box = (s, x0, x1, z0, z1, h) => walk.footprint(s, shapes.box(x0, x1, z0, z1), { h });
   const disc = (s, x, z, r, h) => walk.footprint(s, shapes.circle(x, z, r), { h });
-  // 中国乡村小院: main house + veranda, west kitchen wing, garden bed, lotus pond, trellis tea table, stone well, car
+  // 中国乡村小院
   box(HOME, HOME_MAIN.x - HOME_MAIN.w / 2 - 0.45, HOME_MAIN.x + HOME_MAIN.w / 2 + 0.45, HOME_MAIN.z - HOME_MAIN.d / 2 - 0.3, HOME_MAIN.z + HOME_MAIN.d / 2 + 1.35, 5.2);
   box(HOME, HOME_WING.x - HOME_WING.d / 2 - 0.3, HOME_WING.x + HOME_WING.d / 2 + 0.65, HOME_WING.z - HOME_WING.w / 2 - 0.2, HOME_WING.z + HOME_WING.w / 2 + 0.55, 3.2);
   box(HOME, HOME_GARDEN.x0 - 0.15, HOME_GARDEN.x1 + 0.15, HOME_GARDEN.z0 - 0.15, HOME_GARDEN.z1 + 0.15, 0.7);
@@ -2174,168 +1870,52 @@ await slice();
   disc(HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 1.25, 2.4);
   disc(HOME, HOME_WELL[0], HOME_WELL[1], 0.85, 1.8);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
-  disc(SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.12, 3.2);
-  XIXI_HOUSES.forEach(([x, z, w, d, h]) => box(XIXI, x - w / 2 - 0.15, x + w / 2 + 0.15, z - d / 2 - 0.1, z + d / 2 + 0.1, h + 0.8));
-  // 龙井茶山: hilltop tea pavilion back/tables (front viewing deck stays walkable) & trailhead archway posts
+  // 江南西溪水乡
+  XIXI_HOUSES.forEach(([x, z, w, d, h1, two]) => box(XIXI, x - w / 2 - 0.25, x + w / 2 + 0.25, z - d / 2 - 0.15, z + d / 2 + 0.65, two ? h1 + 2.4 : h1 + 1.2));
+  // 诗意微缩西湖: 望湖茶轩
+  box(LAKE, LAKE_TEAHOUSE[0] - 2.05, LAKE_TEAHOUSE[0] + 2.05, LAKE_TEAHOUSE[1] - 1.75, LAKE_TEAHOUSE[1] + 1.25, 3.4);
+  // 龙井茶山
   box(TEA, -2.55, 2.55, TEA_PEAK[1] - 2.6, TEA_PEAK[1] + 0.55, 3.8);
-  [-1.45, 1.45].forEach(px => box(TEA, px - 0.28, px + 0.28, 10.9, 11.5, 2.8));
-  // 山野书屋 · 星空露营地: bookshop cabin, glamping tent, tarp coffee table, campfire pit
+  [-1.45, 1.45].forEach(px => box(TEA, px - 0.28, px + 0.28, 9.9, 10.5, 2.8));
+  box(TEA, 2.2, 5.2, 8.8, 10.6, 1.3);
+  // 山野书屋 · 星空露营地
   box(CAMP, CAMP_SHOP[0] - 3.1, CAMP_SHOP[0] + 3.1, CAMP_SHOP[1] - 2.5, CAMP_SHOP[1] + 2.4, 4.6);
   disc(CAMP, CAMP_TENT[0], CAMP_TENT[1], 2.0, 2.8);
   box(CAMP, CAMP_TARP[0] - 1.35, CAMP_TARP[0] + 1.35, CAMP_TARP[1] - 1.1, CAMP_TARP[1] + 1.1, 2.2);
   disc(CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 1.05, 1.1);
-  // the courtyard wall is the same polyline that buildHome draws; the gatehouse piers close its ends
+  // Courtyard wall & gate piers
   walk.barrier(HOME, shapes.polyline(HOME_RAIL, 0.16));
   [-1, 1].forEach(sd => walk.barrier(HOME, shapes.box(sd * (HOME_GATE + 0.34) - 0.34, sd * (HOME_GATE + 0.34) + 0.34, HOME_FENCE.z1 - 0.34, HOME_FENCE.z1 + 0.34)));
 }
 const inFence = p => inRect(p, HOME_FENCE.x0, HOME_FENCE.x1, HOME_FENCE.z0, HOME_FENCE.z1);
 await slice();
-// ---------- stops shown in the HUD, and smaller landmark tags ----------
-// via: points walked through after leaving the ring road; stand/look: where to stop and what to face
+// ---------- stops shown in the HUD, and curated poetic landmark tags ----------
 zones = [
   { name: '家', s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8]], stand: [0, -4.6], look: [HOME_MAIN.x, HOME_MAIN.z], zoom: 1.8, label: [HOME_MAIN.x, HOME_MAIN.z], h: 5.8 },
   { name: '车子', noTag: true, s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8], [CAR[0] - 2.6, CAR[1] + 1.2]], stand: [CAR[0] - 2.2, CAR[1] + 0.6], look: CAR, zoom: 1.0, label: CAR, h: 1.9 },
-  { name: '文体中心', s: SPORTS, via: [], stand: [0.9, 4.4], look: [0, -1], zoom: 1.85, label: [0, -1], h: 5.9 },
-  { name: '西溪湿地', s: XIXI, via: [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4]], stand: [1.0, 1.25], look: [-1.2, -3.2], zoom: 1.35, label: [0.1, -3.4], h: 3.2 },
-  { name: '西湖', s: LAKE, via: [[mp(1312, 690)[0], LAKE.roadZ - 1.6]], stand: mp(1312, 690), look: mp(1000, 330), zoom: 2.1, label: mp(1060, 520), h: 1.2 },
-  { name: '龙井茶山', s: TEA, via: [[0.3, 11.2], [3.6, 8.8], [5.0, 4.2], [2.4, 0.4]], stand: [0, -1.2], look: [0, -4.6], zoom: 2.0, label: TEA_PEAK, h: 4.8 },
-  { name: '山野书屋', s: CAMP, via: [[-0.8, 4.4], [-1.8, 2.4]], stand: [-0.8, 1.4], look: [-4.5, -3.0], zoom: 2.15, label: CAMP_SHOP, h: 4.8 },
+  { name: '西溪湿地', s: XIXI, via: [[0.2, 5.8], [2.0, 4.0], [1.0, 2.2]], stand: [0.8, 1.15], look: [-0.8, -3.4], zoom: 1.75, label: [-0.8, -3.4], h: 4.5 },
+  { name: '西湖', s: LAKE, via: [[-1.5, LAKE.roadZ - 2.2]], stand: [-1.5, 11.2], look: [-3.2, -2.0], zoom: 2.05, label: [-3.5, 2.0], h: 1.4 },
+  { name: '龙井茶山', s: TEA, via: [[0.2, 10.2], [3.5, 7.8], [4.8, 3.8], [2.4, 0.5]], stand: [0, -0.4], look: [0, -3.6], zoom: 1.95, label: TEA_PEAK, h: 4.8 },
+  { name: '山野书屋', s: CAMP, via: [[-0.8, 4.2], [-1.6, 2.2]], stand: [-0.8, 1.4], look: [-4.4, -2.8], zoom: 2.1, label: CAMP_SHOP, h: 4.8 },
 ];
 LANDMARKS = [
-  { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 8.6 },
-  { name: '保俶塔', s: LAKE, at: BAOCHU, h: 7.4 },
+  { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 7.4 },
+  { name: '保俶塔', s: LAKE, at: BAOCHU, h: 6.2 },
   { name: '断桥残雪', s: LAKE, at: mp(1106, 204), h: 1.6 },
   { name: '三潭印月', s: LAKE, at: SANTAN[1], h: 2.4 },
   { name: '小瀛洲', s: LAKE, at: [XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z], h: 2.2 },
-  { name: '苏堤春晓', s: LAKE, at: STELES.sudi, h: 1.8 },
-  { name: '苏堤', s: LAKE, at: polyAtS(SUDI, SUDI_S, SUDI_S.at(-1) * 0.52).p, h: 2.2 },
-  { name: '白堤', s: LAKE, at: polyAtS(BAIDI, BAIDI_S, BAIDI_S.at(-1) * 0.3).p, h: 2.0 },
-  { name: '杨公堤', s: LAKE, at: polyAtS(YGD, YGD_S, YGD_S.at(-1) * 0.4).p, h: 2.1 },
-  { name: '孤山', s: LAKE, at: mp(820, 455), h: 2.4 },
-  { name: '平湖秋月', s: LAKE, at: PHQY, h: 1.8 },
-  { name: '湖心亭', s: LAKE, at: [HXT.x, HXT.z], h: 1.7 },
-  { name: '阮公墩', s: LAKE, at: [RGD.x, RGD.z], h: 1.9 },
-  { name: '曲院风荷', s: LAKE, at: QYFH, h: 1.2 },
-  { name: '花港观鱼', s: LAKE, at: HGGY, h: 1.5 },
-  { name: '柳浪闻莺', s: LAKE, at: [(LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 1.6], h: 2.2 },
-  { name: '钱王祠', s: LAKE, at: QWC, h: 3.4 },
-  { name: '南屏晚钟', s: LAKE, at: JINGCI, h: 3.4 },
-  { name: '双峰插云', s: LAKE, at: STELES.shuangfeng, h: 1.8 },
-  { name: '音乐喷泉', s: LAKE, at: [YF.x, YF.z], h: 5.2 },
-  { name: '苹果旗舰店', s: LAKE, at: APPLE, h: 3.2 },
-  { name: '龙井问茶', s: TEA, at: [0, 11.2], h: 3.3 },
-  { name: '星空露营地', s: CAMP, at: [5.4, -2.6], h: 3.0 },
+  { name: '苏堤', s: LAKE, at: polyAtS(SUDI, SUDI_S, SUDI_S.at(-1) * 0.52).p, h: 2.0 },
+  { name: '白堤', s: LAKE, at: polyAtS(BAIDI, BAIDI_S, BAIDI_S.at(-1) * 0.35).p, h: 1.9 },
+  { name: '平湖秋月', s: LAKE, at: PHQY, h: 2.0 },
+  { name: '曲院风荷', s: LAKE, at: QYFH, h: 1.4 },
+  { name: '柳浪闻莺', s: LAKE, at: [(LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 2.0], h: 2.1 },
+  { name: '望湖茶轩', s: LAKE, at: LAKE_TEAHOUSE, h: 3.8 },
+  { name: '龙井问茶', s: TEA, at: [0, 10.2], h: 3.3 },
+  { name: '星空露营地', s: CAMP, at: [5.2, -2.6], h: 3.0 },
 ];
 
-// ---------- 湖滨: the city across 湖滨路 (here the ring road) from the lake, compact for the 4× lake ----------
-const CITY = { x0: -25, x1: 42, z0: LAKE.roadZ + 3.0, z1: LAKE.roadZ + 27.5 };
-const DONGPO = LAKE.roadZ + 11.2, YANAN = LAKE.roadZ + 20.0;                 // 东坡路, 延安路 (z)
-const CROSS = [[41, 0.026], [26.2, 0.036], [11.5, 0.024], [-3.8, 0.02]];     // 庆春路 平海路 解放路 清波街 [x, half-width]
-CROSS.forEach(([x, hw]) => arcsIn(LAKE, [[x, LAKE.roadZ], [x, CITY.z1]], hw, ROADS));
-arcsIn(LAKE, [[-10, DONGPO], [16, DONGPO], [CITY.x1, DONGPO]], 0.026, ROADS);
-arcsIn(LAKE, [[-8, YANAN], [16, YANAN], [CITY.x1, YANAN]], 0.03, ROADS);
-arcsIn(LAKE, [[-24.5, LAKE.roadZ + 7.9], [-8, LAKE.roadZ + 7.9]], 0.015, STONES);   // 河坊街 (stone, on foot)
-// building plots [kind, x, z, w (along x), d (along z), floors | extra]
-const ROW_A = [LAKE.roadZ + 3.5, DONGPO - 2.3], ROW_B = [DONGPO + 2.4, YANAN - 2.4], ROW_C = [YANAN + 2.5, YANAN + 7.3];
-const mid = r => (r[0] + r[1]) / 2, dep = r => r[1] - r[0];
-const CITY_LOTS = [
-  ['hotel', 35.6, mid(ROW_A), 5.0, dep(ROW_A), 9],                              // 君悦酒店
-  ['mall', 30.3, mid(ROW_A), 3.8, dep(ROW_A), 4, 0xe8e2d6],                     // in77 B区
-  ['mall', 16.4, mid(ROW_A), 4.8, dep(ROW_A), 4, 0xe6dccb],                     // in77 A区 (next to the glass store)
-  ['mall', 6.4, mid(ROW_A), 4.8, dep(ROW_A), 3, 0xd2d6d8],                      // in77 C区
-  ['mall', 0.8, mid(ROW_A), 4.6, dep(ROW_A), 2, 0xe6dccb],                      // 西湖天地 side: low shops
-  ['tower', 35.6, mid(ROW_B), 5.0, dep(ROW_B), 8, 0xd2d6d8],
-  ['tower', 30.2, mid(ROW_B), 4.0, dep(ROW_B), 6, 0xe6dccb],
-  ['mall', 21.5, mid(ROW_B), 4.4, dep(ROW_B), 3, 0xe8e2d6],                     // in77 D区
-  ['theatre', 16.2, mid(ROW_B), 4.4, dep(ROW_B)],                               // 东坡大剧院
-  ['dept', 6.4, mid(ROW_B), 4.8, dep(ROW_B), 6],                                // 杭州解百
-  ['tower', 0.8, mid(ROW_B), 4.6, dep(ROW_B), 8, 0xe8e2d6],
-  // the skyline beyond 延安路 [x, floors, width], clear of the cross streets
-  ...[[36.0, 14, 4.6], [30.4, 17, 4.6], [21.6, 19, 4.6], [16.2, 15, 4.6], [6.4, 16, 4.6], [0.8, 13, 4.6]].map(([x, f, w], i) => ['tower', x, mid(ROW_C), w, dep(ROW_C) - 0.6, f, [0xe8e2d6, 0xd2d6d8, 0xdcd6ca][i % 3]]),
-  // 河坊街: old two-storey houses at the foot of 吴山
-  ...[-22.5, -18.5, -14.5, -10.5].flatMap((x, i) => [['old', x, LAKE.roadZ + 5.2, 3.1, 2.2, 1.3], ['old', x, LAKE.roadZ + 10.6, 3.1, 2.2, i % 2 ? 1.85 : 1.3]]),
-];
-// 南山路, on the lake side of the ring south of 柳浪闻莺: 中国美术学院, 浙江美术馆, cafés along the road
-const NANSHAN_LOTS = [
-  ['campus', -20.4, 23.0, 8.4, 7.2],                                            // 中国美术学院 南山校区
-  ['museum', -33.2, 21.0, 7.8, 5.8],                                            // 浙江美术馆
-  ...[-36.8, -32.2, -23.4, -19.2].map((x, i) => ['cafe', x, LAKE.roadZ - 4.8, 3.2, 2.4, i % 3]),   // 南山路 cafés and bars
-];
-const ALL_LOTS = [...CITY_LOTS, ...NANSHAN_LOTS];
-// pavements: every plot and a margin round it, found through one local() call and a bounding test
-const CITY_PAVE = ALL_LOTS.map(([, x, z, w, d]) => [x - w / 2 - 1.1, x + w / 2 + 1.1, z - d / 2 - 1.1, z + d / 2 + 1.1]);
-const PAVE_BOX = CITY_PAVE.reduce((b, [x0, x1, z0, z1]) => ({ x0: Math.min(b.x0, x0), x1: Math.max(b.x1, x1), z0: Math.min(b.z0, z0), z1: Math.max(b.z1, z1) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
-const inLot = (p, m) => CITY_PAVE.some(([x0, x1, z0, z1]) => p.x > x0 - m && p.x < x1 + m && p.z > z0 - m && p.z < z1 + m);
-stoneExtra = d => {
-  const p = local(LAKE, d);
-  if (!p || p.x < PAVE_BOX.x0 - 1 || p.x > PAVE_BOX.x1 + 1 || p.z < PAVE_BOX.z0 - 1 || p.z > PAVE_BOX.z1 + 1) return 0;
-  let w = 0;
-  for (const [x0, x1, z0, z1] of CITY_PAVE) if (p.x > x0 - 0.5 && p.x < x1 + 0.5 && p.z > z0 - 0.5 && p.z < z1 + 0.5) w = Math.max(w, 1 - Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1)) / 0.5);
-  return w;
-};
-
-// ---------- 公交: 1314 round the ring road, 520 along a meridian through 湖滨 (runtime: updateTransit / rideStep) ----------
-const lonOfDir = d => Math.atan2(d.x, -d.z) / D2R;
-const LON_520 = lonOfDir(L(LAKE, 26.2, LAKE.roadZ)), LON_FAR = LON_520 + 180;
-const unitDeg = 1 / (R * D2R);                                                // degrees per unit along a great circle
-const NORTH = new THREE.Vector3(0, 1, 0), SOUTH = new THREE.Vector3(0, -1, 0);
-const SADDLE = [[17, -29], [21, -35], [24, -41], [23.5, -49], [22.5, -58]];   // 西山: up the valley, between the peaks
-const LOCAL_520 = fillet2([[26.2, LAKE.roadZ + 29], [26.2, LAKE.roadZ], [34.5, LAKE.roadZ], [35.2, 20.5], ...BEISHAN.slice().reverse(), ...SADDLE], 3.4);
-const LOOP_520 = [SOUTH, ...LOCAL_520.map(([x, z]) => L(LAKE, x, z)), NORTH, sph(0, LON_FAR)];
-const CENTRE_520 = makeRoute(LOOP_520, 0);
-// which stretches of the 520 get their own road surface: away from the painted roads near the lake and the ring
-const ribbonAt = d => {
-  const p = local(LAKE, d);
-  if (p && p.z > -24 && p.z < LAKE.roadZ + 28 && Math.abs(p.x) < 62) return false;       // painted (平海路, 湖滨路, 北山街)
-  return Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y)))) * R > 22;                   // the far-side crossing is painted too
-};
-const BUSWAY = [];            // the ribbon stretches as arcs, to keep trees, grass and rocks off them
-{
-  const pts = CENTRE_520.pts, n = pts.length;
-  for (let i = 0; i < n; i++) if (ribbonAt(pts[i]) || ribbonAt(pts[(i + 1) % n])) BUSWAY.push([pts[i], pts[(i + 1) % n], 0.08]);
-}
-// the far-side crossing: 520 painted across the ring road
-ROADS.push([sph(24 * unitDeg, LON_FAR), sph(-24 * unitDeg, LON_FAR), 0.042]);
-const onBusway = d => arcW(BUSWAY, d) > 0;
-
-const LINES = [
-  { name: '1314', body: 0xc8433a, loop: Array.from({ length: 180 }, (_, i) => sph(0, i * 2)), stops: [
-    { name: '家', at: L(HOME, 6.5, HOME.roadZ) },                     // by the courtyard gate
-    { name: '文体中心', at: L(SPORTS, 8.5, SPORTS.roadZ) },
-    { name: '西溪湿地', at: L(XIXI, 9.5, XIXI.roadZ) },
-    { name: '湖滨·音乐喷泉', at: L(LAKE, 29.5, LAKE.roadZ), transfer: '520' },
-    { name: '钱王祠', at: L(LAKE, -6.5, LAKE.roadZ) },
-    { name: '龙井茶山', at: L(TEA, 8.5, TEA.roadZ) },
-    { name: '星球背面', at: sph(0, LON_FAR - 6 * unitDeg), transfer: '520' },
-    { name: '山野书屋', at: L(CAMP, 9.5, CAMP.roadZ) },
-  ] },
-  { name: '520', body: 0xe57a9b, loop: LOOP_520, stops: [
-    { name: '湖滨·平海路', at: L(LAKE, 30.8, LAKE.roadZ), transfer: '1314' },
-    { name: '断桥', at: L(LAKE, 31.1, 3.5) },
-    { name: '曲院风荷', at: L(LAKE, 17.3, -18.6) },
-    { name: '星球背面', at: sph(6 * unitDeg, LON_FAR), transfer: '1314' },
-  ] },
-].map(def => {
-  const route = makeRoute(def.loop, 1.1);
-  const stops = def.stops.map(s => ({ ...s, s: route.nearest(s.at) })).sort((a, b) => a.s - b.s);
-  stops.forEach((s, i) => { s.i = i; });
-  const tt = makeTimetable({ length: route.length, stops: stops.map(s => s.s), speed: BUS.SPEED * W.walkSpeed, buses: 3 });
-  return { name: def.name, body: def.body, route, stops, tt, buses: [], poses: [], go: [] };
-});
-// the shelters' spots, so trees keep clear of them
-const STOP_SPOTS = LINES.flatMap(line => line.stops.map(s => { const { d } = line.route.at(s.s); return d.clone().multiplyScalar(R).addScaledVector(line.route.right(s.s), 2.45).normalize(); }));
-const nearStop = (d, m) => STOP_SPOTS.some(q => q.angleTo(d) * R < m);
-// a paved bay at every stop, from the kerb to behind the shelter; paving levels the ground, so the stops stand
-// flat even where a hill comes down to the road (断桥 under 宝石山)
-for (const line of LINES) for (const st of line.stops) {
-  const bay = s => { const { d } = line.route.at(s); return d.clone().multiplyScalar(R).addScaledVector(line.route.right(s), 2.6).normalize(); };
-  STONES.push([bay(st.s - 4.6), bay(st.s + 4.6), 0.072]);
-}
-
-// ground spacing: 0.4 units along the ring, 1.6 from 40 units out, 2.2 near the poles;
-// 西湖 keeps a 0.45-unit patch over the water and its near hills
-await buildGround({ step: z => 0.4 + 1.2 * bandFade(z) + 0.6 * sstep(75, 115, z), win: { lon: LAKE.lon * D2R, H: 50 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 44, s: 0.45 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), water: true });
-// trees planted by the builders below (place, x, z, kind)
+// ground mesh: crisp 0.36u spacing along the ring and across every scene, with a fine window over 西湖
+await buildGround({ step: z => 0.36 + 0.74 * bandFade(z) + 0.45 * sstep(35, 58, z), win: { lon: LAKE.lon * D2R, H: 26 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 25, s: 0.36 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), water: true });
 const heroTrees = [];
 
 // ---------- 中国乡村小院: 粉墙黛瓦院墙、悬山门楼、二层正房堂屋、西厢灶房、木葡萄架石桌、老水井、菜园与荷花池 ----------
@@ -2706,542 +2286,389 @@ function buildHome() {
     .forEach(([tx, tz, kind]) => heroTrees.push([HOME, tx, tz, kind]));
 }
 
-// ---------- 西湖文体中心: two half-drums under a square roof, arcs up to a diamond lantern ----------
-function buildSports() {
-  const k = kit(SPORTS, DRUM.cx, DRUM.cz);
-  const r = DRUM.r, H = 2.3;
-  const AMBER = 0xebc48a, MULL = 0xf6f2e8, STEEL = 0xf3f4f0;
-  const glass = { kind: 'GLASS', shade: 0xa98262, side: THREE.DoubleSide };
-  const gap = 0.13, CUT0 = 1.6 * Math.PI, CUT1 = 1.93 * Math.PI;
-  const spans = [[gap, Math.PI - gap], [Math.PI + gap, CUT0], [CUT1, 2 * Math.PI - gap]];
-  spans.forEach(([t0, t1]) => {
-    const g = new THREE.CylinderGeometry(r, r, H + 1, 48, 1, true, t0, t1 - t0); g.translate(0, (H - 1) / 2, 0);
-    k.add(g, AMBER, glass);
-    const band = new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.1, 48, 1, true, t0, t1 - t0); band.translate(0, 1.2, 0);
-    k.add(band, MULL, { side: THREE.DoubleSide });
+// ---------- 江南西溪水乡: 高精度临水粉墙黛瓦水榭、马头墙挑廊、红灯笼、木栈道乌篷船码头与转动水车 ----------
+const xixiLife = { wheel: null };
+function buildJiangnanRich(x, z, w, d, h1, twoStorey = false, plaque = null) {
+  const k = kit(XIXI, x, z);
+  const WALL = 0xf5f0e5, BRICK = 0x8c9298, STONE = 0xbdb7a9, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
+  const WOOD = 0x6b432e, WOOD_LT = 0x8f5f3e, DOOR = 0x7b4530, GOLD = 0xe4bc5e;
+  const winOpts = { shade: 0xdec086, breakMul: 0, glow: 0xffe49e };
+  const lanternOpts = { shade: 0x992a22, breakMul: 0, glow: 0xff623e };
+  const by = 0.24, fz = d / 2, h2 = twoStorey ? 1.18 : 0;
+
+  const roof = (rw, rd, rise, ry, rz = 0, ribs = 9) => {
+    const tri = new THREE.Shape();
+    tri.moveTo(-(rd / 2 + 0.3), 0); tri.lineTo(rd / 2 + 0.3, 0); tri.lineTo(0, rise); tri.closePath();
+    const rg = new THREE.ExtrudeGeometry(tri, { depth: rw + 0.3, bevelEnabled: false });
+    rg.translate(0, 0, -(rw + 0.3) / 2); rg.rotateY(Math.PI / 2); rg.translate(0, ry, rz);
+    k.add(rg, TILE, { shade: TILE_SH });
+    const halfD = rd / 2 + 0.3, sLen = Math.hypot(halfD, rise), sAng = Math.atan2(rise, halfD);
+    for (let i = 0; i < ribs; i++) {
+      const rx = -rw / 2 - 0.04 + (rw + 0.08) * (i / Math.max(1, ribs - 1));
+      [-1, 1].forEach(sd => {
+        const rib = new THREE.BoxGeometry(0.045, 0.04, sLen);
+        rib.rotateX(sd * sAng); rib.translate(rx, ry + rise / 2 + 0.02, rz + sd * halfD / 2);
+        k.add(rib, RIDGE);
+      });
+    }
+    k.box(rw + 0.44, 0.1, 0.14, RIDGE, 0, ry + rise + 0.03, rz);
+    [-1, 1].forEach(sd => {
+      const tip = new THREE.ConeGeometry(0.055, 0.26, 6);
+      tip.rotateZ(sd * -0.85); tip.translate(sd * (rw / 2 + 0.26), ry + rise + 0.11, rz);
+      k.add(tip, RIDGE);
+    });
+  };
+  const win = (wx, wy, wz, ww = 0.72, wh = 0.62) => {
+    k.box(ww + 0.08, wh + 0.08, 0.05, WOOD, wx, wy, wz + 0.02);
+    k.box(ww - 0.04, wh - 0.04, 0.04, 0xf5dfb0, wx, wy, wz + 0.04, winOpts);
+    k.box(ww, 0.03, 0.03, WOOD, wx, wy, wz + 0.06);
+    k.box(0.03, wh, 0.03, WOOD, wx, wy, wz + 0.06);
+  };
+  const lantern = (lx, ly, lz, sc = 0.85) => {
+    k.cyl(0.01, 0.01, 0.2 * sc, 0x3a2c24, lx, ly + 0.2 * sc, lz, 5);
+    k.cyl(0.075 * sc, 0.075 * sc, 0.035 * sc, GOLD, lx, ly + 0.11 * sc, lz, 8);
+    const body = new THREE.SphereGeometry(0.14 * sc, 10, 8); body.scale(1, 1.18, 1); body.translate(lx, ly, lz);
+    k.add(body, 0xdc4432, lanternOpts);
+    k.cyl(0.07 * sc, 0.07 * sc, 0.035 * sc, GOLD, lx, ly - 0.11 * sc, lz, 8);
+  };
+
+  // stone river foundation + ground floor body with brick plinth
+  k.box(w + 0.35, by + 1.0, d + 0.9, STONE, 0, (by - 1.0) / 2, 0.25);
+  k.box(w, h1, d, WALL, 0, by + h1 / 2, 0);
+  k.box(w + 0.05, 0.44, d + 0.05, BRICK, 0, by + 0.22, 0);
+  // front carved timber doorway & warm lattice windows
+  k.box(0.86, 1.28, 0.07, DOOR, 0, by + 0.64, fz + 0.02);
+  k.box(0.94, 0.08, 0.09, WOOD, 0, by + 1.3, fz + 0.04);
+  [-w * 0.32, w * 0.32].forEach(wx => win(wx, by + 0.88, fz, 0.72, 0.64));
+  // waterside cantilevered timber veranda (临水木廊 & 美人靠)
+  const vz = fz + 0.64;
+  [-w / 2 + 0.15, -0.58, 0.58, w / 2 - 0.15].forEach(cx => k.cyl(0.055, 0.065, h1 - 0.06, WOOD, cx, by + (h1 - 0.06) / 2, vz, 7));
+  k.box(w + 0.15, 0.09, 0.1, WOOD, 0, by + h1 - 0.06, vz);
+  [-1, 1].forEach(sd => {
+    const rw = w / 2 - 0.72, rx = sd * (0.58 + rw / 2);
+    if (rw > 0.3) {
+      k.box(rw, 0.06, 0.07, WOOD_LT, rx, by + 0.54, vz);
+      k.box(rw, 0.07, 0.12, WOOD_LT, rx, by + 0.22, vz);
+    }
   });
-  for (let i = 0; i < 48; i++) {
-    const a = (i + 0.5) / 48 * Math.PI * 2;
-    if (a > CUT0 && a < CUT1) continue;
-    k.box(0.06, H, 0.1, MULL, Math.sin(a) * (r + 0.02), H / 2, Math.cos(a) * (r + 0.02), null, a);
+  const awn = new THREE.BoxGeometry(w + 0.3, 0.07, 0.95); awn.rotateX(0.32); awn.translate(0, by + h1 + 0.04, fz + 0.4);
+  k.add(awn, TILE, { shade: TILE_SH });
+  [-0.58, 0.58].forEach(lx => lantern(lx, by + h1 - 0.36, vz + 0.04, 0.85));
+
+  const yTop = by + h1 + h2;
+  if (twoStorey) {
+    // warm timber upper gallery floor (江南水乡二层木阁楼)
+    const w2 = w - 0.26, d2 = d - 0.2;
+    k.box(w2, h2, d2, WALL, 0, by + h1 + h2 / 2, -0.05);
+    k.box(w2 - 0.36, h2 - 0.06, 0.07, WOOD_LT, 0, by + h1 + h2 / 2, d2 / 2 - 0.03);
+    [-w2 * 0.3, 0, w2 * 0.3].forEach(wx => win(wx, by + h1 + h2 * 0.52, d2 / 2 - 0.01, 0.68, 0.58));
+    k.box(w2 - 0.2, 0.055, 0.06, WOOD, 0, by + h1 + 0.52, d2 / 2 + 0.24);
+    for (let i = -4; i <= 4; i++) k.box(0.04, 0.42, 0.04, WOOD, i * (w2 - 0.4) / 8, by + h1 + 0.32, d2 / 2 + 0.24);
   }
-  // the open bay on the west half shows what is inside: a pool and a badminton court
-  for (let i = 1; i <= 3; i++) { const a = CUT0 + i / 4 * (CUT1 - CUT0); k.cyl(0.07, 0.07, H, MULL, Math.sin(a) * r, H / 2, Math.cos(a) * r, 10); }
-  k.cyl(r - 0.05, r - 0.05, 0.06, 0xe0c9a2, 0, 0.03, 0, 48);
-  const pa = 1.69 * Math.PI, pr = 2.25, px = Math.sin(pa) * pr, pz = Math.cos(pa) * pr;
-  k.box(1.95, 0.14, 1.05, 0xdfe6e6, px, 0.07, pz, null, pa);
-  k.box(1.75, 0.04, 0.85, 0x5fbcd0, px, 0.15, pz, { kind: 'WATER', shade: 0x3f8aa4, breakMul: 0.2, noiseScale: 3 }, pa);
-  [-0.21, 0, 0.21].forEach(o => k.box(1.7, 0.012, 0.025, 0xf6f6f2, px + Math.sin(pa) * o, 0.175, pz + Math.cos(pa) * o, { breakMul: 0 }, pa));
-  const ca = 1.86 * Math.PI, cr = 2.3, cx = Math.sin(ca) * cr, cz = Math.cos(ca) * cr;
-  k.box(1.6, 0.03, 0.76, 0x4f9a6a, cx, 0.075, cz, null, ca);
-  [[0, 0.36, 1.6, 0.025], [0, -0.36, 1.6, 0.025], [0.78, 0, 0.025, 0.74], [-0.78, 0, 0.025, 0.74], [0, 0, 0.02, 0.74]].forEach(([lx, lz, w, d]) => {
-    const ox = Math.cos(ca) * lx + Math.sin(ca) * lz, oz = -Math.sin(ca) * lx + Math.cos(ca) * lz;
-    k.box(w, 0.01, d, 0xf6f6f2, cx + ox, 0.095, cz + oz, { breakMul: 0 }, ca);
+  if (plaque) k.place(signMesh(plaque, 1.36, 0.32, '#3d261a', '#f7dfa4'), 0, by + h1 + 0.02, vz + 0.08);
+  roof(twoStorey ? w - 0.2 : w, twoStorey ? d - 0.1 : d + 0.08, twoStorey ? 0.92 : 0.78, yTop, -0.02, twoStorey ? 10 : 8);
+  // 3-stepped horse-head gables (马头墙)
+  [-1, 1].forEach(sd => {
+    const gx = sd * (w / 2 + 0.08);
+    for (let i = 0; i < 3; i++) {
+      const f = 1 - i * 0.3, len = d * f + 0.14, top = yTop + 0.18 + i * 0.26;
+      k.box(0.15, top + 0.9, len, WALL, gx, (top - 0.9) / 2, 0);
+      k.box(0.24, 0.07, len + 0.12, RIDGE, gx, top + 0.035, 0);
+    }
   });
-  k.box(0.02, 0.2, 0.8, 0xf2f2ee, cx, 0.2, cz, { breakMul: 0 }, ca);
-  // roof: the square "mortarboard" plate, turned 45°
-  k.box(6.9, 0.26, 6.9, STEEL, 0, H + 0.13, 0, null, Math.PI / 4);
-  k.box(6.95, 0.06, 6.95, 0xc9ccc6, 0, H - 0.01, 0, null, Math.PI / 4);
-  const hd = 6.9 / Math.SQRT2 * 0.97;
-  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([ax, az]) => {
-    const c = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(ax * hd, H + 0.26, az * hd), new THREE.Vector3(ax * hd * 0.45, H + 2.2, az * hd * 0.45), new THREE.Vector3(ax * 0.32, H + 2.45, az * 0.32));
-    k.add(new THREE.TubeGeometry(c, 28, 0.09, 8), STEEL);
-  });
-  const oct = new THREE.OctahedronGeometry(1, 0); oct.scale(0.72, 1.2, 0.72); oct.rotateY(Math.PI / 4); oct.translate(0, H + 1.85, 0);
-  k.add(oct, 0xfde9c4, { shade: 0xe9bf8a, breakMul: 0.1, glow: 0xffe6a8 });
-  k.cyl(0.06, 0.06, 0.6, STEEL, 0, H + 0.55, 0, 8);
-  k.cyl(0.015, 0.04, 0.55, STEEL, 0, H + 3.3, 0, 6);
-  // name stone on the plaza
-  const m = kit(SPORTS, 2.9, 4.4);
-  m.box(2.4, 0.55, 0.36, 0xdcd6ca, 0, 0.27, 0);
-  m.place(signMesh('西湖文体中心', 2.2, 0.36, '#dcd6ca', '#3a4148'), 0, 0.3, 0.185);
-  [[-3.8, 3.4], [4.1, 2.3], [-4.7, -4.6], [4.7, -4.6], [0, -5.9], [-5.3, -1.2], [5.3, -1.2]].forEach(([x, z]) => heroTrees.push([SPORTS, x, z]));
+  // stone river landing steps (河埠头) down into the canal
+  for (let i = 0; i < 3; i++) kit(XIXI, x + w * 0.28, z + fz + 1.05 + i * 0.24, 0, 1, { h: WATER + 0.36 - i * 0.12 }).box(0.75, 0.12, 0.26, STONE, 0, -0.06, 0);
 }
 
-// ---------- 西溪湿地: channels, boardwalk, 粉墙黛瓦 houses, a stone bridge ----------
-function buildJiangnan(x, z, w, d, h, site = XIXI, steps = true) {
-  const k = kit(site, x, z);
-  const WALL = 0xf5f2ea, TILE = 0x4b5159, CAP = 0x3a3f46, WOOD = 0x5a4234;
-  k.box(w, h + 1, d, WALL, 0, (h - 1) / 2, 0);
-  k.box(w + 0.04, 0.16, d + 0.04, 0xa3a8ad, 0, 0.08, 0);
-  const tri = new THREE.Shape(); tri.moveTo(-(d / 2 + 0.22), 0); tri.lineTo(d / 2 + 0.22, 0); tri.lineTo(0, 0.62); tri.closePath();
-  const rg = new THREE.ExtrudeGeometry(tri, { depth: w + 0.1, bevelEnabled: false });
-  rg.translate(0, 0, -(w + 0.1) / 2); rg.rotateY(Math.PI / 2); rg.translate(0, h, 0);
-  k.add(rg, TILE, { shade: 0x30353c });
-  k.box(w + 0.3, 0.08, 0.1, CAP, 0, h + 0.64, 0);
-  [-1, 1].forEach(s => { const c = new THREE.ConeGeometry(0.06, 0.28, 6); c.rotateZ(s * -0.9); c.translate(s * (w / 2 + 0.18), h + 0.72, 0); k.add(c, CAP); });
-  // stepped gable walls (马头墙) at both ends
-  [-1, 1].forEach(s => {
-    const gx = s * (w / 2 + 0.04);
-    [[d + 0.1, h + 0.28], [d * 0.6, h + 0.55], [d * 0.24, h + 0.84]].forEach(([len, top]) => {
-      k.box(0.14, top + 1, len, WALL, gx, (top - 1) / 2, 0);
-      k.box(0.24, 0.07, len + 0.12, CAP, gx, top + 0.03, 0);
-    });
-  });
-  // lattice windows and a door on the water side
-  const win = (wx, wy) => {
-    k.box(0.5, 0.44, 0.04, WOOD, wx, wy, d / 2 + 0.02);
-    k.box(0.4, 0.34, 0.04, 0xd8c7a4, wx, wy, d / 2 + 0.035, { shade: 0xb8a078, breakMul: 0, glow: 0xffe2a2 });
-    k.box(0.4, 0.025, 0.03, WOOD, wx, wy, d / 2 + 0.06); k.box(0.025, 0.34, 0.03, WOOD, wx, wy, d / 2 + 0.06);
-  };
-  [-0.28, 0.28].forEach(f => win(f * w, h > 1.6 ? 0.6 : 0.65));
-  if (h > 1.6) [-0.28, 0, 0.28].forEach(f => win(f * w, h - 0.45));
-  k.box(0.44, 0.78, 0.05, WOOD, 0, 0.42, d / 2 + 0.02);
-  // stone steps down to the water (河埠头)
-  if (steps) for (let i = 0; i < 3; i++) kit(site, x + w * 0.3, z + d / 2 + 0.55 + i * 0.22, 0, 1, { h: WATER + 0.36 - i * 0.12 }).box(0.6, 0.12, 0.24, 0xb9b3a7, 0, -0.06, 0);
-}
 function buildXixi() {
-  // boardwalk on posts, ending in a viewing deck
+  const WOOD = 0x6b432e, WOOD_LT = 0x9b6e48, PLANK = 0xbe9060, TILE = 0x464d56, TILE_SH = 0x2e343c;
+  const glowLamp = { shade: 0xd9b36c, breakMul: 0, glow: 0xffdf82 };
+  // 1) wooden boardwalk on posts with warm glowing corner lantern posts
   for (let i = 0; i < BOARDWALK.length - 1; i++) {
     const [ax, az] = BOARDWALK[i], [bx, bz] = BOARDWALK[i + 1];
     const len = Math.hypot(bx - ax, bz - az), fx = (bx - ax) / len, fz = (bz - az) / len;
     const k = kit(XIXI, (ax + bx) / 2, (az + bz) / 2, fx, fz, { h: DECK_H });
-    k.box(0.8, 0.08, len + 0.45, 0xb98d60, 0, -0.04, 0);
+    k.box(0.88, 0.09, len + 0.45, PLANK, 0, -0.045, 0);
     const n = Math.max(1, Math.round(len / 0.8));
     for (let j = 0; j <= n; j++) {
       const t = -len / 2 + j * len / n;
-      [-1, 1].forEach(s => { k.cyl(0.05, 0.05, 1.3, 0x6f5543, s * 0.36, -0.65, t, 6); k.cyl(0.03, 0.03, 0.42, 0x6f5543, s * 0.38, 0.21, t, 6); });
+      [-1, 1].forEach(s => { k.cyl(0.05, 0.055, 1.35, WOOD, s * 0.4, -0.68, t, 6); k.cyl(0.032, 0.035, 0.44, WOOD, s * 0.42, 0.22, t, 6); });
     }
-    [-1, 1].forEach(s => k.box(0.05, 0.05, len + 0.3, 0x8a6a52, s * 0.38, 0.42, 0));
+    [-1, 1].forEach(s => k.box(0.055, 0.055, len + 0.3, WOOD_LT, s * 0.42, 0.44, 0));
   }
-  const dk = kit(XIXI, 1.0, 1.0, 0, 1, { h: DECK_H });
-  dk.box(1.7, 0.08, 1.3, 0xb98d60, 0, -0.04, 0);
-  [[-0.83, 0, 0.05, 1.3], [0.83, 0, 0.05, 1.3], [0, -0.63, 1.7, 0.05]].forEach(([x, z, w, d]) => dk.box(w, 0.05, d, 0x8a6a52, x, 0.42, z));
-  [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]].forEach(([x, z]) => dk.cyl(0.05, 0.05, 1.7, 0x6f5543, x, -0.42, z, 6));
-  XIXI_HOUSES.forEach(([x, z, w, d, h]) => buildJiangnan(x, z, w, d, h));
-  buildArchBridge(XIXI_BRIDGE, 0.8, 0xc9c4b8);
-  [[-7.6, -3.3], [5.6, -2.9], [7.6, -3.1], [-7.8, 1.4], [6.8, 2.6], [-1.3, -6.6], [3.4, -6.8], [-5.2, -6.7], [6.3, -6.5]].forEach(([x, z]) => heroTrees.push([XIXI, x, z]));
+  BOARDWALK.slice(0, -1).forEach(([lx, lz], i) => {
+    const lp = kit(XIXI, lx + (i % 2 ? 0.52 : -0.52), lz, 0, 1, { h: DECK_H });
+    lp.cyl(0.04, 0.045, 1.05, WOOD, 0, 0.52, 0, 6);
+    lp.box(0.18, 0.2, 0.18, 0xfae2a8, 0, 1.12, 0, glowLamp);
+    const cap = new THREE.ConeGeometry(0.24, 0.14, 4); cap.rotateY(Math.PI / 4); cap.translate(0, 1.28, 0);
+    lp.add(cap, TILE, { shade: TILE_SH });
+  });
+  // 2) covered timber viewing pier & 乌篷船 boat dock at the end of the boardwalk
+  {
+    const dk = kit(XIXI, 0.8, 0.95, 0, 1, { h: DECK_H });
+    dk.box(2.3, 0.1, 1.75, PLANK, 0, -0.05, 0);
+    [[-1.08, -0.82], [1.08, -0.82], [-1.08, 0.82], [1.08, 0.82]].forEach(([px, pz]) => {
+      dk.cyl(0.06, 0.07, 1.75, WOOD, px, -0.45, pz, 6);
+      dk.cyl(0.055, 0.06, 1.95, WOOD, px, 0.98, pz, 7);
+    });
+    dk.box(2.35, 0.08, 0.08, WOOD, 0, 1.92, -0.82); dk.box(2.35, 0.08, 0.08, WOOD, 0, 1.92, 0.82);
+    [-1.08, 1.08].forEach(px => dk.box(0.08, 0.08, 1.78, WOOD, px, 1.92, 0));
+    for (let i = -3; i <= 3; i++) dk.box(0.06, 0.06, 2.05, WOOD_LT, i * 0.34, 1.99, 0);
+    [-0.95, 0.95].forEach(px => dk.cyl(0.09, 0.09, 0.2, 0xfae2a8, px, 1.7, -0.82, 8, glowLamp));
+    // wooden railing on east & west edges (north looks out over canal)
+    [[-1.12, 0, 0.06, 1.68], [1.12, 0, 0.06, 1.68]].forEach(([rx, rz, rw, rd]) => dk.box(rw, 0.06, rd, WOOD_LT, rx, 0.48, rz));
+    // mooring bollard & rustic hanging fish basket
+    dk.cyl(0.09, 0.1, 0.42, WOOD, -0.82, 0.2, -0.68, 8);
+    dk.cyl(0.14, 0.1, 0.24, 0xc7a368, 0.88, 0.12, -0.55, 8);
+  }
+  // 3) three rich Jiangnan waterside courtyard houses along the canal
+  XIXI_HOUSES.forEach(([x, z, w, d, h1, two], i) => buildJiangnanRich(x, z, w, d, h1, two, i === 1 ? '溪畔茶居' : null));
+  buildArchBridge(XIXI_BRIDGE, 0.92, 0xd4cec2);
+  // 4) animated rotating wooden creek waterwheel (水车) on the west canal bank
+  {
+    const base = kit(XIXI, -3.55, 0.15, 0, 1, { h: WATER + 0.05 });
+    [-0.24, 0.24].forEach(sx => base.box(0.08, 1.15, 0.12, WOOD, sx, 0.55, 0));
+    base.box(0.55, 0.08, 1.1, WOOD_LT, 0, 0.82, -0.58);     // bamboo/wooden water flume
+    const wGroup = new THREE.Group();
+    const wheel = new THREE.Group();
+    const rim = mesh(new THREE.TorusGeometry(0.62, 0.045, 6, 16), WOOD, { local: true, breakMul: 0.2 });
+    rim.rotation.y = Math.PI / 2; wheel.add(rim);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const spoke = mesh(new THREE.BoxGeometry(0.05, 1.24, 0.05), WOOD_LT, { local: true, breakMul: 0.2 });
+      spoke.rotation.x = a; wheel.add(spoke);
+      const paddle = mesh(new THREE.BoxGeometry(0.24, 0.04, 0.16), PLANK, { local: true, breakMul: 0.2 });
+      paddle.position.set(0, Math.sin(a) * 0.62, Math.cos(a) * 0.62); paddle.rotation.x = -a;
+      wheel.add(paddle);
+    }
+    wGroup.add(wheel);
+    placeFrame(wGroup, L(XIXI, -3.55, 0.15), LT(XIXI, 0, 1), 0, WATER + 0.68);
+    addObj(wGroup);
+    xixiLife.wheel = wheel;
+  }
+  // 5) moored bamboo raft (竹排) with straw rain hat (斗笠) & mooring pole in the west pond
+  {
+    const rf = kit(XIXI, -4.1, 2.3, 0.6, 0.8, { h: WATER + 0.05 });
+    for (let i = -3; i <= 3; i++) rf.cyl(0.055, 0.055, 1.85, 0x8da65c, i * 0.115, 0.05, 0, 6);
+    [-0.6, 0.6].forEach(rz => rf.box(0.8, 0.04, 0.07, WOOD_LT, 0, 0.11, rz));
+    const hat = new THREE.ConeGeometry(0.26, 0.12, 10); hat.translate(0.1, 0.18, 0.2);
+    rf.add(hat, 0xd8b874, { shade: 0xa68852 });
+    const pole = new THREE.CylinderGeometry(0.022, 0.026, 2.1, 5); pole.rotateX(Math.PI / 2); pole.rotateY(0.15); pole.translate(-0.22, 0.14, 0.05);
+    rf.add(pole, 0x998052);
+  }
+  [[-7.8, -3.5], [7.2, -3.2], [-7.8, 1.4], [6.8, 2.4], [-1.5, -7.0], [3.6, -7.1], [-5.6, -7.0], [6.8, -6.8]].forEach(([x, z]) => heroTrees.push([XIXI, x, z]));
 }
+function updateXixi(t) { if (xixiLife.wheel) xixiLife.wheel.rotation.x = -t * 0.75; }
 
+// ---------- 诗意微缩西湖: 精修雷峰塔、保俶塔、断桥苏堤白堤、三潭印月与东岸望湖茶轩 ----------
 function buildLeifeng() {
-  const k = kit(LAKE, LEIFENG[0], LEIFENG[1], 0, 1, { sink: 0.2, scale: 1.55 });
+  const k = kit(LAKE, LEIFENG[0], LEIFENG[1], 0, 1, { sink: 0.2, scale: 1.45 });
   const BODY = 0xa85a42, ROOF = 0xcaa45c, ROOF_SH = 0x8a6a4a, STONE = 0xd6cebd;
-  octo(k, 1.15, 1.25, 1.2, STONE, -0.25);
-  octo(k, 0.95, 1.0, 0.2, STONE, 0.42);
-  let y = 0.52;
+  const winGlow = { shade: 0xd9b36c, breakMul: 0, glow: 0xffe49c };
+  octo(k, 1.25, 1.38, 1.15, STONE, -0.2);
+  octo(k, 1.02, 1.08, 0.22, STONE, 0.45);
+  let y = 0.56;
   for (let i = 0; i < 5; i++) {
-    const r = 0.68 - i * 0.065, hb = 0.5 - i * 0.02;
+    const r = 0.7 - i * 0.065, hb = 0.5 - i * 0.02;
     octo(k, r, r, hb, BODY, y + hb / 2);
-    octo(k, r + 0.14, r + 0.14, 0.05, 0xe8dcc0, y + 0.03, { glow: 0xffdf90 });
-    octo(k, r * 0.62, r + 0.44, 0.17, ROOF, y + hb + 0.085, { shade: ROOF_SH });
-    upturn(k, (r + 0.44) * 1.08, y + hb + 0.1, ROOF);
-    y += hb + 0.17;
+    // warm glowing gallery window band on each floor
+    octo(k, r + 0.03, r + 0.03, hb * 0.34, 0xf2d9a0, y + hb * 0.52, winGlow);
+    octo(k, r + 0.16, r + 0.16, 0.055, 0xe8dcc0, y + 0.03, { glow: 0xffdf90 });
+    octo(k, r * 0.62, r + 0.46, 0.18, ROOF, y + hb + 0.09, { shade: ROOF_SH });
+    upturn(k, (r + 0.46) * 1.08, y + hb + 0.1, ROOF);
+    y += hb + 0.18;
   }
-  octo(k, 0.06, 0.52, 0.52, ROOF, y + 0.26, { shade: ROOF_SH });
+  octo(k, 0.06, 0.54, 0.54, ROOF, y + 0.27, { shade: ROOF_SH });
   k.cyl(0.035, 0.035, 0.95, 0xd8b65e, 0, y + 0.95, 0, 6, { glow: 0xf5cc6c });
   [0.62, 0.78, 0.94, 1.1].forEach((o, i) => k.cyl(0.1 - i * 0.015, 0.1 - i * 0.015, 0.04, 0xd8b65e, 0, y + o, 0, 10, { glow: 0xf5cc6c }));
-  walk.footprint(LAKE, shapes.circle(LEIFENG[0], LEIFENG[1], 2.0), { h: 8.0 });
+  walk.footprint(LAKE, shapes.circle(LEIFENG[0], LEIFENG[1], 1.9), { h: 7.5 });
 }
 function buildBaochu() {
-  const k = kit(LAKE, BAOCHU[0], BAOCHU[1], 0, 1, { sink: 0.15, scale: 1.55 });
+  const k = kit(LAKE, BAOCHU[0], BAOCHU[1], 0, 1, { sink: 0.15, scale: 1.38 });
   const BRICK = 0x9d8b74, LEDGE = 0x7d705f;
-  octo(k, 0.5, 0.58, 1.0, 0xcfc7b6, -0.3);
+  octo(k, 0.52, 0.6, 1.0, 0xcfc7b6, -0.3);
   let y = 0.2;
   for (let i = 0; i < 7; i++) {
     const r = 0.3 - i * 0.022, h = 0.44;
     octo(k, r * 0.95, r, h, BRICK, y + h / 2);
-    octo(k, r + 0.06, r + 0.06, 0.05, LEDGE, y + h);
+    octo(k, r + 0.065, r + 0.065, 0.05, LEDGE, y + h, i >= 4 ? { glow: 0xd9c28e } : {});
     y += h + 0.05;
   }
   k.cyl(0.03, 0.03, 0.9, 0x474b4f, 0, y + 0.45, 0, 6);
-  [0.15, 0.32, 0.5].forEach(o => k.cyl(0.08 - o * 0.06, 0.08 - o * 0.06, 0.03, 0x474b4f, 0, y + o, 0, 8));
-  walk.footprint(LAKE, shapes.circle(BAOCHU[0], BAOCHU[1], 1.0), { h: 6.5 });
+  [0.15, 0.32, 0.5].forEach(o => k.cyl(0.08 - o * 0.06, 0.08 - o * 0.06, 0.03, 0xd8b65e, 0, y + o, 0, 8, { glow: 0xffe092 }));
+  walk.footprint(LAKE, shapes.circle(BAOCHU[0], BAOCHU[1], 0.95), { h: 6.2 });
 }
-// a hipped roof over a w × d plan (a square pyramid stretched to the plan), with the four corners swept up
-function hipRoof(k, w, d, h, y, hex, shade, z = 0, x = 0) {
-  const g = new THREE.ConeGeometry(Math.SQRT1_2, h, 4, 1); g.rotateY(Math.PI / 4); g.scale(w, 1, d); g.translate(x, y + h / 2, z);
-  k.add(g, hex, { shade });
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
-    const c = new THREE.ConeGeometry(0.05, 0.3, 5);
-    c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(a * 0.6, 0.7, b * 0.6).normalize()));
-    c.translate(x + a * w / 2, y + 0.05, z + b * d / 2);
-    k.add(c, hex);
-  });
+function buildLakePavilion(x, z, size = 0.56, o = {}) {
+  const k = kit(LAKE, x, z, 0, 1, o);
+  k.box(size * 2 + 0.28, 0.16, size * 2 + 0.28, 0xd4cec2, 0, 0.02, 0);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => k.cyl(0.05, 0.05, 0.72, 0x9c4234, a * size, 0.44, b * size, 8));
+  k.box(size * 2 + 0.14, 0.07, size * 2 + 0.14, 0x7d372c, 0, 0.82, 0);
+  const roof = new THREE.ConeGeometry(size * 1.65, 0.56, 4); roof.rotateY(Math.PI / 4); roof.translate(0, 1.12, 0);
+  k.add(roof, 0x464d56, { shade: 0x2e343c });
+  upturn(k, size * 1.6, 0.88, 0x353a42, 4, Math.PI / 4);
+  k.ball(0.07, 0xe4bc5e, 0, 1.44, 0);
+  // warm glowing lantern hanging inside the pavilion eaves!
+  k.ball(0.11, 0xf8df9e, 0, 0.66, 0, { shade: 0xd9b36c, breakMul: 0, glow: 0xffd87a });
 }
-// a stone memorial archway (牌坊): four posts, three lintels, little roofs
-function buildPaifang(x, z, fx, fz, o = {}) {
-  const k = kit(LAKE, x, z, fx, fz, { scale: o.scale || 1 });
-  const POST = o.post ?? 0xcfc7b6, TOP = o.roof ?? 0x4b5159;
-  [-1.35, -0.45, 0.45, 1.35].forEach(px => { k.box(0.16, 1.9, 0.16, POST, px, 0.95, 0); k.box(0.3, 0.2, 0.3, POST, px, 0.1, 0); });
-  k.box(1.1, 0.26, 0.14, o.panel ?? 0x9a3b2e, 0, 1.55, 0);
-  [[-0.9, 1.35, 0.95], [0.9, 1.35, 0.95], [0, 1.9, 1.15]].forEach(([px, py, w]) => {
-    k.box(w, 0.14, 0.2, POST, px, py, 0);
-    hipRoof(k, w + 0.3, 0.45, 0.24, py + 0.08, TOP, 0x30353c, 0, px);
-  });
-}
-// a walled temple yard facing (fx, fz): gate hall in the front wall, main hall at the back, a hall between
-function buildTemple(x, z, fx, fz, o) {
-  const { w, d, wall, roof = 0x4b5159, body = 0x9a3b2e } = o;
-  const k = kit(LAKE, x, z, fx, fz);
-  const CAP = 0x50555c, SH = 0x30353c;
-  // walls, the front one open for the gate hall
-  k.box(w, 0.95, 0.18, wall, 0, 0.47, -d / 2); k.box(0.18, 0.95, d, wall, -w / 2, 0.47, 0); k.box(0.18, 0.95, d, wall, w / 2, 0.47, 0);
-  [-1, 1].forEach(sd => k.box(w / 2 - 1.2, 0.95, 0.18, wall, sd * (w / 4 + 0.6), 0.47, d / 2));
-  k.box(w + 0.2, 0.1, 0.3, CAP, 0, 1.0, -d / 2); k.box(0.3, 0.1, d, CAP, -w / 2, 1.0, 0); k.box(0.3, 0.1, d, CAP, w / 2, 1.0, 0);
-  [-1, 1].forEach(sd => k.box(w / 2 - 1.1, 0.1, 0.3, CAP, sd * (w / 4 + 0.6), 1.0, d / 2));
-  const hall = (hw, hd, hh, hz, tiers = 1) => {
-    k.box(hw + 0.3, 0.2, hd + 0.3, 0xd6cebd, 0, 0.1, hz);
-    k.box(hw - 0.3, hh, hd - 0.3, wall === 0xe3b84a ? 0xd9c9a8 : 0xe2d8c6, 0, 0.2 + hh / 2, hz);
-    for (let i = 0; i <= 4; i++) k.cyl(0.06, 0.06, hh, body, -hw / 2 + 0.15 + i * (hw - 0.3) / 4, 0.2 + hh / 2, hz + hd / 2 - 0.12, 8);
-    k.box(hw, 0.12, hd, body, 0, 0.2 + hh, hz);
-    hipRoof(k, hw + 0.7, hd + 0.6, hh * 0.55, 0.3 + hh, roof, SH, hz);
-    if (tiers > 1) { k.box(hw * 0.7, hh * 0.45, hd * 0.6, body, 0, 0.3 + hh * 1.3, hz); hipRoof(k, hw * 0.75 + 0.5, hd * 0.65 + 0.4, hh * 0.5, 0.3 + hh * 1.5, roof, SH, hz); }
+function buildLakeTeahouse() {
+  // 东岸望湖茶轩 (double-fronted Jiangnan lakeside tea pavilion + wooden boat jetty overlooking 西湖)
+  const k = kit(LAKE, LAKE_TEAHOUSE[0], LAKE_TEAHOUSE[1], 0, -1);
+  const WALL = 0xf5f0e5, STONE = 0xc5bfb1, WOOD = 0x6b432e, WOOD_LT = 0x8f5f3e, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
+  const winOpts = { shade: 0xdec086, breakMul: 0, glow: 0xffe49e };
+  const lanternOpts = { shade: 0x992a22, breakMul: 0, glow: 0xff623e };
+  const by = 0.22, w = 3.6, d = 2.05, h = 1.95;
+  k.box(w + 0.6, by + 0.7, d + 1.15, STONE, 0, (by - 0.7) / 2, 0.22);
+  // brick wainscot base & whitewashed walls
+  k.box(w + 0.04, 0.34, d + 0.04, 0xbab3a6, 0, by + 0.17, -0.14);
+  k.box(w, h, d, WALL, 0, by + h / 2, -0.14);
+  const fz = d / 2 - 0.14, bz = -d / 2 - 0.14, pz = fz + 0.72;
+  // helper for Jiangnan glowing lattice window
+  const latticeWin = (wx, wz, dir) => {
+    k.box(0.84, 0.76, 0.06, WOOD, wx, by + 0.96, wz + dir * 0.02);
+    k.box(0.72, 0.64, 0.04, 0xf5dfb0, wx, by + 0.96, wz + dir * 0.04, winOpts);
+    k.box(0.74, 0.03, 0.03, WOOD, wx, by + 0.96, wz + dir * 0.065);
+    k.box(0.03, 0.66, 0.03, WOOD, wx, by + 0.96, wz + dir * 0.065);
   };
-  hall(2.4, 1.3, 1.05, d / 2 - 0.2);          // gate hall
-  hall(w * 0.62, d * 0.3, 1.5, -d / 2 + d * 0.22, 2);   // main hall
-  k.cyl(0.25, 0.32, 0.5, 0x5d5249, 0, 0.25, 0.3, 10);   // incense burner
-  k.cyl(0.0, 0.28, 0.25, 0x5d5249, 0, 0.62, 0.3, 10);
-  return k;
-}
-function buildStele(x, z) {      // a little stele pavilion (碑亭) with the stone inside
-  buildPavilion(LAKE, x, z, 0.42);
-  kit(LAKE, x, z).box(0.36, 0.55, 0.1, 0xa59f92, 0, 0.32, 0);
-}
-// 音乐喷泉: a row of jets in the water off 湖滨 that rise and fall in waves (moved every frame)
-const fountain = { mesh: null, base: [], tmp: new THREE.Matrix4() };
-function buildFountain() {
-  const N = 41, col = new THREE.CylinderGeometry(0.11, 0.05, 1, 6, 1, true); col.translate(0, 0.5, 0);
-  const head = new THREE.SphereGeometry(0.34, 8, 5); head.scale(1, 0.1, 1); head.translate(0, 1, 0);   // the spray at the top, flattened so it doesn't stretch with the jet
-  const g = mergeGeometries([prep(col), prep(head)]);
-  const m = new THREE.InstancedMesh(g, toon(0xf2fbfd, { shade: 0xb5dbe6, breakMul: 0 }), N);
-  m.layers.set(1);
-  for (let i = 0; i < N; i++) {
-    const u = (i / (N - 1) - 0.5) * 9.5, bow = 0.95 * (1 - (2 * u / 9.5) ** 2);
-    const x = YF.x + YF.t[0] * u - YF.n[0] * bow, z = YF.z + YF.t[1] * u - YF.n[1] * bow;
-    fountain.base.push(frameMatrix(L(LAKE, x, z), LT(LAKE, YF.t[0], YF.t[1]), 1, 0, WATER));
-  }
-  m.frustumCulled = false;
-  fountain.mesh = m;
-  addObj(m);
-  updateFountain(0);
-}
-function updateFountain(t) {
-  const m = fountain.mesh; if (!m) return;
-  const N = fountain.base.length, show = 0.65 + 0.35 * Math.sin(t * 0.21);
-  for (let i = 0; i < N; i++) {
-    const c = Math.abs(i - (N - 1) / 2) / ((N - 1) / 2);
-    const wave = Math.max(0, Math.sin(t * 1.4 - i * 0.42)) * 0.55 + Math.max(0, Math.sin(t * 0.8 + c * 3.2)) * 0.45;
-    const h = 0.25 + (1.4 + 3.0 * (1 - c * 0.6)) * wave * show + (i === (N - 1) / 2 ? 2.5 * show : 0);
-    m.setMatrixAt(i, fountain.tmp.copy(fountain.base[i]).multiply(new THREE.Matrix4().makeScale(1, h, 1)));
-  }
-  m.instanceMatrix.needsUpdate = true;
-}
-// a two-storey glass store under a thin roof slab, across 湖滨路 from the fountain
-function buildGlassStore(x, z) {
-  const k = kit(LAKE, x, z, 0, -1);
-  const STONE = 0xe9e6df, FIN = 0xf2f0ea;
-  k.box(4.6, 0.14, 3.2, STONE, 0, 0.07, 0);
-  k.box(4.2, 2.3, 2.7, 0x86b0bf, 0, 1.29, 0, G_OPTS);
-  for (let i = 0; i <= 5; i++) k.box(0.1, 2.3, 0.14, FIN, -2.1 + i * 0.84, 1.29, 1.38);
-  k.box(4.3, 0.1, 2.8, FIN, 0, 1.22, 0);
-  k.box(4.8, 0.16, 3.4, FIN, 0, 2.52, 0);
-  k.box(1.4, 0.06, 0.65, 0xd9d4c8, 0, 0.17, 1.9);
-  walk.footprint(LAKE, shapes.box(x - 2.4, x + 2.4, z - 1.7, z + 1.7), { h: 2.7 });
-}
-// ---------- 湖滨 city buildings (kit faces −z: the street side toward the lake) ----------
-const C_TRIM = 0xf2efe8, C_BAND = 0x56707e, C_ROOF = 0xc9ccd0;
-// a dark window band round all four faces at height y
-function cityBand(k, w, d, y, hgt = 0.2, hex = C_BAND) {
-  const o = { glow: 0xc2a874 };
-  k.box(w + 0.03, hgt, 0.04, hex, 0, y, d / 2 + 0.01, o); k.box(w + 0.03, hgt, 0.04, hex, 0, y, -d / 2 - 0.01, o);
-  k.box(0.04, hgt, d + 0.03, hex, w / 2 + 0.01, y, 0, o); k.box(0.04, hgt, d + 0.03, hex, -w / 2 - 0.01, y, 0, o);
-}
-const cityFoot = (x, z, w, d, h) => walk.footprint(LAKE, shapes.box(x - w / 2, x + w / 2, z - d / 2, z + d / 2), { h });
-// shops: a glass ground floor under a canopy, stone floors with window bands and fins above, a roof plant
-function cityMall(x, z, w, d, floors, tone) {
-  const k = kit(LAKE, x, z, 0, -1), H = 1.0 + (floors - 1) * 0.5;
-  k.box(w - 0.3, 0.95, d - 0.3, 0x86b0bf, 0, 0.47, 0, G_OPTS);
-  k.box(w + 0.5, 0.08, d + 0.5, C_TRIM, 0, 1.0, 0);
-  k.box(w, H - 1.04, d, tone, 0, 1.04 + (H - 1.04) / 2, 0);
-  for (let f = 1; f < floors; f++) cityBand(k, w, d, 1.04 + (f - 0.45) * 0.5, 0.22);
-  const n = Math.max(2, Math.round(w / 1.3));
-  for (let i = 0; i <= n; i++) k.box(0.07, H - 1.04, 0.09, C_TRIM, -w / 2 + 0.25 + i * (w - 0.5) / n, 1.04 + (H - 1.04) / 2, d / 2 + 0.06);
-  k.box(w + 0.1, 0.14, d + 0.1, C_TRIM, 0, H + 0.07, 0);
-  k.box(w * 0.32, 0.45, d * 0.3, C_ROOF, w * 0.18, H + 0.36, -d * 0.12);
-  cityFoot(x, z, w, d, H + 0.6);
-}
-// offices and flats: a glass core behind stone corners and a slab every other floor, a plant room on the roof
-function cityTower(x, z, w, d, floors, tone) {
-  const k = kit(LAKE, x, z, 0, -1), fh = 0.46, H = floors * fh;
-  k.box(w - 0.36, H, d - 0.36, 0x86b0bf, 0, H / 2, 0, G_OPTS);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => k.box(0.36, H + 0.2, 0.36, tone, a * (w / 2 - 0.18), (H + 0.2) / 2, b * (d / 2 - 0.18)));
-  k.box(w, 0.5, d, tone, 0, 0.25, 0);
-  for (let f = 2; f <= floors; f += 2) k.box(w, 0.08, d, tone, 0, f * fh, 0);
-  k.box(w + 0.06, 0.16, d + 0.06, tone, 0, H + 0.08, 0);
-  k.box(w * 0.45, 0.55, d * 0.4, C_ROOF, 0, H + 0.43, 0);
-  cityFoot(x, z, w, d, H + 0.7);
-}
-// 君悦: a two-storey podium under two slab wings
-function cityHotel(x, z, w, d, floors) {
-  const k = kit(LAKE, x, z, 0, -1), fh = 0.46, STONE = 0xe3d5bd;
-  k.box(w, 1.0, d, STONE, 0, 0.5, 0); cityBand(k, w, d, 0.55, 0.45, 0x86b0bf);
-  k.box(w + 0.4, 0.1, d + 0.4, C_TRIM, 0, 1.05, 0);
-  [[-1, 0], [1, 2]].forEach(([s, less]) => {
-    const fl = floors - less, H = fl * fh, wk = kit(LAKE, x - s * w * 0.27, z, 0, -1, { h: terrainH(L(LAKE, x, z)) + 1.05 });
-    const ww = w * 0.36, dd = d * 0.78;
-    wk.box(ww, H, dd, STONE, 0, H / 2, 0);
-    for (let i = 0; i < fl; i++) cityBand(wk, ww, dd, (i + 0.55) * fh, 0.2);
-    wk.box(ww + 0.12, 0.14, dd + 0.12, C_TRIM, 0, H + 0.07, 0);
-    wk.box(ww * 0.5, 0.5, dd * 0.4, C_ROOF, 0, H + 0.39, 0);
-  });
-  cityFoot(x, z, w, d, 1.1 + floors * fh);
-}
-// 杭州解百: a stone department store, six floors, a coloured band under the roof (no lettering)
-function cityDept(x, z, w, d, floors) {
-  const k = kit(LAKE, x, z, 0, -1), fh = 0.5, H = 0.4 + floors * fh, STONE = 0xd9cdb6;
-  k.box(w, H, d, STONE, 0, H / 2, 0);
-  for (let f = 0; f < floors; f++) cityBand(k, w, d, 0.4 + (f + 0.5) * fh, 0.24);
-  k.box(w + 0.08, 0.42, d + 0.08, 0xb04a3a, 0, H - 0.25, 0);
-  k.box(w + 0.2, 0.12, d + 0.2, C_TRIM, 0, H + 0.06, 0);
-  cityFoot(x, z, w, d, H + 0.3);
-}
-// 东坡大剧院: a stone drum with a glass ring and a low dome
-function cityTheatre(x, z, w, d) {
-  const k = kit(LAKE, x, z, 0, -1), r = Math.min(w, d) / 2 - 0.2;
-  k.cyl(r, r + 0.15, 1.1, 0xe6ded0, 0, 0.55, 0, 28);
-  k.cyl(r - 0.12, r - 0.12, 0.7, 0x86b0bf, 0, 1.45, 0, 28, G_OPTS);
-  k.cyl(r + 0.25, r + 0.25, 0.12, C_TRIM, 0, 1.86, 0, 28);
-  const dome = new THREE.SphereGeometry(r, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.38, 1); dome.translate(0, 1.92, 0);
-  k.add(dome, 0xd6d0c4, { shade: 0x9aa0a8 });
-  k.box(2.6, 0.9, 0.9, 0x86b0bf, 0, 0.45, r + 0.2, G_OPTS);
-  k.box(3.0, 0.1, 1.3, C_TRIM, 0, 0.95, r + 0.3);
-  walk.footprint(LAKE, shapes.circle(x, z, r + 0.3), { h: 2.4 });
-}
-// 中国美术学院: white walls and dark slate roofs round a court, the 江南 look in a modern hand
-function cityCampus(x, z, w, d) {
-  const k = kit(LAKE, x, z, 0, -1), WALL = 0xf4f1ea, TILE = 0x464c53;
-  [[-w * 0.3, 0, w * 0.36, d * 0.9, 2.0], [w * 0.22, -d * 0.22, w * 0.5, d * 0.42, 1.5], [w * 0.22, d * 0.26, w * 0.5, d * 0.36, 1.1]].forEach(([bx, bz, bw, bd, h]) => {
-    k.box(bw, h, bd, WALL, bx, h / 2, bz);
-    k.box(bw - 0.3, 0.32, 0.04, 0x5a6670, bx, h * 0.55, bz + bd / 2 + 0.01);
-    const roof = new THREE.ConeGeometry(Math.SQRT1_2, 0.5, 4, 1); roof.rotateY(Math.PI / 4); roof.scale(bw + 0.5, 1, bd + 0.5); roof.translate(bx, h + 0.25, bz);
-    k.add(roof, TILE, { shade: 0x2f343a });
-  });
-  cityFoot(x, z, w, d, 2.6);
-}
-// 城隍阁 on 吴山: five eaves over a red-pillared body on a stone platform
-function cityPavilionTower(x, z) {
-  const k = kit(LAKE, x, z, 0, -1, { sink: 0.3, scale: 1.25 }), BODY = 0x9a3b2e, WALL = 0xe9dcc0, ROOF = 0x3f4a4f;
-  k.box(4.6, 0.8, 4.6, 0xcfc7b6, 0, 0.1, 0);
-  let y = 0.5, sz = 3.0;
-  for (let i = 0; i < 5; i++) {
-    const hb = 0.78 - i * 0.06;
-    k.box(sz, hb, sz, WALL, 0, y + hb / 2, 0);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => k.box(0.12, hb, 0.12, BODY, a * (sz / 2 - 0.02), y + hb / 2, b * (sz / 2 - 0.02)));
-    k.box(sz + 0.05, 0.1, sz + 0.05, BODY, 0, y + hb - 0.05, 0);
-    hipRoof(k, sz + 1.0, sz + 1.0, 0.42, y + hb, ROOF, 0x2a3236);
-    y += hb + 0.32; sz *= 0.8;
-  }
-  k.cyl(0.03, 0.03, 0.8, 0xd8b65e, 0, y + 0.2, 0, 6);
-  walk.footprint(LAKE, shapes.circle(x, z, 3.1), { h: 7 });
-}
-// 浙江美术馆: a white base under rows of dark, steeply pitched glass-and-steel roofs, after the 江南 roofline
-function cityArtMuseum(x, z, w, d) {
-  const k = kit(LAKE, x, z, 0, -1), WALL = 0xf1eee7, ROOF = 0x3f474f, GL = 0x7d9fb0;
-  k.box(w, 1.1, d, WALL, 0, 0.55, 0);
-  k.box(w - 0.6, 0.5, 0.05, 0x86b0bf, 0, 0.5, d / 2 + 0.01, G_OPTS);
-  const ridge = (rx, rz, rw, rd, rh, hex) => {
-    const sh = new THREE.Shape(); sh.moveTo(-rd / 2, 0); sh.lineTo(rd / 2, 0); sh.lineTo(rd * 0.1, rh); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth: rw, bevelEnabled: false }); g.translate(0, 0, -rw / 2); g.rotateY(Math.PI / 2); g.translate(rx, 1.1, rz);
-    k.add(g, hex, { shade: 0x262c32 });
+  const redLantern = (lx, ly, lz) => {
+    k.cyl(0.01, 0.01, 0.2, 0x3a2c24, lx, ly + 0.16, lz, 5);
+    const lb = new THREE.SphereGeometry(0.125, 10, 8); lb.scale(1, 1.18, 1); lb.translate(lx, ly, lz);
+    k.add(lb, 0xdc4432, lanternOpts);
   };
-  [[-w * 0.28, -d * 0.18, w * 0.42, d * 0.5, 1.6], [w * 0.2, d * 0.12, w * 0.5, d * 0.6, 2.2], [-w * 0.05, -d * 0.36, w * 0.3, d * 0.26, 1.2]].forEach(([rx, rz, rw, rd, rh], i) => ridge(rx, rz, rw, rd, rh, i === 1 ? GL : ROOF));
-  k.box(w * 0.5, 0.06, 1.4, WALL, w * 0.15, 0.05, d / 2 + 0.7);
-  cityFoot(x, z, w, d, 3.2);
-}
-// 南山路 cafés: two light storeys, a timber screen, an awning and a couple of tables out front
-function cityCafe(x, z, w, d, v) {
-  const k = kit(LAKE, x, z, 0, 1), WALL = [0xf4f1ea, 0xe9e2d4, 0xdfe3e4][v], WOOD = 0x8a6448, AWN = [0x3f6f6a, 0xb0573f, 0x46566e][v];
-  k.box(w, 1.0, d, WALL, 0, 0.5, 0);
-  k.box(w - 0.5, 0.62, 0.05, 0x86b0bf, 0, 0.45, d / 2 + 0.01, G_OPTS);
-  k.box(w * 0.85, 0.85, d * 0.8, WALL, -w * 0.05, 1.42, -d * 0.08);
-  for (let i = 0; i < 7; i++) k.box(0.05, 0.7, 0.05, WOOD, -w * 0.35 + i * w * 0.1, 1.42, d * 0.32 + 0.02);
-  k.box(w * 0.9, 0.06, d * 0.84, 0x4b5159, -w * 0.05, 1.88, -d * 0.08);
-  const aw = new THREE.BoxGeometry(w - 0.3, 0.05, 0.8); aw.rotateX(0.28); aw.translate(0, 1.02, d / 2 + 0.35); k.add(aw, AWN);
-  [-0.9, 0.9].forEach(tx => { k.cyl(0.24, 0.24, 0.04, 0xe9e6df, tx, 0.42, d / 2 + 1.1, 12); k.cyl(0.03, 0.03, 0.42, 0x5d5249, tx, 0.21, d / 2 + 1.1, 6); });
-  cityFoot(x, z, w, d, 2.2);
-}
-function buildCity() {
-  for (const [kind, x, z, w, d, a] of NANSHAN_LOTS) {
-    if (kind === 'campus') { cityCampus(x, z, w, d); cityCampus(x - w * 0.02, z - d * 0.36, w * 0.5, d * 0.2); }
-    else if (kind === 'museum') cityArtMuseum(x, z, w, d);
-    else if (kind === 'cafe') cityCafe(x, z, w, d, a);
+  // 1) lakeside open timber viewing gallery (kit +z → facing West Lake)
+  [-1.68, -0.58, 0.58, 1.68].forEach(cx => {
+    k.box(0.18, 0.09, 0.18, STONE, cx, by + 0.045, pz);
+    k.cyl(0.062, 0.072, h, WOOD, cx, by + h / 2, pz, 8);
+  });
+  k.box(w + 0.18, 0.11, 0.13, WOOD, 0, by + h - 0.055, pz);
+  [-1.13, 1.13].forEach(rx => {
+    k.box(1.06, 0.055, 0.07, WOOD_LT, rx, by + 0.52, pz);
+    k.box(1.06, 0.065, 0.12, WOOD_LT, rx, by + 0.2, pz);
+  });
+  k.box(0.98, 1.38, 0.07, 0x7b4530, 0, by + 0.69, fz + 0.02);
+  k.box(0.84, 0.22, 0.05, 0xf5dfb0, 0, by + 1.48, fz + 0.04, winOpts);
+  [-1.18, 1.18].forEach(wx => latticeWin(wx, fz, 1));
+  [-0.68, 0.68].forEach(lx => redLantern(lx, by + h - 0.34, pz + 0.04));
+  k.place(signMesh('望湖茶轩', 1.28, 0.32, '#3d261a', '#f7dfa4'), 0, by + h - 0.04, pz + 0.09);
+
+  // 2) trail-side welcoming entrance facade (kit -z → facing the equator flagstone trail!)
+  [-1.72, -0.56, 0.56, 1.72].forEach(cx => k.cyl(0.055, 0.062, h, WOOD, cx, by + h / 2, bz - 0.04, 7));
+  k.box(w + 0.12, 0.1, 0.1, WOOD, 0, by + h - 0.05, bz - 0.04);
+  k.box(0.98, 1.38, 0.07, 0x7b4530, 0, by + 0.69, bz - 0.02);
+  k.box(0.84, 0.22, 0.05, 0xf5dfb0, 0, by + 1.48, bz - 0.04, winOpts);
+  [-1.16, 1.16].forEach(wx => latticeWin(wx, bz, -1));
+  [-0.72, 0.72].forEach(lx => redLantern(lx, by + h - 0.34, bz - 0.14));
+  k.place(signMesh('望湖茶轩', 1.28, 0.32, '#3d261a', '#f7dfa4'), 0, by + h - 0.04, bz - 0.1, Math.PI);
+  // side decorative wood trim & small circular moon window on the west gable
+  {
+    const mwFrame = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 14);
+    mwFrame.rotateZ(Math.PI / 2); mwFrame.translate(-w / 2 - 0.01, by + 1.04, -0.14);
+    k.add(mwFrame, WOOD);
+    const mwPane = new THREE.CylinderGeometry(0.25, 0.25, 0.08, 14);
+    mwPane.rotateZ(Math.PI / 2); mwPane.translate(-w / 2 - 0.02, by + 1.04, -0.14);
+    k.add(mwPane, 0xf5dfb0, winOpts);
   }
-  // in ?debug, report any plot that sits on water, a lane or the ring road
-  if (/[?&]debug\b/.test(location.search)) for (const [kind, x, z, w, d] of NANSHAN_LOTS) {
-    const bad = [];
-    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) {
-      const q = { x: x - w / 2 + w * i / 6, z: z - d / 2 + d * j / 6 };
-      if (lakeSd(q) < 2.5) bad.push('water'); if (laneD(q) < 1.2) bad.push('lane'); if (Math.abs(q.z - LAKE.roadZ) < 3.0) bad.push('ring');
-    }
-    if (bad.length) console.warn('[nanshan] plot', kind, x, z, [...new Set(bad)].join(','));
-  }
-  for (const [kind, x, z, w, d, a, b] of CITY_LOTS) {
-    if (kind === 'mall') cityMall(x, z, w, d, a, b);
-    else if (kind === 'tower') cityTower(x, z, w, d, a, b);
-    else if (kind === 'hotel') cityHotel(x, z, w, d, a);
-    else if (kind === 'dept') cityDept(x, z, w, d, a);
-    else if (kind === 'theatre') cityTheatre(x, z, w, d);
-    else if (kind === 'campus') cityCampus(x, z, w, d);
-    else if (kind === 'old') { buildJiangnan(x, z, w, d, a, LAKE, false); cityFoot(x, z, w + 0.5, d + 0.3, a + 1); }
-  }
-  cityPavilionTower(WUSHAN[0], WUSHAN[1]);
-  // plane trees along 东坡路 and 延安路, clear of the cross streets
-  for (const [zr, off] of [[DONGPO, 1.85], [YANAN, 2.1]]) {
-    for (let x = -7; x < CITY.x1 - 1; x += 4.1) {
-      if (CROSS.some(([cx]) => Math.abs(x - cx) < 2.2)) continue;
-      [-1, 1].forEach(sd => heroTrees.push([LAKE, x, zr + sd * off, 'small']));
-    }
-  }
-  // trees on 吴山's slopes
-  for (let i = 0; i < 18; i++) {
-    const a = i * 2.39996, r = 3.2 + (i % 4) * 0.75;
-    heroTrees.push([LAKE, WUSHAN[0] + Math.cos(a) * r, WUSHAN[1] + Math.sin(a) * r, i % 3 ? undefined : 'small']);
-  }
-  LANDMARKS.push(
-    { name: '湖滨银泰 in77', s: LAKE, at: [16.4, mid(ROW_A)], h: 3.2 },
-    { name: '君悦酒店', s: LAKE, at: [35.6, mid(ROW_A)], h: 5.4 },
-    { name: '东坡大剧院', s: LAKE, at: [16.2, mid(ROW_B)], h: 2.8 },
-    { name: '杭州解百', s: LAKE, at: [6.4, mid(ROW_B)], h: 3.8 },
-    { name: '中国美术学院', s: LAKE, at: [NANSHAN_LOTS[0][1], NANSHAN_LOTS[0][2]], h: 2.8 },
-    { name: '浙江美术馆', s: LAKE, at: [NANSHAN_LOTS[1][1], NANSHAN_LOTS[1][2]], h: 3.4 },
-    { name: '南山路', s: LAKE, at: [-28.5, LAKE.roadZ - 4.8], h: 2.5 },
-    { name: '城隍阁', s: LAKE, at: WUSHAN, h: 8.6 },
-    { name: '河坊街', s: LAKE, at: [-16.5, LAKE.roadZ + 7.9], h: 2.5 },
-  );
-}
-// shelters, boarding rings, the buses, and the 520's own road surface where the ground is coarse
-function buildTransit() {
-  for (const line of LINES) {
-    line.stops.forEach(stop => {
-      buildShelter(line, stop);
-      const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: line.body, transparent: true, opacity: 0.85, depthWrite: false }));
-      ring.visible = false; ring.renderOrder = 2;
-      planet.add(ring);
-      stop.ring = ring;
+
+  // 3) ribbed grey-tile pitched roof with upturned eaves & horse-head accents
+  const rd = d + 1.05, rise = 1.02, ry = by + h + 0.02, rz = 0.24;
+  const tri = new THREE.Shape();
+  tri.moveTo(-(rd / 2 + 0.32), 0); tri.lineTo(rd / 2 + 0.32, 0); tri.lineTo(0, rise); tri.closePath();
+  const rg = new THREE.ExtrudeGeometry(tri, { depth: w + 0.42, bevelEnabled: false });
+  rg.translate(0, 0, -(w + 0.42) / 2); rg.rotateY(Math.PI / 2); rg.translate(0, ry, rz);
+  k.add(rg, TILE, { shade: TILE_SH });
+  const halfD = rd / 2 + 0.32, sLen = Math.hypot(halfD, rise), sAng = Math.atan2(rise, halfD);
+  for (let i = 0; i < 10; i++) {
+    const rx = -w / 2 - 0.05 + (w + 0.1) * (i / 9);
+    [-1, 1].forEach(sd => {
+      const rib = new THREE.BoxGeometry(0.048, 0.042, sLen);
+      rib.rotateX(sd * sAng); rib.translate(rx, ry + rise / 2 + 0.02, rz + sd * halfD / 2);
+      k.add(rib, RIDGE);
     });
-    const model = busModel(line.body, 0xf6f3ec, `${line.name}路`);
-    for (let k = 0; k < 3; k++) { const root = makeBus(model, line.body); root.userData.busOf = { line: line.name, k }; line.buses.push(root); }
   }
-  // the ribbon: a strip 4.8 units wide following the ground, with light edges
-  const pts = CENTRE_520.pts, n = pts.length, pos = [], idx = [], edge = [], eidx = [];
-  const strip = (a0, a1, outP, outI) => {
-    let prev = -1;
-    for (let i = 0; i <= n; i++) {
-      const d = pts[i % n];
-      if (!ribbonAt(d) && !ribbonAt(pts[(i + 1) % n]) && !ribbonAt(pts[(i - 1 + n) % n])) { prev = -1; continue; }
-      const t = pts[(i + 1) % n].clone().sub(pts[(i - 1 + n) % n]); t.addScaledVector(d, -t.dot(d)).normalize();
-      const right = new THREE.Vector3().crossVectors(t, d).normalize();
-      const base = outP.length / 3;
-      for (const a of [a0, a1]) {
-        const q = d.clone().multiplyScalar(R).addScaledVector(right, a).normalize();
-        const r = R + terrainH(q) + 0.09;
-        outP.push(q.x * r, q.y * r, q.z * r);
-      }
-      if (prev >= 0) outI.push(prev, prev + 1, base, prev + 1, base + 1, base);
-      prev = base;
-    }
-  };
-  strip(-2.4, 2.4, pos, idx);
-  strip(-2.4, -2.15, edge, eidx); strip(2.15, 2.4, edge, eidx);
-  for (const [P, I, hex, shade] of [[pos, idx, 0x949ca3, 0x68737f], [edge, eidx, 0xe9e6df, 0xa9b0b6]]) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setIndex(I);
-    g.computeVertexNormals();
-    // every vertex's normal points out of the planet: the strip lies flat in the light like the ground
-    const nr = g.attributes.normal; for (let i = 0; i < nr.count; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], l = Math.hypot(x, y, z); nr.setXYZ(i, x / l, y / l, z / l); }
-    const m = toon(hex, { shade, breakMul: 0.2, ribbon: 1 }); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
-    addChunked(g, m);
-  }
+  k.box(w + 0.56, 0.11, 0.15, RIDGE, 0, ry + rise + 0.04, rz);
+  [-1, 1].forEach(sd => {
+    const tip = new THREE.ConeGeometry(0.055, 0.26, 6);
+    tip.rotateZ(sd * -0.85); tip.translate(sd * (w / 2 + 0.32), ry + rise + 0.11, rz);
+    k.add(tip, RIDGE);
+  });
+
+  // 4) wooden boat jetty extending into West Lake beside the teahouse (walkable deck!)
+  const jet = kit(LAKE, 2.0, 10.65, 0, -1, { h: WATER + 0.44 });
+  jet.box(1.3, 0.1, 2.7, 0xbe9060, 0, -0.05, 0);
+  [[-0.58, -1.1], [0.58, -1.1], [-0.58, 0], [0.58, 0], [-0.58, 1.1], [0.58, 1.1]].forEach(([px, pz]) => {
+    jet.cyl(0.055, 0.065, 1.4, WOOD, px, -0.7, pz, 6);
+  });
+  [-0.58, 0.58].forEach(px => {
+    jet.cyl(0.045, 0.05, 1.05, WOOD, px, 0.52, 1.24, 6);
+    jet.box(0.18, 0.2, 0.18, 0xf8e2a8, px, 1.12, 1.24, { shade: 0xd9b36c, breakMul: 0, glow: 0xffdf82 });
+    const cap = new THREE.ConeGeometry(0.24, 0.14, 4); cap.rotateY(Math.PI / 4); cap.translate(px, 1.28, 1.24);
+    jet.add(cap, TILE, { shade: TILE_SH });
+  });
 }
+
 function buildLake() {
   buildLeifeng();
   buildBaochu();
+  buildLakeTeahouse();
   LAKE_BRIDGES.forEach(([w, width]) => buildArchBridge(w, width, 0xd8d3c8));
-  // 三潭印月: three stone lanterns standing in the water south of 小瀛洲
+  // 三潭印月: three iconic stone lanterns standing in the lake with glowing candlelight holes
   SANTAN.forEach(([x, z]) => {
-    const k = kit(LAKE, x, z, 0, 1, { h: WATER, scale: 1.45 });
+    const k = kit(LAKE, x, z, 0, 1, { h: WATER, scale: 1.6 });
     const ST = 0xbdb6a8;
-    k.cyl(0.1, 0.13, 0.6, ST, 0, 0.0, 0, 10);
-    k.ball(0.25, ST, 0, 0.5, 0);
+    k.cyl(0.1, 0.13, 0.62, ST, 0, 0.0, 0, 10);
+    k.ball(0.26, ST, 0, 0.52, 0);
     for (let j = 0; j < 5; j++) {
-      const a = j / 5 * Math.PI * 2, g = new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12);
-      g.rotateX(Math.PI / 2); g.rotateY(a); g.translate(Math.sin(a) * 0.235, 0.5, Math.cos(a) * 0.235);
-      k.add(g, 0x34383d, { glow: 0xffe49c });
+      const a = j / 5 * Math.PI * 2, g = new THREE.CylinderGeometry(0.065, 0.065, 0.04, 12);
+      g.rotateX(Math.PI / 2); g.rotateY(a); g.translate(Math.sin(a) * 0.245, 0.52, Math.cos(a) * 0.245);
+      k.add(g, 0x34383d, { glow: 0xffe69c });
     }
-    k.cyl(0.08, 0.2, 0.06, ST, 0, 0.77, 0, 12);
-    k.ball(0.1, ST, 0, 0.88, 0); k.ball(0.065, ST, 0, 1.0, 0);
-    k.cyl(0.0, 0.04, 0.12, ST, 0, 1.11, 0, 8);
+    k.cyl(0.08, 0.21, 0.06, ST, 0, 0.8, 0, 12);
+    k.ball(0.1, ST, 0, 0.91, 0); k.ball(0.068, ST, 0, 1.03, 0);
+    k.cyl(0.0, 0.04, 0.12, ST, 0, 1.14, 0, 8);
   });
-  // pavilions: 小瀛洲, 湖心亭, 阮公墩, 平湖秋月, 曲院风荷, 花港观鱼, 柳浪闻莺
-  buildPavilion(LAKE, XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z, 0.48);
-  buildPavilion(LAKE, XYZ.x, XYZ.z, 0.36);
-  buildPavilion(LAKE, HXT.x, HXT.z, 0.45);
-  buildPavilion(LAKE, RGD.x + 0.25, RGD.z, 0.38);
+  // lantern-lit poetic pavilions on 小瀛洲, 湖心亭, 阮公墩, 平湖秋月, 曲院风荷, 柳浪闻莺
+  buildLakePavilion(XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z, 0.52);
+  buildLakePavilion(HXT.x, HXT.z, 0.48);
+  buildLakePavilion(RGD.x + 0.15, RGD.z, 0.4);
   {
-    const k = kit(LAKE, PHQY[0], PHQY[1], -0.5, -0.86, { h: WATER + 0.3 });   // a platform over the water
-    k.box(2.0, 0.12, 1.3, 0xd6cebd, 0, 0, 0.5);
-    for (let i = 0; i < 4; i++) k.cyl(0.05, 0.05, 0.5, 0xd6cebd, -0.75 + i * 0.5, -0.25, 1.1, 6);
-    buildPavilion(LAKE, PHQY[0] + 0.5, PHQY[1] + 0.2, 0.44);
+    const k = kit(LAKE, PHQY[0], PHQY[1], -0.5, -0.86, { h: WATER + 0.32 });
+    k.box(1.9, 0.12, 1.25, 0xd6cebd, 0, 0, 0.45);
+    for (let i = 0; i < 4; i++) k.cyl(0.05, 0.05, 0.5, 0xd6cebd, -0.7 + i * 0.46, -0.25, 1.0, 6);
+    buildLakePavilion(PHQY[0] + 0.4, PHQY[1] + 0.15, 0.48);
   }
-  buildPavilion(LAKE, QYFH[0] + 3.8, QYFH[1] - 0.6, 0.46);
-  buildPavilion(LAKE, HGGY[0] + 1.2, HGGY[1] + 2.3, 0.46);
-  buildPavilion(LAKE, (LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 2.0, 0.5);
-  Object.values(STELES).forEach(([x, z]) => buildStele(x, z));
-  // 双峰插云: a small pagoda on each of the two peaks
+  buildLakePavilion(QYFH[0] + 2.2, QYFH[1] - 0.4, 0.48);
+  buildLakePavilion((LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 1.8, 0.52);
+  // 双峰插云: slender hill pagodas on the twin western peaks
   SHUANGFENG.forEach(([x, z]) => {
-    const k = kit(LAKE, x, z, 0, 1, { sink: 0.12, scale: 1.3 });
+    const k = kit(LAKE, x, z, 0, 1, { sink: 0.12, scale: 1.25 });
     octo(k, 0.42, 0.5, 0.6, 0xcfc7b6, 0.1);
     let y = 0.4;
     for (let i = 0; i < 5; i++) { const r = 0.28 - i * 0.03; octo(k, r, r, 0.36, 0xb9a88f, y + 0.18); octo(k, r * 0.5, r + 0.2, 0.1, 0x4b5159, y + 0.41); y += 0.46; }
     k.cyl(0.02, 0.02, 0.5, 0x474b4f, 0, y + 0.2, 0, 5);
   });
-  // 钱王祠 behind its archway, 净慈寺 (南屏晚钟) with its bell tower
-  buildTemple(QWC[0], QWC[1], 0, -1, { w: 5.6, d: 4.8, wall: 0xc9b9a0 });
-  buildPaifang(QWC[0], QWC[1] - 3.9, 0, -1, { scale: 0.9 });
-  walk.footprint(LAKE, shapes.box(QWC[0] - 2.9, QWC[0] + 2.9, QWC[1] - 2.5, QWC[1] + 2.5), { h: 3.0 });
-  const jc = buildTemple(JINGCI[0], JINGCI[1], 1, 0, { w: 5.8, d: 5.0, wall: 0xe3b84a });
-  jc.box(0.85, 1.3, 0.85, 0xe3b84a, 2.0, 0.65, 1.2); jc.box(0.95, 0.12, 0.95, 0x9a3b2e, 2.0, 1.35, 1.2);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => jc.cyl(0.05, 0.05, 0.72, 0x9a3b2e, 2.0 + a * 0.36, 1.75, 1.2 + b * 0.36, 6));
-  jc.cyl(0.16, 0.22, 0.38, 0x6d5a3c, 2.0, 1.8, 1.2, 12);
-  hipRoof(jc, 1.3, 1.3, 0.45, 2.1, 0x4b5159, 0x30353c, 1.2, 2.0);
-  walk.footprint(LAKE, shapes.box(JINGCI[0] - 2.7, JINGCI[0] + 2.7, JINGCI[1] - 3.1, JINGCI[1] + 3.1), { h: 3.0 });
-  buildFountain();
-  buildGlassStore(APPLE[0], APPLE[1]);
-  buildCity();
-  // islands: trees round 小瀛洲's ring and on 孤山, 湖心亭, 阮公墩
-  for (let a = 0; a < 14; a++) { if (a % 7 === 0) continue; const t = (a + 0.5) / 14 * Math.PI * 2, r = (XYZ.r0 + XYZ.r1) / 2; heroTrees.push([LAKE, XYZ.x + Math.cos(t) * r, XYZ.z + Math.sin(t) * r, 'small']); }
-  [[0.65, 0.3], [-0.6, -0.35], [0.15, -0.65]].forEach(([dx, dz]) => heroTrees.push([LAKE, RGD.x + dx, RGD.z + dz, 'small']));
-  for (let i = 0, n = 0; i < 800 && n < 30; i++) {
+  // islands & lush lakeside willow + peach groves (一株杨柳一株桃)
+  for (let a = 0; a < 10; a++) { if (a % 5 === 0) continue; const t = (a + 0.5) / 10 * Math.PI * 2, r = (XYZ.r0 + XYZ.r1) / 2; heroTrees.push([LAKE, XYZ.x + Math.cos(t) * r, XYZ.z + Math.sin(t) * r, 'small']); }
+  [[0.45, 0.2], [-0.45, -0.25]].forEach(([dx, dz]) => heroTrees.push([LAKE, RGD.x + dx, RGD.z + dz, 'small']));
+  for (let i = 0, n = 0; i < 500 && n < 16; i++) {
     const { x0, x1, z0, z1 } = LK_GUSHAN_BOX, x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0);
-    if (polySd({ x, z }, LK_GUSHAN) < -0.7 && Math.hypot(x - PHQY[0], z - PHQY[1]) > 2.0) { heroTrees.push([LAKE, x, z, n % 3 ? 'small' : undefined]); n++; }
+    if (polySd({ x, z }, LK_GUSHAN) < -0.55 && Math.hypot(x - PHQY[0], z - PHQY[1]) > 1.6) { heroTrees.push([LAKE, x, z, n % 3 ? 'small' : undefined]); n++; }
   }
-  // 一株杨柳一株桃 along 苏堤 and 白堤; willows along 杨公堤 and the east shore; 柳浪闻莺's grove
   const along = (pts, cum, br, every, side, kinds) => {
-    for (let s = 0.6, k = 0; s < cum.at(-1) - 0.5; s += every, k++) {
-      if (br.some(b => Math.abs(s - b) < 1.5)) continue;
+    for (let s = 0.5, k = 0; s < cum.at(-1) - 0.4; s += every, k++) {
+      if (br.some(b => Math.abs(s - b) < 1.25)) continue;
       const { p, dir } = polyAtS(pts, cum, s), sd = (k % 2 ? 1 : -1) * side;
       lakeTrees.push([p[0] - dir[1] * sd, p[1] + dir[0] * sd, kinds[k % kinds.length]]);
     }
   };
-  along(SUDI, SUDI_S, SUDI_BR, 1.35, 0.4, ['willow', 'peach']);
-  along(BAIDI, BAIDI_S, BAIDI_BR, 1.35, 0.38, ['willow', 'peach']);
-  along(YGD, YGD_S, YGD_BR, 2.0, 1.15, ['willow', 'willow', 'peach']);
+  along(SUDI, SUDI_S, SUDI_BR, 1.3, 0.34, ['willow', 'peach']);
+  along(BAIDI, BAIDI_S, BAIDI_BR, 1.25, 0.34, ['willow', 'peach']);
+  along(YGD, YGD_S, YGD_BR, 1.85, 0.9, ['willow', 'willow', 'peach']);
   const e0 = lakeTrees.length, EAST = mpl([[1265, 138], [1290, 175], [1340, 240], [1390, 330], [1440, 435], [1405, 520], [1340, 620], [1270, 720], [1205, 815], [1190, 900], [1188, 1030], [1205, 1160]]);
-  along(EAST, polyLen(EAST), [], 2.9, 0, ['willow']);
-  // 北山街 and 南山路 under the hills: low street trees every ~4.5 units, alternating sides
-  for (const ln of [mpl([[560, 445], [620, 428], [690, 416], [740, 374], [780, 354], [860, 304], [930, 246], [1000, 198], [1060, 174], [1110, 166], [1180, 139], [1265, 114]]),
-    mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]])]) {
-    const cum = polyLen(ln);
-    for (let s = 2, k = 0; s < cum.at(-1) - 1; s += 4.5, k++) {
-      const { p, dir } = polyAtS(ln, cum, s), sd = k % 2 ? 3.0 : -3.0, x = p[0] - dir[1] * sd, z = p[1] + dir[0] * sd;
-      if (terrainH(L(LAKE, x, z)) < 0.25 || Math.hypot(x - LEIFENG[0], z - LEIFENG[1]) < 4.5 || Math.hypot(x - BAOCHU[0], z - BAOCHU[1]) < 3.2) continue;
-      heroTrees.push([LAKE, x, z, 'small']);
-    }
+  along(EAST, polyLen(EAST), [], 2.4, 0, ['willow']);
+  for (let i = e0; i < lakeTrees.length; i++) {
+    lakeTrees[i][1] += 0.85;
+    if (Math.hypot(lakeTrees[i][0] - LAKE_TEAHOUSE[0], lakeTrees[i][1] - LAKE_TEAHOUSE[1]) < 3.5) lakeTrees[i][1] = 999;
   }
-  for (let i = e0; i < lakeTrees.length; i++) lakeTrees[i][1] += 1.05;   // the east-shore row, just inland
-  for (let x = LWYY.x0; x <= LWYY.x1; x += 2.2) for (let z = LWYY.z0 + 2.8; z <= LWYY.z1; z += 2.2) if (rand() < 0.8) lakeTrees.push([x + (rand() - 0.5) * 1.5, z + (rand() - 0.5) * 1.5, rand() < 0.15 ? 'peach' : 'willow']);
+  for (let x = LWYY.x0; x <= LWYY.x1; x += 1.9) for (let z = LWYY.z0 + 1.5; z <= LWYY.z1; z += 1.9) if (rand() < 0.8) lakeTrees.push([x + (rand() - 0.5) * 1.1, z + (rand() - 0.5) * 1.1, rand() < 0.2 ? 'peach' : 'willow']);
 }
 const lakeTrees = [];
 
@@ -3288,36 +2715,40 @@ function buildTea() {
     k.add(leaves, 0x88cf5c, { kind: 'FOLIAGE', shade: 0x4e8e4c });
   };
 
-  // 1) concentric terraced tea bush rows hugging the hillside
-  const teaGeo = blobify(lump(0.5, 1, 0.2, 131), new THREE.Vector3(0, 0, 0), 0.24);
-  teaGeo.scale(0.88, 0.68, 1.38); teaGeo.translate(0, 0.2, 0);
+  // 1) continuous lush undulating terraced tea bands (seamless overlapping contour ribbons, no dotted balls!)
+  const teaGeo = blobify(lump(0.48, 1, 0.18, 131), new THREE.Vector3(0, 0, 0), 0.2);
+  teaGeo.scale(0.95, 0.72, 1.85); teaGeo.translate(0, 0.2, 0);
   const youngM = [], deepM = [];
-  const rings = [4.5, 5.85, 7.2, 8.55, 9.9, 11.25, 12.6];
+  const rings = [4.15, 5.25, 6.4, 7.55, 8.75, 9.95, 11.2];
   rings.forEach((r, ri) => {
-    const n = Math.max(16, Math.round((2 * Math.PI * r) / 1.02));
+    const n = Math.max(28, Math.round((2 * Math.PI * r) / 0.56));
     for (let i = 0; i < n; i++) {
-      const a = (i + (ri % 2) * 0.5) / n * Math.PI * 2;
-      const x = (r * Math.cos(a)) / 0.88, z = TEA_PEAK[1] + r * Math.sin(a);
-      if (z > 10.1 || z < -13.2 || Math.abs(x) > 13.6) continue;
-      if (polyD({ x, z }, TEA_TRAIL) < 1.38) continue;
-      const tx = -Math.sin(a) / 0.88, tz = Math.cos(a), tl = Math.hypot(tx, tz) || 1;
-      const sc = 0.86 + ((i * 7 + ri * 3) % 5) * 0.05;
-      const m = frameMatrix(L(TEA, x, z), LT(TEA, tx / tl, tz / tl), new THREE.Vector3(sc, sc * 0.92, sc), 0.14);
+      const a = (i / n) * Math.PI * 2;
+      const wav = 0.34 * Math.sin(a * 3 + ri * 1.1) + 0.16 * Math.cos(a * 5 - ri * 0.7);
+      const rr = r + wav;
+      const x = (rr * Math.cos(a)) / 0.88, z = TEA_PEAK[1] + rr * Math.sin(a);
+      if (z > 9.3 || z < -12.4 || Math.abs(x) > 12.8) continue;
+      if (polyD({ x, z }, TEA_TRAIL) < 1.32) continue;
+      if (Math.hypot(x + 3.6, z - 8.4) < 2.2) continue;   // leave room for the western mountain spring brook
+      const a2 = a + 0.04, wav2 = 0.34 * Math.sin(a2 * 3 + ri * 1.1) + 0.16 * Math.cos(a2 * 5 - ri * 0.7), rr2 = r + wav2;
+      const tx = ((rr2 * Math.cos(a2)) - (rr * Math.cos(a))) / 0.88, tz = (rr2 * Math.sin(a2)) - (rr * Math.sin(a)), tl = Math.hypot(tx, tz) || 1;
+      const sc = 0.88 + ((i * 5 + ri * 3) % 5) * 0.04;
+      const m = frameMatrix(L(TEA, x, z), LT(TEA, tx / tl, tz / tl), new THREE.Vector3(sc, sc * (0.9 + (ri % 2) * 0.12), sc), 0.16);
       (ri % 2 === 0 ? youngM : deepM).push(m);
     }
   });
-  [[youngM, 0x7ec958, 0x46894c], [deepM, 0x58a64c, 0x2e6c48]].forEach(([list, lit, sh], gi) => {
+  [[youngM, 0x82cc56, 0x46894c], [deepM, 0x539d48, 0x2d6846]].forEach(([list, lit, sh], gi) => {
     if (!list.length) return;
-    const im = new THREE.InstancedMesh(teaGeo, toon(lit, { kind: 'FOLIAGE', shade: sh, breakMul: 0.65, noiseScale: 1.5 }), list.length);
+    const im = new THREE.InstancedMesh(teaGeo, toon(lit, { kind: 'FOLIAGE', shade: sh, breakMul: 0.6, noiseScale: 1.5 }), list.length);
     const tc = new THREE.Color(), tints = [0xffffff, 0xf3f9e6, 0xe8f3da];
     list.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, tc.setHex(tints[(i + gi) % tints.length])); });
     im.castShadow = im.receiveShadow = true;
     addObj(im);
   });
 
-  // 2) trailhead wooden archway (龙井问茶) & roadside baskets
+  // 2) trailhead wooden archway (龙井问茶), tea-drying racks (晒青竹架), roasting stove & mountain spring brook (龙井山泉)
   {
-    const a = kit(TEA, 0, 11.2);
+    const a = kit(TEA, 0, 10.2);
     [-1.45, 1.45].forEach(px => {
       a.box(0.32, 0.2, 0.32, STONE, px, 0.1, 0);
       a.cyl(0.095, 0.11, 2.4, WOOD, px, 1.3, 0, 8);
@@ -3327,9 +2758,44 @@ function buildTea() {
     a.place(signMesh('龙井问茶', 1.46, 0.34, '#3d281c', '#f7dfa4'), 0, 2.24, 0.13);
     teaRoof(a, 3.6, 0.96, 0.56, 2.48, 0, 7);
     [-1.08, 1.08].forEach(lx => paperLantern(a, lx, 1.8, 0.28, 0.92));
-    teaBasket(a, -2.05, 0, -0.45);
-    teaBasket(a, -2.48, 0, -0.82);
+    teaBasket(a, -2.05, 0, -0.4);
+    teaBasket(a, -2.48, 0, -0.78);
+    // east-side tea drying racks (晒青竹匾 × 4) & brick tea-roasting wok stove (炒茶灶)
+    [[2.7, -0.35], [3.55, -0.4], [2.85, -1.15], [3.7, -1.2]].forEach(([tx, tz]) => {
+      a.cyl(0.032, 0.038, 0.56, WOOD, tx - 0.26, 0.28, tz, 5);
+      a.cyl(0.032, 0.038, 0.56, WOOD, tx + 0.26, 0.28, tz, 5);
+      a.cyl(0.4, 0.36, 0.06, BAMB, tx, 0.58, tz, 14);
+      a.cyl(0.35, 0.35, 0.04, 0x7bc854, tx, 0.62, tz, 12, { kind: 'FOLIAGE', shade: 0x45844a });
+    });
+    a.box(0.88, 0.62, 0.82, 0x9b6852, 4.55, 0.31, -0.78);
+    a.cyl(0.34, 0.26, 0.16, 0x35393f, 4.55, 0.66, -0.78, 12);     // 炒茶铁锅
+    a.cyl(0.28, 0.28, 0.04, 0x86cf5b, 4.55, 0.72, -0.78, 10);
+    a.box(0.24, 0.22, 0.06, 0xe86228, 4.55, 0.16, -0.36, { shade: 0xc94218, breakMul: 0, glow: 0xff6e28 });
   }
+  // western mountain spring pool (龙井山泉) with mossy boulders & bamboo spout
+  {
+    const sp = kit(TEA, -3.6, 8.4);
+    sp.cyl(1.15, 1.15, 0.12, 0x62bcc2, 0, 0.08, 0, 22, { kind: 'WATER', shade: 0x3b849e, breakMul: 0.2, noiseScale: 3 });
+    for (let i = 0; i < 12; i++) {
+      const ang = i / 12 * Math.PI * 2, rr = 1.18 + (i % 3) * 0.08, sr = 0.24 + (i % 3) * 0.06;
+      const g = lump(sr, 1, 0.28, 190 + i); g.scale(1.15, 0.65, 1.15); g.translate(Math.cos(ang) * rr, 0.12, Math.sin(ang) * rr);
+      sp.add(g, i % 2 ? 0xa9a497 : 0x8d8d86, { kind: 'ROCK', shade: 0x676f78, breakMul: 0.45 });
+    }
+    sp.cyl(0.05, 0.055, 0.78, 0x74a652, -0.95, 0.42, -0.65, 6);
+    const spout = new THREE.CylinderGeometry(0.038, 0.042, 0.95, 6); spout.rotateZ(1.18); spout.translate(-0.55, 0.64, -0.62);
+    sp.add(spout, 0x85b65c);
+    sp.cyl(0.032, 0.05, 0.46, 0xb8ecf2, -0.14, 0.34, -0.62, 6, { breakMul: 0 });
+  }
+  // warm stone trail lanterns lighting the winding mountain climb
+  [[2.1, 8.7], [5.5, 4.9], [3.9, 1.6], [-1.5, 0.2]].forEach(([lx, lz]) => {
+    const k = kit(TEA, lx, lz);
+    k.box(0.28, 0.12, 0.28, STONE, 0, 0.06, 0);
+    k.box(0.11, 0.44, 0.11, STONE, 0, 0.34, 0);
+    k.box(0.26, 0.22, 0.26, STONE, 0, 0.66, 0);
+    k.box(0.16, 0.15, 0.16, 0xfae2a8, 0, 0.66, 0, GLOW_LANTERN);
+    const cap = new THREE.ConeGeometry(0.32, 0.18, 4); cap.rotateY(Math.PI / 4); cap.translate(0, 0.86, 0);
+    k.add(cap, 0x7c7a74);
+  });
 
   // 3) hilltop viewing deck & open timber tea pavilion (龙井茶寮)
   {
@@ -3381,11 +2847,16 @@ function buildTea() {
       k.cyl(0.045, 0.036, 0.055, 0xf4f1e8, tx - 0.15, dy + 0.42, pz + 0.24, 8);
       k.cyl(0.045, 0.036, 0.055, 0xf4f1e8, tx + 0.16, dy + 0.42, pz + 0.2, 8);
     });
+    // warm lattice backdrop screen behind the tea counter + glowing ceramic brazier
+    k.box(2.7, 1.5, 0.06, WOOD, 0, dy + 1.15, pz - 1.38);
+    k.box(2.45, 1.28, 0.04, 0xf3dfb2, 0, dy + 1.15, pz - 1.36, { shade: 0xd9b87a, breakMul: 0, glow: 0xffe094 });
+    for (let i = -3; i <= 3; i++) k.box(0.04, 1.32, 0.06, WOOD, i * 0.38, dy + 1.15, pz - 1.33);
+    k.box(2.48, 0.04, 0.06, WOOD, 0, dy + 1.15, pz - 1.33);
     teaBasket(k, 2.1, dy, 1.65);
   }
 
   // 4) tall ridge trees framing the north backdrop of the tea mountain
-  [[-10.5, -10.5], [-5.2, -12.6], [0.5, -13.2], [6.4, -12.2], [11.2, -9.8], [-12.6, -4.2, 'small'], [12.8, -3.5, 'small']]
+  [[-9.5, -9.5], [-4.8, -11.4], [0.5, -11.8], [5.8, -11.0], [10.0, -8.8]]
     .forEach(([tx, tz, kind]) => heroTrees.push([TEA, tx, tz, kind]));
 }
 
@@ -3607,9 +3078,77 @@ function buildCamp() {
     bulbs.layers.set(FX_LAYER); addObj(bulbs);
   }
 
-  // 6) framing pines & shade trees around the meadow perimeter
-  [[-10.8, -6.5], [-9.8, 2.2, 'small'], [-1.8, -8.4], [4.5, -9.0], [10.8, -7.2], [11.6, -1.2], [11.4, 2.6, 'small']]
-    .forEach(([tx, tz, kind]) => heroTrees.push([CAMP, tx, tz, kind]));
+  // 6) daytime storybook camp details: tree-slung hammock (森林吊床), stargazing telescope (观星望远镜),
+  // covered firewood rack (柴火架), trail signpost (木路标) & mossy meadow boulders
+  {
+    // canvas hammock slung between two cedar posts on the quiet west meadow
+    const hm = kit(CAMP, -8.8, -0.4, 0.35, 0.94);
+    [-1.15, 1.15].forEach(px => hm.cyl(0.065, 0.08, 1.35, CEDAR_DK, px, 0.67, 0, 7));
+    const hCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.12, 1.05, 0), new THREE.Vector3(0, 0.56, 0), new THREE.Vector3(1.12, 1.05, 0));
+    hm.add(new THREE.TubeGeometry(hCurve, 14, 0.02, 5, false), 0x8f7a60);
+    for (let i = 0; i < 9; i++) {
+      const t = 0.14 + (i / 8) * 0.72, p0 = hCurve.getPoint(t), p1 = hCurve.getPoint(Math.min(0.95, t + 0.08));
+      const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+      const sl = new THREE.BoxGeometry(0.24, 0.04, 0.66); sl.rotateZ(ang); sl.translate(p0.x, p0.y, 0);
+      hm.add(sl, i % 2 ? CANVAS : 0xc96446);
+    }
+    // brass stargazing telescope on wooden tripod aimed at the night sky
+    const ts = kit(CAMP, 3.8, 1.8, -0.35, -0.94);
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      const leg = new THREE.CylinderGeometry(0.024, 0.03, 1.05, 5);
+      leg.rotateZ(0.28); leg.rotateY(a); leg.translate(Math.cos(a) * 0.16, 0.48, Math.sin(a) * 0.16);
+      ts.add(leg, CEDAR_DK);
+    }
+    const tube = new THREE.CylinderGeometry(0.075, 0.055, 0.92, 10);
+    tube.rotateX(0.95); tube.translate(0, 1.12, 0.08);
+    ts.add(tube, 0xd8b25c, { shade: 0x9b7a38 });
+    // covered firewood rack stacked with split logs behind the campfire
+    const fw = kit(CAMP, 0.35, -4.5, 0.1, 0.99);
+    [-0.65, 0.65].forEach(px => fw.box(0.08, 1.08, 0.56, TRIM, px, 0.54, 0));
+    fw.box(1.5, 0.07, 0.74, SLATE, 0, 1.12, 0);
+    for (let row = 0; row < 4; row++) for (let j = 0; j < 6; j++) {
+      const lg = new THREE.CylinderGeometry(0.068, 0.072, 0.48, 6); lg.rotateX(Math.PI / 2);
+      lg.translate(-0.5 + j * 0.2, 0.14 + row * 0.14, 0);
+      fw.add(lg, (row + j) % 2 ? 0x8f623e : 0x714b30);
+    }
+    // rustic hand-painted wooden trail signpost near the meadow fork
+    const sg = kit(CAMP, -1.7, 4.3, 0.25, 0.96);
+    sg.cyl(0.055, 0.068, 1.75, TRIM, 0, 0.87, 0, 7);
+    sg.box(0.75, 0.18, 0.05, CEDAR, -0.26, 1.48, 0.04, null, 0.12);
+    sg.box(0.78, 0.18, 0.05, CEDAR, 0.28, 1.24, -0.02, null, -0.22);
+    sg.box(0.62, 0.16, 0.05, 0xb88652, 0.22, 0.98, 0.04, null, 0.06);
+    // mossy meadow boulders framing the clearing
+    [[-8.6, 2.6, 0.42], [4.4, 3.2, 0.36], [9.8, -1.6, 0.46], [-2.0, -6.2, 0.4]].forEach(([rx, rz, sr], idx) => {
+      const rk = kit(CAMP, rx, rz);
+      const g = lump(sr, 1, 0.28, 210 + idx); g.scale(1.2, 0.65, 1.0); g.translate(0, sr * 0.35, 0);
+      rk.add(g, idx % 2 ? STONE : 0x9c988c, { kind: 'ROCK', shade: 0x6f747d, breakMul: 0.45 });
+    });
+  }
+}
+
+// ---------- 环星乡间暖光小路灯 (Cozy countryside wooden-and-stone lanterns along the equator flagstone trail) ----------
+function buildTrailLanterns() {
+  const WOOD = 0x6b432e, STONE = 0xbdb7a9, TILE = 0x464d56, TILE_SH = 0x2e343c;
+  const glowLamp = { shade: 0xd9b36c, breakMul: 0, glow: 0xffe08e };
+  const N = 16;
+  for (let i = 0; i < N; i++) {
+    const lon = (i + 0.5) / N * 360;
+    const d0 = sph(0, lon);
+    // keep clear of site entrances and West Lake shore water
+    if (sites.some(s => s.node.angleTo(d0) * R < 6.8)) continue;
+    const lp = local(LAKE, d0);
+    if (lp && lakeSd(lp) < 2.5) continue;
+    const sd = i % 2 ? 1 : -1;
+    const d = sph(sd * 2.15 / (R * D2R), lon);
+    const fwd = new THREE.Vector3(Math.cos(lon * D2R), 0, Math.sin(lon * D2R));
+    const k = kitDir(d, fwd);
+    k.box(0.28, 0.16, 0.28, STONE, 0, 0.08, 0);
+    k.cyl(0.05, 0.06, 1.08, WOOD, 0, 0.68, 0, 6);
+    k.box(0.22, 0.24, 0.22, 0xfae2a8, 0, 1.28, 0, glowLamp);
+    const cap = new THREE.ConeGeometry(0.32, 0.18, 4); cap.rotateY(Math.PI / 4); cap.translate(0, 1.48, 0);
+    k.add(cap, TILE, { shade: TILE_SH });
+  }
 }
 function updateCampfire(t) {
   campfire.flames.forEach((f, i) => {
@@ -3633,8 +3172,6 @@ function updateCampfire(t) {
 
 buildHome();
 await slice();
-buildSports();
-await slice();
 buildXixi();
 await slice();
 buildLake();
@@ -3643,7 +3180,7 @@ buildTea();
 await slice();
 buildCamp();
 await slice();
-buildTransit();
+buildTrailLanterns();
 await slice();
 flushBatches();
 await slice();
@@ -3770,12 +3307,12 @@ function buildHomeLife() {
   // 5) 6 gliding white egrets (白鹭) soaring gracefully above 小院, 龙井茶山 & 西湖
   {
     const birdSpecs = [
-      { s: HOME, cx: 0, cz: -5, rx: 13, rz: 10, h: 9.8, sp: 0.22, ph: 0.4 },
-      { s: HOME, cx: -2, cz: -7, rx: 15, rz: 12, h: 11.4, sp: 0.19, ph: 3.2 },
-      { s: TEA, cx: 0, cz: -2, rx: 14, rz: 11, h: 11.8, sp: 0.21, ph: 1.5 },
-      { s: TEA, cx: 2, cz: -4, rx: 16, rz: 13, h: 13.4, sp: -0.18, ph: 4.4 },
-      { s: LAKE, cx: 10, cz: 4, rx: 18, rz: 15, h: 11.2, sp: 0.16, ph: 2.1 },
-      { s: LAKE, cx: -4, cz: 8, rx: 20, rz: 16, h: 12.8, sp: -0.15, ph: 5.1 },
+      { s: HOME, cx: 0, cz: -5, rx: 12, rz: 9, h: 9.2, sp: 0.24, ph: 0.4 },
+      { s: HOME, cx: -2, cz: -7, rx: 14, rz: 11, h: 10.8, sp: 0.2, ph: 3.2 },
+      { s: TEA, cx: 0, cz: -2, rx: 12, rz: 10, h: 10.6, sp: 0.22, ph: 1.5 },
+      { s: TEA, cx: 2, cz: -4, rx: 14, rz: 11, h: 12.0, sp: -0.19, ph: 4.4 },
+      { s: LAKE, cx: 2, cz: 2, rx: 13, rz: 11, h: 10.2, sp: 0.18, ph: 2.1 },
+      { s: LAKE, cx: -5, cz: 3, rx: 14, rz: 12, h: 11.6, sp: -0.17, ph: 5.1 },
     ];
     birdSpecs.forEach(sp => {
       const root = new THREE.Group();
@@ -3808,10 +3345,10 @@ function buildHomeLife() {
       }
     };
     addPatch(HOME, 48, -12.5, 12.5, -15.5, 2.5, 0.55, 3.2);
-    addPatch(TEA, 56, -12.0, 12.0, -11.0, 10.5, 0.55, 3.0);
-    addPatch(CAMP, 58, -10.5, 11.0, -8.5, 5.5, 0.55, 3.4);
-    addPatch(XIXI, 32, -8.5, 8.5, -7.0, 4.5, 0.45, 2.5);
-    addPatch(LAKE, 28, -16.0, 18.0, 12.0, 28.0, 0.65, 3.2);
+    addPatch(TEA, 54, -11.0, 11.0, -10.5, 9.5, 0.55, 3.0);
+    addPatch(CAMP, 58, -10.0, 10.5, -8.0, 5.2, 0.55, 3.4);
+    addPatch(XIXI, 38, -8.5, 8.5, -6.5, 4.5, 0.45, 2.6);
+    addPatch(LAKE, 34, -12.0, 12.0, 6.0, 16.5, 0.65, 3.0);
     const pos = new Float32Array(spots.length * 3), sd = new Float32Array(spots.length);
     spots.forEach(([x, y, z, a], i) => { pos.set([x, y, z], i * 3); sd[i] = a; });
     const g = new THREE.BufferGeometry();
@@ -3940,18 +3477,16 @@ updateCampfire(0);
 updateHomeLife(0);
 
 await slice();
-// ---------- boats (moved every frame) ----------
+// ---------- boats (moved every frame, each carrying a warm glowing bow lantern at night) ----------
 const boats = [];
 {
   const ch = XIXI_CH[0][0];
-  boats.push({ g: makeBoat(0x2f3236, 1.5, 0.48), s: XIXI, at: t => { const x = 5.6 * Math.sin(t * 0.07); return [x, polyAt(ch, x) + 0.1]; } });
-  boats.push({ g: makeBoat(0x3f6f9a), s: LAKE, at: t => [XYZ.x + 4.4 * Math.cos(t * 0.03), XYZ.z + 4.4 * Math.sin(t * 0.03)] });
-  boats.push({ g: makeBoat(0x9c4a3c), s: LAKE, at: t => [6.8 + 7 * Math.cos(-t * 0.018 + 2), 7.6 + 6 * Math.sin(-t * 0.018 + 2)] });
-  boats.push({ g: makeBoat(0x4a7a4f), s: LAKE, at: t => [17.4 + 4 * Math.cos(t * 0.028 + 1), 10.6 + 4 * Math.sin(t * 0.028 + 1)] });
-  boats.push({ g: makeBoat(0x2f3236), s: LAKE, at: t => [-6 + 4.5 * Math.cos(t * 0.025), -19.5 + 1.3 * Math.sin(t * 0.025)] });
-  boats.push({ g: makeBoat(0x6a5a3c), s: LAKE, at: t => [-15 + 3 * Math.cos(-t * 0.03), -15 + 2 * Math.sin(-t * 0.03)] });
-  boats.push({ g: makeBoat(0x8a3d32, 3.0, 1.0), s: LAKE, at: t => [-3.8 + 6 * Math.cos(t * 0.013 + 4), 4.7 + 6 * Math.sin(t * 0.013 + 4)] });   // a 画舫
-  boats.push({ g: makeBoat(0x2e5a7a, 2.8, 0.95), s: LAKE, at: t => [14 + 5 * Math.cos(-t * 0.015), 15 + 3 * Math.sin(-t * 0.015)] });
+  boats.push({ g: makeBoat(0x2f3236, 1.55, 0.5), s: XIXI, at: t => { const x = 5.4 * Math.sin(t * 0.075); return [x, polyAt(ch, x) + 0.08]; } });
+  boats.push({ g: makeBoat(0x3f6f9a, 1.5, 0.52), s: LAKE, at: t => [-5.3 + 2.6 * Math.cos(t * 0.032), 4.8 + 2.4 * Math.sin(t * 0.032)] });
+  boats.push({ g: makeBoat(0x9c4a3c, 1.55, 0.54), s: LAKE, at: t => [5.0 + 3.4 * Math.cos(-t * 0.024 + 2), 5.5 + 3.0 * Math.sin(-t * 0.024 + 2)] });
+  boats.push({ g: makeBoat(0x4a7a4f, 1.4, 0.48), s: LAKE, at: t => [10.8 + 2.4 * Math.cos(t * 0.03 + 1), 8.1 + 2.0 * Math.sin(t * 0.03 + 1)] });
+  boats.push({ g: makeBoat(0x2f3236, 1.35, 0.46), s: LAKE, at: t => [-4.7 + 1.8 * Math.cos(t * 0.028), -11.3 + 0.9 * Math.sin(t * 0.028)] });
+  boats.push({ g: makeBoat(0x8a3d32, 2.6, 0.88), s: LAKE, at: t => [-2.0 + 3.5 * Math.cos(t * 0.018 + 4), 4.0 + 3.2 * Math.sin(t * 0.018 + 4)] });   // 画舫
 }
 function updateBoats(t) {
   boats.forEach(b => {
@@ -3964,20 +3499,16 @@ updateBoats(0);
 
 siteKeepout = function (d, m = 0) {
   let p;
-  if (onBusway(d) || nearStop(d, 3.2 + m)) return true;
   if ((p = local(HOME, d)) && inRect(p, HOME_FLAT.x0 - 0.6 - m, HOME_FLAT.x1 + 0.6 + m, HOME_FLAT.z0 - 0.6 - m, HOME.roadZ + 1)) return true;
-  if ((p = local(SPORTS, d)) && (Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) < 5.0 + m || inRect(p, -4.8 - m, 4.8 + m, 2, SPORTS.roadZ + 1))) return true;
-  if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.2 + m) return true;
-  if ((p = local(TEA, d)) && (Math.hypot(p.x, p.z + 2.5) < 15.5 + m || inRect(p, -5 - m, 5 + m, 9, TEA.roadZ + 1))) return true;
-  if ((p = local(CAMP, d)) && inRect(p, -12.5 - m, 12.5 + m, -10.5 - m, CAMP.roadZ + 1)) return true;
+  if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.6 + m) return true;
+  if ((p = local(TEA, d)) && (Math.hypot(p.x, p.z + 1.8) < 14.2 + m || inRect(p, -5 - m, 5 + m, 8, TEA.roadZ + 1))) return true;
+  if ((p = local(CAMP, d)) && inRect(p, -11.8 - m, 11.8 + m, -9.8 - m, CAMP.roadZ + 1)) return true;
   if ((p = local(LAKE, d)) && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1)) {
     const sd = lakeSd(p);
-    if (sd < 0.4 + m * 2 || polyD(p, YGD) < 1.2 + m) return true;
-    if (m >= 0.45 ? laneD(p) < 3.0 : m > 0 && laneD(p) < 1.5) return true;   // trees / bushes and rocks
-    if (inRect(p, CITY.x0, CITY.x1, CITY.z0, CITY.z1) && Math.hypot(p.x - WUSHAN[0], p.z - WUSHAN[1]) > 6) return true;   // the city (吴山 keeps its trees)
-    if (inLot(p, 0.2)) return true;                                                 // 南山路's plots
-    if (m > 0 && p.z > 10 && sd < 18 && p.x > LK_BOX.x0 && p.x < LK_BOX.x1 + 8) return true;   // the city side of the shore: planted by hand
-    if (p.z > LAKE.roadZ - 1 && Math.abs(p.x - APPLE[0]) < 4) return true;
+    if (sd < 0.4 + m * 1.8 || polyD(p, YGD) < 1.1 + m) return true;
+    if (m >= 0.45 ? laneD(p) < 2.2 : m > 0 && laneD(p) < 1.2) return true;
+    if (Math.hypot(p.x - LAKE_TEAHOUSE[0], p.z - LAKE_TEAHOUSE[1]) < 4.2 + m) return true;
+    if (m > 0 && p.z > 9 && sd < 10 && p.x > LK_BOX.x0 && p.x < LK_BOX.x1 + 4) return true;
   }
   return false;
 };
@@ -3988,20 +3519,17 @@ await slice();
     { trunk: [0.08, 0.12, 2.0], clumps: [[0, 2.55, 0, 0.42], [0.32, 1.95, 0.05, 0.38], [-0.3, 1.55, 0.05, 0.4], [0.05, 3.0, 0, 0.3]] },
     { trunk: [0.07, 0.1, 0.6], clumps: [[0, 0.75, 0, 0.55], [0.35, 0.6, 0.1, 0.38], [-0.3, 0.62, -0.12, 0.4]] },
   ];
-  // near trees (courtyards, plazas, islands) get detailed crowns; the many meadow and hill trees lighter ones
   const near = variants.map(() => []), far = variants.map(() => []);
-  const meadow = scatterDirs(Math.round(240 * AREA * TREE_SHARE), 0.05, 0.5, 0.02, 90000 * TRIES, null, treeFill);
-  // the hill forest leaves open ground beside every lane and a clearing round each landmark
-  const lakeClear = p => Math.hypot(p.x - LEIFENG[0], p.z - LEIFENG[1]) > 4.5 && Math.hypot(p.x - BAOCHU[0], p.z - BAOCHU[1]) > 3.2
-    && !SHUANGFENG.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.0) && !Object.values(STELES).some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.0)
-    && !(Math.abs(p.x - JINGCI[0]) < 5.0 && Math.abs(p.z - JINGCI[1]) < 5.5) && laneD(p) > 3.0 && polyD(p, SADDLE) > 3.5;
-  const forest = scatterIn(LAKE, 720, -52, 52, -54, 18, p => terrainH(L(LAKE, p.x, p.z)) > 0.7 && lakeClear(p), 0.08);
-  const islets = scatterIn(XIXI, 40, -9.5, 9.5, -9.5, 5.4, p => Math.hypot(p.x, p.z) < 9.4 && !(p.z > 0.4 && Math.abs(p.x - 1) < 2.8) && !(p.z > -4.8 && p.z < 1.4 && p.x > -6.4 && p.x < 4.6) && polyD(p, BOARDWALK) > 1.0
-    && !XIXI_HOUSES.some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 + 0.7 && Math.abs(p.z - z) < d / 2 + 0.9) && xixiWater(p) < 0.05, 0.05);
-  meadow.forEach((d, i) => far[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.5, 0.05)));
-  forest.forEach((d, i) => far[i % 2].push(matrixOn(d, rand() * 6.28, 1.15 + rand() * 0.55, 0.05)));   // 西湖's hills: fewer, bigger trees
-  islets.forEach((d, i) => near[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.5, 0.05)));
-  heroTrees.filter(([s, x, z]) => { const d = L(s, x, z); return roadW(d) < 0.02 && !nearStop(d, 2.6); }).forEach(([s, x, z, kind]) => near[kind === 'small' ? 2 : 0].push(matrixOn(L(s, x, z), rand() * 6.28, kind === 'small' ? 1.0 : 0.95 + rand() * 0.25, 0.05)));
+  const meadow = scatterDirs(Math.round(230 * AREA * TREE_SHARE), 0.05, 0.5, 0.02, 70000 * TRIES, null, treeFill);
+  const lakeClear = p => Math.hypot(p.x - LEIFENG[0], p.z - LEIFENG[1]) > 3.2 && Math.hypot(p.x - BAOCHU[0], p.z - BAOCHU[1]) > 2.5
+    && !SHUANGFENG.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 2.2) && laneD(p) > 2.2;
+  const forest = scatterIn(LAKE, 280, -24, 24, -24, 12, p => terrainH(L(LAKE, p.x, p.z)) > 0.55 && lakeClear(p), 0.07);
+  const islets = scatterIn(XIXI, 30, -9.5, 9.5, -9.5, 5.4, p => Math.hypot(p.x, p.z) < 9.4 && !(p.z > 0.2 && Math.abs(p.x - 0.8) < 2.8) && !(p.z > -5.2 && p.z < 1.2 && p.x > -7.2 && p.x < 6.6) && polyD(p, BOARDWALK) > 1.0
+    && !XIXI_HOUSES.some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 + 0.8 && Math.abs(p.z - z) < d / 2 + 1.0) && xixiWater(p) < 0.05, 0.05);
+  meadow.forEach((d, i) => far[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.45, 0.05)));
+  forest.forEach((d, i) => far[i % 2].push(matrixOn(d, rand() * 6.28, 0.95 + rand() * 0.45, 0.05)));
+  islets.forEach((d, i) => near[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.45, 0.05)));
+  heroTrees.filter(([s, x, z]) => stoneW(L(s, x, z)) < 0.15).forEach(([s, x, z, kind]) => near[kind === 'small' ? 2 : 0].push(matrixOn(L(s, x, z), rand() * 6.28, kind === 'small' ? 1.0 : 0.95 + rand() * 0.25, 0.05)));
   variants.forEach((vt, vi) => {
     const tg = new THREE.CylinderGeometry(vt.trunk[0], vt.trunk[1], vt.trunk[2], 7, 1); tg.translate(0, vt.trunk[2] / 2, 0);
     [[near[vi], 2], [far[vi], 1]].forEach(([list, detail]) => {
@@ -4015,12 +3543,58 @@ await slice();
   });
 
   await slice();
-  // willows (drooping strands round a soft crown), peach trees, persimmons with fruit, courtyard bamboo
+  // bespoke layered mountain pines (雪松), autumn red maples (红枫) & golden osmanthus trees (金桂)
+  {
+    // tiered cel-shaded evergreen pines framing 山野书屋露营地 & 龙井茶山 ridge
+    const pineSpots = [
+      [CAMP, -10.4, -6.4, 1.18], [CAMP, -7.8, -7.8, 1.05], [CAMP, -2.2, -8.2, 1.25], [CAMP, 1.6, -8.8, 1.12],
+      [CAMP, 4.8, -8.8, 1.22], [CAMP, 10.2, -7.2, 1.15], [CAMP, 11.2, -2.0, 1.08], [CAMP, 10.6, 2.6, 0.95],
+      [CAMP, -10.5, 2.2, 0.98], [TEA, -11.4, -6.2, 1.1], [TEA, 11.6, -5.6, 1.08],
+    ];
+    const pm = pineSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.06));
+    const pTrunk = new THREE.CylinderGeometry(0.08, 0.13, 1.2, 6); pTrunk.translate(0, 0.6, 0);
+    const tier = (r, h, y) => { const g = new THREE.ConeGeometry(r, h, 8); g.translate(0, y, 0); return prep(g); };
+    const pCrown = blobify(mergeGeometries([tier(1.05, 1.35, 1.55), tier(0.82, 1.2, 2.3), tier(0.54, 1.05, 3.0)]), new THREE.Vector3(0, 2.0, 0), 0.35);
+    const pt = new THREE.InstancedMesh(pTrunk, toon(0x6b4b38, { shade: 0x48352e, cut: true }), pm.length);
+    const pc = new THREE.InstancedMesh(pCrown, toon(0x417e54, { kind: 'FOLIAGE', shade: 0x224c42, breakMul: 0.65, noiseScale: 1.5, cut: true }), pm.length);
+    pm.forEach((m, i) => { pt.setMatrixAt(i, m); pc.setMatrixAt(i, m); });
+    [pt, pc].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
+
+    // warm autumn crimson-amber maples (红枫) at 山野书屋露营地 & 西湖
+    const mapleSpots = [[CAMP, -9.2, -4.6, 1.15], [CAMP, 8.6, -6.2, 1.08], [LAKE, -10.8, 12.2, 1.05]];
+    const mm = mapleSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.04));
+    const mTrunk = new THREE.CylinderGeometry(0.07, 0.11, 1.15, 7); mTrunk.translate(0, 0.57, 0);
+    const mCrown = canopy([[0, 1.5, 0, 0.72], [0.46, 1.25, 0.14, 0.5], [-0.42, 1.28, -0.1, 0.52], [0.06, 1.95, -0.05, 0.45]], 97);
+    const mt = new THREE.InstancedMesh(mTrunk, toon(0x6b4a3c, { shade: 0x4a3836, cut: true }), mm.length);
+    const mc = new THREE.InstancedMesh(mCrown, toon(0xd9623c, { kind: 'FOLIAGE', shade: 0x963a2e, breakMul: 0.7, noiseScale: 1.6, cut: true }), mm.length);
+    mm.forEach((m, i) => { mt.setMatrixAt(i, m); mc.setMatrixAt(i, m); });
+    [mt, mc].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
+
+    // fragrant golden osmanthus trees (金桂) on 龙井茶山 slopes & 西湖 望湖茶轩
+    const osmSpots = [[TEA, -5.8, -6.2, 1.12], [TEA, 6.2, -5.6, 1.08], [TEA, -5.6, 8.8, 0.95], [LAKE, 6.8, 15.2, 1.05]];
+    const om = osmSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.04));
+    const ot = new THREE.InstancedMesh(mTrunk, toon(0x705544, { shade: 0x4e3e3a, cut: true }), om.length);
+    const oc = new THREE.InstancedMesh(mCrown, toon(0x5fa14f, { kind: 'FOLIAGE', shade: 0x346b4b, breakMul: 0.65, noiseScale: 1.5, cut: true }), om.length);
+    om.forEach((m, i) => { ot.setMatrixAt(i, m); oc.setMatrixAt(i, m); });
+    const blG = new THREE.SphereGeometry(0.065, 6, 5), blM = [];
+    om.forEach(m => {
+      for (let j = 0; j < 22; j++) {
+        const a = rand() * Math.PI * 2, el = 0.05 + rand() * 1.15, rr = 0.76;
+        blM.push(m.clone().multiply(new THREE.Matrix4().makeTranslation(Math.cos(a) * Math.cos(el) * rr, 1.48 + Math.sin(el) * rr * 0.72, Math.sin(a) * Math.cos(el) * rr)));
+      }
+    });
+    const ob = new THREE.InstancedMesh(blG, toon(0xf5c842, { shade: 0xd19a2a, breakMul: 0 }), blM.length);
+    blM.forEach((m, i) => ob.setMatrixAt(i, m));
+    [ot, oc, ob].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
+  }
+
+  await slice();
+  // willows (drooping strands round a soft crown), peach trees, persimmons with fruit, courtyard & tea-hill bamboo
   const willowM = [], peachM = [];
-  lakeTrees.forEach(([x, z, kind]) => { const d = L(LAKE, x, z); if (terrainH(d) > WATER + 0.1 && roadW(d) < 0.02 && !nearStop(d, 2.6)) (kind === 'willow' ? willowM : peachM).push(matrixOn(d, rand() * 6.28, 0.9 + rand() * 0.2, 0.03)); });
-  [[-6.2, 0.9], [-8.0, 0.6], [6.1, 0.85], [-6.6, -1.8], [5.3, -1.85], [7.6, 0.9]].forEach(([x, z]) => willowM.push(matrixOn(L(XIXI, x, z), rand() * 6.28, 0.95, 0.03)));
-  // blooming peach tree tucked beside the rural courtyard's main house
+  lakeTrees.forEach(([x, z, kind]) => { if (z > 500) return; const d = L(LAKE, x, z); if (terrainH(d) > WATER + 0.1 && stoneW(d) < 0.2) (kind === 'willow' ? willowM : peachM).push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.2, 0.03)); });
+  [[-6.4, 0.9], [-8.0, 0.6], [6.4, 0.9], [-6.8, -1.7], [6.6, -1.8], [7.8, 0.85]].forEach(([x, z]) => willowM.push(matrixOn(L(XIXI, x, z), rand() * 6.28, 0.95, 0.03)));
   peachM.push(matrixOn(L(HOME, -6.4, -11.4), 0.7, 1.15, 0.03));
+  peachM.push(matrixOn(L(XIXI, -7.8, -1.8), 1.4, 0.95, 0.03));
   {
     const trunk = new THREE.CylinderGeometry(0.07, 0.11, 1.75, 7); trunk.translate(0, 0.87, 0);
     const parts = [lump(0.62, 2, 0.25, 51)]; parts[0].scale(1.15, 0.6, 1.15); parts[0].translate(0, 1.85, 0);
@@ -4079,11 +3653,15 @@ await slice();
       leaves.push(prep(f2));
     }
     const bambooSpots = [
-      [-11.6, -15.0, 1.05], [-10.0, -15.3, 0.9], [-11.8, -12.6, 0.95], [11.6, -15.0, 1.05], [10.0, -15.3, 0.9], [11.8, -12.2, 0.95],
-      [11.8, -7.8, 0.85], [-14.2, -14.8, 1.05], [-14.2, -10.0, 1.0], [-14.2, -5.2, 0.95], [-14.0, -0.8, 0.9],
-      [14.3, -13.5, 1.0], [14.4, -5.5, 0.9],
+      [HOME, -11.6, -15.0, 1.05], [HOME, -10.0, -15.3, 0.9], [HOME, -11.8, -12.6, 0.95], [HOME, 11.6, -15.0, 1.05], [HOME, 10.0, -15.3, 0.9], [HOME, 11.8, -12.2, 0.95],
+      [HOME, 11.8, -7.8, 0.85], [HOME, -14.2, -14.8, 1.05], [HOME, -14.2, -10.0, 1.0], [HOME, -14.2, -5.2, 0.95], [HOME, -14.0, -0.8, 0.9],
+      [HOME, 14.3, -13.5, 1.0], [HOME, 14.4, -5.5, 0.9],
+      // tea-hill & spring-side bamboo groves (龙井修竹)
+      [TEA, -5.2, 9.6, 1.05], [TEA, -6.4, 7.6, 0.98], [TEA, -4.8, 6.8, 0.9], [TEA, -7.6, -8.2, 1.12], [TEA, 8.0, -7.6, 1.08], [TEA, -3.2, -8.5, 1.05], [TEA, 3.6, -8.4, 1.0],
+      // lakeside bamboo beside 望湖茶轩
+      [LAKE, 6.4, 13.6, 0.95], [LAKE, 6.8, 15.8, 0.9],
     ];
-    const bm = bambooSpots.map(([x, z, sc]) => matrixOn(L(HOME, x, z), rand() * 6.28, sc, 0.04));
+    const bm = bambooSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.04));
     const bCulm = new THREE.InstancedMesh(mergeGeometries(culms), toon(0x74a652, { shade: 0x44724a, breakMul: 0.2 }), bm.length);
     const bLeaf = new THREE.InstancedMesh(blobify(mergeGeometries(leaves), new THREE.Vector3(0, 2.7, 0), 0.22), toon(0x78b85a, { kind: 'FOLIAGE', shade: 0x3b7a54, breakMul: 0.7, noiseScale: 1.6, cut: true }), bm.length);
     bm.forEach((m, i) => { bCulm.setMatrixAt(i, m); bLeaf.setMatrixAt(i, m); });
@@ -4091,12 +3669,14 @@ await slice();
   }
 
   await slice();
-  // bushes: meadow edges plus soft shrubs tucked round the rural courtyard corners & gate
+    // bushes: meadow edges plus soft shrubs tucked round the rural courtyard, camp clearing & tea hill
   {
     const bg = canopy([[0, 0.32, 0, 0.42], [0.36, 0.24, 0.1, 0.3], [-0.32, 0.26, -0.08, 0.32]], 41);
-    const bm = scatterDirs(Math.round(105 * AREA * TREE_SHARE), 0.035, 0.3, 0.35, 40000 * TRIES, null, treeFill).map(d => matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.6, 0.08));
+    const bm = scatterDirs(Math.round(105 * AREA * TREE_SHARE), 0.035, 0.3, 0.35, 32000 * TRIES, null, treeFill).map(d => matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.6, 0.08));
     [[-12.1, -1.2], [-12.1, -11.2], [12.1, -2.5], [12.1, -9.8], [12.1, -14.2], [-8.8, -15.4], [8.8, -15.4], [3.1, 0.7], [-2.9, 0.7], [6.2, 0.8], [-4.8, 2.3], [-9.2, 2.3], [13.8, -1.0]]
       .forEach(([x, z]) => bm.push(matrixOn(L(HOME, x, z), rand() * 6.28, 0.7 + rand() * 0.25, 0.08)));
+    [[-9.5, -2.5], [-8.4, 1.4], [-2.4, -6.5], [3.4, -7.6], [8.4, -6.6], [9.6, 2.2], [5.2, 3.0]]
+      .forEach(([x, z]) => bm.push(matrixOn(L(CAMP, x, z), rand() * 6.28, 0.72 + rand() * 0.28, 0.08)));
     const bushes = new THREE.InstancedMesh(bg, toon(0x6aae5c, { kind: 'FOLIAGE', shade: 0x336f5c, breakMul: 0.75, noiseScale: 1.6 }), bm.length);
     const bc = new THREE.Color();
     bm.forEach((m, i) => { bushes.setMatrixAt(i, m); bushes.setColorAt(i, bc.setHex(leafTints[(i + 1) % leafTints.length])); });
@@ -4113,20 +3693,30 @@ await slice();
   addObj(rocks);
 
   await slice();
-  // 曲院风荷: lotus pads and flowers on the water; 花港观鱼: koi in the pond; plus the rural courtyard lotus pond
+  // 曲院风荷, 西溪荷塘 & 小院荷花池: lotus pads, pink blooms & 花港 koi
   {
-    const onWater = (x, z, yaw, sc, lift = 0.02) => frameMatrix(L(LAKE, x, z), LT(LAKE, Math.cos(yaw), Math.sin(yaw)), sc, 0, WATER + lift);
+    const onWater = (s, x, z, yaw, sc, lift = 0.02) => frameMatrix(L(s, x, z), LT(s, Math.cos(yaw), Math.sin(yaw)), sc, 0, WATER + lift);
     const onHomePond = (dx, dz, yaw, sc, lift = 0.24) => frameMatrix(L(HOME, HOME_POND.x + dx, HOME_POND.z + dz), LT(HOME, Math.cos(yaw), Math.sin(yaw)), sc, 0, terrainH(L(HOME, HOME_POND.x, HOME_POND.z)) + lift);
     const pads = [], blooms = [], koi = [];
-    for (let i = 0, n = 0; i < 4000 && n < 240; i++) {
-      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 4.2, x = QYFH[0] + Math.cos(a) * r, z = QYFH[1] + Math.sin(a) * r * 1.3;
-      if (terrainH(L(LAKE, x, z)) > WATER - 0.3) continue;
-      pads.push(onWater(x, z, rand() * 6.28, 0.65 + rand() * 0.5)); n++;
-      if (n % 5 === 0) blooms.push(onWater(x + 0.06, z, 0, 0.75 + rand() * 0.35, 0.18));
+    for (let i = 0, n = 0; i < 2400 && n < 130; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 2.5, x = QYFH[0] + Math.cos(a) * r, z = QYFH[1] + Math.sin(a) * r * 1.25;
+      if (terrainH(L(LAKE, x, z)) > WATER - 0.25) continue;
+      pads.push(onWater(LAKE, x, z, rand() * 6.28, 0.6 + rand() * 0.42)); n++;
+      if (n % 5 === 0) blooms.push(onWater(LAKE, x + 0.05, z, 0, 0.72 + rand() * 0.3, 0.16));
     }
-    for (let i = 0; i < 36; i++) {
-      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.35;
-      koi.push(onWater(HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.3, rand() * 6.28, 0.75 + rand() * 0.35, -0.03));
+    // 西溪湿地 lotus pads & pink blooms in the east & west wetland ponds
+    XIXI_PONDS.slice(0, 2).forEach(([px, pz, pr]) => {
+      for (let i = 0; i < 16; i++) {
+        const a = rand() * Math.PI * 2, r = 0.35 + rand() * (pr - 0.55);
+        const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
+        if (Math.hypot(x + 4.1, z - 2.3) < 0.85) continue;
+        pads.push(onWater(XIXI, x, z, rand() * 6.28, 0.65 + rand() * 0.35));
+        if (i % 3 === 0) blooms.push(onWater(XIXI, x + 0.04, z, 0, 0.75, 0.16));
+      }
+    });
+    for (let i = 0; i < 24; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 0.85;
+      koi.push(onWater(LAKE, HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.2, rand() * 6.28, 0.72 + rand() * 0.3, -0.03));
     }
     // courtyard lotus pond pads & blooms (swimming koi are animated in buildHomeLife)
     [[-0.65, -0.4, 0.85], [-0.3, -0.65, 0.7], [0.55, -0.5, 0.9], [0.85, 0.15, 0.75], [0.25, 0.75, 0.85], [-0.75, 0.45, 0.8], [-0.15, 0.3, 0.65], [0.65, -0.1, 0.7]]
@@ -4160,8 +3750,8 @@ await slice();
     const rn = reed.attributes.normal; for (let i = 0; i < rn.count; i++) rn.setXYZ(i, 0, 1, 0);
     const shallow = (s, p) => { const h = terrainH(L(s, p.x, p.z)); return h > WATER - 0.38 && h < WATER + 0.18; };
     const rd = [
-      ...scatterIn(XIXI, 420, -9.5, 9.5, -9.5, 5.5, p => shallow(XIXI, p) && polyD(p, BOARDWALK) > 0.7 && Math.abs(p.x - 3.4) > 0.8 && Math.abs(p.x - 0.3) > 1.2, 0, true),
-      ...scatterIn(LAKE, 340, -38, 38, -40, 30, p => shallow(LAKE, p) && Math.abs(p.z - YF.z) + Math.abs(p.x - YF.x) > 7 && LAKE_BRIDGES.every(([w]) => segD(p, w.a, w.b) > 1.4), 0, true),
+      ...scatterIn(XIXI, 340, -9.5, 9.5, -9.5, 5.5, p => shallow(XIXI, p) && polyD(p, BOARDWALK) > 0.7 && Math.abs(p.x - 2.8) > 0.8 && Math.abs(p.x - 0.8) > 1.4, 0, true),
+      ...scatterIn(LAKE, 220, -21, 21, -21, 16, p => shallow(LAKE, p) && Math.hypot(p.x - 2.4, p.z - 10.9) > 2.6 && LAKE_BRIDGES.every(([w]) => segD(p, w.a, w.b) > 1.1), 0, true),
     ];
     const reeds = new THREE.InstancedMesh(reed, toon(0xcdc47e, { shade: 0x8f9a72, breakMul: 0.4 }), rd.length);
     const c = new THREE.Color(), tints = [0xffffff, 0xe9f0d8, 0xf4ead2];
@@ -4175,27 +3765,31 @@ await slice();
   const blade = (x, z, h, lean) => { const g = new THREE.ConeGeometry(0.05, h, 3, 1); g.translate(0, h / 2, 0); g.rotateZ(lean); g.translate(x, 0, z); return prep(g); };
   const tuft = mergeGeometries([blade(0, 0, 0.34, 0.1), blade(0.07, 0.03, 0.26, -0.35), blade(-0.06, 0.04, 0.24, 0.4), blade(0.01, -0.07, 0.22, -0.15)]);
   const tn = tuft.attributes.normal; for (let i = 0; i < tn.count; i++) tn.setXYZ(i, 0, 1, 0);
-  const grassDirs = scatterDirs(Math.round(2700 * AREA * GRASS_SHARE), 0, 0, 0.4, 160000 * TRIES, d => !walk.inFootprint(d, 0.15) && !onBusway(d) && !nearStop(d, 2.6), grassFill);
+  const grassDirs = scatterDirs(Math.round(2400 * AREA * GRASS_SHARE), 0, 0, 0.4, 120000 * TRIES, d => !walk.inFootprint(d, 0.15), grassFill);
   const grass = new THREE.InstancedMesh(tuft, toon(0x7cb85e, { shade: 0x4a8468, breakMul: 0.5 }), grassDirs.length);
   grassDirs.forEach((d, i) => grass.setMatrixAt(i, matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.8)));
   grass.receiveShadow = true; grass.layers.set(1);
   addObj(grass);
 
   await slice();
-  const fg = new THREE.IcosahedronGeometry(0.07, 0); fg.translate(0, 0.16, 0);
-  const flowerDirs = scatterDirs(Math.round(310 * AREA * GRASS_SHARE), 0, 0, 0.3, 40000 * TRIES, d => !walk.inFootprint(d, 0.15) && !onBusway(d) && !nearStop(d, 2.6), grassFill);
+  const fg = new THREE.IcosahedronGeometry(0.08, 0); fg.translate(0, 0.18, 0);
+  const flowerDirs = [
+    ...scatterDirs(Math.round(340 * AREA * GRASS_SHARE), 0, 0, 0.3, 35000 * TRIES, d => !walk.inFootprint(d, 0.15), grassFill),
+    // extra meadow wildflower clusters framing 山野书屋露营地 & 龙井茶山 foot for storybook daytime richness
+    ...scatterIn(CAMP, 65, -10.5, 10.5, -8.0, 5.8, p => !walk.inFootprint(L(CAMP, p.x, p.z), 0.25) && stoneW(L(CAMP, p.x, p.z)) < 0.2, 0.015),
+    ...scatterIn(TEA, 40, -9.5, 9.5, 8.2, 11.8, p => !walk.inFootprint(L(TEA, p.x, p.z), 0.25) && stoneW(L(TEA, p.x, p.z)) < 0.2, 0.015),
+  ];
   const flowers = new THREE.InstancedMesh(fg, toon(0xffffff, { shade: 0xb9b6c8, breakMul: 0 }), flowerDirs.length);
   const fc = [0xfaf6ee, 0xf3d35c, 0xe98a7a, 0xb9a3e3];
   const c = new THREE.Color();
-  flowerDirs.forEach((d, i) => { flowers.setMatrixAt(i, matrixOn(d, 0, 0.8 + rand() * 0.6)); flowers.setColorAt(i, c.setHex(fc[i % fc.length])); });
+  flowerDirs.forEach((d, i) => { flowers.setMatrixAt(i, matrixOn(d, 0, 0.85 + rand() * 0.65)); flowers.setColorAt(i, c.setHex(fc[i % fc.length])); });
   flowers.receiveShadow = true; flowers.layers.set(1);
   addObj(flowers);
 }
 
-W.update = t => { updateBoats(t); updateFountain(t); updateHomeLife(t); updateCampfire(t); };
-W.lines = LINES;
-// 西湖's overview: from anywhere round the lake, up and out over the water toward its middle
-W.overview = { s: LAKE, near: d => nearLake(d), centre: mp(1000, 760), label: '俯瞰西湖', zoom: 5.8, pitch: 1.22, ahead: 21 };
+W.update = t => { updateBoats(t); updateXixi(t); updateHomeLife(t); updateCampfire(t); };
+// 西湖's overview: from anywhere round the lake, pull smoothly back over the miniature shimmering lake
+W.overview = { s: LAKE, near: d => nearLake(d), centre: [0.5, -0.5], label: '俯瞰西湖', zoom: 3.75, pitch: 1.15, ahead: 11 };
 W.lawnEx = HOME.ex.clone();
 W.startLon = -6;
 // arrivals stand outside the rural courtyard gatehouse, looking through the open wooden doors into the yard
@@ -4643,8 +4237,7 @@ function ringRoute(fromLon, toIdx) {
 }
 function travelTo(i) {
   if (building) return;
-  if (myRide) { showBusHint('在车上啦 · 先点「下车」，再去别处'); return; }
-  autoWalk = null; busIntent = null;
+  autoWalk = null;
   const z = zones[i], here = avatarLocalDir(), route = [];
   if (curStop != null && zones[curStop].s === z.s) {
     // another stop at the same place: walk straight across
@@ -4775,24 +4368,12 @@ canvas.addEventListener('pointerup', e => { gestures.up(ptr(e)); if (!gestures.a
 canvas.addEventListener('pointercancel', e => { gestures.up(ptr(e), true); if (!gestures.active) canvas.classList.remove('dragging'); });
 addEventListener('blur', () => gestures.reset());
 const ray = new THREE.Raycaster(), ndcV = new THREE.Vector2();
-/** the bus a ray hits first, if it hits one before anything else: { line, k } */
-function pickBus(r) {
-  if (!W || !W.lines) return null;
-  const roots = W.lines.flatMap(l => l.buses), hit = r.intersectObjects(roots, true)[0];
-  if (!hit) return null;
-  const ground = r.intersectObject(planet, true)[0];
-  if (ground && ground.distance < hit.distance - 0.01) return null;
-  for (let o = hit.object; o; o = o.parent) if (o.userData.busOf) return o.userData.busOf;
-  return null;
-}
 function tapAt(x, y) {
   ndcV.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndcV, camera);
-  const peer = company.pick(ray), bus = !peer && !myRide && pickBus(ray);
+  const peer = company.pick(ray);
   if (peer) company.openSay(peer);                                          // tapped someone: say hello
-  else if (bus) tapBus(lineOf(bus.line), bus.k);                            // tapped a bus: get on it (or wait for it)
   else {
-    busIntent = null;
     const hit = ray.intersectObject(planet, true)[0];
     if (hit) walkTo(planet.worldToLocal(hit.point.clone()).normalize());   // stops are reached from their labels
   }
@@ -4856,7 +4437,6 @@ function placeMarker(d, ok) {
   marker.visible = true;
 }
 function walkTo(dir) {
-  if (myRide) { showBusHint('在车上啦 · 点「下车」，或到站后走到后门下车'); return false; }
   const route = findPath(walk, avatarLocalDir(), dir);
   if (!route) { placeMarker(dir, false); return false; }
   stopTravel(); setActive(null);
@@ -4953,6 +4533,7 @@ function setMood(keyOrIdx, instant = false) {
   const i = typeof keyOrIdx === 'number' ? ((keyOrIdx % MOODS.length) + MOODS.length) % MOODS.length : MOODS.findIndex(m => m.key === keyOrIdx);
   if (i < 0) return;
   moodIdx = i;
+  document.body.dataset.mood = MOODS[moodIdx].key;
   renderMoodBtn();
   if (instant) updateMood(10);
 }
@@ -4975,6 +4556,7 @@ function updateMood(dt) {
     renderer.shadowMap.needsUpdate = true;
   }
 }
+document.body.dataset.mood = MOODS[moodIdx].key;
 renderMoodBtn();
 moodBtn.addEventListener('click', e => { if (e.detail) moodBtn.blur(); setMood(moodIdx + 1); });
 
@@ -5003,8 +4585,6 @@ async function loadWorld(key) {
   scene.add(planet);
   seed = 7;
   W = { key, update: null, extras: [], ski: false, lawnEx: null, startLon: 0 };
-  if (myRide) { myRide = null; syncRide(true); }
-  busIntent = null; goHeard.clear();
   await PLANETS[key].build();
   W.walkSpeed ??= 0.2 * R; W.travelSpeed ??= 0.38 * R; W.tagCos ??= [0.86, 0.9];
   G.uR.value = R; G.uWater.value = WATER;
@@ -5076,7 +4656,7 @@ const company = (() => {
   scene.add(group);
   const shown = new Map();                    // id → { a, tag, p, f, k, phase, kind }
   const MAX_SHOWN = 30, TAG_UP = 1.15;
-  let connect = null, presence = null, interacted = false, away = false, rideState = null, goState = null, jumpFrames = 0;
+  let connect = null, presence = null, interacted = false, away = false, jumpFrames = 0;
   let lastInput = performance.now(), hiddenSince = document.hidden ? performance.now() : 0, province = '未知', planetKey = null;
   const v3 = a => new THREE.Vector3(a[0], a[1], a[2]).normalize();
   const basis = new THREE.Matrix4(), xAxis = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -5092,7 +4672,7 @@ const company = (() => {
   }
   function ensure() {
     if (presence || !connect) return;
-    presence = createPresence({ connect, me: { id: visitorId, g: myLook.g, look: myLook, prov: province, ride: rideState, go: goState } });
+    presence = createPresence({ connect, me: { id: visitorId, g: myLook.g, look: myLook, prov: province } });
     presence.onChange(hud);
     presence.onMessage(onMessage);
     if (planetKey) presence.setPlanet(planetKey);
@@ -5220,10 +4800,7 @@ const company = (() => {
     useTransport(fn) { if (!connect) { connect = fn; ensure(); } },
     setPlanet(key) { planetKey = key; if (presence) presence.setPlanet(key); },
     get presence() { return presence; },
-    /** the bus I am on ({ line, bus, since, u, v }) or null, for everyone else */
-    setRide(r) { rideState = r; if (presence) presence.setProfile({ ride: r }); },
-    setGo(e) { goState = e; if (presence) presence.setProfile({ go: e }); },
-    /** I moved without walking (got off a bus, …): send where I am now rather than when I next walk */
+    /** I moved without walking: send where I am now rather than when I next walk */
     jumped() { jumpFrames = 2; },
     /** the person under a ray (a canvas click), if any */
     pick(ray) {
@@ -5259,22 +4836,13 @@ const company = (() => {
           e = { a, tag, p: P.clone(), f: Fh.clone(), k: 0, phase: Math.random() * 6 };
           group.add(a.root); shown.set(q.id, e);
         }
-        const onBus = q.ride && transitPose(q.ride.line, q.ride.bus);
-        if (onBus) {
-          // aboard: on this browser's copy of their bus (the same everywhere), where they stand on its deck
-          const { dir, r } = deckPoint(onBus, q.ride.u ?? 0, q.ride.v ?? 0);
-          e.p.copy(dir); e.r = r; e.k += (0 - e.k) * Math.min(1, dt * 8);
-          e.f.copy(onBus.fwd).addScaledVector(dir, -onBus.fwd.dot(dir)).normalize();
-          e.a.root.position.copy(dir).multiplyScalar(r);
-        } else {
-          e.r = null;
-          const before = e.p.clone();
-          e.p.lerp(P, ease).normalize();
-          e.f.lerp(Fh, ease); e.f.addScaledVector(e.p, -e.f.dot(e.p)).normalize();
-          const speed = before.angleTo(e.p) * R / Math.max(dt, 1e-3);
-          e.k += (Math.min(1, speed / W.walkSpeed) - e.k) * Math.min(1, dt * 8);
-          e.a.root.position.copy(e.p).multiplyScalar(R + walk.surfaceH(e.p));
-        }
+        e.r = null;
+        const before = e.p.clone();
+        e.p.lerp(P, ease).normalize();
+        e.f.lerp(Fh, ease); e.f.addScaledVector(e.p, -e.f.dot(e.p)).normalize();
+        const speed = before.angleTo(e.p) * R / Math.max(dt, 1e-3);
+        e.k += (Math.min(1, speed / W.walkSpeed) - e.k) * Math.min(1, dt * 8);
+        e.a.root.position.copy(e.p).multiplyScalar(R + walk.surfaceH(e.p));
         e.phase += dt * (4 + e.k * 7);
         xAxis.crossVectors(e.p, e.f);
         basis.makeBasis(xAxis, e.p, e.f);       // modelled facing +z: +z → heading, +y → up
@@ -5316,287 +4884,6 @@ addEventListener('message', e => {
   if (url && key) import('./js/net/supabase.js').then(m => company.useTransport(m.createSupabaseConnect({ url, key }))).catch(() => { /* realtime unavailable: no company */ });
 });
 
-// ---------- buses each frame: move them, open their doors at stops, keep the stop boards ticking ----------
-const ringGeo = new THREE.RingGeometry(0.52, 0.74, 32); ringGeo.rotateX(-Math.PI / 2);
-let boardTick = 0, actsTick = 0;
-const DETAIL_NEAR = 80;            // units: bus door leaves, route boards and stop countdowns are drawn within this
-const NEAR_STOP = 18;              // units: within this of a stop, its 上车 / 候车 buttons show
-const lineOf = name => W && W.lines && W.lines.find(l => l.name === name);
-/** this frame's pose of bus `bus` on line `name` (null if the planet has no such line) */
-function transitPose(name, bus) {
-  const line = lineOf(name);
-  return line && line.poses[bus] ? line.poses[bus] : null;
-}
-
-// Early departures (立即发车) heard from anyone, mine included: presence carries each visitor's latest as `go`
-// ({ l: line, b: bus, i: stop, a: when it moves }). They are kept here until they stop mattering, so a bus
-// does not jump back when the one who sent it off leaves; each line keeps the ones its timetable accepts.
-const goHeard = new Map();
-let goDirty = false;
-function hearGo(e) {
-  const line = e && lineOf(e.l);
-  if (!line || !Number.isInteger(e.b) || !Number.isInteger(e.i) || !(e.i >= 0 && e.i < line.stops.length) || !Number.isFinite(e.a)) return;
-  const k = `${e.l}:${e.b}:${e.a}`;
-  if (!goHeard.has(k)) { goHeard.set(k, { l: e.l, b: e.b, i: e.i, a: e.a }); goDirty = true; }
-}
-function refreshGo(t) {
-  if (company.presence) for (const q of company.presence.peers()) if (q.planet === W.key && q.go) hearGo(q.go);
-  for (const [k, e] of goHeard) if (!lineOf(e.l) || lineOf(e.l).tt.endOf({ bus: e.b, i: e.i, a: e.a }) < t - 1) { goHeard.delete(k); goDirty = true; }
-  if (!goDirty) return;
-  goDirty = false;
-  for (const line of W.lines) line.go = line.tt.accept([...goHeard.values()].filter(e => e.l === line.name).map(e => ({ bus: e.b, i: e.i, a: e.a })));
-}
-
-function updateTransit(dt) {
-  if (!W || !W.lines) return;
-  const t = serverNow();
-  boardTick -= dt;
-  const redraw = boardTick <= 0;
-  if (redraw) { boardTick = 0.5; refreshGo(t); }
-  for (const line of W.lines) {
-    line.buses.forEach((root, k) => {
-      const pose = busPose(line, k, t);
-      const near = pose.d.angleTo(avatarDir) * R < DETAIL_NEAR;
-      if (near !== root.userData.near) { root.userData.near = near; for (const o of root.userData.detail) o.visible = near; }
-      line.poses[k] = pose;
-      root.matrixAutoUpdate = false;
-      root.matrix.copy(pose.M);
-      root.matrixWorldNeedsUpdate = true;
-      // doors: open from just after it stops until a second before it leaves (however long it waits)
-      const st = pose.state, open = st.stop !== null && st.since > 0.6 && st.dwellLeft > 1.0 ? 1 : 0;
-      root.userData.open = (root.userData.open ?? 0) + (open - (root.userData.open ?? 0)) * Math.min(1, dt * 5);
-      for (const leaf of root.userData.doors) leaf.position.z = leaf.userData.z0 + leaf.userData.side * root.userData.open * (BUS.DOOR * 2 - 0.08);
-    });
-    line.stops.forEach(stop => {
-      // countdown boards: only those near enough to read are drawn (and re-uploaded)
-      if (stop.board) {
-        const near = stop.at.angleTo(avatarDir) * R < DETAIL_NEAR, show = near !== stop.board.mesh.visible;
-        stop.board.mesh.visible = near;
-        if (near && (redraw || show)) drawBoard(stop, t);
-      }
-      // the boarding ring at the front door, while a bus of this line waits here
-      const at = line.poses.findIndex(p => p.state.stop === stop.i && p.state.dwellLeft > 0.8);
-      stop.ring.visible = at >= 0 && !myRide;
-      if (stop.ring.visible) {
-        const { dir } = deckPoint(line.poses[at], BUS.FRONT, -BUS.W / 2 - 0.62, 0);
-        stop.ring.position.copy(dir).multiplyScalar(R + terrainH(dir) + 0.06);
-        stop.ring.quaternion.setFromUnitVectors(Y, dir);
-        stop.ring.scale.setScalar(1 + 0.1 * Math.sin(elapsed * 5));
-        stop.ringBus = at;
-      }
-    });
-  }
-  actsTick -= dt;
-  if (actsTick <= 0) { actsTick = 0.25; updateActs(t); }
-}
-
-// ---------- riding: on at the front door, about on the deck, off at the back door ----------
-// Everything can be done by walking (into the ring at the front door; into the rear door well at a stop) or
-// by tapping: 上车 / 候车 (or tapping a bus) walks you to the front door of a stop and gets you on the next
-// bus there; 下车 / 下站下车 walks you to the rear door and off at this stop or the next. Walking yourself
-// cancels either.
-let myRide = null;            // { line, bus, since, u, v, yaw: view − bus heading, face: facing − bus heading, fwd, exit }
-let busIntent = null;         // { line, i, spot, waiting }: on my way to stop i's front door (waiting: there, for the next bus)
-let rideR = 0, hintUntil = 0, lastRideSync = 0;
-const rideCard = document.getElementById('ride-card'), busHint = document.getElementById('bus-hint'), busActs = document.getElementById('bus-acts');
-const rc = { line: document.getElementById('rc-line'), now: document.getElementById('rc-now'), sub: document.getElementById('rc-sub'), go: document.getElementById('rc-go'), off: document.getElementById('rc-off') };
-function showBusHint(text, ms = 2600) {
-  if (!busHint.hidden && busHint.textContent === text) { hintUntil = Math.max(hintUntil, performance.now() + ms); return; }
-  busHint.textContent = text; busHint.hidden = false; hintUntil = performance.now() + ms;
-}
-const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-function ridersNow() {
-  const list = company.presence ? company.presence.peers().filter(q => q.planet === W.key && q.ride).map(q => ({ id: q.id, ride: q.ride })) : [];
-  if (myRide) list.push({ id: visitorId, ride: myRide });
-  return list;
-}
-// tell the others (through presence) which bus I am on and where I stand on it: at once on boarding and
-// alighting, otherwise only when I have moved on the deck, and at most once a second
-let lastRideJson = 'null';
-function syncRide(force) {
-  const now = performance.now();
-  if (!force && now - lastRideSync < 1000) return;
-  const r = myRide && { line: myRide.line, bus: myRide.bus, since: myRide.since, u: +myRide.u.toFixed(1), v: +myRide.v.toFixed(1) }, json = JSON.stringify(r);
-  if (json === lastRideJson) return;
-  lastRideSync = now; lastRideJson = json;
-  company.setRide(r);
-}
-function stopName(line, i) { return line.stops[i].name; }
-/** where you stand to get on at stop i: beside the front door of a bus waiting there */
-function doorSpot(line, i) { return deckPoint(poseAt(line, line.stops[i].s), BUS.FRONT, -BUS.W / 2 - 0.62, 0).dir; }
-/** someone (not on a bus) standing at stop i of the line: by its shelter or its front door */
-function someoneWaiting(line, i) {
-  if (!company.presence) return false;
-  const spots = [line.stops[i].at, doorSpot(line, i)], v = new THREE.Vector3();
-  return company.presence.peers().some(q => q.planet === W.key && !q.ride && Array.isArray(q.p) && spots.some(s => v.set(q.p[0], q.p[1], q.p[2]).normalize().angleTo(s) * R < 7));
-}
-function board(line, k) {
-  const pose = line.poses[k], { p, c } = readView();
-  myRide = { line: line.name, bus: k, since: serverNow(), u: BUS.FRONT, v: -0.7, yaw: angleRight(pose.fwd.clone().addScaledVector(p, -pose.fwd.dot(p)).normalize(), c, p), face: Math.PI / 2, fwd: null, exit: false };
-  stopTravel(); autoWalk = null; setActive(null); busIntent = null;
-  syncRide(true);
-  showBusHint(`上车啦 · ${line.name}路 · 下一站 ${stopName(line, (pose.state.stop + 1) % line.stops.length)}`);
-}
-function alight(line, pose, why) {
-  const { dir } = deckPoint(pose, BUS.REAR, -BUS.W / 2 - 0.9, 0);
-  const { c } = readView();
-  myRide = null; syncRide(true);
-  heading = null;
-  writeView({ p: dir, c: c.clone().addScaledVector(dir, -c.dot(dir)).normalize() });
-  company.jumped();
-  showBusHint(why || `到站 · ${stopName(line, pose.state.stop)}`);
-}
-/** walk to stop i's front door and get on the next bus of the line that stops there */
-function goBoard(line, i) {
-  if (myRide || building) return;
-  const spot = doorSpot(line, i);
-  if (avatarDir.angleTo(spot) * R < 0.7) { stopTravel(); busIntent = { line: line.name, i, spot, waiting: true }; return; }
-  if (!walkTo(spot)) { showBusHint('从这里走不过去'); return; }
-  busIntent = { line: line.name, i, spot, waiting: false };
-}
-/** a tap on a bus: get on it if it is waiting near you; otherwise wait for this line at its nearest stop */
-function tapBus(line, k) {
-  if (myRide) return;
-  const st = line.poses[k].state, near = i => line.stops[i].at.angleTo(avatarDir) * R;
-  if (st.stop !== null && !st.leaving && st.dwellLeft > 1.5 && near(st.stop) < 40) { goBoard(line, st.stop); return; }
-  const i = line.stops.map((_, j) => j).sort((a, b) => near(a) - near(b))[0];
-  if (near(i) < 40) { goBoard(line, i); showBusHint(`去 ${stopName(line, i)} 等 ${line.name}路`); }
-  else showBusHint(`${line.name}路 · 下一站 ${stopName(line, st.next)} · 离你有点远`);
-}
-/** per frame while not riding: step into a waiting bus's front-door ring to get on */
-function tryBoard() {
-  if (myRide || travel || !W.lines) return;
-  for (const line of W.lines) for (const stop of line.stops) {
-    if (!stop.ring.visible) continue;
-    const k = stop.ringBus, pose = line.poses[k];
-    if (avatarDir.angleTo(stop.ring.position.clone().normalize()) * R > 0.95) continue;
-    if (pose.state.dwellLeft < 1.2) { showBusHint('车门要关了，等下一班吧'); continue; }
-    if (!hasRoom(ridersNow(), line.name, k, BUS.CAP)) { showBusHint(`这班 ${line.name}路 已经坐满 ${BUS.CAP} 人，等下一班吧`); continue; }
-    board(line, k);
-    return;
-  }
-  // on the way to a stop: once there, wait; if the walk gave up short of it, forget it
-  if (busIntent && !busIntent.waiting && !autoWalk) {
-    if (avatarDir.angleTo(busIntent.spot) * R < 1.0) busIntent.waiting = true;
-    else busIntent = null;
-  }
-}
-/** the 上车 / 候车 buttons near stops (not riding) */
-function updateActs(t) {
-  const items = [];
-  if (!myRide && !building) {
-    if (busIntent) {
-      const line = lineOf(busIntent.line), n = line.tt.nextAt(busIntent.i, t, line.go);
-      const what = busIntent.waiting ? (n.wait === 0 ? `${line.name}路 到了，上车中` : `候车 · ${line.name}路 ${Math.ceil(n.wait)} 秒后到`) : `去 ${stopName(line, busIntent.i)} 坐 ${line.name}路`;
-      items.push({ key: 'cancel', line, text: `${what} · 取消` });
-    } else for (const line of W.lines) line.stops.forEach((st, i) => {
-      if (st.at.angleTo(avatarDir) * R > NEAR_STOP) return;
-      const n = line.tt.nextAt(i, t, line.go), to = stopName(line, (i + 1) % line.stops.length);
-      items.push(n.wait === 0 && n.dwellLeft > 2.5
-        ? { key: `go:${line.name}:${i}`, line, text: `上车 · ${line.name}路 → ${to}` }
-        : { key: `wait:${line.name}:${i}`, line, text: `候车 · ${line.name}路 ${Math.ceil(n.wait)} 秒后到` });
-    });
-  }
-  busActs.hidden = !items.length;
-  const keep = new Set(items.map(o => o.key));
-  for (const b of [...busActs.children]) if (!keep.has(b.dataset.key)) b.remove();
-  items.forEach((o, n) => {
-    let b = busActs.querySelector(`[data-key="${o.key}"]`);
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.key = o.key; b.innerHTML = '<i></i><span></span>'; busActs.appendChild(b); }
-    b.firstChild.style.background = LINE_HEX[o.line.name];
-    setText(b.lastChild, o.text);
-    if (busActs.children[n] !== b) busActs.insertBefore(b, busActs.children[n]);
-  });
-}
-busActs.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (e.detail) b.blur();
-  const [kind, name, i] = b.dataset.key.split(':');
-  if (kind === 'cancel') { busIntent = null; autoWalk = null; return; }
-  goBoard(lineOf(name), +i);
-});
-/** may I send my bus off now? { ok, go } or { ok: false, text } (why not, for the button) */
-function goCheck(line, k, t) {
-  const g = line.tt.canGo(k, t, line.go);
-  if (!g.ok) return { ok: false, text: g.why === 'early' ? `${Math.ceil(g.wait)} 秒后可发车` : '正在关门' };
-  if (ridersOn(ridersNow(), line.name, k).length > 1) return { ok: false, text: '车上还有别人' };
-  if (someoneWaiting(line, g.i)) return { ok: false, text: '站台有人在等' };
-  return { ok: true, go: g };
-}
-function sendOff() {
-  const line = myRide && lineOf(myRide.line);
-  if (!line) return;
-  const c = goCheck(line, myRide.bus, serverNow());
-  if (!c.ok) { showBusHint(c.text); return; }
-  const e = { l: line.name, b: myRide.bus, i: c.go.i, a: +c.go.a.toFixed(3) };
-  hearGo(e); refreshGo(serverNow());
-  company.setGo(e);
-  showBusHint('关门，发车');
-}
-rc.go.addEventListener('click', e => { if (e.detail) rc.go.blur(); sendOff(); });
-rc.off.addEventListener('click', e => {
-  if (e.detail) rc.off.blur();
-  if (!myRide) return;
-  const pose = transitPose(myRide.line, myRide.bus), waiting = pose && pose.state.stop !== null && !pose.state.leaving;
-  myRide.exit = waiting ? true : !myRide.exit;
-});
-/** per frame while riding: walk about the deck (keys, stick, or to the rear door after 下车), carry the view with the bus */
-function rideStep(dt, fw, sd) {
-  const line = lineOf(myRide.line), pose = line && line.poses[myRide.bus];
-  if (!pose) { myRide = null; syncRide(true); return 0; }
-  const { p, c } = readView();
-  const fwdAt = pose.fwd.clone().addScaledVector(p, -pose.fwd.dot(p)).normalize();
-  // the view keeps its angle to the bus's heading (turned by hand in between, via applyLook)
-  if (myRide.fwd) myRide.yaw = angleRight(myRide.fwd.clone().addScaledVector(p, -myRide.fwd.dot(p)).normalize(), c, p);
-  let amount = 0, du = 0, dv = 0;
-  const mx = fw || sd ? sd : stickNow && stickNow.amount > 0 ? stickNow.x : 0, my = fw || sd ? fw : stickNow && stickNow.amount > 0 ? stickNow.y : 0;
-  if (mx || my) {
-    myRide.exit = false;                                    // walking yourself cancels 下车
-    amount = fw || sd ? 1 : stickNow.amount;
-    const mv = viewDir(mx, my);
-    du = mv.dot(fwdAt); dv = mv.dot(pose.left);
-  } else if (myRide.exit) {
-    // to the rear door: across into the aisle, back down it, then into the door well
-    const atRear = Math.abs(myRide.u - BUS.REAR) < 0.06, inAisle = Math.abs(myRide.v) <= 0.31;
-    const [tu, tv] = atRear ? [BUS.REAR, -0.8] : inAisle ? [BUS.REAR, myRide.v] : [myRide.u, Math.max(-0.3, Math.min(0.3, myRide.v))];
-    du = tu - myRide.u; dv = tv - myRide.v;
-    if (Math.hypot(du, dv) > 0.02) amount = 1; else du = dv = 0;
-  }
-  if (amount) {
-    const len = Math.hypot(du, dv) || 1, step = Math.min(3.0 * amount * dt, Math.hypot(du, dv));
-    [myRide.v, myRide.u] = clampDeck(myRide.v + dv / len * step, myRide.u + du / len * step);
-    myRide.face = Math.atan2(dv, du);
-  }
-  // overfull (two took the last seat at once): the later one steps off while the doors are open
-  if (pose.state.stop !== null && isBumped(ridersNow(), line.name, myRide.bus, BUS.CAP, visitorId)) { alight(line, pose, '车满了，请等下一班'); return 0; }
-  if (inRearWell(myRide.v, myRide.u)) {
-    if (pose.state.stop !== null && root0Open(line, myRide.bus)) { alight(line, pose); return 0; }
-    if (!myRide.exit) showBusHint('车还在开，到站后再从后门下车', 1200);
-  }
-  const { dir, r } = deckPoint(pose, myRide.u, myRide.v);
-  rideR = r;
-  const f2 = pose.fwd.clone().addScaledVector(dir, -pose.fwd.dot(dir)).normalize();
-  writeView({ p: dir, c: turnTangent(dir, f2, myRide.yaw) });
-  // facing: myRide.face is measured from the heading toward the left; turnTangent turns toward the right
-  heading = new THREE.Vector3().copy(turnTangent(dir, f2, -myRide.face));
-  myRide.fwd = pose.fwd.clone();
-  syncRide(false);
-  // the card: where we are, where next, how full, and the two buttons
-  const st = pose.state, waiting = st.stop !== null && !st.leaving, aboard = ridersOn(ridersNow(), line.name, myRide.bus).length;
-  rideCard.hidden = false;
-  rc.line.style.background = LINE_HEX[line.name];
-  setText(rc.line, `${line.name}路`);
-  setText(rc.now, st.leaving ? `关门 · 开往 ${stopName(line, (st.stop + 1) % line.stops.length)}` : waiting ? `停靠 ${stopName(line, st.stop)} · ${Math.ceil(st.dwellLeft)} 秒后开` : `下一站 ${stopName(line, st.next)} · ${Math.ceil(st.eta)} 秒`);
-  setText(rc.sub, `车上 ${aboard}/${BUS.CAP} 人`);
-  rc.go.hidden = !waiting;
-  if (waiting) { const g = goCheck(line, myRide.bus, serverNow()); rc.go.disabled = !g.ok; setText(rc.go, g.ok ? '立即发车' : `立即发车 · ${g.text}`); }
-  setText(rc.off, waiting ? (myRide.exit ? '下车中…' : '下车') : myRide.exit ? '到站下车 ✓' : '下站下车');
-  rc.off.setAttribute('aria-pressed', myRide.exit ? 'true' : 'false');
-  return amount * 0.6;
-}
-const root0Open = (line, k) => (line.buses[k].userData.open ?? 0) > 0.6;
-
 // ---------- loop ----------
 const clock = new THREE.Clock();
 const avatarDir = new THREE.Vector3(), invQ = new THREE.Quaternion();
@@ -5636,20 +4923,15 @@ function frame() {
   const sd = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
   let walking = 0;
   leanTarget = 0;
-  updateTransit(dt);
   applyLook(dt);
   if (overviewOn && (fw || sd || (stickNow && stickNow.amount > 0) || autoWalk || travel)) setOverview(false);
-  if (!myRide && busIntent && (fw || sd || (stickNow && stickNow.amount > 0))) busIntent = null;
-  if (myRide) walking = rideStep(dt, fw, sd);
-  else if (fw || sd) { walking = moveBody(viewDir(sd, fw), 1, dt); setActive(null); }
+  if (fw || sd) { walking = moveBody(viewDir(sd, fw), 1, dt); setActive(null); }
   else if (stickNow && stickNow.amount > 0) walking = moveBody(viewDir(stickNow.x, stickNow.y), stickNow.amount, dt);
   else if (autoWalk && !travel) walking = followRoute(dt);
-  if (!myRide) rideCard.hidden = true;
-  if (!busHint.hidden && performance.now() > hintUntil) busHint.hidden = true;
   // the view drifts back behind the avatar while it walks, unless it was turned by hand just now.
   // Steering yourself, only when walking roughly away from the camera (following a sideways walk
   // would bend it into a circle); on a clicked route, unless the route heads back at the camera.
-  if (walking > 0.05 && !travel && !myRide && elapsed - lastLook > FOLLOW_AFTER) {
+  if (walking > 0.05 && !travel && elapsed - lastLook > FOLLOW_AFTER) {
     const { p, f, c } = bodyPose(), a = angleRight(c, f, p);
     if (Math.abs(a) < (autoWalk && !(fw || sd || stickNow) ? 1.75 : 0.8)) orbit(Math.max(-FOLLOW_RATE * dt, Math.min(FOLLOW_RATE * dt, a * Math.min(1, dt * 2))));
   }
@@ -5692,8 +4974,7 @@ function frame() {
   // avatar stands on whatever ground is under the north pole right now
   invQ.copy(planet.quaternion).invert();
   avatarDir.set(0, 1, 0).applyQuaternion(invQ);
-  me.root.position.set(0, myRide ? rideR : R + walk.surfaceH(avatarDir), 0);
-  tryBoard();
+  me.root.position.set(0, R + walk.surfaceH(avatarDir), 0);
   camLift += (me.root.position.y - R - camLift) * Math.min(1, dt * 2.5);
   { const { p, f, c } = bodyPose(); me.root.rotation.y = Math.PI - angleRight(c, f, p) + turnLean; }   // modelled facing +z: face f, seen from c
 
@@ -5800,7 +5081,6 @@ function frame() {
   loadWorld(start).then(() => {
     requestAnimationFrame(() => veil.classList.remove('on'));
     // ?debug: stand anywhere for screenshots and checks — dreamDebug.view('lake', [x, z], [lookX, lookZ], zoom, pitch)
-    let lastShift = 0;
     if (/[?&]debug\b/.test(location.search)) window.dreamDebug = {
       ready: true,
       view(key, at, look, zoom = 1.35, pitch = null) {
@@ -5817,64 +5097,7 @@ function frame() {
       walkable(key, pts) { const st = sites.find(o => o.key === key); return pts.map(([x, z]) => +walk.clearance(L(st, x, z)).toFixed(2)); },
       overview(on) { setOverview(on); },
       mood(key) { setMood(key, true); },
-      // buses: their state now, and a clock shift (s) to see them anywhere in the timetable
-      buses() { const t = serverNow(); return (W.lines || []).map(l => `${l.name}: period ${l.tt.period.toFixed(1)}s, length ${l.route.length.toFixed(0)} · ` + l.buses.map((_, k) => { const st = l.tt.at(k, t); return st.stop !== null ? `#${k} at ${l.stops[st.stop].name} ${st.dwellLeft.toFixed(1)}s` : `#${k} → ${l.stops[st.next].name} ${st.eta.toFixed(1)}s v${st.v.toFixed(0)}`; }).join(' | ')).join('\n'); },
-      shiftClock(sec) { serverOffset += sec * 1000; },
-      stops() { return (W.lines || []).map(l => `${l.name}: ` + l.stops.map((st, i) => `${i}:${st.name}@${st.s.toFixed(0)}`).join(' ')).join('\n'); },
-      /** jump the clock so bus k of a line has just arrived at stop i, and stand at its front door (or aboard) */
-      freeze(t) { clockFreeze = t === undefined ? serverNow() : t; },
-      shift() { return lastShift; },
-      // a stop's shelter and front-door spot in a site's own coordinates
-      stopXZ(name, i, key) { const st = sites.find(o => o.key === key), l = lineOf(name), f = d => { const p = local(st, d); return p ? `[${p.x.toFixed(2)}, ${p.z.toFixed(2)}]` : 'off-site'; }; return `shelter ${f(l.stops[i].at)} door ${f(doorSpot(l, i))} roadZ ${st.roadZ}`; },
-      now() { return serverNow(); },
-      busAt(name, k, t) { refreshGo(serverNow()); const l = lineOf(name), st = l.tt.at(k, t, l.go); return `${st.stop === null ? 'move' : 'stop' + st.stop} s=${st.s.toFixed(2)} v=${st.v.toFixed(2)} left=${st.dwellLeft.toFixed(2)}`; },
-      online() { const st = lineOf('1314').stops[3].at; return company.presence ? company.presence.peers().map(q => `${q.id.slice(0, 4)}:${q.ride ? q.ride.line + '#' + q.ride.bus : '-'}:${q.go ? q.go.a : '-'}:p=${Array.isArray(q.p) ? (new THREE.Vector3(q.p[0], q.p[1], q.p[2]).normalize().angleTo(st) * R).toFixed(1) + 'u from 湖滨1314' : JSON.stringify(q.p)}`).join(' ') : 'no presence'; },
-      // a moment when each [line, stop] has a bus standing there with between lo and hi seconds left; freezes the clock on it
-      meet(specs, lo = 6, hi = 16) {
-        const ls = specs.map(([n, i]) => [W.lines.find(x => x.name === n), i]);
-        for (let t = 0; t < 30000; t += 0.25) if (ls.every(([l, i]) => l.buses.some((_, k) => { const st = l.tt.at(k, t); return st.stop === i && st.dwellLeft > lo && st.dwellLeft < hi; }))) { clockFreeze = t; return t; }
-        return null;
-      },
-      advance(sec) { if (clockFreeze !== null) clockFreeze += sec; else serverOffset += sec * 1000; },
       cam(zoom, pitch = null) { camZoom = zoom; zoomUser = zoom / 1.35; camReach = 1; if (pitch !== null) camPitch = pitch; renderer.shadowMap.needsUpdate = true; },
-      ride() { return myRide && { ...myRide, fwd: undefined, card: rideCard.innerText }; },
-      deck(u, v) { if (myRide) { myRide.u = u; myRide.v = v; } },
-      // the tap paths: the buttons near a stop, the ride card, a tap on a bus
-      acts() { return [...busActs.children].map(b => b.textContent).join(' | ') + (busIntent ? ` [intent ${busIntent.line}:${busIntent.i}${busIntent.waiting ? ' waiting' : ''}]` : ''); },
-      act(n = 0) { busActs.children[n] && busActs.children[n].click(); },
-      card() { return rideCard.hidden ? '' : `${rc.line.textContent} | ${rc.now.textContent} | ${rc.sub.textContent} | go:${rc.go.hidden ? '-' : (rc.go.disabled ? 'off ' : 'on ') + rc.go.textContent} | off:${rc.off.textContent}`; },
-      pressGo() { rc.go.click(); },
-      pressOff() { rc.off.click(); },
-      tapBus(name, k) { tapBus(lineOf(name), k); },
-      goHeard() { refreshGo(serverNow()); return [...goHeard.values()].map(e => JSON.stringify(e)).join(' ') + ' accepted: ' + W.lines.map(l => `${l.name}:${l.go.length}`).join(' '); },
-      // can you stand where you board (front door) and where you are set down (rear door)? clearance >= 0 is yes
-      stopWalk() { return W.lines.map(l => l.stops.map(st => { const t = l.tt.legs[st.i].t0 + 1 - 0 * l.tt.period, k = 0, pose = busPose(l, k, t - k * l.tt.period / l.tt.buses); return `${l.name} ${st.name}: ` + [deckPoint(pose, BUS.FRONT, -BUS.W / 2 - 0.62, 0).dir, deckPoint(pose, BUS.REAR, -BUS.W / 2 - 0.9, 0).dir].map(d => walk.clearance(d).toFixed(2)).join(' '); }).join('\n')).join('\n'); },
-      // stand in the lane at a stop, facing its shelter
-      atShelter(name, i, zoom = 1.3, pitch = 0.3) {
-        const l = W.lines.find(x => x.name === name), st = l.stops[i], { d } = l.route.at(st.s), r = l.route.right(st.s);
-        const p = d.clone().multiplyScalar(R).addScaledVector(r, 0.3).addScaledVector(l.route.at(st.s).t, -1.2).normalize();
-        stopTravel(); heading = null;
-        writeView({ p, c: r.clone().addScaledVector(p, -r.dot(p)).normalize() });
-        company.jumped();
-        camZoom = zoom; zoomUser = zoom / 1.35; camReach = 1; camPitch = pitch; renderer.shadowMap.needsUpdate = true;
-      },
-      // ground height across each stop: road centre, lane, shelter front/back, 3 units beyond
-      stopGround() { return W.lines.map(l => l.stops.map(st => { const { d } = l.route.at(st.s), r = l.route.right(st.s); return `${l.name} ${st.name}: ` + [-1.1, 0, 1.55, 3.35, 6].map(o => terrainH(d.clone().multiplyScalar(R).addScaledVector(r, o).normalize()).toFixed(2)).join(' '); }).join('\n')).join('\n'); },
-      hint() { return busHint.hidden ? '' : busHint.textContent; },
-      atStop(name, k, i, aboard = false, after = 0.5, look = null) {
-        if (myRide) { myRide = null; syncRide(true); }
-        const l = W.lines.find(x => x.name === name), t = serverNow(), want = l.tt.legs[i].t0 + after - k * l.tt.period / l.tt.buses;
-        const shift = ((((want - t) % l.tt.period) + l.tt.period) % l.tt.period);
-        if (clockFreeze !== null) clockFreeze += shift; else serverOffset += shift * 1000;
-        lastShift = shift;
-        updateTransit(0.016);
-        const pose = l.poses[k], door = deckPoint(pose, BUS.FRONT, -BUS.W / 2 - 1.6, 0).dir;
-        stopTravel(); heading = null;
-        const toBus = pose.d.clone().sub(door).normalize();
-        const toward = look === 'bus' ? toBus : look === 'side' ? toBus.multiplyScalar(0.9).addScaledVector(pose.fwd, -1) : pose.fwd.clone();
-        writeView({ p: door, c: toward.addScaledVector(door, -toward.dot(door)).normalize() });
-        if (aboard) board(l, k);
-      },
       tags() { const v = new THREE.Vector3(); return LANDMARKS.map(m => { v.copy(m.tagLocal).applyMatrix4(planet.matrixWorld); const up = v.y / v.length(); v.project(camera); return `${m.name} up=${up.toFixed(3)} x=${v.x.toFixed(2)} y=${v.y.toFixed(2)} z=${v.z.toFixed(3)}`; }).join('\n') + `\ncamZoom=${camZoom.toFixed(2)} far=${camera.far.toFixed(0)}`; },
       // skip the easing (headless renders run at a few frames a second)
       settle() {
