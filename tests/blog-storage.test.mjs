@@ -23,7 +23,7 @@ const makeRequest = (body, token) => new Request(supabase + '/functions/v1/meet-
     ...(token ? { authorization: 'Bearer ' + token } : {}) },
 });
 
-function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif', stored = draft } = {}) {
+function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif', stored = draft, listRows = [], signListOk = true } = {}) {
   const calls = [];
   const fetcher = async (input, options) => {
     const url = new URL(input);
@@ -44,9 +44,13 @@ function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif', store
         return Response.json({ url: '/object/upload/sign/blog-media/' + objectPath + '?token=upload-fixture' });
       }
       assert.equal(url.pathname, '/storage/v1/object/sign/blog-media');
-      assert.deepEqual(JSON.parse(options.body).paths, [objectPath]);
+      const requestedPaths = JSON.parse(options.body).paths;
       calls.push('sign read');
-      return Response.json([{ path: objectPath, signedURL: '/object/sign/blog-media/' + objectPath + '?token=read-fixture' }]);
+      if (!signListOk) return Response.json({ error: 'storage_down' }, { status: 500 });
+      return Response.json(requestedPaths.map(path => ({
+        path,
+        signedURL: '/object/sign/blog-media/' + path + '?token=read-fixture',
+      })));
     }
     if (url.pathname === '/auth/v1/user') {
       calls.push('auth');
@@ -71,7 +75,7 @@ function fixture({ fileExists = true, ownerPin = true, mime = 'image/gif', store
     }
     if (args.p_action === 'read') return Response.json({ id: post, published: stored });
     if (args.p_action === 'edit') return Response.json({ id: post, draft: null, published: stored, revision: 1, updated_at: '2026-11-29T00:00:00Z' });
-    if (args.p_action === 'list') return Response.json([]);
+    if (args.p_action === 'list') return Response.json(listRows);
     throw new Error('unexpected request');
   };
   const run = (body, token) => handleBlog(makeRequest(body, token), env, authorizeSiteOwner, fetcher);
@@ -101,6 +105,39 @@ test('reader gets only the published objects, using the public project gateway',
   assert.deepEqual(result.published, draft);
   assert.equal(result.media[0].url, supabase + '/storage/v1/object/sign/blog-media/' + objectPath + '?token=read-fixture');
   assert.equal(result.media[0].kind, 'image');
+});
+
+test('blog list batch-signs image covers, skips non-images, and degrades gracefully on storage errors', async () => {
+  const secondPost = '3418a3bc-25fc-49bc-a196-97d8def82824';
+  const videoId = '8f4b9f64-4ecd-44f8-882e-1de0cbd1ee07.mp4';
+  const rows = [
+    {
+      id: post,
+      publishedAt: '2026-12-20T04:00:00Z',
+      published: { title: '图文篇', summary: '带头图', tags: ['随笔'] },
+      coverMedia: { mediaId: media, alt: '头图' },
+    },
+    {
+      id: secondPost,
+      publishedAt: '2026-12-19T04:00:00Z',
+      published: { title: '纯文字篇', summary: '', tags: [] },
+      coverMedia: { mediaId: videoId, alt: '视频不应作封面' },
+    },
+  ];
+  const service = fixture({ listRows: rows });
+  const list = await service.run({ action: 'list' }).then(r => r.json());
+  assert.deepEqual(service.calls, ['list', 'sign read']);
+  assert.equal(list.length, 2);
+  assert.equal(Object.hasOwn(list[0], 'coverMedia'), false);
+  assert.equal(list[0].cover.id, media);
+  assert.equal(list[0].cover.url, supabase + '/storage/v1/object/sign/blog-media/' + objectPath + '?token=read-fixture');
+  assert.equal(list[0].cover.alt, '头图');
+  assert.equal(Object.hasOwn(list[1], 'cover'), false);
+
+  const degraded = fixture({ listRows: rows, signListOk: false });
+  const fallbackList = await degraded.run({ action: 'list' }).then(r => r.json());
+  assert.equal(fallbackList.length, 2);
+  assert.equal(Object.hasOwn(fallbackList[0], 'cover'), false);
 });
 
 test('owner gets a signed upload URL for a single immutable object; oversized files are rejected', async () => {

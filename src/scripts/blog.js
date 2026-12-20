@@ -138,8 +138,11 @@ function mountBlog() {
     }
 
     stories.innerHTML = `<ul class="story-list" aria-label="文章列表">
-      ${posts.map((record) => `
-        <li>
+      ${posts.map((record) => {
+        const coverUrl = typeof record.cover?.url === 'string' && /^https?:\/\//i.test(record.cover.url)
+          ? record.cover.url : '';
+        return `
+        <li${coverUrl ? ' class="has-cover"' : ''}>
           <div class="story-meta">
             <time datetime="${e(record.publishedAt)}">${date(record.publishedAt)}</time>
             ${hasDistinctUpdateDate(record.publishedAt, record.publishedUpdatedAt)
@@ -152,8 +155,20 @@ function mountBlog() {
             <h2><a href="/blog/post?id=${encodeURIComponent(record.id)}" data-astro-reload>${e(record.published.title)}</a></h2>
             ${record.published.summary ? `<p>${e(record.published.summary)}</p>` : ''}
           </div>
-        </li>`).join('')}
+          ${coverUrl ? `
+            <div class="story-thumb" aria-hidden="true">
+              <img src="${e(coverUrl)}" alt="" loading="lazy" decoding="async">
+            </div>` : ''}
+        </li>`;
+      }).join('')}
     </ul>`;
+    for (const img of stories.querySelectorAll('.story-thumb img')) {
+      img.addEventListener('error', () => {
+        const row = img.closest('li');
+        img.closest('.story-thumb')?.remove();
+        row?.classList.remove('has-cover');
+      }, { once: true });
+    }
     const rows = stories.querySelectorAll('li');
     const buttons = filters.querySelectorAll('button');
     function filterBy(tag) {

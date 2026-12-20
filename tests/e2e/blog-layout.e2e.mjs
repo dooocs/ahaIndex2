@@ -28,18 +28,22 @@ test('blog shares the masthead and filters published articles on desktop and mob
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
+  const coverSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#e8e0cf"/></svg>';
+  const coverUrl = 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net/storage/v1/object/sign/blog-media/cover.svg?token=test';
   const posts = [
-    { title: '写给第一版的笔记', tags: ['随笔'], date: '2026-11-20' },
-    { title: '让日报读起来更轻松', tags: ['AI', '随笔'], date: '2026-11-29' },
-    { title: '一次周末散步', tags: [], date: '2026-11-25' },
-  ].map(({ title, tags, date }, index) => ({
+    { title: '写给第一版的笔记', tags: ['随笔'], date: '2026-11-20', summary: '' },
+    { title: '让日报读起来更轻松', tags: ['AI', '随笔'], date: '2026-11-29', summary: '把信息流整理成案头纸报。', cover: { id: 'cover.jpg', url: coverUrl, alt: '封面' } },
+    { title: '一次周末散步', tags: [], date: '2026-11-25', summary: '' },
+  ].map(({ title, tags, date, summary, cover }, index) => ({
     id: `00000000-0000-4000-8000-00000000000${index}`, publishedAt: date + 'T12:00:00Z',
-    published: { title, tags, summary: '' },
+    published: { title, tags, summary },
+    ...(cover ? { cover } : {}),
   }));
   let result = posts;
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
+    if (url.href === coverUrl) return route.fulfill({ contentType: 'image/svg+xml', body: coverSvg });
     if (url.pathname !== '/functions/v1/meet-api/blog') return route.fulfill({ status: 204 });
     const { action, id } = route.request().postDataJSON();
     if (action === 'read') {
@@ -69,6 +73,10 @@ test('blog shares the masthead and filters published articles on desktop and mob
     assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'), '/blog');
     assert.deepEqual(await articles.allTextContents(), titles);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await page.locator('.story-list li.has-cover .story-thumb img').count(), 1);
+    const thumbBox = await page.locator('.story-list li.has-cover .story-thumb').boundingBox();
+    const copyBox = await page.locator('.story-list li.has-cover .story-copy').boundingBox();
+    assert.ok(thumbBox && copyBox && thumbBox.x >= copyBox.x + copyBox.width - 1, `cover sits beside copy at ${width}px`);
 
     const select = page.getByRole('combobox', { name: '标签' });
     if (width > 768) {

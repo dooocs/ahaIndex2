@@ -17,6 +17,8 @@ declare
   id uuid := gen_random_uuid();
   version jsonb := '{"title":"Published title","summary":"","tags":["AI"],"doc":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Article body"}]}]}}';
   edited jsonb := jsonb_set(version, '{title}', '"Private edit"');
+  with_cover jsonb := '{"title":"Cover title","summary":"With photo","tags":["随笔"],"doc":{"type":"doc","content":[{"type":"blogMedia","attrs":{"mediaId":"11111111-1111-4111-8111-111111111111.mp4","width":100,"alt":"Video"}},{"type":"blogMedia","attrs":{"mediaId":"22222222-2222-4222-8222-222222222222.jpg","width":100,"alt":"Cover photo"}}]}}';
+  cover_id uuid := gen_random_uuid();
   saved jsonb;
   first_published_at timestamptz;
 begin
@@ -48,8 +50,17 @@ begin
     select 1 from jsonb_array_elements(public.blog_api('list')) as post
     where post->>'id' = id::text and post->'published'->>'title' = 'Published title'
       and (post->>'publishedUpdatedAt')::timestamptz = first_published_at
+      and post->'coverMedia' = 'null'::jsonb
       and not (post->'published' ? 'doc') and not (post ? 'draft')
   ) then raise exception 'Blog list is missing the public summary'; end if;
+  perform public.blog_api('publish', cover_id, owner_id, 0, with_cover);
+  if not exists (
+    select 1 from jsonb_array_elements(public.blog_api('list')) as post
+    where post->>'id' = cover_id::text
+      and post->'coverMedia'->>'mediaId' = '22222222-2222-4222-8222-222222222222.jpg'
+      and post->'coverMedia'->>'alt' = 'Cover photo'
+      and not (post->'published' ? 'doc')
+  ) then raise exception 'Blog list did not extract the first image coverMedia'; end if;
   perform public.blog_api('save', id, owner_id, 2, edited);
   if (public.blog_api('read', id)->'published') is distinct from version
     or (public.blog_api('read', id)->>'publishedUpdatedAt')::timestamptz is distinct from first_published_at then

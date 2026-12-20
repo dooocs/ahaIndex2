@@ -69,7 +69,32 @@ export async function handleBlog(request: Request, env: Env, authorize: Authoriz
   try {
     const input = await readBody(request);
     const action = input.action;
-    if (action === 'list') return reply(await rpc('list'));
+    if (action === 'list') {
+      const rawPosts = await rpc('list');
+      if (!Array.isArray(rawPosts)) return reply([]);
+      const coverEntries = rawPosts.flatMap((post: Record<string, unknown>) => {
+        const id = typeof post?.id === 'string' && blogId.test(post.id) ? post.id : null;
+        const coverMedia = post?.coverMedia && typeof post.coverMedia === 'object'
+          ? post.coverMedia as Record<string, unknown> : null;
+        const mediaId = typeof coverMedia?.mediaId === 'string' ? coverMedia.mediaId : null;
+        const type = mediaId ? blogMediaType(mediaId) : null;
+        if (!id || !mediaId || !type?.startsWith('image/')) return [];
+        return [{ id, mediaId, path: `${id}/${mediaId}`, alt: typeof coverMedia?.alt === 'string' ? coverMedia.alt : '' }];
+      });
+      const signed = coverEntries.length
+        ? await storage.signPaths(coverEntries.map(entry => entry.path), secondsForRead).catch(() => new Map<string, string>())
+        : new Map<string, string>();
+      const coverByPost = new Map<string, { id: string; url: string; alt: string }>();
+      for (const entry of coverEntries) {
+        const url = signed.get(entry.path);
+        if (url) coverByPost.set(entry.id, { id: entry.mediaId, url, alt: entry.alt });
+      }
+      return reply(rawPosts.map((post: Record<string, unknown>) => {
+        const { coverMedia: _omitted, ...publicPost } = post;
+        const cover = typeof post.id === 'string' ? coverByPost.get(post.id) : undefined;
+        return cover ? { ...publicPost, cover } : publicPost;
+      }));
+    }
     if (action === 'read') {
       if (typeof input.id !== 'string' || !blogId.test(input.id)) throw new Error('invalid_request');
       const post = await rpc('read', { p_id: input.id });

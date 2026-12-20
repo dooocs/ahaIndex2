@@ -70,5 +70,24 @@ export function blogStorage(url: string, publicUrl: string, key: string, fetcher
     });
   }
 
-  return { upload, present, reads };
+  async function signPaths(paths: string[], expiresIn: number) {
+    const signed = new Map<string, string>();
+    if (!paths.length) return signed;
+    const response = await request(`object/sign/${BLOG_MEDIA_BUCKET}`, { paths, expiresIn });
+    const values = await response.json().catch(() => null);
+    if (!response.ok || !Array.isArray(values)) return signed;
+    const results = new Map(values.map(result => [result.path, result]));
+    for (const path of paths) {
+      const result = results.get(path);
+      if (!result || result.error || typeof result.signedURL !== 'string') continue;
+      try {
+        signed.set(path, toBrowserUrl(result.signedURL, `object/sign/${BLOG_MEDIA_BUCKET}/${path}`));
+      } catch {
+        // Ignore an invalid cover URL so the remaining blog list still renders.
+      }
+    }
+    return signed;
+  }
+
+  return { upload, present, reads, signPaths };
 }
