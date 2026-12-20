@@ -233,7 +233,6 @@
   }
   @media (prefers-reduced-motion: reduce) { .veil, .tag, .sw input, .sw input::after { transition: none; } }
 </style>
-<link rel="stylesheet" href="./js/nanfeng/story.css">
 </head>
 <body>
 <div id="stage"><canvas id="c" aria-label="梦想星球 3D 场景"></canvas></div>
@@ -282,8 +281,6 @@
   <div class="who" id="who" role="group" aria-label="我的形象" hidden><span>我是</span><button type="button" data-kind="m">男生</button><button type="button" data-kind="f">女生</button><button type="button" id="reroll" title="随机换一套发型和衣服" aria-label="换一套">换一套</button></div>
 </aside>
 <button type="button" class="overview-btn" id="overview-btn" aria-pressed="false" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>俯瞰</span></button>
-<button id="nf-launch" type="button" aria-haspopup="dialog" aria-controls="nf-story" hidden><i aria-hidden="true"></i><span>多洗一张<small>南风巷 · 开始故事</small></span></button>
-<dialog id="nf-story" aria-label="多洗一张 · 南风巷"></dialog>
 <div class="veil on" id="veil">正在生成星球…</div>
 
 <p class="hint">拖动转动星球 · WASD / 方向键或点击地面行走 · 点标签前往</p>
@@ -295,11 +292,8 @@
   "three/addons/": "/dream/vendor/three-r170/addons/"
 } }
 </script>
-<script type="module" src="./js/nanfeng/entry.js"></script>
 <script type="module">
 import * as THREE from 'three';
-import * as nanfeng from './js/nanfeng/entry.js';
-import { streetLots, buildStreet } from './js/nanfeng/street.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Where the avatar can stand and how it moves: plain JS, no three.js, unit-tested in tests/dream-walk.test.mjs
 import { createWalkField, createController, findPath, shapes } from './js/walk/index.js';
@@ -344,8 +338,7 @@ try {
 } catch (e) {
   document.getElementById('veil').hidden = true;
   document.getElementById('veil').classList.remove('on');
-  document.getElementById('nf-launch').hidden = false;
-  document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>当前浏览器无法显示 3D 星球。点左上角的「多洗一张」，仍然可以完整体验故事。</p></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>这台设备的浏览器没有开启 WebGL，无法显示 3D 场景。</p></div>');
   console.warn('3D scene unavailable', e);
 }
 if (renderer) {
@@ -1816,50 +1809,54 @@ function buildShelter(line, stop) {
 
 // ======================= 杭州星球 =======================
 async function buildHangzhou() {
-  // R = 200 (was 100, before that 50): room for 西湖 at eight times its first size and for new places. The
-  // places sit within ~25 units of the ring road (the equator), except 西湖, which reaches ~165 units north;
-  // ground detail and vegetation are full in that band and over the lake, and thin toward the poles.
-  R = 200; AW = 26 / R;
+  // R = 90 (shrunk from 200): a cozy small planet with noticeable curvature, keeping all five places,
+  // a 4× 西湖 with 湖滨城区 & 南山路, and the 1314 / 520 bus lines.
+  R = 90; AW = 26 / R;
   const AREA = (R / 26) ** 2;   // vegetation counts were tuned at R = 26
-  const TRIES = AREA / (100 / 26) ** 2;   // scatter attempts were tuned at R = 100
+  const TRIES = Math.max(0.8, AREA / (100 / 26) ** 2);   // scatter attempts were tuned at R = 100
   WATER = -0.55;
   beginWalk();
-  const BAND = 24, FADE = 44;   // units from the equator: full detail inside BAND, coarse beyond FADE
+  const BAND = 22, FADE = 40;   // units from the equator: full detail inside BAND, coarse beyond FADE
   const bandFade = z => sstep(BAND, FADE, z);
   const fromRing = d => R * Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y))));
-  let nearLake = () => false;   // 西湖 reaches far north of the ring: its area keeps its own density (set below)
+  let nearLake = () => false;   // 西湖 reaches north of the ring: its area keeps its own density (set below)
   const fill = (floor, lake) => d => (nearLake(d) ? lake : 1 - (1 - floor) * bandFade(fromRing(d)));
-  const treeFill = fill(0.3, 0.12), grassFill = fill(0.08, 0.25);   // the lake's hills get their own forest
-  W.walkSpeed = 10; W.travelSpeed = 26;                       // units/s: keyboard walk, autopilot cruise
-  W.tagCos = [Math.cos(26.8 / R), Math.cos(22.5 / R)];        // stop and landmark labels show within ~27 / 22 units
+  const treeFill = fill(0.3, 0.14), grassFill = fill(0.08, 0.28);   // the lake's hills get their own forest
+  W.walkSpeed = 10; W.travelSpeed = 24;                       // units/s: keyboard walk, autopilot cruise
+  W.tagCos = [Math.cos(24.0 / R), Math.cos(20.0 / R)];        // stop and landmark labels show within ~24 / 20 units
   const MALL_NAME = '向上天街';      // fictional mall name
   // roadZ: how far the place's centre sits from the ring road; side: north (+1) or south (-1) of it.
-  // Places are spaced in units along the ring (as they were at R = 100: 66, 117 and 127 units apart); 西湖 is
-  // ~172 units past 西溪 so its hills stay clear of it. From 西湖 on to home the ring is free (~780 units)
-  // for new places.
+  // Tighter spacing round the smaller planet keeps every walk brisk while leaving open meadow between places.
   const lonAt = units => units / (R * D2R);
   sites = makeSites([
     { key: 'home', roadZ: 6.9, side: 1, lon: 0 },
-    { key: 'mall', roadZ: 4.58, side: -1, lon: lonAt(66.3) },
-    { key: 'sports', roadZ: 6.0, side: 1, lon: lonAt(183.3) },
-    { key: 'xixi', roadZ: 7.46, side: -1, lon: lonAt(310.7) },
-    { key: 'lake', roadZ: 62, side: 1, lon: lonAt(482.7) },
+    { key: 'mall', roadZ: 4.58, side: -1, lon: lonAt(46) },
+    { key: 'sports', roadZ: 6.0, side: 1, lon: lonAt(90) },
+    { key: 'xixi', roadZ: 7.46, side: -1, lon: lonAt(138) },
+    { key: 'lake', roadZ: 33, side: 1, lon: lonAt(220) },
   ]);
   const [HOME, MALL, SPORTS, XIXI, LAKE] = sites;
-  const LAKE_AREA = { x0: -112, x1: 116, z0: -116, z1: LAKE.roadZ + 42 };   // 西湖, its hills and the 湖滨 city in the lake site's plane
+  const LAKE_AREA = { x0: -56, x1: 58, z0: -58, z1: LAKE.roadZ + 28 };   // 西湖, its hills and the 湖滨 city in the lake site's plane
   nearLake = d => { const p = local(LAKE, d); return !!p && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1); };
   // mean density over the sphere, which scales the vegetation totals (a Fibonacci sphere: no random numbers used)
   const share = f => { const n = 6000, v = new THREE.Vector3(); let m = 0; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; m += f(v.set(r * Math.cos(a), y, r * Math.sin(a))); } return m / n; };
   const TREE_SHARE = share(treeFill), GRASS_SHARE = share(grassFill);
 
-// 小区: three 15-floor towers round a courtyard, behind a railing with a gate on the road side. The courtyard
-// is 80 × 25 (eight times its first area, 19 × 13), wide along the road rather than deep, so it stays where the
-// ground is fine (within ~30 units of the ring); its front leaves room for the 1314's 家 stop by the gate.
-const HOME_FENCE = { x0: -40, x1: 40, z0: -23.5, z1: 1.5 }, HOME_GATE = 1.2;
-// the railing all round the courtyard except the gate: drawn by buildHome, walked against via walk.barrier
-const HOME_RAIL = (({ x0, x1, z0, z1 }, gw) => [[-gw, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [gw, z1]])(HOME_FENCE, HOME_GATE + 0.55);
-const TOWERS = [[-24.4, -14.0], [0, -18.0], [24.4, -14.0]], TOWER = { w: 4.5, d: 3.1, floors: 15, fh: 0.46 };
-const CAR = [12, -1.4], FOUNTAIN = [0, -5.5], FOUNTAIN_R = 3.4, HOME_BOOTH = [-2.6, HOME_FENCE.z1 + 0.8];
+// 中国乡村小院: a white-walled, grey-tiled countryside courtyard (26 × 18) with a pitched-roof gatehouse,
+// two-storey main hall (正房/堂屋) with wooden veranda & horse-head gables, west kitchen wing (西厢房),
+// east grape trellis & stone tea table, old stone well, fenced vegetable garden, lotus pond and parked car.
+const HOME_FENCE = { x0: -13, x1: 13, z0: -16.5, z1: 1.5 }, HOME_GATE = 1.4;
+// flat / keepout envelope around the rural courtyard
+const HOME_FLAT = { x0: HOME_FENCE.x0 - 1.2, x1: HOME_FENCE.x1 + 1.2, z0: HOME_FENCE.z0 - 1.0, z1: HOME.roadZ };
+// the courtyard wall all round except the gate: drawn by buildHome, walked against via walk.barrier
+const HOME_RAIL = (({ x0, x1, z0, z1 }, gw) => [[-gw, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [gw, z1]])(HOME_FENCE, HOME_GATE + 0.35);
+const HOME_MAIN = { x: 0, z: -11.8, w: 9.4, d: 3.8, h1: 2.05, h2: 1.35 };
+const HOME_WING = { x: -8.8, z: -6.0, w: 5.6, d: 2.9, h: 1.95 };
+const HOME_TRELLIS = { x: 8.4, z: -7.6, w: 4.0, d: 3.6 };
+const HOME_WELL = [8.8, -4.1];
+const HOME_POND = { x: 4.5, z: -3.6, r: 1.75 };
+const HOME_GARDEN = { x0: -10.8, x1: -3.6, z0: -1.8, z1: 0.6 };
+const CAR = [9.5, -0.8];
 // 天街
 const MALL_BOX = { x0: -6.0, x1: 6.0, z0: -4.6, z1: -0.4 };
 // 西湖文体中心: round plan of two halves under a square roof plate
@@ -1875,10 +1872,9 @@ const XIXI_PONDS = [[2.9, 3.2, 1.6], [-4.3, 2.9, 1.9], [-7.4, -2.8, 1.0]];
 const BOARDWALK = [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4], [1.0, 1.05]];
 const XIXI_HOUSES = [[-2.6, -3.1, 1.9, 1.3, 1.25], [0.1, -3.4, 1.6, 1.2, 1.9], [-5.2, -3.0, 1.7, 1.2, 1.2]];
 // 西湖, traced from a north-up map of the lake. mp(px, py) turns the map's pixels into the site's plane:
-// x runs north, z east (toward the ring road, which here is 湖滨路 / 南山路), 1 unit ≈ 25 m. The water is
-// about 134 × 104 units, eight times the first pond. Geography (outline, islands, ponds, hills) scales with
-// the map; what people walk on and buildings keep a human size, and the pagodas are drawn larger than true.
-const LK_PX = 8.5;    // map pixels per unit (17 for the 4× lake)
+// x runs north, z east (toward the ring road, which here is 湖滨路 / 南山路), 1 unit ≈ 50 m. The water is
+// about 67 × 52 units (4× the first pond), keeping every landmark and causeway clear on the smaller planet.
+const LK_PX = 17;     // map pixels per unit (4× lake)
 const mp = (px, py) => [(715 - py) / LK_PX, (px - 970) / LK_PX];
 const mpl = pts => pts.map(q => mp(q[0], q[1]));
 // the water's edge: 外湖, 北里湖, 西里湖 and 岳湖 as one outline (west → north → east → south)
@@ -1891,29 +1887,29 @@ const SUDI = mpl([[620, 452], [630, 580], [675, 700], [715, 850], [750, 1000], [
 const BAIDI = mpl([[950, 428], [1000, 362], [1060, 282], [1097, 220]]);   // 白堤, 孤山 → 断桥
 const YGD = mpl([[470, 430], [463, 600], [478, 760], [498, 880], [480, 990], [500, 1080], [560, 1160], [640, 1260]]);   // 杨公堤: a lane on land
 // [x, z, rx, rz]: 茅家埠, 乌龟潭, 金沙港 and 浴鹄湾 west of 杨公堤, and 花港观鱼's fish pond
-const LK_PONDS = [[...mp(415, 852), 5.2, 8.8], [...mp(432, 1036), 3.2, 6.0], [...mp(420, 560), 6.8, 4.4], [...mp(525, 1172), 2.6, 3.6], [...mp(760, 1230), 2.5, 3.2]];
+const LK_PONDS = [[...mp(415, 852), 2.6, 4.4], [...mp(432, 1036), 1.6, 3.0], [...mp(420, 560), 3.4, 2.2], [...mp(525, 1172), 1.3, 1.8], [...mp(760, 1230), 1.25, 1.6]];
 const LK_CHANNELS = [[mp(415, 852), mp(600, 862)], [mp(432, 1036), mp(625, 1040)], [mp(420, 560), mp(578, 560)], [mp(525, 1172), mp(690, 1132)]];   // ponds → 西里湖, under 杨公堤
-const XYZ = { x: mp(912, 915)[0], z: mp(912, 915)[1], r0: 4.0, r1: 5.9 };   // 小瀛洲: a ring island quartered by dikes (田字)
-const HXT = { x: mp(885, 658)[0], z: mp(885, 658)[1], r: 1.7 };             // 湖心亭
-const RGD = { x: mp(792, 648)[0], z: mp(792, 648)[1], r: 1.8 };              // 阮公墩
+const XYZ = { x: mp(912, 915)[0], z: mp(912, 915)[1], r0: 2.0, r1: 3.1 };   // 小瀛洲: a ring island quartered by dikes (田字)
+const HXT = { x: mp(885, 658)[0], z: mp(885, 658)[1], r: 1.05 };            // 湖心亭
+const RGD = { x: mp(792, 648)[0], z: mp(792, 648)[1], r: 1.1 };             // 阮公墩
 const SANTAN = mpl([[882, 1000], [913, 1011], [944, 999]]);                   // 三潭印月's three stone lanterns
 const LEIFENG = mp(1065, 1132), BAOCHU = mp(1015, 60), JINGCI = mp(1060, 1308);   // 雷峰塔, 保俶塔, 净慈寺 (南屏晚钟)
 const PHQY = mp(918, 490), QYFH = mp(588, 515), HGGY = mp(760, 1230);            // 平湖秋月, 曲院风荷 (lotus), 花港观鱼
-const STELES = { sudi: mp(886, 1302), duanqiao: [67.8, 14.5], shuangfeng: mp(398, 470) };   // 断桥's stele stands back from 北山街   // 碑亭 of 苏堤春晓, 断桥残雪, 双峰插云
-const SHUANGFENG = [[34, -88, 9.2, 12.9], [-14, -86, 9.2, 11.7]];                  // 北高峰, 南高峰 [x, z, r, h]
-const LWYY = { x0: -31, x1: -15.2, z0: 32.8, z1: 55 };                         // 柳浪闻莺's willow grove
+const STELES = { sudi: mp(886, 1302), duanqiao: [34.2, 7.6], shuangfeng: mp(398, 470) };   // 碑亭 of 苏堤春晓, 断桥残雪, 双峰插云
+const SHUANGFENG = [[17, -44, 5.2, 8.6], [-7, -43, 5.2, 7.8]];                  // 北高峰, 南高峰 [x, z, r, h]
+const LWYY = { x0: -16, x1: -8.0, z0: 17.5, z1: 28.5 };                         // 柳浪闻莺's willow grove
 // the music fountain runs along the shore off 湖滨; the glass store faces it across the road
 const YF = (() => {
   const a = mp(1340, 240), b = mp(1440, 435), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [-t[1], t[0]];   // n points away from the land
   const o = mp(1392, 334), out = n[1] < 0 ? n : [-n[0], -n[1]];
-  return { x: o[0] + out[0] * 2.8, z: o[1] + out[1] * 2.8, t, n: out, shore: o };
+  return { x: o[0] + out[0] * 1.9, z: o[1] + out[1] * 1.9, t, n: out, shore: o };
 })();
-const APPLE = [YF.x, LAKE.roadZ + 3.9];
-const QWC = [-7.6, 47.6];                           // 钱王祠, by 南山路
-const WUSHAN = [-28, LAKE.roadZ + 26];              // 吴山, with 城隍阁 on top, south-east of the lake
-const LK_PEAKS = [[...BAOCHU, 13, 5.4], [...LEIFENG, 5, 2.0], [...mp(1050, 1420), 14, 6.6], ...SHUANGFENG,
-  [-50, -80, 14, 6.3], [62, -74, 14, 6], [12, -80, 12, 5.1], [80, -24, 14, 4.8], [-80, -36, 14, 5.4]];   // 宝石山, 夕照山, 南屏山, 双峰, 西山
+const APPLE = [YF.x, LAKE.roadZ + 3.8];
+const QWC = [-3.8, 25.0];                           // 钱王祠, by 南山路
+const WUSHAN = [-15.5, LAKE.roadZ + 18.5];          // 吴山, with 城隍阁 on top, south-east of the lake
+const LK_PEAKS = [[...BAOCHU, 7.0, 3.8], [...LEIFENG, 2.8, 1.4], [...mp(1050, 1420), 7.5, 4.6], ...SHUANGFENG,
+  [-25, -40, 7.5, 4.4], [31, -37, 7.5, 4.2], [6, -40, 6.5, 3.6], [40, -12, 7.5, 3.4], [-40, -18, 7.5, 3.8]];   // 宝石山, 夕照山, 南屏山, 双峰, 西山
 // polylines with arc length: where along them a point is, and the point at a given length
 const polyLen = pts => pts.reduce((c, q, i) => (i ? [...c, c[i - 1] + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])] : [0]), []);
 function polyNear(p, pts, cum) {
@@ -1956,17 +1952,18 @@ sites.forEach((s, i) => {
   const gap = ((sites[(i + 1) % 5].lon - s.lon) % 360 + 360) % 360, n = Math.ceil(gap / 60);
   for (let k = 0; k < n; k++) (ringKind[i] === 'road' ? ROADS : STONES).push([sph(0, s.lon + gap * k / n), sph(0, s.lon + gap * (k + 1) / n), ringKind[i] === 'road' ? 0.05 : 0.03]);
 });
-arcsIn(HOME, [[0, HOME.roadZ], [0, HOME_FENCE.z1 + 0.2]], 0.03, ROADS);
-// the courtyard's paths: the drive to the car, gate to fountain, fountain to each tower's door (trees keep off them)
+arcsIn(HOME, [[0, HOME.roadZ], [0, HOME_FENCE.z1 + 0.1]], 0.025, STONES);
+// rural courtyard flagstone paths: entry walk to the main house veranda, branches to the west wing,
+// east trellis tea corner and car parking pad (trees keep off them)
 const HOME_PATHS = [
-  [[0.9, HOME_FENCE.z1 - 0.2], [CAR[0] - 1.5, CAR[1] + 0.4]],
-  [[0, HOME_FENCE.z1], [0, FOUNTAIN[1] + FOUNTAIN_R - 0.3]],
-  ...TOWERS.map(([x, z]) => [FOUNTAIN, [x * 0.45, (z + FOUNTAIN[1]) / 2 + 1.5], [x, z + TOWER.d / 2 + 1.3]]),
+  [[0.8, HOME_FENCE.z1 - 0.5], [CAR[0] - 1.5, CAR[1] + 0.4]],
+  [[0, HOME_FENCE.z1], [0, HOME_MAIN.z + HOME_MAIN.d / 2 + 1.5]],
+  [[-3.8, -6.0], [HOME_WING.x + HOME_WING.d / 2 + 0.8, HOME_WING.z]],
+  [[3.8, -6.8], [HOME_TRELLIS.x - 1.4, HOME_TRELLIS.z]],
 ];
-arcsIn(HOME, HOME_PATHS[0], 0.022, ROADS);
-HOME_PATHS.slice(1).forEach((pts, i) => arcsIn(HOME, pts, i ? 0.02 : 0.022, STONES));
-STONE_RECTS.push([HOME, -2.4, 2.4, HOME_FENCE.z1, HOME.roadZ - 0.7]);
-STONE_CIRCS.push([HOME, FOUNTAIN[0], FOUNTAIN[1], FOUNTAIN_R], [HOME, CAR[0], CAR[1], 1.35]);
+HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.022 : 0.017, STONES));
+STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.6], [HOME, -4.6, 4.6, -9.0, -4.6]);
+STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.0]);
 STONE_RECTS.push([MALL, -6.4, 6.4, -0.6, MALL.roadZ - 0.7]);
 STONE_RECTS.push([SPORTS, -4.3, 4.3, 2.4, SPORTS.roadZ - 0.7]);
 STONE_CIRCS.push([SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.7]);
@@ -1979,72 +1976,72 @@ const laneD = p => { let m = Infinity; for (const l of LAKE_LANES) if (p.x > l.x
 const laneIn = (pts, hw, list = STONES) => {
   arcsIn(LAKE, pts, hw, list);
   const b = pts.reduce((o, [x, z]) => ({ x0: Math.min(o.x0, x), x1: Math.max(o.x1, x), z0: Math.min(o.z0, z), z1: Math.max(o.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
-  LAKE_LANES.push({ pts, x0: b.x0 - 8, x1: b.x1 + 8, z0: b.z0 - 8, z1: b.z1 + 8 });
+  LAKE_LANES.push({ pts, x0: b.x0 - 6, x1: b.x1 + 6, z0: b.z0 - 6, z1: b.z1 + 6 });
 };
-laneIn(mpl([[1287, 140], [1312, 175], [1362, 240], [1412, 330], [1462, 435], [1427, 520], [1362, 620], [1292, 720], [1227, 815], [1212, 900], [1210, 1030], [1225, 1175]]), 0.022);
+laneIn(mpl([[1287, 140], [1312, 175], [1362, 240], [1412, 330], [1462, 435], [1427, 520], [1362, 620], [1292, 720], [1227, 815], [1212, 900], [1210, 1030], [1225, 1175]]), 0.02);
 // 北山街 is a road now (the 520 bus runs along it), joined to the ring at its east end
 const BEISHAN = mpl([[560, 445], [620, 428], [690, 416], [740, 374], [780, 354], [860, 304], [930, 246], [1000, 198], [1060, 174], [1110, 166], [1180, 139], [1265, 114]]);
-laneIn(BEISHAN, 0.042, ROADS);
-laneIn([[68.5, LAKE.roadZ], [70.2, 40], BEISHAN.at(-1)], 0.042, ROADS);
-laneIn(mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]]), 0.02);
-laneIn(SUDI, 0.015); laneIn(BAIDI, 0.015); laneIn(YGD, 0.02);
-[[YF.shore[0], 55.2], [QWC[0] + 5, 34], [-54, 29.2], [12, 37.8], [-31, 33]].forEach(([x, z]) => laneIn([[x, LAKE.roadZ], [x, z]], 0.02));
-laneIn([[QWC[0], QWC[1] - 3.1], [QWC[0], QWC[1] - 13]], 0.02);
-laneIn([[JINGCI[0] + 3.4, JINGCI[1]], [JINGCI[0] + 5.1, JINGCI[1]]], 0.02);
-STONE_CIRCS.push([LAKE, YF.shore[0] + YF.n[0] * -2.6, YF.shore[1] + YF.n[1] * -2.6, 3.4]);
-STONE_RECTS.push([LAKE, APPLE[0] - 3.6, APPLE[0] + 3.6, LAKE.roadZ + 0.8, APPLE[1] + 2.4]);
-STONE_RECTS.push([LAKE, QWC[0] - 3.4, QWC[0] + 3.4, QWC[1] - 2.9, QWC[1] + 2.9], [LAKE, JINGCI[0] - 3.2, JINGCI[0] + 3.2, JINGCI[1] - 3.6, JINGCI[1] + 3.6]);
+laneIn(BEISHAN, 0.038, ROADS);
+laneIn([[34.5, LAKE.roadZ], [35.2, 20.5], BEISHAN.at(-1)], 0.038, ROADS);
+laneIn(mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]]), 0.018);
+laneIn(SUDI, 0.014); laneIn(BAIDI, 0.014); laneIn(YGD, 0.018);
+[[YF.shore[0], 28.0], [QWC[0] + 2.6, 17.5], [-27.5, 15.0], [6.0, 19.2], [-14.2, 17.0]].forEach(([x, z]) => laneIn([[x, LAKE.roadZ], [x, z]], 0.018));
+laneIn([[QWC[0], QWC[1] - 2.5], [QWC[0], QWC[1] - 7.5]], 0.018);
+laneIn([[JINGCI[0] + 2.6, JINGCI[1]], [JINGCI[0] + 4.0, JINGCI[1]]], 0.018);
+STONE_CIRCS.push([LAKE, YF.shore[0] + YF.n[0] * -1.8, YF.shore[1] + YF.n[1] * -1.8, 2.5]);
+STONE_RECTS.push([LAKE, APPLE[0] - 2.8, APPLE[0] + 2.8, LAKE.roadZ + 0.8, APPLE[1] + 1.9]);
+STONE_RECTS.push([LAKE, QWC[0] - 2.8, QWC[0] + 2.8, QWC[1] - 2.4, QWC[1] + 2.4], [LAKE, JINGCI[0] - 2.6, JINGCI[0] + 2.6, JINGCI[1] - 2.9, JINGCI[1] + 2.9]);
 await slice();
 // ---------- terrain ----------
 const hillsBase = d => { const f = 2.6 / AW, g = 7.5 / AW; return 0.75 * fbm3(d.x * f + 5, d.y * f, d.z * f) + 0.25 * fbm3(d.x * g, d.y * g + 2, d.z * g); };
 // 西湖: open water (lake, ponds, channels) as a signed distance, causeways and islands inside it, hills round it
-const LK_BOX = LK_SHORE.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: -80, z1: -Infinity });   // z0 reaches the ponds west of 杨公堤
+const LK_BOX = LK_SHORE.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: -44, z1: -Infinity });   // z0 reaches the ponds west of 杨公堤
 const LK_GUSHAN_BOX = LK_GUSHAN.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x), x1: Math.max(b.x1, x), z0: Math.min(b.z0, z), z1: Math.max(b.z1, z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
 function lakeSd(p) {           // < 0 in open water
   const out = Math.max(LK_BOX.x0 - p.x, p.x - LK_BOX.x1, LK_BOX.z0 - p.z, p.z - LK_BOX.z1);
-  if (out > 24) return out;
+  if (out > 14) return out;
   let d = polySd(p, LK_SHORE);
   for (const [x, z, rx, rz] of LK_PONDS) d = Math.min(d, (Math.hypot((p.x - x) / rx, (p.z - z) / rz) - 1) * Math.min(rx, rz));
-  for (const [a, b] of LK_CHANNELS) d = Math.min(d, segD(p, a, b) - 0.8);
+  for (const [a, b] of LK_CHANNELS) d = Math.min(d, segD(p, a, b) - 0.55);
   return d;
 }
 function lakeLand(p) {         // causeways and islands inside the water (1 = land)
   let l = 0, n;
   if ((n = polyNear(p, SUDI, SUDI_S)).d < 1.0) {
-    let c = 1 - sstep(0.62, 0.78, n.d);
-    for (const s of SUDI_BR) c *= sstep(0.55, 0.95, Math.abs(n.s - s));
+    let c = 1 - sstep(0.56, 0.72, n.d);
+    for (const s of SUDI_BR) c *= sstep(0.5, 0.85, Math.abs(n.s - s));
     l = Math.max(l, c);
   }
   if ((n = polyNear(p, BAIDI, BAIDI_S)).d < 1.0) {
-    let c = 1 - sstep(0.56, 0.72, n.d);
-    for (const s of BAIDI_BR) c *= sstep(0.55, 0.95, Math.abs(n.s - s));
+    let c = 1 - sstep(0.52, 0.68, n.d);
+    for (const s of BAIDI_BR) c *= sstep(0.5, 0.85, Math.abs(n.s - s));
     l = Math.max(l, c);
   }
   if (inRect(p, LK_GUSHAN_BOX.x0 - 1, LK_GUSHAN_BOX.x1 + 1, LK_GUSHAN_BOX.z0 - 1, LK_GUSHAN_BOX.z1 + 1)) l = Math.max(l, 1 - sstep(-0.12, 0.06, polySd(p, LK_GUSHAN)));
   const rx = Math.hypot(p.x - XYZ.x, p.z - XYZ.z);
   if (rx < XYZ.r1 + 0.2) {
     l = Math.max(l, sstep(XYZ.r0 - 0.08, XYZ.r0 + 0.08, rx) * (1 - sstep(XYZ.r1 - 0.1, XYZ.r1 + 0.08, rx)));
-    if (rx < XYZ.r0 + 0.1) l = Math.max(l, 1 - sstep(0.3, 0.46, Math.min(Math.abs(p.x - XYZ.x), Math.abs(p.z - XYZ.z))));   // the 田 dikes
+    if (rx < XYZ.r0 + 0.1) l = Math.max(l, 1 - sstep(0.28, 0.42, Math.min(Math.abs(p.x - XYZ.x), Math.abs(p.z - XYZ.z))));   // the 田 dikes
   }
   for (const c of [HXT, RGD]) l = Math.max(l, 1 - sstep(c.r - 0.1, c.r + 0.06, Math.hypot(p.x - c.x, p.z - c.z)));
   return l;
 }
 function lakeHills(p, sd) {
-  const away = sstep(3, 14, sd) * (1 - sstep(16, 28, p.z));    // rising away from the water, never in the city on the east shore
-  let h = away > 0 ? away * (1.0 + 3.6 * fbm3(p.x * 0.045 + 3, p.z * 0.045, 9.1)) : 0;
-  if (sd > 1.2) for (const [x, z, r, a] of LK_PEAKS) if (Math.abs(p.x - x) < 3 * r && Math.abs(p.z - z) < 3 * r) h += bump(p, [x, z], r, a) * sstep(1.2, 5, sd);
+  const away = sstep(2, 9, sd) * (1 - sstep(10, 18, p.z));    // rising away from the water, never in the city on the east shore
+  let h = away > 0 ? away * (0.8 + 2.8 * fbm3(p.x * 0.08 + 3, p.z * 0.08, 9.1)) : 0;
+  if (sd > 1.0) for (const [x, z, r, a] of LK_PEAKS) if (Math.abs(p.x - x) < 3 * r && Math.abs(p.z - z) < 3 * r) h += bump(p, [x, z], r, a) * sstep(1.0, 4.0, sd);
   return h;
 }
 // 1 where 西湖 shapes the ground alone, 0 beyond it; also faded before local() stops answering (at 0.96 R)
-const lakeReach = p => rectFall(p, -92, 96, -96, LAKE.roadZ + 40, 20) * (1 - sstep(0.8 * R, 0.93 * R, Math.hypot(p.x, p.z)));
-const YGD_BOX = YGD.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x - 4.2), x1: Math.max(b.x1, x + 4.2), z0: Math.min(b.z0, z - 4.2), z1: Math.max(b.z1, z + 4.2) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
+const lakeReach = p => rectFall(p, -46, 48, -48, LAKE.roadZ + 26, 12) * (1 - sstep(0.8 * R, 0.94 * R, Math.hypot(p.x, p.z)));
+const YGD_BOX = YGD.reduce((b, [x, z]) => ({ x0: Math.min(b.x0, x - 3.6), x1: Math.max(b.x1, x + 3.6), z0: Math.min(b.z0, z - 3.6), z1: Math.max(b.z1, z + 3.6) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
 function lakeShape(p, h, w, reg = lakeReach(p)) {
   if (reg <= 0) return h;
-  const sd = lakeSd(p) + 0.3 * (vnoise(p.x * 0.35, p.z * 0.35, 3.3) - 0.5);
-  const keep = (1 - Math.min(1, w * 1.6)) * (inRect(p, YGD_BOX.x0, YGD_BOX.x1, YGD_BOX.z0, YGD_BOX.z1) ? sstep(1.4, 4.0, polyD(p, YGD)) : 1);   // lanes and 杨公堤 stay level
+  const sd = lakeSd(p) + 0.22 * (vnoise(p.x * 0.5, p.z * 0.5, 3.3) - 0.5);
+  const keep = (1 - Math.min(1, w * 1.6)) * (inRect(p, YGD_BOX.x0, YGD_BOX.x1, YGD_BOX.z0, YGD_BOX.z1) ? sstep(1.2, 3.2, polyD(p, YGD)) : 1);   // lanes and 杨公堤 stay level
   h += (0.05 + lakeHills(p, sd) * keep - h) * reg;
-  if (Math.abs(p.x - WUSHAN[0]) < 22 && Math.abs(p.z - WUSHAN[1]) < 22) h += bump(p, WUSHAN, 7.5, 4.2) * reg;   // 吴山
-  const wet = 1 - sstep(-0.3, 0.08, sd);
+  if (Math.abs(p.x - WUSHAN[0]) < 16 && Math.abs(p.z - WUSHAN[1]) < 16) h += bump(p, WUSHAN, 5.2, 3.4) * reg;   // 吴山
+  const wet = 1 - sstep(-0.25, 0.08, sd);
   if (wet > 0) {
     const t = lakeLand(p), isl = WATER + 0.26;
     h += (-1.45 + (isl + 1.45) * t - h) * wet;
@@ -2066,7 +2063,7 @@ function xixiShape(p, h) {
 }
 terrainH = function (d, w = pathWeight(d)) {
   let flat = Math.min(1, w * 1.6), p;
-  if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FENCE.x0 - 0.6, HOME_FENCE.x1 + 0.6, HOME_FENCE.z0 - 0.6, HOME.roadZ, 2.5));
+  if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FLAT.x0, HOME_FLAT.x1, HOME_FLAT.z0, HOME_FLAT.z1, 2.5));
   if ((p = local(MALL, d))) flat = Math.max(flat, rectFall(p, -6.8, 6.8, -5.2, MALL.roadZ, 2.5));
   if ((p = local(SPORTS, d))) flat = Math.max(flat, clamp01(1 - Math.max(0, Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) - 5.0) / 2.5), rectFall(p, -4.8, 4.8, 2, SPORTS.roadZ, 2.5));
   const lp = local(LAKE, d), lr = lp ? lakeReach(lp) : 0;
@@ -2082,114 +2079,107 @@ const XIXI_BRIDGE = walk.deck(XIXI, [3.4, 0.5], [3.4, -2.0], 0.4, 0.7);
 // 西湖's bridges: 苏堤's six, 锦带桥 on 白堤, 断桥, 西泠桥 to 孤山, and 杨公堤's over the channels to its ponds
 const deckOn = (pts, cum, s, half, hw, rise) => { const { p, dir } = polyAtS(pts, cum, s); return walk.deck(LAKE, [p[0] - dir[0] * half, p[1] - dir[1] * half], [p[0] + dir[0] * half, p[1] + dir[1] * half], hw, rise); };
 const LAKE_BRIDGES = [
-  ...SUDI_BR.map(s => [deckOn(SUDI, SUDI_S, s, 1.5, 0.58, 0.6), 1.16]),
-  ...BAIDI_BR.map(s => [deckOn(BAIDI, BAIDI_S, s, 1.5, 0.55, 0.58), 1.1]),
-  [walk.deck(LAKE, BAIDI.at(-1), [61.8, 16.2], 0.62, 0.6), 1.25],   // 断桥, landing short of 北山街
-  [walk.deck(LAKE, mp(740, 448), mp(708, 418), 0.55, 0.55), 1.1],
-  ...YGD_BR.map(s => [deckOn(YGD, YGD_S, s, 1.6, 0.6, 0.45), 1.2]),
+  ...SUDI_BR.map(s => [deckOn(SUDI, SUDI_S, s, 1.2, 0.54, 0.52), 1.08]),
+  ...BAIDI_BR.map(s => [deckOn(BAIDI, BAIDI_S, s, 1.2, 0.52, 0.5), 1.04]),
+  [walk.deck(LAKE, BAIDI.at(-1), [30.9, 8.1], 0.58, 0.54), 1.15],   // 断桥, landing short of 北山街
+  [walk.deck(LAKE, mp(740, 448), mp(708, 418), 0.52, 0.5), 1.04],
+  ...YGD_BR.map(s => [deckOn(YGD, YGD_S, s, 1.2, 0.54, 0.42), 1.08]),
 ];
 await slice();
-// ---------- what blocks walking: building footprints (also keep grass off floors), the railing ----------
+// ---------- what blocks walking: building footprints (also keep grass off floors), the courtyard wall ----------
 {
   // h: roughly how tall each thing is, so the camera can move in front of what would hide you
   const box = (s, x0, x1, z0, z1, h) => walk.footprint(s, shapes.box(x0, x1, z0, z1), { h });
   const disc = (s, x, z, r, h) => walk.footprint(s, shapes.circle(x, z, r), { h });
-  TOWERS.forEach(([x, z]) => box(HOME, x - TOWER.w / 2 - 0.1, x + TOWER.w / 2 + 0.1, z - TOWER.d / 2 - 0.1, z + TOWER.d / 2 + 0.65, TOWER.floors * TOWER.fh + 1));
-  for (const lot of streetLots) {
-    box(HOME, lot.x - lot.width/2, lot.x + lot.width/2, 1.61, 3.4, 2.75);
-    disc(HOME, lot.x - 0.77, 3.73, 0.18, 1.0);
-  }
-  disc(HOME, FOUNTAIN[0], FOUNTAIN[1], 2.05);
-  box(HOME, HOME_BOOTH[0] - 0.55, HOME_BOOTH[0] + 0.55, HOME_BOOTH[1] - 0.5, HOME_BOOTH[1] + 0.5);
+  // 中国乡村小院: main house + veranda, west kitchen wing, garden bed, lotus pond, trellis tea table, stone well, car
+  box(HOME, HOME_MAIN.x - HOME_MAIN.w / 2 - 0.45, HOME_MAIN.x + HOME_MAIN.w / 2 + 0.45, HOME_MAIN.z - HOME_MAIN.d / 2 - 0.3, HOME_MAIN.z + HOME_MAIN.d / 2 + 1.35, 5.2);
+  box(HOME, HOME_WING.x - HOME_WING.d / 2 - 0.3, HOME_WING.x + HOME_WING.d / 2 + 0.65, HOME_WING.z - HOME_WING.w / 2 - 0.2, HOME_WING.z + HOME_WING.w / 2 + 0.55, 3.2);
+  box(HOME, HOME_GARDEN.x0 - 0.15, HOME_GARDEN.x1 + 0.15, HOME_GARDEN.z0 - 0.15, HOME_GARDEN.z1 + 0.15, 0.7);
+  disc(HOME, HOME_POND.x, HOME_POND.z, HOME_POND.r + 0.25, 0.6);
+  disc(HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 1.25, 2.4);
+  disc(HOME, HOME_WELL[0], HOME_WELL[1], 0.85, 1.8);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
   box(MALL, MALL_BOX.x0 - 0.1, MALL_BOX.x1 + 0.1, MALL_BOX.z0 - 0.1, MALL_BOX.z1 + 0.15, 3.6);
   disc(MALL, 0, -0.6, 2.1, 4.5);
   disc(SPORTS, DRUM.cx, DRUM.cz, DRUM.r + 0.12, 3.2);
   XIXI_HOUSES.forEach(([x, z, w, d, h]) => box(XIXI, x - w / 2 - 0.15, x + w / 2 + 0.15, z - d / 2 - 0.1, z + d / 2 + 0.1, h + 0.8));
-  // the courtyard railing is the same polyline that buildHome draws; the gate pillars close its ends
-  walk.barrier(HOME, shapes.polyline(HOME_RAIL, 0.1));
-  [-1, 1].forEach(sd => walk.barrier(HOME, shapes.box(sd * (HOME_GATE + 0.28) - 0.3, sd * (HOME_GATE + 0.28) + 0.3, HOME_FENCE.z1 - 0.3, HOME_FENCE.z1 + 0.3)));
+  // the courtyard wall is the same polyline that buildHome draws; the gatehouse piers close its ends
+  walk.barrier(HOME, shapes.polyline(HOME_RAIL, 0.16));
+  [-1, 1].forEach(sd => walk.barrier(HOME, shapes.box(sd * (HOME_GATE + 0.34) - 0.34, sd * (HOME_GATE + 0.34) + 0.34, HOME_FENCE.z1 - 0.34, HOME_FENCE.z1 + 0.34)));
 }
 const inFence = p => inRect(p, HOME_FENCE.x0, HOME_FENCE.x1, HOME_FENCE.z0, HOME_FENCE.z1);
 await slice();
 // ---------- stops shown in the HUD, and smaller landmark tags ----------
 // via: points walked through after leaving the ring road; stand/look: where to stop and what to face
 zones = [
-  { name: '家', s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8]], stand: [0, HOME_FENCE.z1 - 1.4], look: TOWERS[1], zoom: 2.9, label: TOWERS[1], h: 8.6 },
-  { name: '车子', noTag: true, s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8], [CAR[0] - 3.2, CAR[1] + 1.4]], stand: [CAR[0] + 2.8, CAR[1] + 0.8], look: CAR, zoom: 1.0, label: CAR, h: 1.9 },
+  { name: '家', s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8]], stand: [0, -4.6], look: [HOME_MAIN.x, HOME_MAIN.z], zoom: 1.8, label: [HOME_MAIN.x, HOME_MAIN.z], h: 5.8 },
+  { name: '车子', noTag: true, s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8], [CAR[0] - 2.6, CAR[1] + 1.2]], stand: [CAR[0] - 2.2, CAR[1] + 0.6], look: CAR, zoom: 1.0, label: CAR, h: 1.9 },
   { name: '天街', s: MALL, via: [], stand: [0.9, 3.0], look: [0, -1.8], zoom: 1.75, label: [0, -0.6], h: 5.9 },
   { name: '文体中心', s: SPORTS, via: [], stand: [0.9, 4.4], look: [0, -1], zoom: 1.85, label: [0, -1], h: 5.9 },
   { name: '西溪湿地', s: XIXI, via: [[0.4, 6.0], [2.2, 4.2], [1.2, 2.4]], stand: [1.0, 1.25], look: [-1.2, -3.2], zoom: 1.35, label: [0.1, -3.4], h: 3.2 },
-  { name: '西湖', s: LAKE, via: [[mp(1312, 690)[0], LAKE.roadZ - 1.6]], stand: mp(1312, 690), look: mp(1000, 330), zoom: 2.3, label: mp(1060, 520), h: 1.2 },
+  { name: '西湖', s: LAKE, via: [[mp(1312, 690)[0], LAKE.roadZ - 1.6]], stand: mp(1312, 690), look: mp(1000, 330), zoom: 2.1, label: mp(1060, 520), h: 1.2 },
 ];
 LANDMARKS = [
-  { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 11.6 },
-  { name: '保俶塔', s: LAKE, at: BAOCHU, h: 9.6 },
-  { name: '断桥残雪', s: LAKE, at: mp(1106, 204), h: 1.7 },
-  { name: '三潭印月', s: LAKE, at: SANTAN[1], h: 3.0 },
-  { name: '小瀛洲', s: LAKE, at: [XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z], h: 2.5 },
-  { name: '苏堤春晓', s: LAKE, at: STELES.sudi, h: 1.9 },
-  { name: '苏堤', s: LAKE, at: polyAtS(SUDI, SUDI_S, SUDI_S.at(-1) * 0.52).p, h: 2.4 },
-  { name: '白堤', s: LAKE, at: polyAtS(BAIDI, BAIDI_S, BAIDI_S.at(-1) * 0.3).p, h: 2.2 },
-  { name: '杨公堤', s: LAKE, at: polyAtS(YGD, YGD_S, YGD_S.at(-1) * 0.4).p, h: 2.3 },
-  { name: '孤山', s: LAKE, at: mp(820, 455), h: 2.6 },
-  { name: '平湖秋月', s: LAKE, at: PHQY, h: 1.9 },
-  { name: '湖心亭', s: LAKE, at: [HXT.x, HXT.z], h: 1.8 },
-  { name: '阮公墩', s: LAKE, at: [RGD.x, RGD.z], h: 2.0 },
+  { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 8.6 },
+  { name: '保俶塔', s: LAKE, at: BAOCHU, h: 7.4 },
+  { name: '断桥残雪', s: LAKE, at: mp(1106, 204), h: 1.6 },
+  { name: '三潭印月', s: LAKE, at: SANTAN[1], h: 2.4 },
+  { name: '小瀛洲', s: LAKE, at: [XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z], h: 2.2 },
+  { name: '苏堤春晓', s: LAKE, at: STELES.sudi, h: 1.8 },
+  { name: '苏堤', s: LAKE, at: polyAtS(SUDI, SUDI_S, SUDI_S.at(-1) * 0.52).p, h: 2.2 },
+  { name: '白堤', s: LAKE, at: polyAtS(BAIDI, BAIDI_S, BAIDI_S.at(-1) * 0.3).p, h: 2.0 },
+  { name: '杨公堤', s: LAKE, at: polyAtS(YGD, YGD_S, YGD_S.at(-1) * 0.4).p, h: 2.1 },
+  { name: '孤山', s: LAKE, at: mp(820, 455), h: 2.4 },
+  { name: '平湖秋月', s: LAKE, at: PHQY, h: 1.8 },
+  { name: '湖心亭', s: LAKE, at: [HXT.x, HXT.z], h: 1.7 },
+  { name: '阮公墩', s: LAKE, at: [RGD.x, RGD.z], h: 1.9 },
   { name: '曲院风荷', s: LAKE, at: QYFH, h: 1.2 },
   { name: '花港观鱼', s: LAKE, at: HGGY, h: 1.5 },
-  { name: '柳浪闻莺', s: LAKE, at: [(LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 1.6], h: 2.4 },
-  { name: '钱王祠', s: LAKE, at: QWC, h: 3.6 },
-  { name: '南屏晚钟', s: LAKE, at: JINGCI, h: 3.6 },
-  { name: '双峰插云', s: LAKE, at: STELES.shuangfeng, h: 1.9 },
-  { name: '音乐喷泉', s: LAKE, at: [YF.x, YF.z], h: 6.0 },
-  { name: '苹果旗舰店', s: LAKE, at: APPLE, h: 3.4 },
+  { name: '柳浪闻莺', s: LAKE, at: [(LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 1.6], h: 2.2 },
+  { name: '钱王祠', s: LAKE, at: QWC, h: 3.4 },
+  { name: '南屏晚钟', s: LAKE, at: JINGCI, h: 3.4 },
+  { name: '双峰插云', s: LAKE, at: STELES.shuangfeng, h: 1.8 },
+  { name: '音乐喷泉', s: LAKE, at: [YF.x, YF.z], h: 5.2 },
+  { name: '苹果旗舰店', s: LAKE, at: APPLE, h: 3.2 },
 ];
 
-// ---------- 湖滨: the city across 湖滨路 (here the ring road) from the lake, after a map of the 湖滨 商圈 ----------
-// x runs north along 湖滨路, z east. 平海路 meets the lake at the music fountain, with the in77 blocks and the glass
-// store on either side of it; 东坡路 and 延安路 run parallel to 湖滨路 further east; 君悦 is to the north, 解百 at
-// 解放路, 吴山 with 城隍阁 and the old 河坊街 to the south. Buildings keep the scale of the rest of the planet
-// (a floor is 0.46 units, like the home towers), not the map's.
-const CITY = { x0: -44, x1: 78, z0: LAKE.roadZ + 3.2, z1: LAKE.roadZ + 41 };
-const DONGPO = LAKE.roadZ + 14, YANAN = LAKE.roadZ + 26.8;                 // 东坡路, 延安路 (z)
-const CROSS = [[74, 0.03], [48.5, 0.042], [27.2, 0.022], [15.8, 0.03], [3.6, 0.024], [-9.6, 0.02]];   // 庆春路 平海路 邮电路 解放路 开元路 清波街 [x, half-width]
+// ---------- 湖滨: the city across 湖滨路 (here the ring road) from the lake, compact for the 4× lake ----------
+const CITY = { x0: -25, x1: 42, z0: LAKE.roadZ + 3.0, z1: LAKE.roadZ + 27.5 };
+const DONGPO = LAKE.roadZ + 11.2, YANAN = LAKE.roadZ + 20.0;                 // 东坡路, 延安路 (z)
+const CROSS = [[41, 0.026], [26.2, 0.036], [11.5, 0.024], [-3.8, 0.02]];     // 庆春路 平海路 解放路 清波街 [x, half-width]
 CROSS.forEach(([x, hw]) => arcsIn(LAKE, [[x, LAKE.roadZ], [x, CITY.z1]], hw, ROADS));
-arcsIn(LAKE, [[-18, DONGPO], [30, DONGPO], [CITY.x1, DONGPO]], 0.03, ROADS);
-arcsIn(LAKE, [[-14, YANAN], [30, YANAN], [CITY.x1, YANAN]], 0.035, ROADS);
-arcsIn(LAKE, [[-44, LAKE.roadZ + 9.6], [-14, LAKE.roadZ + 9.6]], 0.016, STONES);   // 河坊街 (stone, on foot)
+arcsIn(LAKE, [[-10, DONGPO], [16, DONGPO], [CITY.x1, DONGPO]], 0.026, ROADS);
+arcsIn(LAKE, [[-8, YANAN], [16, YANAN], [CITY.x1, YANAN]], 0.03, ROADS);
+arcsIn(LAKE, [[-24.5, LAKE.roadZ + 7.9], [-8, LAKE.roadZ + 7.9]], 0.015, STONES);   // 河坊街 (stone, on foot)
 // building plots [kind, x, z, w (along x), d (along z), floors | extra]
-const ROW_A = [LAKE.roadZ + 3.8, DONGPO - 2.9], ROW_B = [DONGPO + 3.0, YANAN - 3.2], ROW_C = [YANAN + 3.4, YANAN + 11];
+const ROW_A = [LAKE.roadZ + 3.5, DONGPO - 2.3], ROW_B = [DONGPO + 2.4, YANAN - 2.4], ROW_C = [YANAN + 2.5, YANAN + 7.3];
 const mid = r => (r[0] + r[1]) / 2, dep = r => r[1] - r[0];
 const CITY_LOTS = [
-  ['hotel', 68.4, mid(ROW_A), 7.8, dep(ROW_A), 10],
-  ['mall', 54.6, mid(ROW_A), 8.6, dep(ROW_A), 4, 0xe8e2d6],                    // in77 B区 (the 520 stop stands between it and 君悦)
-  ['mall', 43.0, ROW_A[1] - 2.5, 6.4, 5.0, 3, 0xdcd6ca],                       // in77 A区, behind the glass store
-  ['mall', 33.4, mid(ROW_A), 9.0, dep(ROW_A), 4, 0xe6dccb],                    // in77 A区
-  ['mall', 21.5, mid(ROW_A), 8.2, dep(ROW_A), 3, 0xd2d6d8],                    // in77 C区
-  ['tower', 9.7, mid(ROW_A), 8.0, dep(ROW_A) - 1, 6, 0xdcd6ca],
-  ['mall', -3, mid(ROW_A), 9.4, dep(ROW_A), 2, 0xe6dccb],                     // 西湖天地 side: low shops
-  ['tower', 67, mid(ROW_B), 8.6, dep(ROW_B), 8, 0xd2d6d8],
-  ['tower', 55.4, mid(ROW_B), 9.0, dep(ROW_B), 6, 0xe6dccb],
-  ['mall', 42.9, mid(ROW_B), 6.6, dep(ROW_B), 3, 0xe8e2d6],                   // 星远里 / in77 D区
-  ['theatre', 33.4, mid(ROW_B), 7.6, dep(ROW_B)],                              // 东坡大剧院
-  ['dept', 21.5, mid(ROW_B), 8.2, dep(ROW_B), 6],                              // 杭州解百
-  ['tower', 9.7, mid(ROW_B), 8.0, dep(ROW_B), 9, 0xe8e2d6],
-  ['tower', -3, mid(ROW_B), 8.6, dep(ROW_B), 7, 0xd2d6d8],
+  ['hotel', 35.6, mid(ROW_A), 5.0, dep(ROW_A), 9],                              // 君悦酒店
+  ['mall', 30.3, mid(ROW_A), 3.8, dep(ROW_A), 4, 0xe8e2d6],                     // in77 B区
+  ['mall', 16.4, mid(ROW_A), 4.8, dep(ROW_A), 4, 0xe6dccb],                     // in77 A区 (next to the glass store)
+  ['mall', 6.4, mid(ROW_A), 4.8, dep(ROW_A), 3, 0xd2d6d8],                      // in77 C区
+  ['mall', 0.8, mid(ROW_A), 4.6, dep(ROW_A), 2, 0xe6dccb],                      // 西湖天地 side: low shops
+  ['tower', 35.6, mid(ROW_B), 5.0, dep(ROW_B), 8, 0xd2d6d8],
+  ['tower', 30.2, mid(ROW_B), 4.0, dep(ROW_B), 6, 0xe6dccb],
+  ['mall', 21.5, mid(ROW_B), 4.4, dep(ROW_B), 3, 0xe8e2d6],                     // in77 D区
+  ['theatre', 16.2, mid(ROW_B), 4.4, dep(ROW_B)],                               // 东坡大剧院
+  ['dept', 6.4, mid(ROW_B), 4.8, dep(ROW_B), 6],                                // 杭州解百
+  ['tower', 0.8, mid(ROW_B), 4.6, dep(ROW_B), 8, 0xe8e2d6],
   // the skyline beyond 延安路 [x, floors, width], clear of the cross streets
-  ...[[69, 14, 6.4], [60, 18, 6.4], [53.6, 12, 5.4], [42.8, 20, 6.4], [33.6, 15, 6.4], [21.5, 17, 6.4], [9.7, 13, 6.4], [-3, 16, 6.4]].map(([x, f, w], i) => ['tower', x, mid(ROW_C), w, dep(ROW_C) - 1.2, f, [0xe8e2d6, 0xd2d6d8, 0xdcd6ca][i % 3]]),
+  ...[[36.0, 14, 4.6], [30.4, 17, 4.6], [21.6, 19, 4.6], [16.2, 15, 4.6], [6.4, 16, 4.6], [0.8, 13, 4.6]].map(([x, f, w], i) => ['tower', x, mid(ROW_C), w, dep(ROW_C) - 0.6, f, [0xe8e2d6, 0xd2d6d8, 0xdcd6ca][i % 3]]),
   // 河坊街: old two-storey houses at the foot of 吴山
-  ...[-41, -36.5, -32, -27.5, -23, -18.5].flatMap(x => [['old', x, LAKE.roadZ + 6.3, 3.6, 2.6, 1.3], ['old', x, LAKE.roadZ + 12.9, 3.6, 2.6, x % 2 ? 1.9 : 1.3]]),
+  ...[-22.5, -18.5, -14.5, -10.5].flatMap((x, i) => [['old', x, LAKE.roadZ + 5.2, 3.1, 2.2, 1.3], ['old', x, LAKE.roadZ + 10.6, 3.1, 2.2, i % 2 ? 1.85 : 1.3]]),
 ];
-// 南山路, on the lake side of the ring south of 柳浪闻莺: 中国美术学院, 浙江美术馆 near 长桥, cafés along the road
+// 南山路, on the lake side of the ring south of 柳浪闻莺: 中国美术学院, 浙江美术馆, cafés along the road
 const NANSHAN_LOTS = [
-  ['campus', -42, 46, 15, 13],                                                  // 中国美术学院 南山校区
-  ['museum', -62, 40.5, 12, 9],                                                 // 浙江美术馆
-  ...[-70.2, -65.6, -61, -49, -44.4, -39.8].map((x, i) => ['cafe', x, LAKE.roadZ - 6.4, 4.0, 3.0, i % 3]),   // 南山路 cafés and bars
+  ['campus', -20.4, 23.0, 8.4, 7.2],                                            // 中国美术学院 南山校区
+  ['museum', -33.2, 21.0, 7.8, 5.8],                                            // 浙江美术馆
+  ...[-36.8, -32.2, -23.4, -19.2].map((x, i) => ['cafe', x, LAKE.roadZ - 4.8, 3.2, 2.4, i % 3]),   // 南山路 cafés and bars
 ];
 const ALL_LOTS = [...CITY_LOTS, ...NANSHAN_LOTS];
 // pavements: every plot and a margin round it, found through one local() call and a bounding test
-const CITY_PAVE = ALL_LOTS.map(([, x, z, w, d]) => [x - w / 2 - 1.3, x + w / 2 + 1.3, z - d / 2 - 1.3, z + d / 2 + 1.3]);
+const CITY_PAVE = ALL_LOTS.map(([, x, z, w, d]) => [x - w / 2 - 1.1, x + w / 2 + 1.1, z - d / 2 - 1.1, z + d / 2 + 1.1]);
 const PAVE_BOX = CITY_PAVE.reduce((b, [x0, x1, z0, z1]) => ({ x0: Math.min(b.x0, x0), x1: Math.max(b.x1, x1), z0: Math.min(b.z0, z0), z1: Math.max(b.z1, z1) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
 const inLot = (p, m) => CITY_PAVE.some(([x0, x1, z0, z1]) => p.x > x0 - m && p.x < x1 + m && p.z > z0 - m && p.z < z1 + m);
 stoneExtra = d => {
@@ -2201,25 +2191,19 @@ stoneExtra = d => {
 };
 
 // ---------- 公交: 1314 round the ring road, 520 along a meridian through 湖滨 (runtime: updateTransit / rideStep) ----------
-// 1314 runs the equator eastward (+lon) in the right-hand lane; its stops are on the right, so on the lake side
-// at 湖滨 and 钱王祠. 520 is a great circle at right angles to it: up 平海路 from the south, a short way along
-// 湖滨路 (opposite the 1314), along 北山街 past 断桥 and 曲院风荷, over 西山 through the saddle between 北高峰
-// and the hill to its north, across the north pole, down the far side (where it meets the 1314 again), across
-// the south pole and back. Its far-side and polar stretch is a road surface of its own (the ground there is
-// too coarse to paint a road on); everything near the lake is painted like the other roads.
 const lonOfDir = d => Math.atan2(d.x, -d.z) / D2R;
-const LON_520 = lonOfDir(L(LAKE, 48.5, LAKE.roadZ)), LON_FAR = LON_520 + 180;
+const LON_520 = lonOfDir(L(LAKE, 26.2, LAKE.roadZ)), LON_FAR = LON_520 + 180;
 const unitDeg = 1 / (R * D2R);                                                // degrees per unit along a great circle
 const NORTH = new THREE.Vector3(0, 1, 0), SOUTH = new THREE.Vector3(0, -1, 0);
-const SADDLE = [[34, -58], [42, -68], [48, -80], [47, -96], [45, -114]];        // 西山: up the valley, between the peaks
-const LOCAL_520 = fillet2([[48.5, LAKE.roadZ + 46], [48.5, LAKE.roadZ], [68.5, LAKE.roadZ], [70.2, 40], ...BEISHAN.slice().reverse(), ...SADDLE], 5.5);
+const SADDLE = [[17, -29], [21, -35], [24, -41], [23.5, -49], [22.5, -58]];   // 西山: up the valley, between the peaks
+const LOCAL_520 = fillet2([[26.2, LAKE.roadZ + 29], [26.2, LAKE.roadZ], [34.5, LAKE.roadZ], [35.2, 20.5], ...BEISHAN.slice().reverse(), ...SADDLE], 3.4);
 const LOOP_520 = [SOUTH, ...LOCAL_520.map(([x, z]) => L(LAKE, x, z)), NORTH, sph(0, LON_FAR)];
 const CENTRE_520 = makeRoute(LOOP_520, 0);
 // which stretches of the 520 get their own road surface: away from the painted roads near the lake and the ring
 const ribbonAt = d => {
   const p = local(LAKE, d);
-  if (p && p.z > -47 && p.z < LAKE.roadZ + 44 && Math.abs(p.x) < 120) return false;      // painted (平海路, 湖滨路, 北山街)
-  return Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y)))) * R > 24;                    // the far-side crossing is painted too
+  if (p && p.z > -24 && p.z < LAKE.roadZ + 28 && Math.abs(p.x) < 62) return false;       // painted (平海路, 湖滨路, 北山街)
+  return Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y)))) * R > 22;                   // the far-side crossing is painted too
 };
 const BUSWAY = [];            // the ribbon stretches as arcs, to keep trees, grass and rocks off them
 {
@@ -2227,23 +2211,23 @@ const BUSWAY = [];            // the ribbon stretches as arcs, to keep trees, gr
   for (let i = 0; i < n; i++) if (ribbonAt(pts[i]) || ribbonAt(pts[(i + 1) % n])) BUSWAY.push([pts[i], pts[(i + 1) % n], 0.08]);
 }
 // the far-side crossing: 520 painted across the ring road
-ROADS.push([sph(26 * unitDeg, LON_FAR), sph(-26 * unitDeg, LON_FAR), 0.042]);
+ROADS.push([sph(24 * unitDeg, LON_FAR), sph(-24 * unitDeg, LON_FAR), 0.042]);
 const onBusway = d => arcW(BUSWAY, d) > 0;
 
 const LINES = [
   { name: '1314', body: 0xc8433a, loop: Array.from({ length: 180 }, (_, i) => sph(0, i * 2)), stops: [
-    { name: '家', at: L(HOME, 6.5, HOME.roadZ) },                     // by the 小区 gate
+    { name: '家', at: L(HOME, 6.5, HOME.roadZ) },                     // by the courtyard gate
     { name: '天街', at: L(MALL, 9, MALL.roadZ) },
     { name: '文体中心', at: L(SPORTS, 8.5, SPORTS.roadZ) },
     { name: '西溪湿地', at: L(XIXI, 9.5, XIXI.roadZ) },
-    { name: '湖滨·音乐喷泉', at: L(LAKE, 58, LAKE.roadZ), transfer: '520' },
-    { name: '钱王祠', at: L(LAKE, -13, LAKE.roadZ) },
+    { name: '湖滨·音乐喷泉', at: L(LAKE, 29.5, LAKE.roadZ), transfer: '520' },
+    { name: '钱王祠', at: L(LAKE, -6.5, LAKE.roadZ) },
     { name: '星球背面', at: sph(0, LON_FAR - 6 * unitDeg), transfer: '520' },
   ] },
   { name: '520', body: 0xe57a9b, loop: LOOP_520, stops: [
-    { name: '湖滨·平海路', at: L(LAKE, 61.7, LAKE.roadZ), transfer: '1314' },
-    { name: '断桥', at: L(LAKE, 62.2, 7) },
-    { name: '曲院风荷', at: L(LAKE, 34.6, -37.5) },
+    { name: '湖滨·平海路', at: L(LAKE, 30.8, LAKE.roadZ), transfer: '1314' },
+    { name: '断桥', at: L(LAKE, 31.1, 3.5) },
+    { name: '曲院风荷', at: L(LAKE, 17.3, -18.6) },
     { name: '星球背面', at: sph(6 * unitDeg, LON_FAR), transfer: '1314' },
   ] },
 ].map(def => {
@@ -2263,109 +2247,377 @@ for (const line of LINES) for (const st of line.stops) {
   STONES.push([bay(st.s - 4.6), bay(st.s + 4.6), 0.072]);
 }
 
-// ground spacing: 0.4 units along the ring, 1.6 from 44 units out, 2.4 from ~110 (only far hills and poles), 3.4 near the poles;
-// 西湖 keeps a 0.55-unit patch over the water and its near hills
-await buildGround({ step: z => 0.4 + 1.2 * bandFade(z) + 0.8 * sstep(70, 110, z) + 1.0 * sstep(180, 280, z), win: { lon: LAKE.lon * D2R, H: 88 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 62, s: 0.55 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), water: true });
+// ground spacing: 0.4 units along the ring, 1.6 from 40 units out, 2.2 near the poles;
+// 西湖 keeps a 0.45-unit patch over the water and its near hills
+await buildGround({ step: z => 0.4 + 1.2 * bandFade(z) + 0.6 * sstep(75, 115, z), win: { lon: LAKE.lon * D2R, H: 50 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 44, s: 0.45 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), water: true });
 // trees planted by the builders below (place, x, z, kind)
 const heroTrees = [];
 
-// ---------- 小区: three 12-floor flat-plan towers, courtyard, railing, gate ----------
-function buildTower(x, z) {
-  const k = kit(HOME, x, z);
-  const { w, d, floors, fh } = TOWER, H = floors * fh;
-  const STONE = 0xe4d9c6, SLAB = 0xf7f3ec, GLASS = 0x86b0bf, FRAME = 0x56616b;
-  const RAIL = { kind: 'GLASS', shade: 0x9cc0ca };
-  k.box(w - 0.36, H + 1, d - 0.3, GLASS, 0, (H - 1) / 2, 0, G_OPTS);                  // glass core
-  [-1, 1].forEach(sx => k.box(0.34, H + 1.1, d + 0.02, STONE, sx * (w / 2 - 0.17), (H - 0.9) / 2, 0));
-  k.box(0.24, H + 1.1, d + 0.06, STONE, 0, (H - 0.9) / 2, 0);                         // party wall: two flats a floor
-  for (let i = 0; i < 6; i++) {
-    const mx = -w / 2 + 0.5 + i * ((w - 1) / 5);
-    k.box(0.05, H, 0.04, FRAME, mx, H / 2, d / 2 - 0.13);
-    k.box(0.05, H, 0.04, FRAME, mx, H / 2, -d / 2 + 0.13);
-  }
-  for (let i = 1; i <= floors; i++) {
-    const y = i * fh;
-    k.box(w + 0.12, 0.08, d + 0.62, SLAB, 0, y - 0.04, 0.22);                         // slab with a deep balcony
-    if (i < floors) k.box(w - 0.06, 0.18, 0.03, 0xd2e8ec, 0, y + 0.09, d / 2 + 0.52, RAIL);
-  }
-  k.box(1.5, 0.07, 0.95, SLAB, 0, fh * 1.35, d / 2 + 0.55);                            // lobby canopy
-  [-0.68, 0.68].forEach(px => k.box(0.08, fh * 1.35, 0.08, STONE, px, fh * 0.67, d / 2 + 0.98));
-  k.box(w + 0.12, 0.3, d + 0.12, STONE, 0, H + 0.15, 0);                               // parapet
-  const cw = w - 0.7, cd = d - 0.6, ch = 0.75;                                          // open crown frame
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => k.box(0.12, ch, 0.12, STONE, a * cw / 2, H + 0.3 + ch / 2, b * cd / 2));
-  [cd / 2, -cd / 2].forEach(pz => k.box(cw + 0.12, 0.1, 0.12, STONE, 0, H + 0.3 + ch, pz));
-  [cw / 2, -cw / 2].forEach(px => k.box(0.12, 0.1, cd, STONE, px, H + 0.3 + ch, 0));
-}
+// ---------- 中国乡村小院: 粉墙黛瓦院墙、悬山门楼、二层正房堂屋、西厢灶房、木葡萄架石桌、老水井、菜园与荷花池 ----------
 function buildHome() {
-  TOWERS.forEach(([x, z]) => buildTower(x, z));
-  // railing on a low stone base, all round the courtyard except the gate
-  const { z1 } = HOME_FENCE, run = HOME_RAIL;
-  const bars = [], baseG = new THREE.BoxGeometry(0.2, 0.3, 1), railG = new THREE.BoxGeometry(0.05, 0.05, 1), postG = new THREE.BoxGeometry(0.16, 1.15, 0.16);
-  for (let i = 0; i < run.length - 1; i++) {
-    const [ax, az] = run[i], [bx, bz] = run[i + 1];
-    const len = Math.hypot(bx - ax, bz - az), fwd = LT(HOME, (bx - ax) / len, (bz - az) / len);
-    const nb = Math.round(len / 0.17);
-    for (let j = 1; j < nb; j++) bars.push(frameMatrix(L(HOME, ax + (bx - ax) * j / nb, az + (bz - az) * j / nb), fwd));
-    const np = Math.max(1, Math.round(len / 1.1));
-    for (let j = 0; j < np; j++) {
-      const t = (j + 0.5) / np, m = frameMatrix(L(HOME, ax + (bx - ax) * t, az + (bz - az) * t), fwd, new THREE.Vector3(1, 1, len / np * 1.02));
-      addAt(baseG.clone().translate(0, 0.1, 0), 0xd9cfbd, {}, m);
-      addAt(railG.clone().translate(0, 1.0, 0), 0x3c434b, {}, m);
+  const WALL = 0xf5f0e5, BRICK = 0x8c9298, STONE = 0xbdb7a9, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
+  const WOOD = 0x6b432e, WOOD_LT = 0x8c5d3e, DOOR = 0x7b4530, WIN_GLOW = 0xf5dfb0, RED = 0xc93c2f, GOLD = 0xe4bc5e;
+  const winOpts = { shade: 0xdec086, breakMul: 0 };
+  const redOpts = { shade: 0x992a22, breakMul: 0 };
+
+  // pitched dark clay-tile roof (双坡小青瓦屋顶) with tile ribs (瓦垄), ridge beam and upturned corners
+  const ruralRoof = (k, w, d, rise, y, z = 0, x = 0, ribs = 11) => {
+    const tri = new THREE.Shape();
+    tri.moveTo(-(d / 2 + 0.34), 0); tri.lineTo(d / 2 + 0.34, 0); tri.lineTo(0, rise); tri.closePath();
+    const rg = new THREE.ExtrudeGeometry(tri, { depth: w + 0.36, bevelEnabled: false });
+    rg.translate(0, 0, -(w + 0.36) / 2); rg.rotateY(Math.PI / 2); rg.translate(x, y, z);
+    k.add(rg, TILE, { shade: TILE_SH });
+    // tile ribs running down both roof slopes so the ink pass picks up tiled texture
+    const halfD = d / 2 + 0.34, slopeLen = Math.hypot(halfD, rise), slopeAng = Math.atan2(rise, halfD);
+    for (let i = 0; i < ribs; i++) {
+      const rx = x - w / 2 - 0.05 + (w + 0.1) * (i / Math.max(1, ribs - 1));
+      [-1, 1].forEach(sd => {
+        const rib = new THREE.BoxGeometry(0.055, 0.045, slopeLen);
+        rib.rotateX(sd * slopeAng);
+        rib.translate(rx, y + rise / 2 + 0.02, z + sd * halfD / 2);
+        k.add(rib, RIDGE);
+      });
     }
-    for (let j = 0; j <= Math.round(len / 2.2); j++) {
-      const t = j / Math.round(len / 2.2);
-      addAt(postG.clone().translate(0, 0.52, 0), 0xd9cfbd, {}, frameMatrix(L(HOME, ax + (bx - ax) * t, az + (bz - az) * t), fwd));
+    // main ridge beam & upturned ends
+    k.box(w + 0.52, 0.12, 0.16, RIDGE, x, y + rise + 0.04, z);
+    [-1, 1].forEach(sd => {
+      const tip = new THREE.ConeGeometry(0.065, 0.3, 6);
+      tip.rotateZ(sd * -0.85); tip.translate(x + sd * (w / 2 + 0.32), y + rise + 0.13, z);
+      k.add(tip, RIDGE);
+    });
+    // timber eave trim
+    [-1, 1].forEach(sd => k.box(w + 0.32, 0.07, 0.07, WOOD, x, y - 0.03, z + sd * (d / 2 + 0.2)));
+  };
+
+  // stepped horse-head gable wall (三叠马头墙)
+  const steppedGable = (k, gx, d, baseH, tiers = 3) => {
+    for (let i = 0; i < tiers; i++) {
+      const f = 1 - i * 0.32, len = d * f + (i === 0 ? 0.18 : 0.05), top = baseH + 0.24 + i * 0.34;
+      k.box(0.18, top + 0.8, len, WALL, gx, (top - 0.8) / 2, 0);
+      k.box(0.28, 0.08, len + 0.14, RIDGE, gx, top + 0.04, 0);
+    }
+  };
+
+  // traditional Chinese wooden lattice window (木格花窗)
+  const latticeWin = (k, wx, wy, wz, w = 0.92, h = 0.78, face = 1) => {
+    const o = face * 0.02;
+    k.box(w + 0.1, h + 0.1, 0.06, WOOD, wx, wy, wz + o);
+    k.box(w - 0.04, h - 0.04, 0.04, WIN_GLOW, wx, wy, wz + face * 0.04, winOpts);
+    k.box(w - 0.02, 0.035, 0.03, WOOD, wx, wy, wz + face * 0.065);
+    [-w * 0.22, w * 0.22].forEach(dx => k.box(0.035, h - 0.02, 0.03, WOOD, wx + dx, wy, wz + face * 0.065));
+  };
+
+  // warm hanging red lantern (红灯笼)
+  const lantern = (k, lx, ly, lz, sc = 1) => {
+    k.cyl(0.012, 0.012, 0.22 * sc, 0x3a2c24, lx, ly + 0.22 * sc, lz, 5);
+    k.cyl(0.085 * sc, 0.085 * sc, 0.04 * sc, GOLD, lx, ly + 0.12 * sc, lz, 10);
+    const body = new THREE.SphereGeometry(0.15 * sc, 12, 8); body.scale(1, 1.18, 1); body.translate(lx, ly, lz);
+    k.add(body, 0xdc4432, redOpts);
+    k.cyl(0.08 * sc, 0.08 * sc, 0.04 * sc, GOLD, lx, ly - 0.13 * sc, lz, 10);
+    k.cyl(0.018 * sc, 0.032 * sc, 0.16 * sc, 0xdc4432, lx, ly - 0.23 * sc, lz, 6, redOpts);
+  };
+
+  // 1) 正房 / 堂屋 (Main 1.5-storey Chinese Rural House at back-center)
+  {
+    const { x, z, w, d, h1, h2 } = HOME_MAIN, k = kit(HOME, x, z);
+    const baseY = 0.28, porchD = 1.35, frontZ = d / 2, porchZ = frontZ + porchD;
+    // stone terrace foundation & two wide central steps
+    k.box(w + 0.85, baseY + 0.8, d + porchD + 0.45, STONE, 0, (baseY - 0.8) / 2, porchD / 2 - 0.05);
+    k.box(2.9, 0.18, 0.48, STONE, 0, 0.09, porchZ + 0.24);
+    k.box(2.6, 0.1, 0.36, STONE, 0, 0.05, porchZ + 0.56);
+    // ground floor body: blue-grey brick wainscot + warm white plaster
+    k.box(w, h1, d, WALL, 0, baseY + h1 / 2, 0);
+    k.box(w + 0.06, 0.56, d + 0.06, BRICK, 0, baseY + 0.28, 0);
+    // central double carved timber entrance doors + warm transom + red spring couplets (春联)
+    k.box(1.62, 1.62, 0.08, WOOD, 0, baseY + 0.81, frontZ + 0.02);
+    [-0.38, 0.38].forEach(dx => {
+      k.box(0.68, 1.44, 0.07, DOOR, dx, baseY + 0.74, frontZ + 0.04);
+      k.ball(0.045, GOLD, dx * 0.42, baseY + 0.72, frontZ + 0.09);
+      // red spring couplets on the doorposts
+      k.box(0.14, 1.16, 0.03, RED, dx * 2.55, baseY + 0.86, frontZ + 0.04, redOpts);
+    });
+    k.box(1.18, 0.15, 0.03, RED, 0, baseY + 1.72, frontZ + 0.04, redOpts);            // 横批
+    k.box(1.36, 0.22, 0.05, WIN_GLOW, 0, baseY + 1.5, frontZ + 0.04, winOpts);        // 门楣亮窗
+    // four front lattice windows + rear windows
+    [-3.45, -2.05, 2.05, 3.45].forEach(wx => latticeWin(k, wx, baseY + 1.02, frontZ, 0.94, 0.82, 1));
+    [-2.8, 0, 2.8].forEach(wx => latticeWin(k, wx, baseY + 1.05, -frontZ, 0.9, 0.76, -1));
+    // front covered veranda (前檐木廊): six timber columns, side wooden railings (美人靠), lower tile awning
+    const colXs = [-4.45, -2.9, -1.25, 1.25, 2.9, 4.45];
+    colXs.forEach(cx => {
+      k.box(0.24, 0.12, 0.24, STONE, cx, baseY + 0.06, porchZ - 0.14);
+      k.cyl(0.085, 0.095, h1 - 0.1, WOOD, cx, baseY + (h1 - 0.1) / 2, porchZ - 0.14, 8);
+    });
+    k.box(w + 0.2, 0.12, 0.14, WOOD, 0, baseY + h1 - 0.08, porchZ - 0.14);
+    // veranda railings on left & right bays (open center entrance)
+    [-2.85, 2.85].forEach(rx => {
+      k.box(3.15, 0.07, 0.08, WOOD_LT, rx, baseY + 0.62, porchZ - 0.14);
+      k.box(3.15, 0.08, 0.14, WOOD_LT, rx, baseY + 0.24, porchZ - 0.14);
+      for (let i = -3; i <= 3; i++) k.box(0.05, 0.56, 0.05, WOOD, rx + i * 0.42, baseY + 0.34, porchZ - 0.14);
+    });
+    // sloped veranda awning roof (前廊披水青瓦檐)
+    const awnLen = Math.hypot(porchD + 0.42, 0.44), awnAng = Math.atan2(0.44, porchD + 0.42);
+    const awn = new THREE.BoxGeometry(w + 0.55, 0.09, awnLen);
+    awn.rotateX(awnAng); awn.translate(0, baseY + h1 + 0.12, frontZ + porchD / 2 + 0.12);
+    k.add(awn, TILE, { shade: TILE_SH });
+    // veranda hanging red lanterns flanking the doorway
+    [-1.12, 1.12].forEach(lx => lantern(k, lx, baseY + h1 - 0.42, porchZ - 0.14, 1.05));
+    // second storey / wooden attic (二层木阁楼)
+    const y2 = baseY + h1, w2 = w - 0.55, d2 = d - 0.35;
+    k.box(w2, h2, d2, WALL, 0, y2 + h2 / 2, -0.08);
+    // warm cedar timber facade panel across the front second-floor bays
+    k.box(w2 - 1.1, h2 - 0.06, 0.08, WOOD_LT, 0, y2 + h2 / 2, d2 / 2 - 0.06);
+    for (let i = -5; i <= 5; i++) k.box(0.05, h2 - 0.04, 0.06, WOOD, i * 0.72, y2 + h2 / 2, d2 / 2 - 0.01);
+    [-2.5, 0, 2.5].forEach(wx => latticeWin(k, wx, y2 + h2 * 0.52, d2 / 2 - 0.04, 0.96, 0.72, 1));
+    [-2.3, 2.3].forEach(wx => latticeWin(k, wx, y2 + h2 * 0.52, -d2 / 2 - 0.08, 0.84, 0.66, -1));
+    // small upstairs timber balustrade looking out over the yard
+    k.box(3.4, 0.06, 0.07, WOOD, 0, y2 + 0.62, d2 / 2 + 0.34);
+    for (let i = -4; i <= 4; i++) k.box(0.045, 0.45, 0.045, WOOD, i * 0.4, y2 + 0.38, d2 / 2 + 0.34);
+    // main double-slope grey-tile roof, horse-head gable walls (马头墙) & rural brick chimney
+    ruralRoof(k, w2 + 0.1, d2 + 0.25, 1.38, y2 + h2, -0.08, 0, 13);
+    [-1, 1].forEach(sd => steppedGable(k, sd * (w2 / 2 + 0.12), d + 0.1, y2 + h2 + 0.12, 3));
+    // brick stove chimney with tiny tile rain-cap on the west-rear roof slope
+    k.box(0.46, 1.38, 0.46, 0x9b644f, -w2 * 0.33, y2 + h2 + 1.08, -0.78);
+    k.box(0.58, 0.08, 0.58, RIDGE, -w2 * 0.33, y2 + h2 + 1.78, -0.78);
+    k.box(0.42, 0.14, 0.42, 0x6a473a, -w2 * 0.33, y2 + h2 + 1.66, -0.78);
+  }
+
+  // 2) 西厢房 / 灶房与柴房 (West Kitchen Wing facing +x toward the courtyard)
+  {
+    const { x, z, w, d, h } = HOME_WING, k = kit(HOME, x, z, 1, 0);
+    const by = 0.22, fz = d / 2;
+    k.box(w + 0.5, by + 0.7, d + 1.0, STONE, 0, (by - 0.7) / 2, 0.32);
+    k.box(w, h, d, WALL, 0, by + h / 2, 0);
+    k.box(w + 0.05, 0.48, d + 0.05, BRICK, 0, by + 0.24, 0);
+    // doorway & lattice windows facing the courtyard
+    k.box(0.92, 1.4, 0.07, DOOR, 0.7, by + 0.7, fz + 0.02);
+    k.box(0.98, 0.08, 0.1, WOOD, 0.7, by + 1.42, fz + 0.04);
+    [-1.4, -0.35, 1.85].forEach(wx => latticeWin(k, wx, by + 0.95, fz, 0.76, 0.66, 1));
+    // front eave posts, pitched tile awning & lantern
+    [-2.55, -0.85, 0.85, 2.55].forEach(px => k.cyl(0.065, 0.075, h - 0.12, WOOD, px, by + (h - 0.12) / 2, fz + 0.68, 7));
+    k.box(w + 0.15, 0.09, 0.1, WOOD, 0, by + h - 0.12, fz + 0.68);
+    const aw = new THREE.BoxGeometry(w + 0.35, 0.07, 1.05); aw.rotateX(0.32); aw.translate(0, by + h + 0.03, fz + 0.42);
+    k.add(aw, TILE, { shade: TILE_SH });
+    lantern(k, 0.7, by + h - 0.44, fz + 0.68, 0.85);
+    // pitched tile roof, gable walls & kitchen chimney
+    ruralRoof(k, w + 0.08, d + 0.18, 0.95, by + h, 0, 0, 9);
+    [-1, 1].forEach(sd => steppedGable(k, sd * (w / 2 + 0.08), d + 0.05, by + h + 0.08, 2));
+    k.box(0.36, 0.85, 0.36, 0x9b644f, -1.6, by + h + 0.78, -0.55);
+    k.box(0.46, 0.07, 0.46, RIDGE, -1.6, by + h + 1.22, -0.55);
+    // stacked firewood pile (柴火垛) neatly tucked against the south gable (local -x)
+    for (let row = 0; row < 4; row++) {
+      for (let j = 0; j < 4 - row; j++) {
+        const log = new THREE.CylinderGeometry(0.075, 0.08, 0.56, 6);
+        log.rotateZ(Math.PI / 2);
+        log.translate(-w / 2 - 0.42, 0.08 + row * 0.13, -0.45 + (j + row * 0.5) * 0.16);
+        k.add(log, row % 2 ? 0x8a6142 : 0x734e35);
+      }
+    }
+    // rustic brown stoneware water/pickle jars (陶缸) by the porch corner
+    [[-2.2, fz + 0.55, 0.24], [-1.72, fz + 0.62, 0.19]].forEach(([jx, jz, r]) => {
+      k.cyl(r * 0.82, r * 0.75, r * 2.1, 0x764c37, jx, by + r * 1.05, jz, 10);
+      k.cyl(r * 0.9, r * 0.82, 0.06, 0x5c3a28, jx, by + r * 2.1, jz, 10);
+    });
+    // bamboo harvest drying trays (晒秋竹匾: golden corn & red peppers) on wooden stand outside the porch
+    [[0.4, fz + 1.32, 0xe8ba46], [-0.55, fz + 1.28, 0xcc4635]].forEach(([tx, tz, fill]) => {
+      k.cyl(0.035, 0.04, 0.45, WOOD, tx - 0.24, 0.22, tz, 5);
+      k.cyl(0.035, 0.04, 0.45, WOOD, tx + 0.24, 0.22, tz, 5);
+      k.cyl(0.38, 0.34, 0.06, 0xc7a368, tx, 0.47, tz, 14);
+      k.cyl(0.32, 0.32, 0.04, fill, tx, 0.51, tz, 12, { breakMul: 0.2 });
+    });
+  }
+
+  // 3) 粉墙黛瓦院墙 (Whitewashed brick-plinth courtyard wall with grey-tile coping along HOME_RAIL)
+  {
+    const { z1 } = HOME_FENCE, run = HOME_RAIL;
+    const plinthG = new THREE.BoxGeometry(0.28, 0.36, 1);
+    const capTri = new THREE.Shape();
+    capTri.moveTo(-0.22, 0); capTri.lineTo(0.22, 0); capTri.lineTo(0, 0.16); capTri.closePath();
+    const capG = new THREE.ExtrudeGeometry(capTri, { depth: 1, bevelEnabled: false }); capG.translate(0, 0, -0.5);
+    const ridgeG = new THREE.BoxGeometry(0.08, 0.05, 1);
+    for (let i = 0; i < run.length - 1; i++) {
+      const [ax, az] = run[i], [bx, bz] = run[i + 1];
+      const len = Math.hypot(bx - ax, bz - az), fwd = LT(HOME, (bx - ax) / len, (bz - az) / len);
+      const isFront = Math.abs(az - z1) < 0.05 && Math.abs(bz - z1) < 0.05;
+      const wallH = isFront ? 1.26 : 1.5;
+      const wallG = new THREE.BoxGeometry(0.22, wallH - 0.24, 1);
+      const pierG = new THREE.BoxGeometry(0.34, wallH + 0.06, 0.34);
+      const pierCapG = new THREE.ConeGeometry(0.3, 0.18, 4); pierCapG.rotateY(Math.PI / 4);
+      const np = Math.max(1, Math.round(len / 1.8));
+      for (let j = 0; j < np; j++) {
+        const t = (j + 0.5) / np, m = frameMatrix(L(HOME, ax + (bx - ax) * t, az + (bz - az) * t), fwd, new THREE.Vector3(1, 1, len / np * 1.02));
+        addAt(plinthG.clone().translate(0, 0.14, 0), BRICK, {}, m);
+        addAt(wallG.clone().translate(0, 0.3 + (wallH - 0.24) / 2, 0), WALL, {}, m);
+        addAt(capG.clone().translate(0, wallH + 0.04, 0), TILE, { shade: TILE_SH }, m);
+        addAt(ridgeG.clone().translate(0, wallH + 0.2, 0), RIDGE, {}, m);
+      }
+      const nPiers = Math.max(1, Math.round(len / 4.4));
+      for (let j = 0; j <= nPiers; j++) {
+        const t = j / nPiers, m = frameMatrix(L(HOME, ax + (bx - ax) * t, az + (bz - az) * t), fwd);
+        addAt(pierG.clone().translate(0, wallH / 2, 0), WALL, {}, m);
+        addAt(pierCapG.clone().translate(0, wallH + 0.12, 0), TILE, { shade: TILE_SH }, m);
+      }
     }
   }
-  const barG = new THREE.BoxGeometry(0.03, 0.78, 0.03); barG.translate(0, 0.62, 0);
-  const im = new THREE.InstancedMesh(barG, toon(0x3c434b, { breakMul: 0.2 }), bars.length);
-  bars.forEach((m, i) => im.setMatrixAt(i, m));
-  im.castShadow = im.receiveShadow = true;
-  addObj(im);
-  // gate: stone pillars, a dark beam with a warm light strip, a raised barrier arm
-  const g = kit(HOME, 0, z1);
-  [-1, 1].forEach(s => g.box(0.55, 2.7, 0.55, 0xd9cdb8, s * (HOME_GATE + 0.28), 1.35, 0));
-  g.box(2 * HOME_GATE + 1.2, 0.24, 0.7, 0x3c434b, 0, 2.68, 0);
-  g.box(2 * HOME_GATE + 0.9, 0.05, 0.5, 0xffe2a6, 0, 2.54, 0, { shade: 0xf6d18e, breakMul: 0 });
-  const arm = new THREE.BoxGeometry(0.06, 1.7, 0.06); arm.translate(0, 0.85, 0); arm.rotateZ(0.25); arm.translate(HOME_GATE - 0.1, 0.75, 0.35);
-  g.add(arm, 0xe25a4a);
-  g.box(0.22, 0.75, 0.22, 0x3c434b, HOME_GATE - 0.1, 0.37, 0.35);
-  W.street = buildStreet({
-    at: (x, z) => kit(HOME, x, z), sign: signMesh, pose: poseAvatar,
-    avatar: id => makeAvatar({
-      school: { ...defaultLook('m'), t: 7 },
-      store: { ...defaultLook('f'), t: 2, h: 1 },
-      factory: { ...defaultLook('m'), t: 3, hc: 0 },
-      studio: { ...defaultLook('f'), t: 6, h: 2 },
-    }[id]),
-  });
-  // guard booth outside the gate
-  const b = kit(HOME, HOME_BOOTH[0], HOME_BOOTH[1]);
-  b.box(1.0, 1.0, 0.85, 0xf3efe7, 0, 0.5, 0);
-  b.box(1.02, 0.42, 0.7, 0x86b0bf, 0, 0.62, 0, G_OPTS);
-  b.box(1.25, 0.08, 1.1, 0x3c434b, 0, 1.04, 0);
-  // fountain in the middle of the courtyard
-  const f = kit(HOME, FOUNTAIN[0], FOUNTAIN[1]), fs = 1.6;                           // a size up, for the bigger courtyard
-  f.cyl(1.2 * fs, 1.25 * fs, 0.34, 0xd8cfbe, 0, 0.1, 0, 48);
-  f.cyl(1.02 * fs, 1.02 * fs, 0.06, 0x7cc4c8, 0, 0.26, 0, 48, { kind: 'WATER', shade: 0x4e93a8, breakMul: 0.2, noiseScale: 3 });
-  f.cyl(0.16 * fs, 0.22 * fs, 0.6 * fs, 0xd8cfbe, 0, 0.5 * fs, 0, 12);
-  f.cyl(0.45 * fs, 0.2 * fs, 0.12 * fs, 0xd8cfbe, 0, 0.82 * fs, 0, 20);
-  f.cyl(0.03 * fs, 0.11 * fs, 0.55 * fs, 0xe8f6f7, 0, 1.15 * fs, 0, 10, { shade: 0xbfdde4, breakMul: 0 });
-  // the car, parked on its pad
+
+  // 4) 乡村悬山门楼 / 院门 (Traditional Rural Gatehouse with open wooden doors, plaque & red lanterns)
+  {
+    const g = kit(HOME, 0, HOME_FENCE.z1), px = HOME_GATE + 0.34;
+    // flush blue-grey stone threshold
+    g.box(2 * HOME_GATE + 0.6, 0.05, 0.68, STONE, 0, 0.02, 0);
+    // brick-plinth & white-plaster gate piers + carved stone drum bases (抱鼓石)
+    [-1, 1].forEach(sd => {
+      g.box(0.64, 0.42, 0.64, BRICK, sd * px, 0.21, 0);
+      g.box(0.56, 2.02, 0.56, WALL, sd * px, 1.4, 0);
+      g.box(0.64, 0.14, 0.64, BRICK, sd * px, 2.42, 0);
+      g.cyl(0.16, 0.18, 0.34, STONE, sd * (HOME_GATE + 0.12), 0.17, 0.42, 10);
+    });
+    // wooden lintel, plaque (小院) clearly visible beneath a sleek pitched grey-tile gate roof
+    g.box(2 * px + 0.4, 0.24, 0.46, WOOD, 0, 2.26, 0);
+    g.place(signMesh('小院', 1.24, 0.34, '#3f271c', '#f7dfa4'), 0, 2.24, 0.26);
+    ruralRoof(g, 2 * px + 0.85, 1.05, 0.62, 2.52, 0, 0, 9);
+    // open wooden double doors swung inward (半敞开的双扇木门) with timber cross-rails & brass rings
+    [-1, 1].forEach(sd => {
+      const doorParts = [
+        new THREE.BoxGeometry(1.1, 1.72, 0.09).translate(-sd * 0.55, 0.9, 0),
+        new THREE.BoxGeometry(1.12, 0.1, 0.12).translate(-sd * 0.55, 1.48, 0),
+        new THREE.BoxGeometry(1.12, 0.1, 0.12).translate(-sd * 0.55, 0.34, 0),
+      ];
+      doorParts.forEach((p, idx) => {
+        p.rotateY(-sd * 1.18);
+        p.translate(sd * (HOME_GATE + 0.02), 0, -0.14);
+        g.add(p, idx ? WOOD : DOOR);
+      });
+      const ring = new THREE.SphereGeometry(0.05, 8, 6);
+      ring.translate(-sd * 0.86, 0.94, 0.06);
+      ring.rotateY(-sd * 1.18);
+      ring.translate(sd * (HOME_GATE + 0.02), 0, -0.14);
+      g.add(ring, GOLD);
+    });
+    // pair of glowing red lanterns hanging under the gate eaves
+    [-1, 1].forEach(sd => lantern(g, sd * (HOME_GATE - 0.12), 1.92, 0.44, 0.95));
+    // stoneware flower pots flanking both sides of the rural gatehouse
+    [-1, 1].forEach(sd => {
+      g.cyl(0.24, 0.18, 0.34, 0x87543c, sd * (px + 0.72), 0.17, 0.45, 10);
+      g.ball(0.26, 0x5fa65a, sd * (px + 0.72), 0.46, 0.45, { kind: 'FOLIAGE', shade: 0x336f5c });
+    });
+  }
+
+  // 5) 东侧木葡萄架、青石圆桌石凳与老水井 (Timber Grape Trellis, Stone Tea Table & Old Stone Well)
+  {
+    const { x, z, w, d } = HOME_TRELLIS, k = kit(HOME, x, z);
+    const ph = 2.15;
+    // 4 cedar timber posts + crossbeams + pergola slats
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+      k.box(0.22, 0.14, 0.22, STONE, a * w / 2, 0.07, b * d / 2);
+      k.cyl(0.075, 0.09, ph, WOOD, a * w / 2, ph / 2, b * d / 2, 8);
+    });
+    [-1, 1].forEach(b => k.box(w + 0.55, 0.11, 0.11, WOOD, 0, ph, b * d / 2));
+    for (let i = 0; i < 7; i++) k.box(0.08, 0.08, d + 0.65, WOOD_LT, -w / 2 + i * w / 6, ph + 0.09, 0);
+    // lush leafy vine canopy draped across the top slats + hanging purple grape clusters
+    [[-1.3, 0.2, -0.9, 0.78], [0, 0.26, -0.6, 0.92], [1.25, 0.2, -0.8, 0.76],
+     [-1.1, 0.22, 0.8, 0.82], [0.25, 0.24, 0.85, 0.88], [1.35, 0.18, 0.65, 0.72], [0.1, 0.3, 0.05, 0.95]]
+      .forEach(([vx, vy, vz, r], i) => {
+        const v = lump(r, 1, 0.26, 120 + i); v.scale(1.2, 0.36, 1.2); v.translate(vx, ph + vy, vz);
+        k.add(v, 0x5ca154, { kind: 'FOLIAGE', shade: 0x2f6c54, breakMul: 0.65 });
+      });
+    [[-1.1, -0.5], [0.45, -0.8], [1.1, 0.3], [-0.55, 0.7], [0.2, 0.2]].forEach(([gx, gz]) => {
+      k.cyl(0.09, 0.03, 0.26, 0x7e5499, gx, ph - 0.06, gz, 6, { shade: 0x54356e });
+    });
+    // round stone table, 4 stone stools, teapot & teacups underneath
+    k.cyl(0.18, 0.28, 0.58, STONE, 0, 0.29, 0, 12);
+    k.cyl(0.68, 0.68, 0.1, 0xd4cec2, 0, 0.62, 0, 20);
+    k.ball(0.1, 0x9b4d38, 0.06, 0.73, -0.05);                                         // 紫砂茶壶
+    [[-0.18, 0.14], [0.22, 0.16]].forEach(([cx, cz]) => k.cyl(0.045, 0.038, 0.06, 0xf2eee4, cx, 0.7, cz, 8));
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + 0.4;
+      k.cyl(0.22, 0.19, 0.36, 0xcac3b6, Math.cos(a) * 1.05, 0.18, Math.sin(a) * 1.05, 12);
+    }
+    // traditional old stone well (农家老水井) just south of the trellis
+    const wq = kit(HOME, HOME_WELL[0], HOME_WELL[1]);
+    wq.cyl(0.68, 0.74, 0.56, 0xa8a296, 0, 0.28, 0, 16);
+    wq.cyl(0.5, 0.5, 0.08, 0x589aa6, 0, 0.54, 0, 16, { kind: 'WATER', shade: 0x3b6e82, breakMul: 0.2 });
+    [-0.58, 0.58].forEach(wx => wq.cyl(0.055, 0.065, 1.35, WOOD, wx, 0.92, 0, 7));
+    const bar = new THREE.CylinderGeometry(0.055, 0.055, 1.32, 8); bar.rotateZ(Math.PI / 2); bar.translate(0, 1.22, 0); wq.add(bar, WOOD_LT);
+    wq.box(0.05, 0.24, 0.05, WOOD, 0.68, 1.12, 0);                                    // windlass crank handle
+    wq.cyl(0.014, 0.014, 0.42, 0xc8b48a, 0.08, 0.98, 0, 5);                           // rope
+    wq.cyl(0.13, 0.11, 0.2, 0x8f623d, 0.08, 0.74, 0, 8);                              // wooden bucket
+    ruralRoof(wq, 1.25, 0.85, 0.4, 1.56, 0, 0, 5);                                    // little tiled well hood
+  }
+
+  // 6) 左前农家小菜园 (Fenced Vegetable Garden with tilled soil beds, greens, tomato stakes & pumpkins)
+  {
+    const { x0, x1, z0, z1 } = HOME_GARDEN, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
+    const k = kit(HOME, cx, cz);
+    const BAMB = 0xa98b5a, SOIL = 0x765842;
+    // low rustic bamboo fence around three sides + partial east side
+    const posts = [];
+    for (let px = -w / 2; px <= w / 2 + 0.01; px += 0.72) posts.push([px, -d / 2], [px, d / 2]);
+    for (let pz = -d / 2 + 0.6; pz <= d / 2 - 0.5; pz += 0.6) { posts.push([-w / 2, pz]); if (pz < 0) posts.push([w / 2, pz]); }
+    posts.forEach(([px, pz]) => k.cyl(0.028, 0.032, 0.56, BAMB, px, 0.28, pz, 5));
+    [0.18, 0.42].forEach(ry => {
+      k.box(w, 0.035, 0.035, BAMB, 0, ry, -d / 2);
+      k.box(w, 0.035, 0.035, BAMB, 0, ry, d / 2);
+      k.box(0.035, 0.035, d, BAMB, -w / 2, ry, 0);
+      k.box(0.035, 0.035, d * 0.45, BAMB, w / 2, ry, -d * 0.27);
+    });
+    // three raised tilled soil beds with cabbages, leafy greens, tomato stakes & pumpkins
+    [-0.68, 0, 0.68].forEach((bz, row) => {
+      k.box(w - 0.75, 0.14, 0.46, SOIL, 0, 0.07, bz, { shade: 0x523b2d });
+      for (let i = 0; i < 8; i++) {
+        const vx = -w / 2 + 0.68 + i * (w - 1.36) / 7;
+        if (row === 0) {
+          // tomato vine stakes with bright red tomatoes
+          if (i % 2 === 0) {
+            k.cyl(0.018, 0.022, 0.82, BAMB, vx, 0.48, bz, 5);
+            k.ball(0.16, 0x599b4e, vx, 0.45, bz, { kind: 'FOLIAGE', shade: 0x336d4a });
+            k.ball(0.06, 0xd94836, vx + 0.12, 0.46, bz + 0.08, redOpts);
+            k.ball(0.055, 0xd94836, vx - 0.09, 0.36, bz + 0.1, redOpts);
+          } else {
+            k.ball(0.15, 0x6cb558, vx, 0.24, bz, { kind: 'FOLIAGE', shade: 0x3a774e });
+          }
+        } else if (row === 1) {
+          // plump green cabbages / pak choi
+          k.ball(0.16, i % 2 ? 0x7ac462 : 0x62ab52, vx, 0.22, bz, { kind: 'FOLIAGE', shade: 0x3b784e });
+        } else {
+          // leafy greens & two golden pumpkins
+          if (i === 2 || i === 6) {
+            const pm = new THREE.SphereGeometry(0.18, 10, 8); pm.scale(1.15, 0.76, 1.15); pm.translate(vx, 0.24, bz);
+            k.add(pm, 0xe88b32, { shade: 0xb85e24 });
+          } else {
+            k.ball(0.14, 0x82c762, vx, 0.21, bz, { kind: 'FOLIAGE', shade: 0x45804f });
+          }
+        }
+      }
+    });
+  }
+
+  // 7) 右前荷花小水池 (Rustic stone-edged lotus & koi pond + garden stone lantern)
+  {
+    const { x, z, r } = HOME_POND, k = kit(HOME, x, z);
+    k.cyl(r - 0.05, r - 0.05, 0.14, 0x6bbcbf, 0, 0.15, 0, 28, { kind: 'WATER', shade: 0x3f86a0, breakMul: 0.2, noiseScale: 3 });
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2, rr = r + (i % 3) * 0.06, sr = 0.26 + (i % 4) * 0.05;
+      const g = lump(sr, 1, 0.28, 30 + i); g.scale(1.1, 0.65, 1.1); g.translate(Math.sin(a) * rr, 0.14, Math.cos(a) * rr);
+      k.add(g, i % 2 ? 0xb5aea0 : 0x9e988c, { kind: 'ROCK', shade: 0x6f747d, breakMul: 0.45 });
+    }
+    // little stone garden lantern beside the north rim
+    const lx = 0.1, lz = -(r + 0.45);
+    k.box(0.32, 0.12, 0.32, STONE, lx, 0.06, lz);
+    k.box(0.12, 0.42, 0.12, STONE, lx, 0.33, lz);
+    k.box(0.28, 0.22, 0.28, STONE, lx, 0.64, lz);
+    k.box(0.16, 0.14, 0.16, WIN_GLOW, lx, 0.64, lz, winOpts);
+    const lcap = new THREE.ConeGeometry(0.34, 0.2, 4); lcap.rotateY(Math.PI / 4); lcap.translate(lx, 0.85, lz);
+    k.add(lcap, 0x7c7a74);
+  }
+
+  // 8) the car, parked neatly on its stone pad in the east front corner of the yard
   const car = new THREE.Group(), body = buildCar(); body.rotation.y = -Math.PI / 2; car.add(body);
   placeFrame(car, L(HOME, CAR[0], CAR[1]), LT(HOME, -0.12, 1));
   addObj(car);
-  // trees: a row inside the front railing (clear of the gate and the drive), a ring round the fountain (clear
-  // of its paths), groves in the corners and between the towers
-  const { x0, x1, z0 } = HOME_FENCE, T = [];
-  for (let x = 6; x <= 36; x += 6) T.push([-x, z1 - 2.2], [x, z1 - 2.2]);
-  for (let a = 0; a < 8; a++) { const t = (a + 0.5) / 8 * Math.PI * 2; T.push([FOUNTAIN[0] + Math.cos(t) * (FOUNTAIN_R + 2.0), FOUNTAIN[1] + Math.sin(t) * (FOUNTAIN_R + 2.0)]); }
-  [[x0 + 3.5, -6], [x0 + 3.2, -12.5], [x0 + 4.0, -19.5], [x0 + 9.5, z0 + 2.6], [-14, z0 + 2.4], [-10.5, -11], [-15, -6.5],
-   [x1 - 3.5, -6], [x1 - 3.2, -12.5], [x1 - 4.0, -19.5], [x1 - 9.5, z0 + 2.6], [14, z0 + 2.4], [10.5, -11], [20, -6.5], [-31, -9], [31, -9],
-   [-12, -15.5], [12, -15.5], [-18, -20.5], [18, -20.5], [-33, -16.5], [33, -16.5], [-7, -19.5], [7, -19.5], [-30, -3], [30, -3], [-21, -8], [24.5, -8]]
-    .forEach(p => T.push(p));
-  const clear = ([x, z]) => Math.hypot(x - CAR[0], z - CAR[1]) > 3.2 && HOME_PATHS.every(pts => polyD({ x, z }, pts) > 2.0) && TOWERS.every(([tx, tz]) => Math.abs(x - tx) > TOWER.w / 2 + 2.2 || Math.abs(z - tz) > TOWER.d / 2 + 2.6);
-  T.filter(clear).forEach(([x, z]) => heroTrees.push([HOME, x, z]));
+
+  // 9) courtyard & village shade trees framing the homestead (clear of buildings, paths and car)
+  [[-10.2, -13.2, 'small'], [10.4, -12.6], [-11.4, -2.8, 'small'], [14.8, -8.5], [-14.8, -11.2], [-15.0, -3.5, 'small'], [-6.5, 3.2, 'small'], [5.5, -18.2], [-5.2, -18.4], [14.6, -2.4, 'small']]
+    .forEach(([tx, tz, kind]) => heroTrees.push([HOME, tx, tz, kind]));
 }
 
 // ---------- 天街: a mall of the user's own design, on the road opposite ----------
@@ -2517,7 +2769,7 @@ function buildXixi() {
 }
 
 function buildLeifeng() {
-  const k = kit(LAKE, LEIFENG[0], LEIFENG[1], 0, 1, { sink: 0.2, scale: 2.1 });
+  const k = kit(LAKE, LEIFENG[0], LEIFENG[1], 0, 1, { sink: 0.2, scale: 1.55 });
   const BODY = 0xa85a42, ROOF = 0xcaa45c, ROOF_SH = 0x8a6a4a, STONE = 0xd6cebd;
   octo(k, 1.15, 1.25, 1.2, STONE, -0.25);
   octo(k, 0.95, 1.0, 0.2, STONE, 0.42);
@@ -2533,10 +2785,10 @@ function buildLeifeng() {
   octo(k, 0.06, 0.52, 0.52, ROOF, y + 0.26, { shade: ROOF_SH });
   k.cyl(0.035, 0.035, 0.95, 0xd8b65e, 0, y + 0.95, 0, 6);
   [0.62, 0.78, 0.94, 1.1].forEach((o, i) => k.cyl(0.1 - i * 0.015, 0.1 - i * 0.015, 0.04, 0xd8b65e, 0, y + o, 0, 10));
-  walk.footprint(LAKE, shapes.circle(LEIFENG[0], LEIFENG[1], 2.7), { h: 10.6 });
+  walk.footprint(LAKE, shapes.circle(LEIFENG[0], LEIFENG[1], 2.0), { h: 8.0 });
 }
 function buildBaochu() {
-  const k = kit(LAKE, BAOCHU[0], BAOCHU[1], 0, 1, { sink: 0.15, scale: 2.1 });
+  const k = kit(LAKE, BAOCHU[0], BAOCHU[1], 0, 1, { sink: 0.15, scale: 1.55 });
   const BRICK = 0x9d8b74, LEDGE = 0x7d705f;
   octo(k, 0.5, 0.58, 1.0, 0xcfc7b6, -0.3);
   let y = 0.2;
@@ -2548,7 +2800,7 @@ function buildBaochu() {
   }
   k.cyl(0.03, 0.03, 0.9, 0x474b4f, 0, y + 0.45, 0, 6);
   [0.15, 0.32, 0.5].forEach(o => k.cyl(0.08 - o * 0.06, 0.08 - o * 0.06, 0.03, 0x474b4f, 0, y + o, 0, 8));
-  walk.footprint(LAKE, shapes.circle(BAOCHU[0], BAOCHU[1], 1.2), { h: 8.4 });
+  walk.footprint(LAKE, shapes.circle(BAOCHU[0], BAOCHU[1], 1.0), { h: 6.5 });
 }
 // a hipped roof over a w × d plan (a square pyramid stretched to the plan), with the four corners swept up
 function hipRoof(k, w, d, h, y, hex, shade, z = 0, x = 0) {
@@ -2603,13 +2855,13 @@ function buildStele(x, z) {      // a little stele pavilion (碑亭) with the st
 // 音乐喷泉: a row of jets in the water off 湖滨 that rise and fall in waves (moved every frame)
 const fountain = { mesh: null, base: [], tmp: new THREE.Matrix4() };
 function buildFountain() {
-  const N = 61, col = new THREE.CylinderGeometry(0.12, 0.05, 1, 6, 1, true); col.translate(0, 0.5, 0);
-  const head = new THREE.SphereGeometry(0.38, 8, 5); head.scale(1, 0.1, 1); head.translate(0, 1, 0);   // the spray at the top, flattened so it doesn't stretch with the jet
+  const N = 41, col = new THREE.CylinderGeometry(0.11, 0.05, 1, 6, 1, true); col.translate(0, 0.5, 0);
+  const head = new THREE.SphereGeometry(0.34, 8, 5); head.scale(1, 0.1, 1); head.translate(0, 1, 0);   // the spray at the top, flattened so it doesn't stretch with the jet
   const g = mergeGeometries([prep(col), prep(head)]);
   const m = new THREE.InstancedMesh(g, toon(0xf2fbfd, { shade: 0xb5dbe6, breakMul: 0 }), N);
   m.layers.set(1);
   for (let i = 0; i < N; i++) {
-    const u = (i / (N - 1) - 0.5) * 14, bow = 1.4 * (1 - (2 * u / 14) ** 2);
+    const u = (i / (N - 1) - 0.5) * 9.5, bow = 0.95 * (1 - (2 * u / 9.5) ** 2);
     const x = YF.x + YF.t[0] * u - YF.n[0] * bow, z = YF.z + YF.t[1] * u - YF.n[1] * bow;
     fountain.base.push(frameMatrix(L(LAKE, x, z), LT(LAKE, YF.t[0], YF.t[1]), 1, 0, WATER));
   }
@@ -2624,7 +2876,7 @@ function updateFountain(t) {
   for (let i = 0; i < N; i++) {
     const c = Math.abs(i - (N - 1) / 2) / ((N - 1) / 2);
     const wave = Math.max(0, Math.sin(t * 1.4 - i * 0.42)) * 0.55 + Math.max(0, Math.sin(t * 0.8 + c * 3.2)) * 0.45;
-    const h = 0.3 + (1.8 + 3.9 * (1 - c * 0.6)) * wave * show + (i === (N - 1) / 2 ? 3.3 * show : 0);
+    const h = 0.25 + (1.4 + 3.0 * (1 - c * 0.6)) * wave * show + (i === (N - 1) / 2 ? 2.5 * show : 0);
     m.setMatrixAt(i, fountain.tmp.copy(fountain.base[i]).multiply(new THREE.Matrix4().makeScale(1, h, 1)));
   }
   m.instanceMatrix.needsUpdate = true;
@@ -2633,13 +2885,13 @@ function updateFountain(t) {
 function buildGlassStore(x, z) {
   const k = kit(LAKE, x, z, 0, -1);
   const STONE = 0xe9e6df, FIN = 0xf2f0ea;
-  k.box(6.2, 0.14, 4.0, STONE, 0, 0.07, 0);
-  k.box(5.6, 2.5, 3.4, 0x86b0bf, 0, 1.39, 0, G_OPTS);
-  for (let i = 0; i <= 7; i++) k.box(0.12, 2.5, 0.16, FIN, -2.8 + i * 0.8, 1.39, 1.72);
-  k.box(5.7, 0.1, 3.5, FIN, 0, 1.3, 0);
-  k.box(6.4, 0.18, 4.2, FIN, 0, 2.73, 0);
-  k.box(1.6, 0.06, 0.8, 0xd9d4c8, 0, 0.17, 2.4);
-  walk.footprint(LAKE, shapes.box(x - 3.2, x + 3.2, z - 2.1, z + 2.1), { h: 2.9 });
+  k.box(4.6, 0.14, 3.2, STONE, 0, 0.07, 0);
+  k.box(4.2, 2.3, 2.7, 0x86b0bf, 0, 1.29, 0, G_OPTS);
+  for (let i = 0; i <= 5; i++) k.box(0.1, 2.3, 0.14, FIN, -2.1 + i * 0.84, 1.29, 1.38);
+  k.box(4.3, 0.1, 2.8, FIN, 0, 1.22, 0);
+  k.box(4.8, 0.16, 3.4, FIN, 0, 2.52, 0);
+  k.box(1.4, 0.06, 0.65, 0xd9d4c8, 0, 0.17, 1.9);
+  walk.footprint(LAKE, shapes.box(x - 2.4, x + 2.4, z - 1.7, z + 1.7), { h: 2.7 });
 }
 // ---------- 湖滨 city buildings (kit faces −z: the street side toward the lake) ----------
 const C_TRIM = 0xf2efe8, C_BAND = 0x56707e, C_ROOF = 0xc9ccd0;
@@ -2788,27 +3040,27 @@ function buildCity() {
   }
   cityPavilionTower(WUSHAN[0], WUSHAN[1]);
   // plane trees along 东坡路 and 延安路, clear of the cross streets
-  for (const [zr, off] of [[DONGPO, 2.25], [YANAN, 2.6]]) {
-    for (let x = -12; x < CITY.x1 - 1; x += 4.3) {
-      if (CROSS.some(([cx]) => Math.abs(x - cx) < 2.4)) continue;
-      [-1, 1].forEach(sd => heroTrees.push([LAKE, x, zr + sd * off]));
+  for (const [zr, off] of [[DONGPO, 1.85], [YANAN, 2.1]]) {
+    for (let x = -7; x < CITY.x1 - 1; x += 4.1) {
+      if (CROSS.some(([cx]) => Math.abs(x - cx) < 2.2)) continue;
+      [-1, 1].forEach(sd => heroTrees.push([LAKE, x, zr + sd * off, 'small']));
     }
   }
   // trees on 吴山's slopes
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.39996, r = 3.6 + (i % 5) * 0.9;
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.39996, r = 3.2 + (i % 4) * 0.75;
     heroTrees.push([LAKE, WUSHAN[0] + Math.cos(a) * r, WUSHAN[1] + Math.sin(a) * r, i % 3 ? undefined : 'small']);
   }
   LANDMARKS.push(
-    { name: '湖滨银泰 in77', s: LAKE, at: [33.4, mid(ROW_A)], h: 3.2 },
-    { name: '君悦酒店', s: LAKE, at: [68.4, mid(ROW_A)], h: 5.8 },
-    { name: '东坡大剧院', s: LAKE, at: [33.4, mid(ROW_B)], h: 2.9 },
-    { name: '杭州解百', s: LAKE, at: [21.5, mid(ROW_B)], h: 3.9 },
+    { name: '湖滨银泰 in77', s: LAKE, at: [16.4, mid(ROW_A)], h: 3.2 },
+    { name: '君悦酒店', s: LAKE, at: [35.6, mid(ROW_A)], h: 5.4 },
+    { name: '东坡大剧院', s: LAKE, at: [16.2, mid(ROW_B)], h: 2.8 },
+    { name: '杭州解百', s: LAKE, at: [6.4, mid(ROW_B)], h: 3.8 },
     { name: '中国美术学院', s: LAKE, at: [NANSHAN_LOTS[0][1], NANSHAN_LOTS[0][2]], h: 2.8 },
-    { name: '浙江美术馆', s: LAKE, at: [NANSHAN_LOTS[1][1], NANSHAN_LOTS[1][2]], h: 3.6 },
-    { name: '南山路', s: LAKE, at: [-55, LAKE.roadZ - 6.4], h: 2.6 },
-    { name: '城隍阁', s: LAKE, at: WUSHAN, h: 9.4 },
-    { name: '河坊街', s: LAKE, at: [-30, LAKE.roadZ + 9.6], h: 2.6 },
+    { name: '浙江美术馆', s: LAKE, at: [NANSHAN_LOTS[1][1], NANSHAN_LOTS[1][2]], h: 3.4 },
+    { name: '南山路', s: LAKE, at: [-28.5, LAKE.roadZ - 4.8], h: 2.5 },
+    { name: '城隍阁', s: LAKE, at: WUSHAN, h: 8.6 },
+    { name: '河坊街', s: LAKE, at: [-16.5, LAKE.roadZ + 7.9], h: 2.5 },
   );
 }
 // shelters, boarding rings, the buses, and the 520's own road surface where the ground is coarse
@@ -2862,7 +3114,7 @@ function buildLake() {
   LAKE_BRIDGES.forEach(([w, width]) => buildArchBridge(w, width, 0xd8d3c8));
   // 三潭印月: three stone lanterns standing in the water south of 小瀛洲
   SANTAN.forEach(([x, z]) => {
-    const k = kit(LAKE, x, z, 0, 1, { h: WATER, scale: 2.0 });
+    const k = kit(LAKE, x, z, 0, 1, { h: WATER, scale: 1.45 });
     const ST = 0xbdb6a8;
     k.cyl(0.1, 0.13, 0.6, ST, 0, 0.0, 0, 10);
     k.ball(0.25, ST, 0, 0.5, 0);
@@ -2876,73 +3128,73 @@ function buildLake() {
     k.cyl(0.0, 0.04, 0.12, ST, 0, 1.11, 0, 8);
   });
   // pavilions: 小瀛洲, 湖心亭, 阮公墩, 平湖秋月, 曲院风荷, 花港观鱼, 柳浪闻莺
-  buildPavilion(LAKE, XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z, 0.62);
-  buildPavilion(LAKE, XYZ.x, XYZ.z, 0.45);
-  buildPavilion(LAKE, HXT.x, HXT.z, 0.55);
-  buildPavilion(LAKE, RGD.x + 0.4, RGD.z, 0.45);
+  buildPavilion(LAKE, XYZ.x + (XYZ.r0 + XYZ.r1) / 2, XYZ.z, 0.48);
+  buildPavilion(LAKE, XYZ.x, XYZ.z, 0.36);
+  buildPavilion(LAKE, HXT.x, HXT.z, 0.45);
+  buildPavilion(LAKE, RGD.x + 0.25, RGD.z, 0.38);
   {
     const k = kit(LAKE, PHQY[0], PHQY[1], -0.5, -0.86, { h: WATER + 0.3 });   // a platform over the water
-    k.box(2.4, 0.12, 1.6, 0xd6cebd, 0, 0, 0.6);
-    for (let i = 0; i < 5; i++) k.cyl(0.05, 0.05, 0.5, 0xd6cebd, -1.0 + i * 0.5, -0.25, 1.3, 6);
-    buildPavilion(LAKE, PHQY[0] + 0.7, PHQY[1] + 0.25, 0.5);
+    k.box(2.0, 0.12, 1.3, 0xd6cebd, 0, 0, 0.5);
+    for (let i = 0; i < 4; i++) k.cyl(0.05, 0.05, 0.5, 0xd6cebd, -0.75 + i * 0.5, -0.25, 1.1, 6);
+    buildPavilion(LAKE, PHQY[0] + 0.5, PHQY[1] + 0.2, 0.44);
   }
-  buildPavilion(LAKE, QYFH[0] + 7.4, QYFH[1] - 1.2, 0.55);
-  buildPavilion(LAKE, HGGY[0] + 2.0, HGGY[1] + 4.2, 0.55);
-  buildPavilion(LAKE, (LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 3, 0.6);
+  buildPavilion(LAKE, QYFH[0] + 3.8, QYFH[1] - 0.6, 0.46);
+  buildPavilion(LAKE, HGGY[0] + 1.2, HGGY[1] + 2.3, 0.46);
+  buildPavilion(LAKE, (LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 2.0, 0.5);
   Object.values(STELES).forEach(([x, z]) => buildStele(x, z));
   // 双峰插云: a small pagoda on each of the two peaks
   SHUANGFENG.forEach(([x, z]) => {
-    const k = kit(LAKE, x, z, 0, 1, { sink: 0.12, scale: 1.6 });
+    const k = kit(LAKE, x, z, 0, 1, { sink: 0.12, scale: 1.3 });
     octo(k, 0.42, 0.5, 0.6, 0xcfc7b6, 0.1);
     let y = 0.4;
     for (let i = 0; i < 5; i++) { const r = 0.28 - i * 0.03; octo(k, r, r, 0.36, 0xb9a88f, y + 0.18); octo(k, r * 0.5, r + 0.2, 0.1, 0x4b5159, y + 0.41); y += 0.46; }
     k.cyl(0.02, 0.02, 0.5, 0x474b4f, 0, y + 0.2, 0, 5);
   });
   // 钱王祠 behind its archway, 净慈寺 (南屏晚钟) with its bell tower
-  buildTemple(QWC[0], QWC[1], 0, -1, { w: 7, d: 6, wall: 0xc9b9a0 });
-  buildPaifang(QWC[0], QWC[1] - 5.0, 0, -1);
-  walk.footprint(LAKE, shapes.box(QWC[0] - 3.6, QWC[0] + 3.6, QWC[1] - 3.1, QWC[1] + 3.1), { h: 3.2 });
-  const jc = buildTemple(JINGCI[0], JINGCI[1], 1, 0, { w: 7.5, d: 6.5, wall: 0xe3b84a });
-  jc.box(1.0, 1.4, 1.0, 0xe3b84a, 2.6, 0.7, 1.6); jc.box(1.1, 0.12, 1.1, 0x9a3b2e, 2.6, 1.45, 1.6);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => jc.cyl(0.05, 0.05, 0.8, 0x9a3b2e, 2.6 + a * 0.42, 1.9, 1.6 + b * 0.42, 6));
-  jc.cyl(0.18, 0.24, 0.42, 0x6d5a3c, 2.6, 1.95, 1.6, 12);
-  hipRoof(jc, 1.5, 1.5, 0.5, 2.3, 0x4b5159, 0x30353c, 1.6, 2.6);
-  walk.footprint(LAKE, shapes.box(JINGCI[0] - 3.4, JINGCI[0] + 3.4, JINGCI[1] - 3.9, JINGCI[1] + 3.9), { h: 3.2 });
+  buildTemple(QWC[0], QWC[1], 0, -1, { w: 5.6, d: 4.8, wall: 0xc9b9a0 });
+  buildPaifang(QWC[0], QWC[1] - 3.9, 0, -1, { scale: 0.9 });
+  walk.footprint(LAKE, shapes.box(QWC[0] - 2.9, QWC[0] + 2.9, QWC[1] - 2.5, QWC[1] + 2.5), { h: 3.0 });
+  const jc = buildTemple(JINGCI[0], JINGCI[1], 1, 0, { w: 5.8, d: 5.0, wall: 0xe3b84a });
+  jc.box(0.85, 1.3, 0.85, 0xe3b84a, 2.0, 0.65, 1.2); jc.box(0.95, 0.12, 0.95, 0x9a3b2e, 2.0, 1.35, 1.2);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => jc.cyl(0.05, 0.05, 0.72, 0x9a3b2e, 2.0 + a * 0.36, 1.75, 1.2 + b * 0.36, 6));
+  jc.cyl(0.16, 0.22, 0.38, 0x6d5a3c, 2.0, 1.8, 1.2, 12);
+  hipRoof(jc, 1.3, 1.3, 0.45, 2.1, 0x4b5159, 0x30353c, 1.2, 2.0);
+  walk.footprint(LAKE, shapes.box(JINGCI[0] - 2.7, JINGCI[0] + 2.7, JINGCI[1] - 3.1, JINGCI[1] + 3.1), { h: 3.0 });
   buildFountain();
   buildGlassStore(APPLE[0], APPLE[1]);
   buildCity();
   // islands: trees round 小瀛洲's ring and on 孤山, 湖心亭, 阮公墩
-  for (let a = 0; a < 24; a++) { if (a % 6 === 0) continue; const t = (a + 0.5) / 24 * Math.PI * 2, r = (XYZ.r0 + XYZ.r1) / 2; heroTrees.push([LAKE, XYZ.x + Math.cos(t) * r, XYZ.z + Math.sin(t) * r, 'small']); }
-  [[1.1, 0.5], [-1.0, -0.6], [0.2, -1.1]].forEach(([dx, dz]) => heroTrees.push([LAKE, RGD.x + dx, RGD.z + dz, 'small']));
-  for (let i = 0, n = 0; i < 1200 && n < 70; i++) {
+  for (let a = 0; a < 14; a++) { if (a % 7 === 0) continue; const t = (a + 0.5) / 14 * Math.PI * 2, r = (XYZ.r0 + XYZ.r1) / 2; heroTrees.push([LAKE, XYZ.x + Math.cos(t) * r, XYZ.z + Math.sin(t) * r, 'small']); }
+  [[0.65, 0.3], [-0.6, -0.35], [0.15, -0.65]].forEach(([dx, dz]) => heroTrees.push([LAKE, RGD.x + dx, RGD.z + dz, 'small']));
+  for (let i = 0, n = 0; i < 800 && n < 30; i++) {
     const { x0, x1, z0, z1 } = LK_GUSHAN_BOX, x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0);
-    if (polySd({ x, z }, LK_GUSHAN) < -1.0 && Math.hypot(x - PHQY[0], z - PHQY[1]) > 2.6) { heroTrees.push([LAKE, x, z, n % 3 ? 'small' : undefined]); n++; }
+    if (polySd({ x, z }, LK_GUSHAN) < -0.7 && Math.hypot(x - PHQY[0], z - PHQY[1]) > 2.0) { heroTrees.push([LAKE, x, z, n % 3 ? 'small' : undefined]); n++; }
   }
   // 一株杨柳一株桃 along 苏堤 and 白堤; willows along 杨公堤 and the east shore; 柳浪闻莺's grove
   const along = (pts, cum, br, every, side, kinds) => {
     for (let s = 0.6, k = 0; s < cum.at(-1) - 0.5; s += every, k++) {
-      if (br.some(b => Math.abs(s - b) < 1.8)) continue;
+      if (br.some(b => Math.abs(s - b) < 1.5)) continue;
       const { p, dir } = polyAtS(pts, cum, s), sd = (k % 2 ? 1 : -1) * side;
       lakeTrees.push([p[0] - dir[1] * sd, p[1] + dir[0] * sd, kinds[k % kinds.length]]);
     }
   };
-  along(SUDI, SUDI_S, SUDI_BR, 1.3, 0.42, ['willow', 'peach']);
-  along(BAIDI, BAIDI_S, BAIDI_BR, 1.3, 0.4, ['willow', 'peach']);
-  along(YGD, YGD_S, YGD_BR, 2.0, 1.25, ['willow', 'willow', 'peach']);
+  along(SUDI, SUDI_S, SUDI_BR, 1.35, 0.4, ['willow', 'peach']);
+  along(BAIDI, BAIDI_S, BAIDI_BR, 1.35, 0.38, ['willow', 'peach']);
+  along(YGD, YGD_S, YGD_BR, 2.0, 1.15, ['willow', 'willow', 'peach']);
   const e0 = lakeTrees.length, EAST = mpl([[1265, 138], [1290, 175], [1340, 240], [1390, 330], [1440, 435], [1405, 520], [1340, 620], [1270, 720], [1205, 815], [1190, 900], [1188, 1030], [1205, 1160]]);
-  along(EAST, polyLen(EAST), [], 3.2, 0, ['willow']);
-  // 北山街 and 南山路 under the hills: low street trees every ~5 units, alternating sides, 2.7 units out
+  along(EAST, polyLen(EAST), [], 2.9, 0, ['willow']);
+  // 北山街 and 南山路 under the hills: low street trees every ~4.5 units, alternating sides
   for (const ln of [mpl([[560, 445], [620, 428], [690, 416], [740, 374], [780, 354], [860, 304], [930, 246], [1000, 198], [1060, 174], [1110, 166], [1180, 139], [1265, 114]]),
     mpl([[1225, 1185], [1110, 1192], [1010, 1225], [930, 1282], [880, 1310], [760, 1295], [650, 1272]])]) {
     const cum = polyLen(ln);
-    for (let s = 2, k = 0; s < cum.at(-1) - 1; s += 5, k++) {
-      const { p, dir } = polyAtS(ln, cum, s), sd = k % 2 ? 3.6 : -3.6, x = p[0] - dir[1] * sd, z = p[1] + dir[0] * sd;
-      if (terrainH(L(LAKE, x, z)) < 0.25 || Math.hypot(x - LEIFENG[0], z - LEIFENG[1]) < 6 || Math.hypot(x - BAOCHU[0], z - BAOCHU[1]) < 4) continue;
+    for (let s = 2, k = 0; s < cum.at(-1) - 1; s += 4.5, k++) {
+      const { p, dir } = polyAtS(ln, cum, s), sd = k % 2 ? 3.0 : -3.0, x = p[0] - dir[1] * sd, z = p[1] + dir[0] * sd;
+      if (terrainH(L(LAKE, x, z)) < 0.25 || Math.hypot(x - LEIFENG[0], z - LEIFENG[1]) < 4.5 || Math.hypot(x - BAOCHU[0], z - BAOCHU[1]) < 3.2) continue;
       heroTrees.push([LAKE, x, z, 'small']);
     }
   }
-  for (let i = e0; i < lakeTrees.length; i++) lakeTrees[i][1] += 1.3;   // the east-shore row, just inland
-  for (let x = LWYY.x0; x <= LWYY.x1; x += 2.4) for (let z = LWYY.z0 + 5.0; z <= LWYY.z1; z += 2.4) if (rand() < 0.8) lakeTrees.push([x + (rand() - 0.5) * 2.0, z + (rand() - 0.5) * 2.0, rand() < 0.15 ? 'peach' : 'willow']);
+  for (let i = e0; i < lakeTrees.length; i++) lakeTrees[i][1] += 1.05;   // the east-shore row, just inland
+  for (let x = LWYY.x0; x <= LWYY.x1; x += 2.2) for (let z = LWYY.z0 + 2.8; z <= LWYY.z1; z += 2.2) if (rand() < 0.8) lakeTrees.push([x + (rand() - 0.5) * 1.5, z + (rand() - 0.5) * 1.5, rand() < 0.15 ? 'peach' : 'willow']);
 }
 const lakeTrees = [];
 
@@ -2967,13 +3219,13 @@ const boats = [];
 {
   const ch = XIXI_CH[0][0];
   boats.push({ g: makeBoat(0x2f3236, 1.5, 0.48), s: XIXI, at: t => { const x = 5.6 * Math.sin(t * 0.07); return [x, polyAt(ch, x) + 0.1]; } });
-  boats.push({ g: makeBoat(0x3f6f9a), s: LAKE, at: t => [XYZ.x + 8.6 * Math.cos(t * 0.03), XYZ.z + 8.6 * Math.sin(t * 0.03)] });
-  boats.push({ g: makeBoat(0x9c4a3c), s: LAKE, at: t => [13.6 + 14 * Math.cos(-t * 0.018 + 2), 15.2 + 12 * Math.sin(-t * 0.018 + 2)] });
-  boats.push({ g: makeBoat(0x4a7a4f), s: LAKE, at: t => [34.8 + 8 * Math.cos(t * 0.028 + 1), 21.2 + 8 * Math.sin(t * 0.028 + 1)] });
-  boats.push({ g: makeBoat(0x2f3236), s: LAKE, at: t => [-12 + 9 * Math.cos(t * 0.025), -39 + 2.6 * Math.sin(t * 0.025)] });
-  boats.push({ g: makeBoat(0x6a5a3c), s: LAKE, at: t => [-30 + 6 * Math.cos(-t * 0.03), -30 + 4 * Math.sin(-t * 0.03)] });
-  boats.push({ g: makeBoat(0x8a3d32, 4.2, 1.35), s: LAKE, at: t => [-7.6 + 12 * Math.cos(t * 0.013 + 4), 9.4 + 12 * Math.sin(t * 0.013 + 4)] });   // a 画舫
-  boats.push({ g: makeBoat(0x2e5a7a, 4.0, 1.3), s: LAKE, at: t => [28 + 10 * Math.cos(-t * 0.015), 30 + 6 * Math.sin(-t * 0.015)] });
+  boats.push({ g: makeBoat(0x3f6f9a), s: LAKE, at: t => [XYZ.x + 4.4 * Math.cos(t * 0.03), XYZ.z + 4.4 * Math.sin(t * 0.03)] });
+  boats.push({ g: makeBoat(0x9c4a3c), s: LAKE, at: t => [6.8 + 7 * Math.cos(-t * 0.018 + 2), 7.6 + 6 * Math.sin(-t * 0.018 + 2)] });
+  boats.push({ g: makeBoat(0x4a7a4f), s: LAKE, at: t => [17.4 + 4 * Math.cos(t * 0.028 + 1), 10.6 + 4 * Math.sin(t * 0.028 + 1)] });
+  boats.push({ g: makeBoat(0x2f3236), s: LAKE, at: t => [-6 + 4.5 * Math.cos(t * 0.025), -19.5 + 1.3 * Math.sin(t * 0.025)] });
+  boats.push({ g: makeBoat(0x6a5a3c), s: LAKE, at: t => [-15 + 3 * Math.cos(-t * 0.03), -15 + 2 * Math.sin(-t * 0.03)] });
+  boats.push({ g: makeBoat(0x8a3d32, 3.0, 1.0), s: LAKE, at: t => [-3.8 + 6 * Math.cos(t * 0.013 + 4), 4.7 + 6 * Math.sin(t * 0.013 + 4)] });   // a 画舫
+  boats.push({ g: makeBoat(0x2e5a7a, 2.8, 0.95), s: LAKE, at: t => [14 + 5 * Math.cos(-t * 0.015), 15 + 3 * Math.sin(-t * 0.015)] });
 }
 function updateBoats(t) {
   boats.forEach(b => {
@@ -2987,18 +3239,18 @@ updateBoats(0);
 siteKeepout = function (d, m = 0) {
   let p;
   if (onBusway(d) || nearStop(d, 3.2 + m)) return true;
-  if ((p = local(HOME, d)) && inRect(p, HOME_FENCE.x0 - 0.4 - m, HOME_FENCE.x1 + 0.4 + m, HOME_FENCE.z0 - 0.4 - m, HOME.roadZ + 1)) return true;
+  if ((p = local(HOME, d)) && inRect(p, HOME_FLAT.x0 - 0.6 - m, HOME_FLAT.x1 + 0.6 + m, HOME_FLAT.z0 - 0.6 - m, HOME.roadZ + 1)) return true;
   if ((p = local(MALL, d)) && inRect(p, -6.6 - m, 6.6 + m, -5.2 - m, MALL.roadZ + 1)) return true;
   if ((p = local(SPORTS, d)) && (Math.hypot(p.x - DRUM.cx, p.z - DRUM.cz) < 5.0 + m || inRect(p, -4.8 - m, 4.8 + m, 2, SPORTS.roadZ + 1))) return true;
   if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.2 + m) return true;
   if ((p = local(LAKE, d)) && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1)) {
     const sd = lakeSd(p);
-    if (sd < 0.4 + m * 2 || polyD(p, YGD) < 1.3 + m) return true;
-    if (m >= 0.45 ? laneD(p) < 3.6 : m > 0 && laneD(p) < 1.6) return true;   // trees / bushes and rocks
-    if (inRect(p, CITY.x0, CITY.x1, CITY.z0, CITY.z1) && Math.hypot(p.x - WUSHAN[0], p.z - WUSHAN[1]) > 8) return true;   // the city (吴山 keeps its trees)
+    if (sd < 0.4 + m * 2 || polyD(p, YGD) < 1.2 + m) return true;
+    if (m >= 0.45 ? laneD(p) < 3.0 : m > 0 && laneD(p) < 1.5) return true;   // trees / bushes and rocks
+    if (inRect(p, CITY.x0, CITY.x1, CITY.z0, CITY.z1) && Math.hypot(p.x - WUSHAN[0], p.z - WUSHAN[1]) > 6) return true;   // the city (吴山 keeps its trees)
     if (inLot(p, 0.2)) return true;                                                 // 南山路's plots
-    if (m > 0 && p.z > 18 && sd < 30 && p.x > LK_BOX.x0 && p.x < LK_BOX.x1 + 12) return true;   // the city side of the shore: planted by hand
-    if (p.z > LAKE.roadZ - 1 && Math.abs(p.x - APPLE[0]) < 5) return true;
+    if (m > 0 && p.z > 10 && sd < 18 && p.x > LK_BOX.x0 && p.x < LK_BOX.x1 + 8) return true;   // the city side of the shore: planted by hand
+    if (p.z > LAKE.roadZ - 1 && Math.abs(p.x - APPLE[0]) < 4) return true;
   }
   return false;
 };
@@ -3012,16 +3264,15 @@ await slice();
   // near trees (courtyards, plazas, islands) get detailed crowns; the many meadow and hill trees lighter ones
   const near = variants.map(() => []), far = variants.map(() => []);
   const meadow = scatterDirs(Math.round(240 * AREA * TREE_SHARE), 0.05, 0.5, 0.02, 90000 * TRIES, null, treeFill);
-  // the hill forest leaves ~2.5 units of open ground beside every lane (tree centres 3.6 away: crowns overhang)
-  // and a clearing round each landmark
-  const lakeClear = p => Math.hypot(p.x - LEIFENG[0], p.z - LEIFENG[1]) > 6 && Math.hypot(p.x - BAOCHU[0], p.z - BAOCHU[1]) > 4
-    && !SHUANGFENG.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.5) && !Object.values(STELES).some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.5)
-    && !(Math.abs(p.x - JINGCI[0]) < 6.5 && Math.abs(p.z - JINGCI[1]) < 7) && laneD(p) > 3.6 && polyD(p, SADDLE) > 4.2;
-  const forest = scatterIn(LAKE, 1500, -100, 100, -104, 32, p => terrainH(L(LAKE, p.x, p.z)) > 0.8 && lakeClear(p), 0.095);
+  // the hill forest leaves open ground beside every lane and a clearing round each landmark
+  const lakeClear = p => Math.hypot(p.x - LEIFENG[0], p.z - LEIFENG[1]) > 4.5 && Math.hypot(p.x - BAOCHU[0], p.z - BAOCHU[1]) > 3.2
+    && !SHUANGFENG.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.0) && !Object.values(STELES).some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3.0)
+    && !(Math.abs(p.x - JINGCI[0]) < 5.0 && Math.abs(p.z - JINGCI[1]) < 5.5) && laneD(p) > 3.0 && polyD(p, SADDLE) > 3.5;
+  const forest = scatterIn(LAKE, 720, -52, 52, -54, 18, p => terrainH(L(LAKE, p.x, p.z)) > 0.7 && lakeClear(p), 0.08);
   const islets = scatterIn(XIXI, 40, -9.5, 9.5, -9.5, 5.4, p => Math.hypot(p.x, p.z) < 9.4 && !(p.z > 0.4 && Math.abs(p.x - 1) < 2.8) && !(p.z > -4.8 && p.z < 1.4 && p.x > -6.4 && p.x < 4.6) && polyD(p, BOARDWALK) > 1.0
     && !XIXI_HOUSES.some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 + 0.7 && Math.abs(p.z - z) < d / 2 + 0.9) && xixiWater(p) < 0.05, 0.05);
   meadow.forEach((d, i) => far[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.5, 0.05)));
-  forest.forEach((d, i) => far[i % 2].push(matrixOn(d, rand() * 6.28, 1.3 + rand() * 0.7, 0.05)));   // 西湖's hills: fewer, bigger trees
+  forest.forEach((d, i) => far[i % 2].push(matrixOn(d, rand() * 6.28, 1.15 + rand() * 0.55, 0.05)));   // 西湖's hills: fewer, bigger trees
   islets.forEach((d, i) => near[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.5, 0.05)));
   heroTrees.filter(([s, x, z]) => { const d = L(s, x, z); return roadW(d) < 0.02 && !nearStop(d, 2.6); }).forEach(([s, x, z, kind]) => near[kind === 'small' ? 2 : 0].push(matrixOn(L(s, x, z), rand() * 6.28, kind === 'small' ? 1.0 : 0.95 + rand() * 0.25, 0.05)));
   variants.forEach((vt, vi) => {
@@ -3037,10 +3288,12 @@ await slice();
   });
 
   await slice();
-  // willows (drooping strands round a soft crown), peach trees, persimmons with fruit
+  // willows (drooping strands round a soft crown), peach trees, persimmons with fruit, courtyard bamboo
   const willowM = [], peachM = [];
   lakeTrees.forEach(([x, z, kind]) => { const d = L(LAKE, x, z); if (terrainH(d) > WATER + 0.1 && roadW(d) < 0.02 && !nearStop(d, 2.6)) (kind === 'willow' ? willowM : peachM).push(matrixOn(d, rand() * 6.28, 0.9 + rand() * 0.2, 0.03)); });
   [[-6.2, 0.9], [-8.0, 0.6], [6.1, 0.85], [-6.6, -1.8], [5.3, -1.85], [7.6, 0.9]].forEach(([x, z]) => willowM.push(matrixOn(L(XIXI, x, z), rand() * 6.28, 0.95, 0.03)));
+  // blooming peach tree tucked beside the rural courtyard's main house
+  peachM.push(matrixOn(L(HOME, -6.4, -11.4), 0.7, 1.15, 0.03));
   {
     const trunk = new THREE.CylinderGeometry(0.07, 0.11, 1.75, 7); trunk.translate(0, 0.87, 0);
     const parts = [lump(0.62, 2, 0.25, 51)]; parts[0].scale(1.15, 0.6, 1.15); parts[0].translate(0, 1.85, 0);
@@ -3064,8 +3317,9 @@ await slice();
     [pt, pc].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
   }
   {
-    const spots = [[3.7, -2.9], [-7.6, 1.6], [7.2, -1.9]];
-    const ms = spots.map(([x, z]) => matrixOn(L(XIXI, x, z), rand() * 6.28, 1.0, 0.03));
+    // persimmon trees: three in 西溪湿地 plus a lush old persimmon tree right beside the rural house
+    const spots = [[XIXI, 3.7, -2.9, 1.0], [XIXI, -7.6, 1.6, 1.0], [XIXI, 7.2, -1.9, 1.0], [HOME, 6.2, -10.5, 1.38]];
+    const ms = spots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.03));
     const trunk = new THREE.CylinderGeometry(0.07, 0.1, 1.0, 7); trunk.translate(0, 0.5, 0);
     const crown = canopy([[0, 1.35, 0, 0.62], [0.4, 1.12, 0.1, 0.44], [-0.38, 1.16, -0.1, 0.45]], 71);
     const tt = new THREE.InstancedMesh(trunk, toon(0x6e5446, { shade: 0x4f4448 }), ms.length);
@@ -3073,7 +3327,7 @@ await slice();
     ms.forEach((m, i) => { tt.setMatrixAt(i, m); cc.setMatrixAt(i, m); });
     const fruitG = new THREE.SphereGeometry(0.075, 8, 6), fruitM = [];
     ms.forEach(m => {
-      for (let j = 0; j < 16; j++) {
+      for (let j = 0; j < 18; j++) {
         const a = rand() * Math.PI * 2, el = 0.1 + rand() * 1.1, rr = 0.66;
         fruitM.push(m.clone().multiply(new THREE.Matrix4().makeTranslation(Math.cos(a) * Math.cos(el) * rr, 1.25 + Math.sin(el) * rr * 0.7, Math.sin(a) * Math.cos(el) * rr)));
       }
@@ -3082,15 +3336,40 @@ await slice();
     fruitM.forEach((m, i) => fr.setMatrixAt(i, m));
     [tt, cc, fr].forEach(o => { o.castShadow = o.receiveShadow = true; addObj(o); });
   }
+  {
+    // slender green bamboo groves in the rural courtyard corners and outside the side walls
+    const culms = [], leaves = [];
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + 0.3, rr = 0.14 + (i % 2) * 0.16, h = 2.4 + (i % 3) * 0.55;
+      const g = new THREE.CylinderGeometry(0.026, 0.038, h, 5);
+      g.translate(0, h / 2, 0); g.rotateZ(Math.cos(a) * 0.07); g.rotateX(Math.sin(a) * 0.07); g.translate(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+      culms.push(prep(g));
+      // soft layered bamboo leaf plumes instead of flat discs
+      const bx = Math.cos(a) * (rr + 0.12), bz = Math.sin(a) * (rr + 0.12);
+      const f = lump(0.32, 1, 0.3, 81 + i); f.scale(0.95, 1.05, 0.95); f.translate(bx, h - 0.12, bz);
+      leaves.push(prep(f));
+      const f2 = lump(0.25, 1, 0.28, 91 + i); f2.scale(0.9, 0.85, 0.9); f2.translate(bx + Math.cos(a + 1.1) * 0.18, h * 0.72, bz + Math.sin(a + 1.1) * 0.18);
+      leaves.push(prep(f2));
+    }
+    const bambooSpots = [
+      [-11.6, -15.0, 1.05], [-10.0, -15.3, 0.9], [-11.8, -12.6, 0.95], [11.6, -15.0, 1.05], [10.0, -15.3, 0.9], [11.8, -12.2, 0.95],
+      [11.8, -7.8, 0.85], [-14.2, -14.8, 1.05], [-14.2, -10.0, 1.0], [-14.2, -5.2, 0.95], [-14.0, -0.8, 0.9],
+      [14.3, -13.5, 1.0], [14.4, -5.5, 0.9],
+    ];
+    const bm = bambooSpots.map(([x, z, sc]) => matrixOn(L(HOME, x, z), rand() * 6.28, sc, 0.04));
+    const bCulm = new THREE.InstancedMesh(mergeGeometries(culms), toon(0x74a652, { shade: 0x44724a, breakMul: 0.2 }), bm.length);
+    const bLeaf = new THREE.InstancedMesh(blobify(mergeGeometries(leaves), new THREE.Vector3(0, 2.7, 0), 0.22), toon(0x78b85a, { kind: 'FOLIAGE', shade: 0x3b7a54, breakMul: 0.7, noiseScale: 1.6, cut: true }), bm.length);
+    bm.forEach((m, i) => { bCulm.setMatrixAt(i, m); bLeaf.setMatrixAt(i, m); });
+    [bCulm, bLeaf].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
+  }
 
   await slice();
-  // bushes: meadow edges plus a hedge inside the courtyard railing
+  // bushes: meadow edges plus soft shrubs tucked round the rural courtyard corners & gate
   {
     const bg = canopy([[0, 0.32, 0, 0.42], [0.36, 0.24, 0.1, 0.3], [-0.32, 0.26, -0.08, 0.32]], 41);
     const bm = scatterDirs(Math.round(105 * AREA * TREE_SHARE), 0.035, 0.3, 0.35, 40000 * TRIES, null, treeFill).map(d => matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.6, 0.08));
-    const { x0, x1, z0, z1 } = HOME_FENCE;
-    for (let x = x0 + 0.6; x <= x1 - 0.6; x += 0.95) { if (Math.abs(x) > HOME_GATE + 1.2) bm.push(matrixOn(L(HOME, x, z1 - 0.55), rand() * 6.28, 0.75, 0.08)); bm.push(matrixOn(L(HOME, x, z0 + 0.55), rand() * 6.28, 0.75, 0.08)); }
-    for (let z = z0 + 1.4; z <= z1 - 0.9; z += 0.95) [x0 + 0.55, x1 - 0.55].forEach(x => bm.push(matrixOn(L(HOME, x, z), rand() * 6.28, 0.75, 0.08)));
+    [[-12.1, -1.2], [-12.1, -11.2], [12.1, -2.5], [12.1, -9.8], [12.1, -14.2], [-8.8, -15.4], [8.8, -15.4], [3.1, 0.7], [-2.9, 0.7], [6.2, 0.8], [-4.8, 2.3], [-9.2, 2.3], [13.8, -1.0]]
+      .forEach(([x, z]) => bm.push(matrixOn(L(HOME, x, z), rand() * 6.28, 0.7 + rand() * 0.25, 0.08)));
     const bushes = new THREE.InstancedMesh(bg, toon(0x6aae5c, { kind: 'FOLIAGE', shade: 0x336f5c, breakMul: 0.75, noiseScale: 1.6 }), bm.length);
     const bc = new THREE.Color();
     bm.forEach((m, i) => { bushes.setMatrixAt(i, m); bushes.setColorAt(i, bc.setHex(leafTints[(i + 1) % leafTints.length])); });
@@ -3107,20 +3386,28 @@ await slice();
   addObj(rocks);
 
   await slice();
-  // 曲院风荷: lotus pads and flowers on the water; 花港观鱼: koi in the pond
+  // 曲院风荷: lotus pads and flowers on the water; 花港观鱼: koi in the pond; plus the rural courtyard lotus pond
   {
     const onWater = (x, z, yaw, sc, lift = 0.02) => frameMatrix(L(LAKE, x, z), LT(LAKE, Math.cos(yaw), Math.sin(yaw)), sc, 0, WATER + lift);
+    const onHomePond = (dx, dz, yaw, sc, lift = 0.24) => frameMatrix(L(HOME, HOME_POND.x + dx, HOME_POND.z + dz), LT(HOME, Math.cos(yaw), Math.sin(yaw)), sc, 0, terrainH(L(HOME, HOME_POND.x, HOME_POND.z)) + lift);
     const pads = [], blooms = [], koi = [];
-    for (let i = 0, n = 0; i < 6000 && n < 420; i++) {
-      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 6.5, x = QYFH[0] + Math.cos(a) * r, z = QYFH[1] + Math.sin(a) * r * 1.3;
+    for (let i = 0, n = 0; i < 4000 && n < 240; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 4.2, x = QYFH[0] + Math.cos(a) * r, z = QYFH[1] + Math.sin(a) * r * 1.3;
       if (terrainH(L(LAKE, x, z)) > WATER - 0.3) continue;
-      pads.push(onWater(x, z, rand() * 6.28, 0.7 + rand() * 0.6)); n++;
-      if (n % 5 === 0) blooms.push(onWater(x + 0.08, z, 0, 0.8 + rand() * 0.4, 0.18));
+      pads.push(onWater(x, z, rand() * 6.28, 0.65 + rand() * 0.5)); n++;
+      if (n % 5 === 0) blooms.push(onWater(x + 0.06, z, 0, 0.75 + rand() * 0.35, 0.18));
     }
-    for (let i = 0; i < 50; i++) {
-      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.9;
-      koi.push(onWater(HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.3, rand() * 6.28, 0.8 + rand() * 0.4, -0.03));
+    for (let i = 0; i < 36; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.35;
+      koi.push(onWater(HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.3, rand() * 6.28, 0.75 + rand() * 0.35, -0.03));
     }
+    // courtyard lotus pond pads, blooms and koi
+    [[-0.65, -0.4, 0.85], [-0.3, -0.65, 0.7], [0.55, -0.5, 0.9], [0.85, 0.15, 0.75], [0.25, 0.75, 0.85], [-0.75, 0.45, 0.8], [-0.15, 0.3, 0.65], [0.65, -0.1, 0.7]]
+      .forEach(([dx, dz, sc], i) => {
+        pads.push(onHomePond(dx, dz, i * 1.1, sc, 0.24));
+        if (i % 2 === 0) blooms.push(onHomePond(dx + 0.05, dz - 0.04, 0, 0.85, 0.39));
+      });
+    [[-0.2, -0.15, 0.6], [0.3, 0.25, 2.5], [-0.4, 0.35, -0.9]].forEach(([dx, dz, yaw]) => koi.push(onHomePond(dx, dz, yaw, 0.85, 0.21)));
     const padG = new THREE.CylinderGeometry(0.24, 0.24, 0.03, 12); padG.translate(0, 0.015, 0);
     const bloomG = mergeGeometries([prep(new THREE.ConeGeometry(0.11, 0.2, 6).translate(0, 0.1, 0)), prep(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 4).translate(0, -0.1, 0))]);
     const koiG = new THREE.SphereGeometry(0.12, 8, 5); koiG.scale(0.35, 0.25, 1);
@@ -3148,7 +3435,7 @@ await slice();
     const shallow = (s, p) => { const h = terrainH(L(s, p.x, p.z)); return h > WATER - 0.38 && h < WATER + 0.18; };
     const rd = [
       ...scatterIn(XIXI, 420, -9.5, 9.5, -9.5, 5.5, p => shallow(XIXI, p) && polyD(p, BOARDWALK) > 0.7 && Math.abs(p.x - 3.4) > 0.8 && Math.abs(p.x - 0.3) > 1.2, 0, true),
-      ...scatterIn(LAKE, 600, -72, 72, -76, 56, p => shallow(LAKE, p) && Math.abs(p.z - YF.z) + Math.abs(p.x - YF.x) > 10 && LAKE_BRIDGES.every(([w]) => segD(p, w.a, w.b) > 1.6), 0, true),
+      ...scatterIn(LAKE, 340, -38, 38, -40, 30, p => shallow(LAKE, p) && Math.abs(p.z - YF.z) + Math.abs(p.x - YF.x) > 7 && LAKE_BRIDGES.every(([w]) => segD(p, w.a, w.b) > 1.4), 0, true),
     ];
     const reeds = new THREE.InstancedMesh(reed, toon(0xcdc47e, { shade: 0x8f9a72, breakMul: 0.4 }), rd.length);
     const c = new THREE.Color(), tints = [0xffffff, 0xe9f0d8, 0xf4ead2];
@@ -3179,17 +3466,14 @@ await slice();
   addObj(flowers);
 }
 
-W.update = t => {
-  updateBoats(t); updateFountain(t);
-  W.street.tick(t, avatarDir.dot(HOME.dir) > 0.96);
-};
+W.update = t => { updateBoats(t); updateFountain(t); };
 W.lines = LINES;
 // 西湖's overview: from anywhere round the lake, up and out over the water toward its middle
-W.overview = { s: LAKE, near: d => nearLake(d), centre: mp(1000, 760), label: '俯瞰西湖', zoom: 10, pitch: 1.22, ahead: 42 };
+W.overview = { s: LAKE, near: d => nearLake(d), centre: mp(1000, 760), label: '俯瞰西湖', zoom: 5.8, pitch: 1.22, ahead: 21 };
 W.lawnEx = HOME.ex.clone();
 W.startLon = -6;
-// arrivals stand outside the 小区 gate, looking in at the courtyard and the towers
-W.spawn = { s: HOME, at: [0, HOME_FENCE.z1 + 0.9], look: [0, -10] };
+// arrivals stand outside the rural courtyard gatehouse, looking through the open wooden doors into the yard
+W.spawn = { s: HOME, at: [0, HOME_FENCE.z1 + 1.75], look: [0, -10.5] };
 }
 
 // ======================= 滑雪星球: 北海道 + 羊蹄山 + 崇礼 + 雪如意 =======================
@@ -3694,7 +3978,7 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 
 const keys = new Set();
 addEventListener('keydown', e => {
-  if (nanfeng.inStory() || (e.target.closest && e.target.closest('input, button, summary'))) return;
+  if (e.target.closest && e.target.closest('input, button, summary')) return;
   const k = e.key.toLowerCase();
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); stopTravel(); e.preventDefault(); }
 });
@@ -3861,11 +4145,7 @@ function followRoute(dt) {
   const go = moveBody(toward, 1, dt);
   const last = autoWalk.i === autoWalk.route.length - 1, left = pose.p.angleTo(w) * R;
   if (left < (last ? 0.2 : 0.45)) {
-    if (last) {
-      const entered = autoWalk.nanfeng;
-      autoWalk = null;
-      if (entered) nanfeng.play(true);
-    } else autoWalk.i++;
+    if (last) autoWalk = null; else autoWalk.i++;
   } else {
     const toEnd = pose.p.angleTo(autoWalk.route[autoWalk.route.length - 1]) * R;    // give up if no progress for a while
     if (toEnd < autoWalk.best - 0.05) { autoWalk.best = toEnd; autoWalk.bestT = elapsed; }
@@ -3879,46 +4159,8 @@ const labels = document.getElementById('labels');
 let zoneButtons = [];
 // Stops have no menu: people find them by walking round. Each stop's label (except those marked noTag)
 // still floats over it and takes you there when clicked.
-// A street marker follows the next scene. An interrupted walk never triggers a later arrival.
-function attachStory() {
-  if (!W.street) { nanfeng.connectStreet(null); return; }
-  const s = sites[0];
-  const tag = document.createElement('button');
-  tag.type = 'button';
-  tag.className = 'tag nf-waypoint';
-  tag.tabIndex = -1; // Projected map label. #nf-launch is the keyboard-accessible entrance.
-  labels.appendChild(tag);
-  const point = W.nextScene = { tag, tagLocal: null };
-  let door;
-  const approach = () => {
-    if (building || myRide || !door || avatarLocalDir().angleTo(door) * R < .7) return false;
-    if (!walkTo(door)) return false;
-    autoWalk.nanfeng = true;
-    return true;
-  };
-  tag.addEventListener('click', () => {
-    tag.blur();
-    if (!approach()) nanfeng.play(true);
-  });
-  nanfeng.connectStreet({
-    walk: approach,
-    update(id, action, life) {
-      const lot = streetLots.find(v => v.id === id);
-      door = L(s, lot.x, 4.42);
-      const d = L(s, lot.x, 2.51);
-      point.tagLocal = d.clone().multiplyScalar(R + terrainH(d) + 3.02);
-      tag.textContent = action;
-      W.street.update(life);
-    },
-    pause() {
-      keys.clear(); gestures.reset(); stopTravel(); busIntent = null;
-      if (company.sayOpen) company.closeSay();
-    },
-  });
-}
 function buildHud() {
   labels.innerHTML = '';
-  attachStory();
   zones.forEach((z, i) => {
     z.tag = null;
     if (z.noTag) return;
@@ -4612,7 +4854,7 @@ function updateCut() {
 }
 function frame() {
   requestAnimationFrame(frame);
-  if (building || nanfeng.inStory()) { clock.getDelta(); return; }
+  if (building) { clock.getDelta(); return; }
   const dt = Math.min(0.05, clock.getDelta());
   elapsed += dt;
 
@@ -4762,7 +5004,6 @@ function frame() {
     const up0 = Math.cos(Math.acos(W.tagCos[0]) * reach), up1 = Math.cos(Math.acos(W.tagCos[1]) * reach);
     zones.forEach(z => z.tag && placeTag(z, up0));
     LANDMARKS.forEach(m => placeTag(m, up1));
-    if (W.nextScene) placeTag(W.nextScene, up1);
   }
 
   company.placeTags();
@@ -4780,7 +5021,6 @@ function frame() {
 }
 // boot: build the first planet behind the veil, then walk to its first stop
 {
-  await nanfeng.readyForWorld();
   const start = /[?&]planet=ski\b/.test(location.search) ? 'ski' : 'hangzhou';
   loadWorld(start).then(() => {
     requestAnimationFrame(() => veil.classList.remove('on'));
