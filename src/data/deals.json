@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T08:28:27.520706+08:00",
+  "checkedAt": "2026-12-21T19:28:25.991785+08:00",
   "collectedAt": "2026-12-21T07:18:46.715832+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-21T08:28:27.520706+08:00",
-      "validUntil": "2026-12-28T08:28:27.520706+08:00",
+      "reviewedAt": "2026-12-21T19:28:25.991785+08:00",
+      "validUntil": "2026-12-28T19:28:25.991785+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -46,10 +46,10 @@
         ],
         "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 80
+        "score": 83
       },
-      "reviewedAt": "2026-12-21T08:28:27.520706+08:00",
-      "validUntil": "2026-12-28T08:28:27.520706+08:00",
+      "reviewedAt": "2026-12-21T19:28:25.991785+08:00",
+      "validUntil": "2026-12-28T19:28:25.991785+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     }
   ],
@@ -811,6 +811,34 @@
       "until": 1797895126715
     },
     {
+      "id": "a75b096372e6d31fab6a5495",
+      "group": "deal",
+      "name": "最高立减500元！“乐游奉贤”住宿消费券重磅上线，邀你解锁奉贤N种松弛玩法",
+      "use": "支付优惠",
+      "domain": "www.shanghai.gov.cn",
+      "url": "https://www.shanghai.gov.cn/nw17239/20261218/a29dc1df64bd468da9c8622d303083c0.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1797895126715
+    },
+    {
+      "id": "f5874e1bcfab1debcf13c1b2",
+      "group": "deal",
+      "name": "虹口消费券本周上新，三平台齐发，各类优惠薅不停！",
+      "use": "支付优惠",
+      "domain": "www.shanghai.gov.cn",
+      "url": "https://www.shanghai.gov.cn/nw17239/20261218/eede8a89cba6471bb41d306ca49f780f.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1797895126715
+    },
+    {
       "id": "51feb5c9288c35b58bc63602",
       "group": "deal",
       "name": "京东外卖 每日可领满3-2元可叠加外卖优惠券&满30-15/25-13/15-13元外卖优惠券（每日0点更新可领）",
@@ -1195,34 +1223,6 @@
       "use": "支付优惠",
       "domain": "www.psbc.com",
       "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202611/t20261118_485941.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1797895126715
-    },
-    {
-      "id": "a75b096372e6d31fab6a5495",
-      "group": "deal",
-      "name": "最高立减500元！“乐游奉贤”住宿消费券重磅上线，邀你解锁奉贤N种松弛玩法",
-      "use": "支付优惠",
-      "domain": "www.shanghai.gov.cn",
-      "url": "https://www.shanghai.gov.cn/nw17239/20261218/a29dc1df64bd468da9c8622d303083c0.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1797895126715
-    },
-    {
-      "id": "f5874e1bcfab1debcf13c1b2",
-      "group": "deal",
-      "name": "虹口消费券本周上新，三平台齐发，各类优惠薅不停！",
-      "use": "支付优惠",
-      "domain": "www.shanghai.gov.cn",
-      "url": "https://www.shanghai.gov.cn/nw17239/20261218/eede8a89cba6471bb41d306ca49f780f.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
@@ -1903,6 +1903,20 @@
       "until": 1797895126715
     },
     {
+      "id": "4463aa5fdf026baf6ae38edb",
+      "group": "deal",
+      "name": "每日可领：美团外卖 大额外卖福利天天领 （黑金黑钻领38-18元红包）",
+      "use": "商品比价",
+      "domain": "www.smzdm.com",
+      "url": "https://www.smzdm.com/p/155019333/",
+      "quota": "查看报价",
+      "cycle": "期限待查",
+      "check": "核对同款到手价",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797895126715
+    },
+    {
       "id": "a6409fcc0dd9dc9b2fffaa9f",
       "group": "deal",
       "name": "平顶山市商务局：平顶山有奖发票：满200减100元",
@@ -2267,62 +2281,6 @@
       "until": 1797895126715
     },
     {
-      "id": "d71bff0394f298dab743ce58",
-      "group": "deal",
-      "name": "Dot Timer | Focus Timer",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/BkQR6Wy6E2pmrX1e",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797895126715
-    },
-    {
-      "id": "39ae2b6cac7394e6cd23f6bb",
-      "group": "deal",
-      "name": "DueNext: Task Tracker",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/KvEVrAKz0v4n7POx",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797895126715
-    },
-    {
-      "id": "b4eb779abf322790dcd33359",
-      "group": "deal",
-      "name": "MoneyMate Elite",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/9LDakA2q5dEnzQ48",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797895126715
-    },
-    {
-      "id": "ebac00b1800be52f58f4921b",
-      "group": "deal",
-      "name": "Pocketful",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/yDOarnxRbBXWBj6Q",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1797895126715
-    },
-    {
       "id": "ff47b86cfc24ec6710b85651",
       "group": "deal",
       "name": "日理",
@@ -2533,6 +2491,20 @@
       "until": 1797895126715
     },
     {
+      "id": "d71bff0394f298dab743ce58",
+      "group": "deal",
+      "name": "Dot Timer | Focus Timer",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/BkQR6Wy6E2pmrX1e",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797895126715
+    },
+    {
       "id": "4029e0705e189db0af3f8df9",
       "group": "deal",
       "name": "流记Flowm",
@@ -2547,12 +2519,54 @@
       "until": 1797895126715
     },
     {
+      "id": "39ae2b6cac7394e6cd23f6bb",
+      "group": "deal",
+      "name": "DueNext: Task Tracker",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/KvEVrAKz0v4n7POx",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797895126715
+    },
+    {
+      "id": "b4eb779abf322790dcd33359",
+      "group": "deal",
+      "name": "MoneyMate Elite",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/9LDakA2q5dEnzQ48",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797895126715
+    },
+    {
       "id": "3fc3eb3621bbe9657c8149d7",
       "group": "deal",
       "name": "ROLLCA",
       "use": "应用优惠",
       "domain": "mergeek.com",
       "url": "https://mergeek.com/projects/DkYlemeEjBxmd9VP",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1797895126715
+    },
+    {
+      "id": "ebac00b1800be52f58f4921b",
+      "group": "deal",
+      "name": "Pocketful",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/yDOarnxRbBXWBj6Q",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
