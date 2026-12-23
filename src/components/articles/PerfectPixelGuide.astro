@@ -4,34 +4,39 @@ import ArticleComments from '../ArticleComments.astro';
 import { perfectPixel } from '../../data/articles/guides';
 
 interface Props {
-  backUrl: string;
-  dateText: string;
+  backUrl?: string;
+  dateText?: string;
+  embedded?: boolean;
 }
 
-const { backUrl, dateText } = Astro.props;
+const { backUrl = '/blog', dateText = '', embedded = false } = Astro.props;
 const compass = [5, 4, 3, 6, -1, 2, 7, 0, 1];
 ---
 
-<div class="snapshot-shell guide" data-perfectpixel>
-  <header id="guide-top">
-    <div class="byline">向上研究所 · 游戏开发指南　<time datetime={perfectPixel.updated}>{perfectPixel.updated.replaceAll('-', '.')} 更新</time></div>
-    <h1 class="snapshot-title">{perfectPixel.title}</h1>
-    <p class="lead">用 PerfectPixel 做游戏角色动画，可以直接导入角色图，也可以用一句话生成角色。选「走路」，再点八方向按钮，AI 会画出五个方向，另外三个靠左右翻转补齐。这样做有个问题，角色一转身，手里的剑就可能换到另一只手。</p>
-  </header>
-  <aside aria-label="本文目录和使用说明">
-    <h2>PerfectPixel 使用说明</h2>
-    <dl>
-      <dt><a href="#turn">八向演示</a><span class="listed">无需安装</span></dt>
-      <dd>点一下左、右两个方向，对照小邮差帽子上的字母。</dd>
-      <dt><a href="#watch">走路样片</a><span>6 帧 · 0.6 秒</span></dt>
-      <dd>逐帧查看项目公布的样片，比较保留和跳过最后一帧的效果。</dd>
-      <dt><a href="#start">生成步骤</a><span>需 API 密钥</span></dt>
-      <dd>在电脑上运行开源桌面工具。生图服务可能收费，建议先试一个动作。</dd>
-      <dt><a href="#files">示例下载</a><span class="listed">Godot 4</span></dt>
-      <dd>可下载小邮差的 48 帧透明图集、动画清单和示例工程。</dd>
-    </dl>
-    <p>已有自己的图集？<a href="#inspect">在本页检查素材</a>。文件只在你的设备上读取。</p>
-  </aside>
+<div class:list={['guide', embedded ? 'guide-embedded' : 'snapshot-shell']} data-perfectpixel>
+  {!embedded && (
+    <>
+      <header id="guide-top">
+        <div class="byline">向上研究所 · 游戏开发指南　<time datetime={perfectPixel.updated}>{perfectPixel.updated.replaceAll('-', '.')} 更新</time></div>
+        <h1 class="snapshot-title">{perfectPixel.title}</h1>
+        <p class="lead">用 PerfectPixel 做游戏角色动画，可以直接导入角色图，也可以用一句话生成角色。选「走路」，再点八方向按钮，AI 会画出五个方向，另外三个靠左右翻转补齐。这样做有个问题，角色一转身，手里的剑就可能换到另一只手。</p>
+      </header>
+      <aside aria-label="本文目录和使用说明">
+        <h2>PerfectPixel 使用说明</h2>
+        <dl>
+          <dt><a href="#turn">八向演示</a><span class="listed">无需安装</span></dt>
+          <dd>点一下左、右两个方向，对照小邮差帽子上的字母。</dd>
+          <dt><a href="#watch">走路样片</a><span>6 帧 · 0.6 秒</span></dt>
+          <dd>逐帧查看项目公布的样片，比较保留和跳过最后一帧的效果。</dd>
+          <dt><a href="#start">生成步骤</a><span>需 API 密钥</span></dt>
+          <dd>在电脑上运行开源桌面工具。生图服务可能收费，建议先试一个动作。</dd>
+          <dt><a href="#files">示例下载</a><span class="listed">Godot 4</span></dt>
+          <dd>可下载小邮差的 48 帧透明图集、动画清单和示例工程。</dd>
+        </dl>
+        <p>已有自己的图集？<a href="#inspect">在本页检查素材</a>。文件只在你的设备上读取。</p>
+      </aside>
+    </>
+  )}
   <div class="snapshot-main">
     <article>
       <section id="turn" class="first">
@@ -222,16 +227,55 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/blog' ? '返回博客' : backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
+        {!embedded && (
+          <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/blog' ? '返回博客' : backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
+        )}
       </footer>
     </article>
-    <ArticleComments articleId={perfectPixel.id} />
+    {!embedded && <ArticleComments articleId={perfectPixel.id} />}
   </div>
 </div>
 
 <script src="../../scripts/perfectpixel.js"></script>
 
 <style>
+  .guide-embedded {
+    display: block;
+    max-width: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .guide-embedded section.first h2 {
+    margin-top: 10px;
+  }
+  .guide-embedded .panel {
+    margin: 16px 0 18px;
+  }
+  .guide-embedded .stage img {
+    width: 220px;
+    border-radius: 0;
+  }
+  .guide-embedded .codewrap pre {
+    white-space: pre-wrap;
+    padding: 14px 58px 14px 15px;
+    background: var(--paper-dark);
+  }
+  .guide-embedded p {
+    margin-top: 10px;
+  }
+  .guide-embedded .guide-line p,
+  .guide-embedded .titlebar,
+  .guide-embedded .pick p {
+    margin-top: 0;
+  }
+  .guide-embedded .pick p {
+    margin-top: 10px;
+  }
+  @media (max-width: 620px) {
+    .guide-embedded .stage img {
+      width: 192px;
+    }
+  }
   .guide {
     --guide-heading: #393631;
     --guide-text: #534f49;

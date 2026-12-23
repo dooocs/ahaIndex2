@@ -2,6 +2,8 @@
 import TabLayout from '../../../layouts/TabLayout.astro';
 import SidePanel from '../../../components/panel/SidePanel.astro';
 import ReadingProgress from '../../../components/ReadingProgress.astro';
+import AppleGiftCardGuide from '../../../components/articles/AppleGiftCardGuide.astro';
+import PerfectPixelGuide from '../../../components/articles/PerfectPixelGuide.astro';
 import { isFeedBuild } from '../../../lib/build-scope';
 import { getPublishedBlogPosts, type StaticBlogPost } from '../../../lib/data';
 import {
@@ -9,6 +11,7 @@ import {
   formatBlogDate,
   hasDistinctBlogUpdateDate,
   renderBlogDoc,
+  type BlogTocItem,
 } from '../../../lib/blog-render';
 import { SITE_URL, siteTitle } from '../../../lib/site';
 import '../../../styles/blog.css';
@@ -29,7 +32,18 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { bodyHtml, toc } = renderBlogDoc(post.id, post.doc);
+const rendered = renderBlogDoc(post.id, post.doc);
+const bodyHtml = rendered.bodyHtml;
+const toc: BlogTocItem[] = post.interactiveGuide === 'perfect-pixel'
+  ? [
+      ...rendered.toc,
+      { id: 'interactive-lab', level: 2, text: '交互实验室：八向镜像与 6 帧实测' },
+      { id: 'turn', level: 3, text: '八向镜像演示' },
+      { id: 'watch', level: 3, text: '6 帧走路样片' },
+      { id: 'start', level: 3, text: '生成与导出步骤' },
+      { id: 'files', level: 3, text: 'Godot 示例下载与图集检查' },
+    ]
+  : rendered.toc;
 const canonicalUrl = `${SITE_URL}${post.path}`;
 const ogImage = post.cover ? `${SITE_URL}${post.cover.url}` : undefined;
 const description = post.excerpt || post.title;
@@ -66,6 +80,7 @@ const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.published
     class="reader-page"
     data-post-id={post.id}
     data-post-slug={post.slug}
+    data-post-source={post.source ?? 'supabase'}
     data-giscus-category={giscusCategory}
   >
     <div class="reader-toolbar">
@@ -102,7 +117,16 @@ const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.published
         </details>
       )}
 
-      <div class="article-body" set:html={bodyHtml} />
+      <div class="article-body">
+        {post.interactiveGuide === 'apple-gift-card' && <AppleGiftCardGuide embedded={true} />}
+        <Fragment set:html={bodyHtml} />
+        {post.interactiveGuide === 'perfect-pixel' && (
+          <section class="embedded-guide-section">
+            <h2 id="interactive-lab">交互实验室：八向镜像、6 帧样片与本地图集检查</h2>
+            <PerfectPixelGuide embedded={true} backUrl="/blog" dateText="" />
+          </section>
+        )}
+      </div>
     </article>
   </div>
 
@@ -128,3 +152,14 @@ const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.published
 </TabLayout>
 
 <script src="../../../scripts/blog-reader.ts"></script>
+
+<style>
+  .embedded-guide-section {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--strong-line);
+  }
+  .embedded-guide-section > h2 {
+    margin-top: 0;
+  }
+</style>

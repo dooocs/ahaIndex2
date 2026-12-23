@@ -13,6 +13,8 @@ on:
       - 'src/pages/blog/**'
       - 'src/pages/sitemap-blog.xml.ts'
       - 'src/components/BlogPage.astro'
+      - 'src/components/articles/**'
+      - 'src/data/blog/**'
       - 'src/lib/blog-*.ts'
       - 'src/scripts/blog*.js'
       - 'src/scripts/blog*.ts'

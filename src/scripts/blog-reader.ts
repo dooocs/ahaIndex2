@@ -254,7 +254,7 @@ function mountBlogReader(): void {
       if (!signal.aborted && checkedOwner === ownerId && Array.isArray(drafts)) {
         renderOwnerListActions(drafts);
       }
-    } else if (view === 'post') {
+    } else if (view === 'post' && app?.dataset.postSource !== 'editorial') {
       renderOwnerPostAction(app?.dataset.postId || '');
     }
   }

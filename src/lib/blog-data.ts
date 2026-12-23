@@ -28,6 +28,9 @@ export interface BlogPostRow {
   published_updated_at?: string | null;
 }
 
+export type BlogPostSource = 'supabase' | 'editorial';
+export type BlogInteractiveGuide = 'apple-gift-card' | 'perfect-pixel';
+
 export interface StaticBlogPost {
   id: string;
   /** Full two-level slug path without leading slash, e.g. "2026/interesting-websites". */
@@ -46,6 +49,8 @@ export interface StaticBlogPost {
   cover: BlogCover | null;
   plainText: string;
   excerpt: string;
+  source?: BlogPostSource;
+  interactiveGuide?: BlogInteractiveGuide;
 }
 
 function defaultWarn(message: string) {
@@ -207,6 +212,23 @@ export async function fetchPublishedBlogPosts(
     }
     throw error;
   }
+}
+
+export function mergePublishedBlogPosts(
+  dbPosts: StaticBlogPost[],
+  editorialPosts: StaticBlogPost[],
+): StaticBlogPost[] {
+  const takenSlugs = new Set(dbPosts.map((post) => post.slug.toLowerCase()));
+  const merged: StaticBlogPost[] = [
+    ...dbPosts.map((post) => ({ ...post, source: post.source ?? ('supabase' as const) })),
+    ...editorialPosts
+      .filter((post) => !takenSlugs.has(post.slug.toLowerCase()))
+      .map((post) => ({ ...post, source: 'editorial' as const })),
+  ];
+  return merged.sort((a, b) => {
+    const timeDiff = Date.parse(b.publishedUpdatedAt) - Date.parse(a.publishedUpdatedAt);
+    return timeDiff !== 0 ? timeDiff : a.id.localeCompare(b.id);
+  });
 }
 
 export function blogTagSummary(posts: StaticBlogPost[]): { tag: string; count: number }[] {
