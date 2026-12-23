@@ -345,8 +345,8 @@ export function buildFixture() {
     blog_posts: blogPosts,
     proc_feed_posts: procFeedPosts,
     octp_feed_creators: [
-      { creator_key: 'x-clementdelangue', platform: 'x', account: 'clementdelangue', name: 'ClementDelangue', category: 'auto', tag: '', visible: false },
-      { creator_key: 'yuri-yasui', platform: 'ameba', account: 'yuriyasui', name: '安井友梨', category: 'fitness', tag: '', visible: false },
+      { creator_key: 'x-clementdelangue', platform: 'x', account: 'clementdelangue', name: 'ClementDelangue', category: 'auto', tag: '', visible: false, followers_count: null },
+      { creator_key: 'yuri-yasui', platform: 'ameba', account: 'yuriyasui', name: '安井友梨', category: 'fitness', tag: '', visible: false, followers_count: null },
     ],
     people,
     person_profiles: personProfiles,
