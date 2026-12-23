@@ -1,6 +1,7 @@
 ---
 import DailyPage from '../../../components/DailyPage.astro';
 import { siteTitle } from '../../../lib/site';
+import { loadSeoArticleRoutes } from '../../../lib/seo-routes.mjs';
 import { getBuildDates, getItemsByDate, getDailyArchiveByDate, getPreviousPublished } from '../../../lib/data';
 
 export async function getStaticPaths() {
@@ -8,6 +9,7 @@ export async function getStaticPaths() {
   return dates.map(date => ({ params: { date } }));
 }
 
+const seoRoutes = loadSeoArticleRoutes();
 const { date } = Astro.params;
 const items = await getItemsByDate(date!);
 const dailyArchive = await getDailyArchiveByDate(date!);
@@ -22,6 +24,7 @@ const pageDesc = `AmazingIndex ${date} 每日 AI 行业精选简报。基于多�
   dailyArchive={dailyArchive}
   date={date}
   prevDate={prev}
+  noindex={seoRoutes.retire_daily_archives}
   heading={`${date} AI 行业精选简报`}
   title={pageTitle}
   description={pageDesc}

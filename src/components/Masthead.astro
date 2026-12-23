@@ -16,7 +16,7 @@ interface Props {
 
 const { items = [], showScore = false, tab, date, overlay = false } = Astro.props;
 
-const suppliedDate = items[0]?.snapshot_date || date;
+const suppliedDate = date || items[0]?.snapshot_date;
 const displayDate = suppliedDate ? new Date(suppliedDate + 'T00:00:00') : new Date();
 
 const year = displayDate.getFullYear();

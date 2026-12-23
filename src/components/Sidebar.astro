@@ -1,6 +1,7 @@
 ---
 import type { ProcessedItem, DailyArchive } from '../lib/types';
 import { SITE_NAME } from '../lib/site';
+import { loadSeoArticleRoutes } from '../lib/seo-routes.mjs';
 
 interface Props {
   items?: ProcessedItem[];
@@ -15,6 +16,7 @@ const {
   date = '',
 } = Astro.props;
 
+const seoRoutes = loadSeoArticleRoutes();
 const ahaScore = items.length > 0
   ? (items.reduce((sum, item) => sum + (item.aha_index || 0), 0) / items.length * 100).toFixed(1)
   : '0.0';
@@ -34,21 +36,25 @@ const ahaScore = items.length > 0
   </div>
   <div class="score-chart" data-score-chart></div>
 
-  <div class="divider"></div>
-  <div class="sidebar-archive">
-    <div class="sidebar-archive-section">
-      <div class="sidebar-archive-title">Archive</div>
-      <table class="mini-cal" style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: center;">
-        <thead>
-          <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
-        </thead>
-        <tbody data-mini-cal></tbody>
-      </table>
-      <a href="/daily" style="display: block; text-align: center; font-size: 10px; letter-spacing: 1px; color: var(--accent); margin-top: 16px; text-decoration: none;">
-        全部 <span data-total-editions>—</span> 期日报 →
-      </a>
-    </div>
-  </div>
+  {!seoRoutes.retire_daily_archives && (
+    <>
+      <div class="divider"></div>
+      <div class="sidebar-archive">
+        <div class="sidebar-archive-section">
+          <div class="sidebar-archive-title">Archive</div>
+          <table class="mini-cal" style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: center;">
+            <thead>
+              <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
+            </thead>
+            <tbody data-mini-cal></tbody>
+          </table>
+          <a href="/daily" style="display: block; text-align: center; font-size: 10px; letter-spacing: 1px; color: var(--accent); margin-top: 16px; text-decoration: none;">
+            全部 <span data-total-editions>—</span> 期日报 →
+          </a>
+        </div>
+      </div>
+    </>
+  )}
 
   <div class="divider"></div>
   <p class="about-text">

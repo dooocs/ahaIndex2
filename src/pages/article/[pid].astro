@@ -3,18 +3,26 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import { getAllArticleRouteItems, getArticleRouteItemsFor, getBuildDates, getArticleItems, getItemsByDate } from '../../lib/data';
 import { isDailyBuild } from '../../lib/build-scope';
 import { uniqueArticleItems } from '../../lib/sitemap';
+import { curatedHomeArticleIds, isArticleIndexable, loadSeoArticleRoutes } from '../../lib/seo-routes.mjs';
 
 // One page per article, dated by the newest edition it appears in. A daily
-// build renders the articles whose newest edition is one it renders.
+// build renders the articles whose newest edition is one it renders. When SEO
+// retirement is active, only the kept non-redirected articles are rendered.
 export async function getStaticPaths() {
+  const seoRoutes = loadSeoArticleRoutes();
   let routes;
-  if (isDailyBuild()) {
+  if (seoRoutes.retire_unlisted_articles) {
+    const indexable = curatedHomeArticleIds(seoRoutes);
+    routes = indexable.length > 0 ? uniqueArticleItems(await getArticleRouteItemsFor(indexable)) : [];
+  } else if (isDailyBuild()) {
     const dates = await getBuildDates();
     const pids = (await Promise.all(dates.map(getArticleItems))).flat().map(item => item.processed_item_id);
     const inScope = new Set(dates);
-    routes = uniqueArticleItems(await getArticleRouteItemsFor(pids)).filter(item => inScope.has(item.snapshot_date));
+    routes = uniqueArticleItems(await getArticleRouteItemsFor(pids))
+      .filter(item => inScope.has(item.snapshot_date) && isArticleIndexable(item.processed_item_id, seoRoutes));
   } else {
-    routes = uniqueArticleItems(await getAllArticleRouteItems());
+    routes = uniqueArticleItems(await getAllArticleRouteItems())
+      .filter(item => isArticleIndexable(item.processed_item_id, seoRoutes));
   }
   return routes.map(item => ({
     params: { pid: item.processed_item_id },
@@ -22,15 +30,16 @@ export async function getStaticPaths() {
   }));
 }
 
+const seoRoutes = loadSeoArticleRoutes();
 const { pid } = Astro.params;
 const { snapshotDate: date } = Astro.props;
 const items = await getArticleItems(date);
-const hasEdition = (await getItemsByDate(date)).length > 0;
+const hasEdition = seoRoutes.retire_daily_archives ? false : (await getItemsByDate(date)).length > 0;
 const currentIndex = items.findIndex(i => i.processed_item_id === pid);
 const item = items[currentIndex];
 if (!item) throw new Error(`Missing article ${pid} in snapshot ${date}`);
-const prevItem = currentIndex > 0 ? items[currentIndex - 1] : null;
-const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
+const prevItem = seoRoutes.retire_unlisted_articles ? null : (currentIndex > 0 ? items[currentIndex - 1] : null);
+const nextItem = seoRoutes.retire_unlisted_articles ? null : (currentIndex >= 0 && currentIndex < items.length - 1 ? items[currentIndex + 1] : null);
 ---
 
 <ArticleLayout

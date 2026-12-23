@@ -1,12 +1,17 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
 import { HOME_TAB_TITLE, SITE_NAME, SITE_SLOGAN } from '../lib/site';
-import { getLatestDate, getItemsByDate, getDailyArchiveByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
+import { selectDailyItems } from '../lib/daily-items';
+import { CURATED_HOME_LIMIT, curatedHomeArticleIds, loadSeoArticleRoutes } from '../lib/seo-routes.mjs';
+import { getLatestDate, getItemsByDate, getItemsByIds, getDailyArchiveByDate, getLatestDailyArchive, getPreviousPublished } from '../lib/data';
 
+const seoRoutes = loadSeoArticleRoutes();
 const latestDate = await getLatestDate();
-const items = latestDate ? await getItemsByDate(latestDate) : [];
+const items = seoRoutes.retire_unlisted_articles
+  ? selectDailyItems(await getItemsByIds(curatedHomeArticleIds(seoRoutes))).slice(0, CURATED_HOME_LIMIT)
+  : (latestDate ? await getItemsByDate(latestDate) : []);
 const dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
-const prev = latestDate ? await getPreviousPublished(latestDate) : null;
+const prev = seoRoutes.retire_daily_archives ? null : (latestDate ? await getPreviousPublished(latestDate) : null);
 
 // Stored metric labels can include emoji or plain star and triangle symbols.
 const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
@@ -22,7 +27,9 @@ const homeItems = items.map(item => {
 <DailyPage
   items={homeItems}
   dailyArchive={dailyArchive}
+  date={latestDate ?? undefined}
   prevDate={prev}
+  showArchiveBanner={!seoRoutes.retire_daily_archives}
   heading={SITE_NAME}
   sidebarMode="intro"
   title={HOME_TAB_TITLE}

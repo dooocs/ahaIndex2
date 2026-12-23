@@ -103,6 +103,34 @@ export async function getItemsByDate(db: Db, date: string, details = false): Pro
   return rows.map(withEditorialCopy);
 }
 
+/** Latest published row for each requested article ID, preserving `pids` order. */
+export async function getItemsByIds(db: Db, pids: string[]): Promise<ProcessedItem[]> {
+  const ordered = [...new Set(pids.filter(Boolean))];
+  if (ordered.length === 0) return [];
+  const latestById = new Map<string, ProcessedItem>();
+  for (const batch of chunkValues(ordered, 40)) {
+    const rows = await fetchAllRows<ProcessedItem>((from, to) =>
+      db.from(ARTICLES)
+        .select('*')
+        .in('processed_item_id', batch)
+        .order('snapshot_date', { ascending: false })
+        .order('rank', { ascending: true })
+        .order('processed_item_id', { ascending: true })
+        .range(from, to),
+    );
+    for (const row of rows) {
+      const prev = latestById.get(row.processed_item_id);
+      if (!prev || row.snapshot_date.localeCompare(prev.snapshot_date) > 0) {
+        latestById.set(row.processed_item_id, row);
+      }
+    }
+  }
+  return ordered
+    .map((pid) => latestById.get(pid))
+    .filter((item): item is ProcessedItem => Boolean(item))
+    .map(withEditorialCopy);
+}
+
 /** The edition dates immediately before and after `date`, if any. */
 export async function getNeighborDates(db: Db, date: string): Promise<{ prev: string | null; next: string | null }> {
   const [prev, next] = await Promise.all([
