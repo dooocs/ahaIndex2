@@ -10,6 +10,7 @@ test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post
   Object.assign(process.env, {
     SUPABASE_URL: `http://127.0.0.1:${database.address().port}`,
     SUPABASE_BUILD_KEY: 'sb_publishable_mock',
+    AHA_DISABLE_EDITORIAL_BLOG: '1',
     PUBLIC_COMMUNITY_ENABLED: 'true',
     PUBLIC_COMMUNITY_MOCK_TEST: 'true',
     PUBLIC_COMMUNITY_SUPABASE_URL: 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net',
