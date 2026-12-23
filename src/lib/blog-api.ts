@@ -25,7 +25,11 @@ export async function blogRequest(body: Record<string, unknown>, signal: AbortSi
     body: JSON.stringify(body),
   });
   const result = await request.json();
-  if (!request.ok) throw new Error(result?.error || 'service_unavailable');
+  if (!request.ok) {
+    const err = new Error(result?.error || 'service_unavailable') as Error & { details?: Record<string, unknown> };
+    if (result && typeof result === 'object') err.details = result;
+    throw err;
+  }
   return result;
 }
 

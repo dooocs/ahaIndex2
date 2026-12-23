@@ -108,7 +108,7 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     await page.goto(origin + '/feed');
     const samples = await ranking.first().evaluate(async button => {
       await document.fonts.ready;
-      const info = button.querySelector('.feed-author-info');
+      const info = button.querySelector('.feed-author-top');
       const name = info.querySelector('.feed-author-name');
       const tag = info.querySelector('.feed-author-tag');
       const count = button.querySelector('.feed-author-count');

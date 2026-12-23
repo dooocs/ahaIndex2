@@ -169,13 +169,28 @@ test('reference: full builds into empty buckets', async () => {
     assert.match(read(reference['2026-02-18'], resource), /name="robots" content="noindex/);
   }
 
-  for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
+  for (const route of ['index.html', 'blog/index.html', 'blog/2026/fun-websites-treasure-map/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
     const html = read(reference['2026-02-18'], route);
     assert.match(html, /test-clarity-project/);
     assert.match(html, /www\.clarity\.ms\/tag\//);
     assert.match(html, /googletagmanager\.com\/gtag\/js/);
   }
-  for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit']) {
+  const blogList = read(reference['2026-02-18'], 'blog/index.html');
+  const blogPost = read(reference['2026-02-18'], 'blog/2026/fun-websites-treasure-map/index.html');
+  const blogSitemap = read(reference['2026-02-18'], 'sitemap-blog.xml');
+  const blogMediaKey = 'blog/media/00000000-0000-4000-8000-000000000001/22222222-2222-4222-8222-222222222222.png';
+  assert.match(blogList, /href="\/blog\/2026\/fun-websites-treasure-map"/);
+  assert.doesNotMatch(blogList, /未发布草稿绝不能泄露|secret-draft/);
+  assert.equal(indexableUrl(blogPost), `${SITE}/blog/2026/fun-websites-treasure-map`);
+  assert.match(blogPost, /"@type":"BlogPosting"/);
+  assert.match(blogPost, /<svg [^>]*class="diagram-svg"/);
+  assert.doesNotMatch(blogPost, /"elements":\[\{"id":"1"/);
+  assert.ok(objects(reference['2026-02-18']).has(blogMediaKey), 'published blog media must be synced to OSS');
+  assert.ok(!objects(reference['2026-02-18']).has('blog/media/00000000-0000-4000-8000-000000000099/33333333-3333-4333-8333-333333333333.png'), 'draft-only blog media must stay private');
+  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog</loc>`));
+  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog/2026/fun-websites-treasure-map</loc>`));
+  assert.equal(indexableUrl(read(reference['2026-02-18'], 'blog/post/index.html')), null, 'legacy /blog/post redirect must stay noindex');
+  for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit', 'blog/post']) {
     const html = read(reference['2026-02-18'], `${route}/index.html`);
     assert.doesNotMatch(html, /test-clarity-project|www\.clarity\.ms\/tag\/|name="astro-view-transitions-enabled"/);
   }
@@ -312,4 +327,48 @@ test('re-running a rebuilt edition drops replaced articles from sitemap and pres
   assert.ok(sitemap.includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-17</lastmod>`), 'multi-edition article falls back to older edition');
   assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-1</loc><lastmod>2026-02-18</lastmod>`));
   assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-2</loc><lastmod>2026-02-18</lastmod>`));
+});
+
+test('MODE=blog publishes a new blog post and its media without touching daily pages', async () => {
+  const bucket = bucketDir('blog-only');
+  copyBucket(reference['2026-02-19'], bucket);
+  const homeBefore = read(bucket, 'index.html');
+  const summaryBefore = read(bucket, 'data/summary.json');
+
+  const fixture = buildFixture();
+  const newMedia = '44444444-4444-4444-8444-444444444444.png';
+  fixture.blog_posts.push({
+    id: '00000000-0000-4000-8000-000000000004',
+    slug: '2026/ssg-launch-notes',
+    revision: 1,
+    draft: null,
+    published: {
+      title: '博客静态化上线记录',
+      summary: '验证 MODE=blog 增量发布新文章和媒体。',
+      tags: ['项目'],
+      slug: 'ssg-launch-notes',
+      doc: {
+        type: 'doc',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: '静态博客增量发布。' }] },
+          { type: 'blogMedia', attrs: { mediaId: newMedia, width: 80, alt: '上线配图' } },
+        ],
+      },
+    },
+    published_at: '2026-02-19T08:00:00Z',
+    published_updated_at: '2026-02-19T08:00:00Z',
+    updated_at: '2026-02-19T08:00:00Z',
+  });
+
+  const output = await ok(bucket, '2026-02-19', 'blog', { fixture });
+  assert.match(output, /\[deploy-files\] mode=blog /);
+  assert.equal(read(bucket, 'index.html'), homeBefore, 'MODE=blog must not overwrite homepage');
+  assert.equal(read(bucket, 'data/summary.json'), summaryBefore, 'MODE=blog must not touch daily summary');
+  assert.match(read(bucket, 'blog/index.html'), /href="\/blog\/2026\/ssg-launch-notes"/);
+  assert.match(read(bucket, 'blog/2026/ssg-launch-notes/index.html'), /博客静态化上线记录/);
+  assert.ok(read(bucket, 'sitemap-blog.xml').includes(`<loc>${SITE}/blog/2026/ssg-launch-notes</loc>`));
+  assert.ok(
+    objects(bucket).has(`blog/media/00000000-0000-4000-8000-000000000004/${newMedia}`),
+    'new published blog media must be uploaded in MODE=blog',
+  );
 });

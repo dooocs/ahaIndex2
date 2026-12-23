@@ -1,54 +1,34 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
-import SidePanel from './panel/SidePanel.astro';
-import ReadingProgress from './ReadingProgress.astro';
-import { siteTitle } from '../lib/site';
+import { SITE_URL, siteTitle } from '../lib/site';
 import '../styles/blog.css';
 import '../styles/blog-diagram.css';
 import '../styles/blog-bookmark.css';
 
-interface Props { view: 'post' | 'edit'; }
+interface Props { view: 'edit'; }
 const { view } = Astro.props;
-const title = view === 'post' ? '博客文章' : '写文章';
-const giscusCategory = import.meta.env.GISCUS_BLOG_CATEGORY_ID?.trim();
 ---
 
-{view === 'post' ? (
-  <TabLayout tab="blog" showScore={false} title={siteTitle(title)} canonicalUrl={Astro.url.href}
-    sideClass="blog-post-side" wrap={{ class: 'blog-frame', 'data-blog-view': view }}>
-    <div id="blog-app" data-giscus-category={giscusCategory}>
-      <p class="empty-state" role="status">正在加载…</p>
-      <noscript>请启用 JavaScript 以加载博客文章。</noscript>
-    </div>
-    <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
-    <ReadingProgress target="#blog-app article" />
-
-    <SidePanel slot="side" class="blog-post-side-inner">
-      <nav id="blog-toc" class="blog-toc" aria-label="文章目录" hidden>
-        <h2 class="blog-section-title">目录</h2>
-        <ol class="blog-toc-list"></ol>
-      </nav>
-      <section id="blog-comments" class="blog-comments" aria-label="评论" hidden>
-        <h2 class="blog-section-title">评论</h2>
-        <div class="giscus"></div>
-      </section>
-    </SidePanel>
-  </TabLayout>
-) : (
-  <TabLayout tab="blog" showScore={false} title={siteTitle(title)} canonicalUrl={Astro.url.href} noindex analytics={false}
-    wrap={{ class: 'blog-frame', 'data-blog-view': view }}>
-    <div id="blog-app" data-giscus-category={giscusCategory}>
-      <p class="empty-state" role="status">正在加载…</p>
-      <noscript>请启用 JavaScript 以加载博客文章。</noscript>
-    </div>
-    <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
-    <dialog id="blog-preview" aria-labelledby="blog-preview-heading">
-      <header class="preview-toolbar">
-        <strong id="blog-preview-heading">文章预览</strong>
-        <form method="dialog"><button type="submit" class="button quiet" autofocus>返回编辑</button></form>
-      </header>
-      <div id="blog-preview-body"></div>
-    </dialog>
-  </TabLayout>
-)}
+<TabLayout
+  tab="blog"
+  showScore={false}
+  title={siteTitle('写文章')}
+  canonicalUrl={`${SITE_URL}/blog/edit`}
+  noindex
+  analytics={false}
+  wrap={{ class: 'blog-frame', 'data-blog-view': view }}
+>
+  <div id="blog-app">
+    <p class="empty-state" role="status">正在加载…</p>
+    <noscript>请启用 JavaScript 以加载博客编辑器。</noscript>
+  </div>
+  <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="blog-preview" aria-labelledby="blog-preview-heading">
+    <header class="preview-toolbar">
+      <strong id="blog-preview-heading">文章预览</strong>
+      <form method="dialog"><button type="submit" class="button quiet" autofocus>返回编辑</button></form>
+    </header>
+    <div id="blog-preview-body"></div>
+  </dialog>
+</TabLayout>
 <script src="../scripts/blog.js"></script>

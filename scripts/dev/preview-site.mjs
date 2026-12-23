@@ -11,11 +11,12 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const PORT = Number(process.env.PORT || 4400);
-const ROOTS = [path.resolve('export'), path.resolve('dist')];
+const ROOTS = [path.resolve('export'), path.resolve('.deploy/blog-media'), path.resolve('dist')];
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
   '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
+  '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime',
 };
 
 async function findFile(urlPath) {

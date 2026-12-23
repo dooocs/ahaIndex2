@@ -233,11 +233,120 @@ export function buildFixture() {
     compare: [{ name: 'Santiago', slug: 'santiago', why: '对照。' }, { name: 'Karpathy', slug: 'andrej-karpathy', why: '草稿，不链接。' }],
   }];
 
+  const blogCoverMedia = '22222222-2222-4222-8222-222222222222.png';
+  const draftOnlyMedia = '33333333-3333-4333-8333-333333333333.png';
+  const blogPosts = [
+    {
+      id: '00000000-0000-4000-8000-000000000001',
+      slug: '2026/fun-websites-treasure-map',
+      revision: 2,
+      draft: null,
+      published: {
+        title: '让日报读起来更轻松',
+        summary: '把信息流整理成案头纸报。',
+        tags: ['AI', '随笔'],
+        slug: 'fun-websites-treasure-map',
+        doc: {
+          type: 'doc',
+          content: [
+            { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: '为什么要静态化' }] },
+            { type: 'paragraph', content: [{ type: 'text', text: '静态生成让搜索引擎和读者都能首屏直出看到完整内容。' }] },
+            { type: 'blogMedia', attrs: { mediaId: blogCoverMedia, width: 85, alt: '封面示意图' } },
+            {
+              type: 'blogDiagram',
+              attrs: {
+                engine: 'excalidraw',
+                data: '{"elements":[{"id":"1","type":"rectangle"}]}',
+                svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" fill="#faf7ef"/><text x="12" y="34">SSG</text></svg>',
+                width: 90,
+                caption: '架构示意',
+              },
+            },
+            { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: '推荐工具' }] },
+            {
+              type: 'blogBookmark',
+              attrs: {
+                url: 'https://neal.fun/',
+                title: 'neal.fun',
+                description: '让人上瘾的奇怪互动实验',
+                tip: '先试 The Deep Sea',
+                tags: '脑洞, 无需登录',
+                addedAt: '2026.12',
+                status: 'active',
+              },
+            },
+          ],
+        },
+      },
+      published_at: '2026-02-18T04:00:00Z',
+      published_updated_at: '2026-02-18T04:00:00Z',
+      updated_at: '2026-02-18T04:00:00Z',
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000002',
+      slug: '2026/weekend-walk',
+      revision: 1,
+      draft: null,
+      published: {
+        title: '一次周末散步',
+        summary: '',
+        tags: [],
+        slug: 'weekend-walk',
+        doc: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: '沿着西湖走了一圈。' }] }],
+        },
+      },
+      published_at: '2026-02-15T04:00:00Z',
+      published_updated_at: '2026-02-15T04:00:00Z',
+      updated_at: '2026-02-15T04:00:00Z',
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000000',
+      slug: '2026/v1-notes',
+      revision: 1,
+      draft: null,
+      published: {
+        title: '写给第一版的笔记',
+        summary: '',
+        tags: ['随笔'],
+        slug: 'v1-notes',
+        doc: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: '记录第一版上线的思考。' }] }],
+        },
+      },
+      published_at: '2026-02-10T04:00:00Z',
+      published_updated_at: '2026-02-10T04:00:00Z',
+      updated_at: '2026-02-10T04:00:00Z',
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000099',
+      slug: null,
+      revision: 1,
+      draft: {
+        title: '未发布草稿绝不能泄露',
+        summary: '草稿摘要',
+        tags: ['草稿'],
+        slug: 'secret-draft',
+        doc: {
+          type: 'doc',
+          content: [{ type: 'blogMedia', attrs: { mediaId: draftOnlyMedia, width: 100, alt: '私有草稿图' } }],
+        },
+      },
+      published: null,
+      published_at: null,
+      published_updated_at: null,
+      updated_at: '2026-02-18T05:00:00Z',
+    },
+  ];
+
   return {
+    blog_posts: blogPosts,
     proc_feed_posts: procFeedPosts,
     octp_feed_creators: [
-      { creator_key: 'x-clementdelangue', platform: 'x', account: 'clementdelangue', name: 'ClementDelangue', category: 'auto', tag: '', visible: false },
-      { creator_key: 'yuri-yasui', platform: 'ameba', account: 'yuriyasui', name: '安井友梨', category: 'fitness', tag: '', visible: false },
+      { creator_key: 'x-clementdelangue', platform: 'x', account: 'clementdelangue', name: 'ClementDelangue', category: 'auto', tag: '', visible: false, followers_count: null },
+      { creator_key: 'yuri-yasui', platform: 'ameba', account: 'yuriyasui', name: '安井友梨', category: 'fitness', tag: '', visible: false, followers_count: null },
     ],
     people,
     person_profiles: personProfiles,
@@ -414,6 +523,11 @@ function visibleTables(fixture, latestDate) {
 export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_LATEST_DATE, fixture = buildFixture() } = {}) {
   const tables = visibleTables(fixture, latestDate);
   if (process.env.MOCK_FEED_FILE) tables.proc_feed_posts = JSON.parse(readFileSync(process.env.MOCK_FEED_FILE, 'utf8'));
+  // 1x1 transparent PNG for mock blog-media downloads.
+  const MOCK_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2d8AAAAASUVORK5CYII=',
+    'base64',
+  );
   // Per-table request, row and byte counts since the last GET /__stats?reset=1.
   let stats = {};
   const server = http.createServer((req, res) => {
@@ -422,6 +536,11 @@ export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_L
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(stats));
       if (url.searchParams.get('reset')) stats = {};
+      return;
+    }
+    const storageMatch = url.pathname.match(/^\/storage\/v1\/object\/(?:authenticated\/)?blog-media\/([0-9a-f-]+\/[0-9a-f-]+\.[a-z0-9]+)$/i);
+    if (storageMatch && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'image/png' }).end(MOCK_PNG);
       return;
     }
     const match = url.pathname.match(/^\/rest\/v1\/([a-z_0-9]+)$/);

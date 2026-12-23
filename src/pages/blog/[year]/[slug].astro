@@ -1,0 +1,130 @@
+---
+import TabLayout from '../../../layouts/TabLayout.astro';
+import SidePanel from '../../../components/panel/SidePanel.astro';
+import ReadingProgress from '../../../components/ReadingProgress.astro';
+import { isFeedBuild } from '../../../lib/build-scope';
+import { getPublishedBlogPosts, type StaticBlogPost } from '../../../lib/data';
+import {
+  buildBlogPostingJsonLd,
+  formatBlogDate,
+  hasDistinctBlogUpdateDate,
+  renderBlogDoc,
+} from '../../../lib/blog-render';
+import { SITE_URL, siteTitle } from '../../../lib/site';
+import '../../../styles/blog.css';
+import '../../../styles/blog-diagram.css';
+import '../../../styles/blog-bookmark.css';
+
+export async function getStaticPaths() {
+  if (isFeedBuild()) return [];
+  const posts = await getPublishedBlogPosts();
+  return posts.map((post) => ({
+    params: { year: post.year, slug: post.slugName },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: StaticBlogPost;
+}
+
+const { post } = Astro.props;
+const { bodyHtml, toc } = renderBlogDoc(post.id, post.doc);
+const canonicalUrl = `${SITE_URL}${post.path}`;
+const ogImage = post.cover ? `${SITE_URL}${post.cover.url}` : undefined;
+const description = post.excerpt || post.title;
+const giscusCategory = (import.meta.env.GISCUS_BLOG_CATEGORY_ID ?? process.env.GISCUS_BLOG_CATEGORY_ID)?.trim();
+const jsonLd = buildBlogPostingJsonLd({
+  title: post.title,
+  description,
+  url: canonicalUrl,
+  publishedAt: post.publishedAt,
+  publishedUpdatedAt: post.publishedUpdatedAt,
+  tags: post.tags,
+  coverUrl: ogImage,
+  wordCount: post.plainText.length,
+});
+const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.publishedUpdatedAt);
+---
+
+<TabLayout
+  tab="blog"
+  showScore={false}
+  title={siteTitle(post.title)}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogType="article"
+  ogImage={ogImage}
+  keywords={post.tags.length ? post.tags.join(', ') : null}
+  jsonLd={jsonLd}
+  giscusBacklink={`${canonicalUrl}#blog-comments`}
+  sideClass="blog-post-side"
+  wrap={{ class: 'blog-frame', 'data-blog-view': 'post' }}
+>
+  <div
+    id="blog-app"
+    class="reader-page"
+    data-post-id={post.id}
+    data-post-slug={post.slug}
+    data-giscus-category={giscusCategory}
+  >
+    <div class="reader-toolbar">
+      <a class="text-link" href="/blog">返回列表</a>
+    </div>
+    <article>
+      <header class="article-header">
+        <div class="preview-article-meta">
+          <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+          {hasUpdateDate && (
+            <span class="article-updated-badge">
+              更新于 <time datetime={post.publishedUpdatedAt}>{formatBlogDate(post.publishedUpdatedAt)}</time>
+            </span>
+          )}
+          {post.tags.length > 0 && <span>{post.tags.join(' · ')}</span>}
+        </div>
+        <h1>{post.title}</h1>
+        {post.summary && <p>{post.summary}</p>}
+      </header>
+
+      {toc.length > 0 && (
+        <details class="blog-toc-mobile">
+          <summary>
+            <span class="blog-toc-label">目录（{toc.length}）</span>
+            <span class="blog-toc-current">{toc[0].text}</span>
+          </summary>
+          <ol class="blog-toc-list">
+            {toc.map((item, index) => (
+              <li data-level={String(item.level)}>
+                <a href={`#${item.id}`} aria-current={index === 0 ? 'location' : undefined}>{item.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
+      <div class="article-body" set:html={bodyHtml} />
+    </article>
+  </div>
+
+  <div id="blog-status" class="toast" role="status" aria-live="polite" hidden></div>
+  <ReadingProgress target="#blog-app article" />
+
+  <SidePanel slot="side" class="blog-post-side-inner">
+    <nav id="blog-toc" class="blog-toc" aria-label="文章目录" hidden={!toc.length}>
+      <h2 class="blog-section-title">目录</h2>
+      <ol class="blog-toc-list">
+        {toc.map((item, index) => (
+          <li data-level={String(item.level)}>
+            <a href={`#${item.id}`} aria-current={index === 0 ? 'location' : undefined}>{item.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <section id="blog-comments" class="blog-comments" aria-label="评论" hidden={!giscusCategory}>
+      <h2 class="blog-section-title">评论</h2>
+      <div class="giscus"></div>
+    </section>
+  </SidePanel>
+</TabLayout>
+
+<script src="../../../scripts/blog-reader.ts"></script>

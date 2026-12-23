@@ -278,3 +278,16 @@ test('parseBookmarkBatch splits inline numbered markdown links, bare domains, an
   assert.equal(items[2].tip, '把俄罗斯拖到赤道上');
   assert.equal(items[2].tags, '精选, 地理, 无需登录');
 });
+
+test('blog slug validation accepts clean segments, strips year prefix, and rejects invalid characters', async () => {
+  const withSlug = { ...draft, slug: '2026/ai-tools-guide' };
+  const normalized = normalizeBlogVersion(withSlug, true);
+  assert.equal(normalized.slug, 'ai-tools-guide');
+  assert.throws(() => normalizeBlogVersion({ ...draft, slug: 'Bad_Slug!' }, true), /invalid_slug/);
+  assert.throws(() => normalizeBlogVersion({ ...draft, slug: 'a' }, true), /invalid_slug/);
+
+  const service = fixture();
+  const rejected = await service.run({ action: 'save', id: post, revision: 0, version: { ...draft, slug: '../etc' } }, 'owner');
+  assert.equal(rejected.status, 400);
+  assert.equal((await rejected.json()).error, 'invalid_slug');
+});

@@ -205,10 +205,19 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
     const rel = sitePath(sitemap).slice(1);
     assert.ok(await deployed(rel), `Sitemap index lists a file that is not deployed: ${sitemap}`);
     // Sitemaps this run did not regenerate are already on the bucket.
-    if (!(await isFile(path.join(exportDir, rel)))) continue;
-    const locs = xmlValues(await readFile(path.join(exportDir, rel), 'utf8')).get('urlset/url/loc') ?? [];
-    assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
-    entries.push(...locs);
+    if (await isFile(path.join(exportDir, rel))) {
+      const locs = xmlValues(await readFile(path.join(exportDir, rel), 'utf8')).get('urlset/url/loc') ?? [];
+      assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
+      entries.push(...locs);
+    } else if (rel === 'sitemap-blog.xml' && await isFile(path.join(dist, rel))) {
+      const locs = xmlValues(await readFile(path.join(dist, rel), 'utf8')).get('urlset/url/loc') ?? [];
+      assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
+      for (const loc of locs) {
+        const route = sitePath(loc);
+        const key = route === '/' ? 'index.html' : `${route.slice(1)}/index.html`;
+        assert.ok(await deployed(key), `Blog sitemap lists a page that is not deployed: ${loc}`);
+      }
+    }
   }
   assert.equal(new Set(entries).size, entries.length, 'Sitemaps contain duplicate URLs');
   assert.ok(entries.includes(`${SITE}/daily/${latestDate}`), 'Sitemap omits the latest daily edition');

@@ -1,4 +1,47 @@
 ---
-import BlogPage from '../../components/BlogPage.astro';
+import TabLayout from '../../layouts/TabLayout.astro';
+import { isFeedBuild } from '../../lib/build-scope';
+import { getPublishedBlogPosts } from '../../lib/data';
+import { SITE_URL, siteTitle } from '../../lib/site';
+import '../../styles/blog.css';
+
+const posts = isFeedBuild() ? [] : await getPublishedBlogPosts();
+const redirectMap = Object.fromEntries(posts.map((post) => [post.id, post.path]));
 ---
-<BlogPage view="post" />
+
+<TabLayout
+  tab="blog"
+  showScore={false}
+  title={siteTitle('正在跳转至博客文章')}
+  canonicalUrl={`${SITE_URL}/blog`}
+  noindex
+  analytics={false}
+  wrap={{ class: 'blog-frame', 'data-blog-view': 'redirect' }}
+>
+  <div id="blog-app" class="list-page">
+    <p id="blog-redirect-status" class="empty-state" role="status">正在跳转至文章页面…</p>
+    <a id="blog-redirect-back" class="button" href="/blog" hidden>返回博客列表</a>
+    <noscript>
+      <p class="empty-state">这篇文章已迁移至新地址，请前往博客列表查看。</p>
+      <a class="button" href="/blog">返回博客列表</a>
+    </noscript>
+  </div>
+  <script is:inline define:vars={{ redirectMap }}>
+    (() => {
+      const id = new URLSearchParams(location.search).get('id');
+      const target = id && Object.prototype.hasOwnProperty.call(redirectMap, id) ? redirectMap[id] : '';
+      if (target) {
+        location.replace(target + (location.hash || ''));
+        return;
+      }
+      const status = document.getElementById('blog-redirect-status');
+      const back = document.getElementById('blog-redirect-back');
+      if (status) {
+        status.textContent = id
+          ? '没有找到对应的已发布文章，或新文章正在构建上线中，请稍后刷新或返回列表查看。'
+          : '没有找到已发布的文章。';
+      }
+      if (back) back.hidden = false;
+    })();
+  </script>
+</TabLayout>

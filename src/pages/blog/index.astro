@@ -1,15 +1,39 @@
 ---
 import TabLayout from '../../layouts/TabLayout.astro';
 import SidePanel from '../../components/panel/SidePanel.astro';
+import { blogTagSummary } from '../../lib/blog-data';
+import {
+  blogTagTone,
+  formatBlogDate,
+  hasDistinctBlogUpdateDate,
+} from '../../lib/blog-render';
+import { isFeedBuild } from '../../lib/build-scope';
+import { getPublishedBlogPosts } from '../../lib/data';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import '../../styles/blog.css';
+
+const posts = isFeedBuild() ? [] : await getPublishedBlogPosts();
+const tags = blogTagSummary(posts);
+const pageDescription = '向上研究所博客：随笔、产品与独立开发项目记录。';
+const canonicalUrl = `${SITE_URL}/blog`;
 ---
 
-<TabLayout tab="blog" showScore={false} title={siteTitle('博客')} canonicalUrl={`${SITE_URL}/blog`}
-  wrap={{ class: 'blog-frame', 'data-blog-view': 'list' }}>
-  <label slot="mobile-summary" class="blog-mobile-tags" hidden>
+<TabLayout
+  tab="blog"
+  showScore={false}
+  title={siteTitle('博客')}
+  description={pageDescription}
+  canonicalUrl={canonicalUrl}
+  wrap={{ class: 'blog-frame', 'data-blog-view': 'list' }}
+>
+  <label slot="mobile-summary" class="blog-mobile-tags" hidden={!tags.length}>
     标签
-    <select id="blog-tag-select"></select>
+    <select id="blog-tag-select">
+      {tags.length > 0 && <option value="" selected>全部文章（{posts.length}）</option>}
+      {tags.map(({ tag, count }) => (
+        <option value={tag}>{tag}（{count}）</option>
+      ))}
+    </select>
   </label>
 
   <div id="blog-app">
@@ -26,16 +50,63 @@ import '../../styles/blog.css';
       </div>
     </header>
     <div id="blog-stories">
-      <p class="empty-state" role="status">正在加载…</p>
-      <noscript>请启用 JavaScript 以加载博客文章。</noscript>
+      {posts.length ? (
+        <ul class="story-list" aria-label="文章列表">
+          {posts.map((post) => (
+            <li class={post.cover ? 'has-cover' : undefined} data-tags={JSON.stringify(post.tags)}>
+              <div class="story-meta">
+                <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+                {hasDistinctBlogUpdateDate(post.publishedAt, post.publishedUpdatedAt) && (
+                  <span class="story-updated">
+                    更新于 <time datetime={post.publishedUpdatedAt}>{formatBlogDate(post.publishedUpdatedAt)}</time>
+                  </span>
+                )}
+                {post.tags.map((tag) => (
+                  <span class="story-tag" data-tone={blogTagTone(tag)}>{tag}</span>
+                ))}
+              </div>
+              <div class="story-copy">
+                <h2><a href={post.path}>{post.title}</a></h2>
+                {post.summary && <p>{post.summary}</p>}
+              </div>
+              {post.cover && (
+                <div class="story-thumb" aria-hidden="true">
+                  <img src={post.cover.url} alt="" loading="lazy" decoding="async" />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-state" role="status">这里还没有已发布的文章。</p>
+      )}
     </div>
-    <span id="blog-result-count" class="sr-only" role="status"></span>
+    <span id="blog-result-count" class="sr-only" role="status">
+      {posts.length ? `全部文章，共 ${posts.length} 篇` : ''}
+    </span>
   </div>
 
   <SidePanel slot="side">
     <h2 id="blog-tag-heading" class="blog-section-title">标签</h2>
-    <div id="blog-tags" role="group" aria-labelledby="blog-tag-heading"></div>
+    <div id="blog-tags" role="group" aria-labelledby="blog-tag-heading">
+      {tags.length ? (
+        <>
+          <button type="button" data-filter="" aria-pressed="true">
+            <span>全部文章</span>
+            <span class="tag-count">{posts.length}<span class="sr-only"> 篇文章</span></span>
+          </button>
+          {tags.map(({ tag, count }) => (
+            <button type="button" data-filter={tag} aria-pressed="false">
+              <span>{tag}</span>
+              <span class="tag-count">{count}<span class="sr-only"> 篇文章</span></span>
+            </button>
+          ))}
+        </>
+      ) : (
+        '暂无标签。'
+      )}
+    </div>
   </SidePanel>
 </TabLayout>
 
-<script src="../../scripts/blog.js"></script>
+<script src="../../scripts/blog-reader.ts"></script>

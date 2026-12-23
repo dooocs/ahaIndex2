@@ -1,10 +1,12 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import FeedPost from '../../../components/feed/FeedPost.astro';
+import { isBlogBuild } from '../../../lib/build-scope';
 import { getFeedPage } from '../../../lib/feed-page';
 
 export const partial = true;
 export async function getStaticPaths() {
+  if (isBlogBuild()) return [];
   const { chunks } = await getFeedPage();
   return chunks.map(({ key, cards }) => ({ params: { key }, props: { cards } }));
 }

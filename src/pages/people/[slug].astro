@@ -8,10 +8,12 @@ import DossierPage from '../../components/people/DossierPage.astro';
 import { isPracticeGroup } from '../../lib/people';
 import PersonPage from '../../components/people/PersonPage.astro';
 import LifeGridPage from '../../components/people/LifeGridPage.astro';
+import { isBlogBuild } from '../../lib/build-scope';
 import { getPeople } from '../../lib/people-data';
 import { PERSON_DOSSIERS, getPersonDossier } from '../../lib/people-dossiers';
 
 export async function getStaticPaths() {
+  if (isBlogBuild()) return [];
   const { people, grids } = await getPeople();
   const seen = new Set<string>();
   const paths: { params: { slug: string }; props: { slug: string; grid: boolean; practice?: boolean; dossier?: boolean } }[] = [];
