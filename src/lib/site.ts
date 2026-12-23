@@ -49,11 +49,11 @@ export const SHELVES: Shelf[] = [
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
-    tab: '动态', tabHref: '/feed', paths: ['/feed'],
+    tab: '动态', tabHref: '/feed', hidden: true, paths: ['/feed'],
   },
   {
     id: 'meet', href: '/meet', name: '社区', desc: '认真介绍自己，认识同频的人',
-    tab: '社区', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
+    tab: '社区', tabHref: '/meet', needsCommunity: true, hidden: true, paths: ['/meet'],
   },
   {
     id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
@@ -73,23 +73,23 @@ export const SHELVES: Shelf[] = [
   },
   {
     id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与白噪音',
-    tab: '实验室', tabHref: '/lab', paths: ['/lab'],
+    tab: '实验室', tabHref: '/lab', hidden: true, paths: ['/lab'],
   },
   {
     id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
-    tab: '梦想人生', tabHref: '/dream', beta: true, paths: ['/dream'],
+    tab: '梦想人生', tabHref: '/dream', beta: true, hidden: true, paths: ['/dream'],
   },
   {
     id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '和好友绕西湖竞速，挑战杨公堤六连跳',
-    tab: '西湖飞车', tabHref: '/race', paths: ['/race'],
+    tab: '西湖飞车', tabHref: '/race', hidden: true, paths: ['/race'],
   },
   {
     id: 'dark-room', labGroup: '游戏', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
-    tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
+    tab: '小黑屋', tabHref: '/dark-room', hidden: true, paths: ['/dark-room'],
   },
   {
     id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听帐篷外的雨声，或壁炉里柴火的噼啪声',
-    tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
+    tab: '白噪音', tabHref: '/white-noise', hidden: true, paths: ['/white-noise'],
   },
 ];
 
