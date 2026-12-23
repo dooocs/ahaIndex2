@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Run probe unit tests
@@ -42,6 +42,6 @@ jobs:
           TEST_STAGING: ${{ inputs.test_staging }}
           ENTRY_COUNT: ${{ inputs.entry_count }}
         run: |
-          args=(--entry-count "$ENTRY_COUNT")
+          args=(--entry-count "$ENTRY_COUNT" --github-notice)
           if [[ "$TEST_STAGING" == true ]]; then args+=(--test-staging); fi
           python3 scripts/probe_cdn_edgescript.py "${args[@]}"
