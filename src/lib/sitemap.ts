@@ -66,14 +66,19 @@ export function renderSitemapIndex(entries: SitemapIndexEntry[]): string {
 }
 
 /** `dates`: deployed edition dates, any order. `people`: written people (unwritten pages are noindex). */
-export function getPagesSitemapEntries(dates: string[], people: PersonDates[]): SitemapEntry[] {
+export function getPagesSitemapEntries(
+  dates: string[],
+  people: PersonDates[],
+  options: { includeDailyIndex?: boolean } = {},
+): SitemapEntry[] {
+  const { includeDailyIndex = true } = options;
   const sortedDates = [...dates].sort();
   const months = [...new Set(sortedDates.map((date) => date.slice(0, 7)))].sort();
   const sortedPeople = [...people].sort((a, b) => a.slug.localeCompare(b.slug));
   const latestPerson = sortedPeople.map((p) => p.updated_at).sort().at(-1);
   return [
     ...STATIC_PATHS.map((path) => ({ url: absoluteUrl(path) })),
-    { url: absoluteUrl('/daily') },
+    ...(includeDailyIndex ? [{ url: absoluteUrl('/daily') }] : []),
     { url: absoluteUrl('/people'), lastmod: latestPerson },
     ...months.map((month) => ({ url: absoluteUrl(`/daily/${month}`) })),
     ...sortedDates.map((date) => ({ url: absoluteUrl(`/daily/${date}`), lastmod: date })),

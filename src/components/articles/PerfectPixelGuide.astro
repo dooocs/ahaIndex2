@@ -222,7 +222,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
+        <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/blog' ? '返回博客' : backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
       </footer>
     </article>
     <ArticleComments articleId={perfectPixel.id} />

@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import { releaseGuard, verifyVisibility } from './lib/release-guard.mjs';
 import { verifyDist, verifyExport } from './lib/verify-site.mjs';
 import { readInventory } from './lib/inventory.mjs';
+import { loadSeoArticleRoutes } from '../src/lib/seo-routes.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -32,7 +33,8 @@ const dist = path.resolve(values.dist);
 const mode = values.mode === 'daily' ? 'daily' : 'full';
 const dates = values.dates.split(',').map((d) => d.trim()).filter(Boolean);
 const inventory = values.inventory ? await readInventory(values.inventory) : new Map();
-console.log(`Pages verified: ${JSON.stringify(await verifyDist(dist, { latestDate, mode, dates, inventory }))}`);
+const seoRoutes = loadSeoArticleRoutes();
+console.log(`Pages verified: ${JSON.stringify(await verifyDist(dist, { latestDate, mode, dates, inventory, seoRoutes }))}`);
 if (values.export) {
   if (mode === 'daily' && !values.inventory) throw new Error('Verifying a daily export needs --inventory');
   console.log(`Export verified: ${JSON.stringify(await verifyExport(path.resolve(values.export), dist, {
@@ -40,6 +42,7 @@ if (values.export) {
     dates: mode === 'daily' ? dates : [],
     inventory,
     previousDir: values.previous && path.resolve(values.previous),
+    seoRoutes,
   }))}`);
 }
 

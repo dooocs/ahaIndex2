@@ -4,8 +4,12 @@ import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_NAME, SITE_SLOGAN, SITE_INTRO, SITE_DESCRIPTION, visibleShelves, siteTitle } from '../lib/site';
 import { community } from '../lib/community-config';
+import { loadSeoArticleRoutes } from '../lib/seo-routes.mjs';
 
-const shelves = visibleShelves(Boolean(community)).filter(s => !s.labGroup);
+const seoRoutes = loadSeoArticleRoutes();
+const shelves = visibleShelves(Boolean(community))
+  .filter(s => !s.labGroup)
+  .map(s => (seoRoutes.retire_daily_archives && s.id === 'daily' ? { ...s, href: '/' } : s));
 ---
 
 <BaseLayout

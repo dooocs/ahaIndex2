@@ -8,6 +8,7 @@ import * as q from './queries.ts';
 import { fetchPublishedBlogPosts } from './blog-data.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import { applyCreatorSettings, feedAuthorProfiles, type CreatorSetting } from './feed-authors.ts';
+import { curatedHomeArticleIds, isArticleIndexable, loadSeoArticleRoutes } from './seo-routes.mjs';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
@@ -85,10 +86,21 @@ export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, asyn
   return q.getNeighborDates(db(), date);
 });
 export const getAllArticleRouteItems = () => memo('allArticleRouteItems', () => q.getAllArticleRouteItems(db()));
-export const getPublishedArticleIds = () => memo('publishedArticleIds', async () =>
-  new Set((await getAllArticleRouteItems()).map(row => row.processed_item_id)),
-);
+export const getPublishedArticleIds = () => memo('publishedArticleIds', async () => {
+  const routes = loadSeoArticleRoutes();
+  if (routes.retire_unlisted_articles) {
+    const indexable = curatedHomeArticleIds(routes);
+    if (indexable.length === 0) return new Set<string>();
+    return new Set((await q.getArticleRouteItemsFor(db(), indexable)).map(row => row.processed_item_id));
+  }
+  return new Set(
+    (await getAllArticleRouteItems())
+      .map(row => row.processed_item_id)
+      .filter(pid => isArticleIndexable(pid, routes)),
+  );
+});
 export const getArticleRouteItemsFor = (pids: string[]) => q.getArticleRouteItemsFor(db(), pids);
+export const getItemsByIds = (pids: string[]) => memo(`itemsByIds:${pids.join(',')}`, () => q.getItemsByIds(db(), pids));
 export const getLatestDailyArchive = () => memo('latestDailyArchive', () => q.getLatestDailyArchive(db()));
 export const getDailyArchiveByDate = (date: string): Promise<DailyArchive | null> => q.getDailyArchiveByDate(db(), date);
 

@@ -77,6 +77,8 @@ import {
   renderYearRail,
 } from '../src/lib/archive-render.ts';
 import type { MonthlyArchive } from '../src/lib/types.ts';
+import { selectDailyItems } from '../src/lib/daily-items.ts';
+import { CURATED_HOME_LIMIT, curatedHomeArticleIds, isArticleIndexable, loadSeoArticleRoutes } from '../src/lib/seo-routes.mjs';
 import { readInventory } from './lib/inventory.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -200,10 +202,18 @@ await write('data/summary.json', json(summary));
 await write('data/archive/index.json', json(archiveIndexJson(monthSummaries, summary)));
 for (const month of monthsToWrite) await write(`data/archive/${month}.json`, json(archiveMonthJson(month, records.filter((r) => r.date.startsWith(month)))));
 
-const historyItems = [];
-for (const { date } of summary.editions.slice(0, 5)) historyItems.push(...await itemsOf(date));
-await write('data/history.json', json(historyJson(historyItems)));
-await write('rss.xml', renderRss(await itemsOf(homeDate), homeDate));
+const seoRoutes = loadSeoArticleRoutes();
+if (seoRoutes.retire_unlisted_articles) {
+  const keptItems = await q.getItemsByIds(db, curatedHomeArticleIds(seoRoutes));
+  const curatedHomeItems = selectDailyItems(keptItems).slice(0, CURATED_HOME_LIMIT);
+  await write('data/history.json', json(historyJson(keptItems)));
+  await write('rss.xml', renderRss(curatedHomeItems, homeDate));
+} else {
+  const historyItems = [];
+  for (const { date } of summary.editions.slice(0, 5)) historyItems.push(...await itemsOf(date));
+  await write('data/history.json', json(historyJson(historyItems)));
+  await write('rss.xml', renderRss(await itemsOf(homeDate), homeDate));
+}
 
 // ─── People, and the retired 专题 pages ─────────────
 // Astro builds the people pages from the people snapshots; here the
@@ -321,74 +331,99 @@ async function addFromDatabase(year: string) {
   }
 }
 
-if (mode === 'full') {
-  for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
-    if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
-  }
-} else {
-  // The articles this run built, each dated by the newest published edition it appears in.
-  const builtPids = (await Promise.all(built.map((date) => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
-  const builtSet = new Set(built);
-  const routes = uniqueArticleItems(
-    (await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => publishedDateSet.has(r.snapshot_date)),
-  ).filter((r) => builtSet.has(r.snapshot_date));
-  const currentRoutePids = new Set(routes.map((r) => r.processed_item_id));
-  const recheckPids = new Set<string>();
-
-  const loadPreviousYear = async (year: string, reconcileBuilt: boolean) => {
-    const published = await previous(getArticleSitemapPath(year).slice(1));
-    if (published === null) {
-      await addFromDatabase(year);
-      log(`article sitemap ${year}: no published file, read from the database`);
-      return;
-    }
-    const entries = parseUrlset(published);
-    const { kept, recheck } = partitionPreviousArticleEntries(
-      entries,
-      reconcileBuilt ? builtSet : new Set(),
-      reconcileBuilt ? currentRoutePids : new Set(),
-      SITE_URL,
-    );
-    assertStillDeployed([...kept.keys()].map(articleKey), isListed, `articles in ${getArticleSitemapPath(year).slice(1)} are`);
-    for (const [pid, lastmod] of kept) yearOf(year).set(pid, lastmod);
-    for (const pid of recheck) recheckPids.add(pid);
-  };
-
-  for (const year of [...new Set(built.map((d) => d.slice(0, 4)))]) {
-    await loadPreviousYear(year, true);
-  }
-
-  // Entries from rebuilt editions absent from `routes` were replaced in those
-  // editions: keep them only if they still appear in another published edition.
-  const remaining = recheckPids.size > 0
-    ? uniqueArticleItems(
-      (await q.getArticleRouteItemsFor(db, [...recheckPids])).filter((r) => publishedDateSet.has(r.snapshot_date)),
-    )
+let sitemapYears: string[];
+if (seoRoutes.retire_unlisted_articles) {
+  const indexablePids = curatedHomeArticleIds(seoRoutes);
+  const keptRoutes = indexablePids.length > 0
+    ? uniqueArticleItems(await q.getArticleRouteItemsFor(db, indexablePids))
     : [];
-  if (remaining.length > 0) {
-    assertStillDeployed(remaining.map((r) => articleKey(r.processed_item_id)), isListed, 'articles retained from rebuilt editions are');
-    for (const year of [...new Set(remaining.map((r) => r.snapshot_date.slice(0, 4)))]) {
-      if (!articleYears.has(year)) await loadPreviousYear(year, false);
+  for (const item of keptRoutes) {
+    if (isListed(articleKey(item.processed_item_id))) {
+      yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
     }
   }
-  if (recheckPids.size > 0) {
-    const dropped = recheckPids.size - remaining.length;
-    log(`article sitemap reconcile: dropped ${dropped} replaced article(s), retained ${remaining.length} from other editions`);
-  }
+  sitemapYears = [...articleYears.keys()].sort();
+} else {
+  if (mode === 'full') {
+    for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
+      if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
+    }
+  } else {
+    // The articles this run built, each dated by the newest published edition it appears in.
+    const builtPids = (await Promise.all(built.map((date) => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
+    const builtSet = new Set(built);
+    const routes = uniqueArticleItems(
+      (await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => publishedDateSet.has(r.snapshot_date)),
+    ).filter((r) => builtSet.has(r.snapshot_date));
+    const currentRoutePids = new Set(routes.map((r) => r.processed_item_id));
+    const recheckPids = new Set<string>();
 
-  applyArticleRoutes(articleYears, [...remaining, ...routes]);
-}
-// A year whose file is on neither the bucket nor this export: read it once.
-for (const year of allYears) {
-  if (!articleYears.has(year) && !inventory.has(getArticleSitemapPath(year).slice(1))) await addFromDatabase(year);
+    const loadPreviousYear = async (year: string, reconcileBuilt: boolean) => {
+      const published = await previous(getArticleSitemapPath(year).slice(1));
+      if (published === null) {
+        await addFromDatabase(year);
+        log(`article sitemap ${year}: no published file, read from the database`);
+        return;
+      }
+      const entries = parseUrlset(published);
+      const { kept, recheck } = partitionPreviousArticleEntries(
+        entries,
+        reconcileBuilt ? builtSet : new Set(),
+        reconcileBuilt ? currentRoutePids : new Set(),
+        SITE_URL,
+      );
+      assertStillDeployed([...kept.keys()].map(articleKey), isListed, `articles in ${getArticleSitemapPath(year).slice(1)} are`);
+      for (const [pid, lastmod] of kept) yearOf(year).set(pid, lastmod);
+      for (const pid of recheck) recheckPids.add(pid);
+    };
+
+    for (const year of [...new Set(built.map((d) => d.slice(0, 4)))]) {
+      await loadPreviousYear(year, true);
+    }
+
+    // Entries from rebuilt editions absent from `routes` were replaced in those
+    // editions: keep them only if they still appear in another published edition.
+    const remaining = recheckPids.size > 0
+      ? uniqueArticleItems(
+        (await q.getArticleRouteItemsFor(db, [...recheckPids])).filter((r) => publishedDateSet.has(r.snapshot_date)),
+      )
+      : [];
+    if (remaining.length > 0) {
+      assertStillDeployed(remaining.map((r) => articleKey(r.processed_item_id)), isListed, 'articles retained from rebuilt editions are');
+      for (const year of [...new Set(remaining.map((r) => r.snapshot_date.slice(0, 4)))]) {
+        if (!articleYears.has(year)) await loadPreviousYear(year, false);
+      }
+    }
+    if (recheckPids.size > 0) {
+      const dropped = recheckPids.size - remaining.length;
+      log(`article sitemap reconcile: dropped ${dropped} replaced article(s), retained ${remaining.length} from other editions`);
+    }
+
+    applyArticleRoutes(articleYears, [...remaining, ...routes]);
+  }
+  // A year whose file is on neither the bucket nor this export: read it once.
+  for (const year of allYears) {
+    if (!articleYears.has(year) && !inventory.has(getArticleSitemapPath(year).slice(1))) await addFromDatabase(year);
+  }
+  if (seoRoutes.active) {
+    for (const [year, entries] of articleYears) {
+      for (const pid of [...entries.keys()]) {
+        if (!isArticleIndexable(pid, seoRoutes)) entries.delete(pid);
+      }
+      if (entries.size === 0) articleYears.delete(year);
+    }
+  }
+  sitemapYears = [...allYears].sort();
 }
 let articleCount = 0;
 for (const [year, entries] of articleYears) {
+  if (entries.size === 0) continue;
   const items = [...entries].map(([pid, date]) => ({ id: pid, processed_item_id: pid, snapshot_date: date }));
   articleCount += items.length;
   await write(getArticleSitemapPath(year), renderUrlset(getArticleSitemapEntriesForYear(items, year)));
 }
-await write('sitemap.xml', renderSitemapIndex(getSitemapIndexEntries(publishedDates, [...allYears].sort())));
-await write('sitemap-pages.xml', renderUrlset(getPagesSitemapEntries(publishedDates, indexedPeople)));
+const pageDates = seoRoutes.retire_daily_archives ? [] : publishedDates;
+await write('sitemap.xml', renderSitemapIndex(getSitemapIndexEntries(publishedDates, sitemapYears)));
+await write('sitemap-pages.xml', renderUrlset(getPagesSitemapEntries(pageDates, indexedPeople, { includeDailyIndex: !seoRoutes.retire_daily_archives })));
 
-log(`mode=${mode} built=${built.length} published_editions=${publishedDates.length} months_written=${monthsToWrite.length} people=${indexedPeople.length} retired_subjects=${retired} article_years=${[...articleYears.keys()].join(',')} articles=${articleCount} in ${Math.round(performance.now() - started)}ms`);
+log(`mode=${mode} built=${built.length} published_editions=${publishedDates.length} months_written=${monthsToWrite.length} people=${indexedPeople.length} retired_subjects=${retired} article_years=${[...articleYears.keys()].join(',')} articles=${articleCount} seo_routes=${seoRoutes.active ? 'active' : 'inactive'} in ${Math.round(performance.now() - started)}ms`);

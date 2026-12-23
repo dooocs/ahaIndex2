@@ -8,6 +8,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'parse5';
 import sax from 'sax';
+import { isArticleIndexable } from '../../src/lib/seo-routes.mjs';
 
 const SITE = 'https://www.amazingindex.com';
 const SHELL_TOKENS = ['__SHELL_TITLE__', '__SHELL_DESCRIPTION__', '__SHELL_PATH__'];
@@ -71,8 +72,9 @@ async function homepage(dist) {
   const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
   const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
+  const allHrefs = nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href'));
   const vol = nodes.find((node) => hasClass(node, 'masthead-vol'));
-  return { links, volText: vol ? textContent(vol) : '' };
+  return { links, allHrefs, volText: vol ? textContent(vol) : '' };
 }
 
 async function listDirs(dir) {
@@ -88,12 +90,21 @@ function assertNoArticleComments(nodes, page) {
  * `dates`: the editions a daily build rendered; ignored for full builds.
  * `inventory`: what is on the bucket, for links to pages this run did not build.
  */
-export async function verifyDist(dist, { latestDate, mode, dates = [], inventory = new Map() }) {
+export async function verifyDist(dist, { latestDate, mode, dates = [], inventory = new Map(), seoRoutes = null }) {
   const home = await homepage(dist);
   assert.ok(home.links.length > 0, 'Homepage lists no articles');
   assert.ok(home.volText.includes(latestDate.replaceAll('-', '.')), 'Homepage masthead is not using the latest database edition');
   for (const link of home.links) {
     assert.ok(await isFile(path.join(dist, new URL(link).pathname, 'index.html')), `Homepage links to an article that was not built: ${link}`);
+    if (seoRoutes?.retire_unlisted_articles) {
+      const pid = sitePath(link).match(/^\/article\/([^/]+)$/)?.[1];
+      if (pid) assert.ok(isArticleIndexable(pid, seoRoutes), `Homepage links to a retired or redirected article: ${link}`);
+    }
+  }
+  if (seoRoutes?.retire_daily_archives) {
+    for (const href of home.allHrefs) {
+      assert.ok(!/^\/daily(?:\/|$)/.test(href), `Homepage links to retired daily archive: ${href}`);
+    }
   }
   const editions = mode === 'daily' ? dates : [latestDate];
   assert.ok(mode !== 'daily' || dates.includes(latestDate), 'A daily build must include the latest edition');
@@ -116,6 +127,9 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
   }
   const articleIds = await listDirs(path.join(dist, 'article'));
   for (const id of articleIds) {
+    if (seoRoutes?.retire_unlisted_articles) {
+      assert.ok(isArticleIndexable(id, seoRoutes), `Retired or redirected article was built: ${id}`);
+    }
     const html = await readFile(path.join(dist, 'article', id, 'index.html'), 'utf8');
     const nodes = [...elements(parse(html))];
     const threads = nodes.filter((node) => attr(node, 'id') === 'comments');
@@ -141,7 +155,7 @@ async function readJson(file) {
  * `previousDir`: the published files a daily export merged into; nothing they
  * list from untouched editions may be missing from the new files.
  */
-export async function verifyExport(exportDir, dist, { latestDate, dates: builtDates = [], inventory = new Map(), previousDir }) {
+export async function verifyExport(exportDir, dist, { latestDate, dates: builtDates = [], inventory = new Map(), previousDir, seoRoutes = null }) {
   const deployed = async (key) => inventory.has(key) || await isFile(path.join(dist, key)) || await isFile(path.join(exportDir, key));
 
   const summary = await readJson(path.join(exportDir, 'data/summary.json'));
@@ -220,7 +234,11 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
     }
   }
   assert.equal(new Set(entries).size, entries.length, 'Sitemaps contain duplicate URLs');
-  assert.ok(entries.includes(`${SITE}/daily/${latestDate}`), 'Sitemap omits the latest daily edition');
+  if (seoRoutes?.retire_daily_archives) {
+    assert.ok(!entries.some((loc) => /^\/daily(?:\/|$)/.test(sitePath(loc))), 'Sitemap must not list retired /daily pages');
+  } else {
+    assert.ok(entries.includes(`${SITE}/daily/${latestDate}`), 'Sitemap omits the latest daily edition');
+  }
 
   const sitemapArticles = new Set();
   for (const loc of entries) {
@@ -233,7 +251,12 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
       if (!inventory.has(`data/archive/${month[1]}.json`)) throw error;
     });
     const article = route.match(/^\/article\/([^/]+)$/);
-    if (article) sitemapArticles.add(article[1]);
+    if (article) {
+      if (seoRoutes?.active) {
+        assert.ok(isArticleIndexable(article[1], seoRoutes), `Sitemap lists a retired or redirected article: ${loc}`);
+      }
+      sitemapArticles.add(article[1]);
+    }
   }
   const rebuiltDates = new Set(builtDates);
   if (previousDir) {
@@ -245,6 +268,8 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
       if (!/^sitemap-articles-\d{4}\.xml$/.test(file)) continue;
       for (const { loc, lastmod } of urlsetEntries(await readFile(path.join(previousDir, file), 'utf8'))) {
         if (lastmod && rebuiltDates.has(lastmod)) continue;
+        const pid = sitePath(loc).match(/^\/article\/([^/]+)$/)?.[1];
+        if (seoRoutes?.active && pid && !isArticleIndexable(pid, seoRoutes)) continue;
         assert.ok(entries.includes(loc), `Previously published article ${loc} is missing from the article sitemaps`);
       }
     }
