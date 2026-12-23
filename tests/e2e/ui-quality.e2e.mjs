@@ -216,12 +216,14 @@ test('pages meet contrast, layout, media and runtime quality gates', async t => 
     }
   }
 
-  // Re-audit after key interactive state transitions (embedded dark stage + раскрытые details + mobile TOC).
+  // Re-audit after key interactive state transitions (embedded dark stage + expanded details + mobile TOC).
   await page.setViewportSize({ width: 1280, height: 800 });
   runtime.length = 0;
   await page.goto(origin + '/blog/2026/perfectpixel-8-direction-game-sprites', { waitUntil: 'load' });
   await page.locator('[data-perfectpixel] #bg').click();
-  await page.locator('[data-perfectpixel] details > summary').click();
+  for (const summary of await page.locator('[data-perfectpixel] details > summary').all()) {
+    await summary.click();
+  }
   for (const message of [...await auditPage(page, { requireCover: true }), ...runtime]) {
     failures.push(`[1280px interactive] /blog/2026/perfectpixel-8-direction-game-sprites: ${message}`);
   }
