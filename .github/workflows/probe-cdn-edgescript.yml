@@ -1,0 +1,47 @@
+name: Probe CDN EdgeScript Capabilities
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_staging:
+        description: '测试模拟环境编译 EdgeScript（不会发布生产，结束后立即回滚 staging）'
+        type: boolean
+        default: false
+      entry_count:
+        description: '模拟环境测试的 301 映射条目数'
+        type: string
+        default: '120'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-cdn-edgescript
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.repository == 'dooocs/ahaIndex2' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run probe unit tests
+        run: python3 -m unittest discover tests -p test_probe_cdn_edgescript.py -v
+      - name: Install Alibaba Cloud CDN SDK
+        run: pip install --quiet alibabacloud-cdn20180510==9.2.0 alibabacloud-tea-openapi==0.4.8 alibabacloud-tea-util==0.3.15
+      - name: Probe Alibaba Cloud CDN EdgeScript capabilities
+        env:
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+          TEST_STAGING: ${{ inputs.test_staging }}
+          ENTRY_COUNT: ${{ inputs.entry_count }}
+        run: |
+          args=(--entry-count "$ENTRY_COUNT")
+          if [[ "$TEST_STAGING" == true ]]; then args+=(--test-staging); fi
+          python3 scripts/probe_cdn_edgescript.py "${args[@]}"
