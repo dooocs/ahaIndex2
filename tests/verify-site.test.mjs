@@ -220,3 +220,17 @@ test('allows dropping replaced articles from rebuilt daily editions while guardi
     /Previously published article .*nolastmod is missing/,
   );
 });
+
+test('accepts Case-First homepage linking to built startup cases and rejects missing startup case targets', async (t) => {
+  const { dist, exportDir, d, inventory } = await fixture(t);
+  await d('startups/demo/index.html', '<h1>Demo startup</h1>');
+  await d('index.html', '<div class="masthead-vol">2026.10.07</div><a class="home-case-link" href="/startups/demo">Demo</a>');
+  await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory });
+  await verifyExport(exportDir, dist, { latestDate: DATE, inventory });
+
+  await d('index.html', '<div class="masthead-vol">2026.10.07</div><a class="home-case-link" href="/startups/missing-case">Missing</a>');
+  await assert.rejects(
+    verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory }),
+    /startup case that was not built: .*missing-case/,
+  );
+});

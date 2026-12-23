@@ -21,11 +21,11 @@ See `sql/site-admin/README.md` for the owner binding and deployment order.
 ## Product Scope & Navigation
 
 - Primary navigation (`src/lib/site.ts` `SHELVES`) focuses strictly on core
-  verified sections: `/` (`daily` curated home), `/startups`, `/people`,
-  `/blog`, and `/deals`.
-- Non-core or experimental sections (`feed`, `meet`, `lab`, `dream`, `race`,
-  `dark-room`, `white-noise`) remain `hidden: true` so direct URLs keep working
-  without cluttering primary navigation. Do not add new entertainment or
+  verified builder sections: `/` (`home` Case-First front page), `/startups`,
+  `/deals`, `/people`, and `/blog`.
+- Retired or experimental sections (`daily`, `feed`, `meet`, `lab`, `dream`,
+  `race`, `dark-room`, `white-noise`) remain `hidden: true` so direct URLs keep
+  working without cluttering primary navigation. Do not add new entertainment or
   unfocused shelves without explicit product direction.
 
 ## Data & AI-Native Endpoints

@@ -72,9 +72,11 @@ async function homepage(dist) {
   const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
   const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
+  const caseLinks = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'home-case-link'))
+    .map((node) => new URL(attr(node, 'href'), SITE).toString());
   const allHrefs = nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href'));
   const vol = nodes.find((node) => hasClass(node, 'masthead-vol'));
-  return { links, allHrefs, volText: vol ? textContent(vol) : '' };
+  return { links, caseLinks, allHrefs, volText: vol ? textContent(vol) : '' };
 }
 
 async function listDirs(dir) {
@@ -92,8 +94,12 @@ function assertNoArticleComments(nodes, page) {
  */
 export async function verifyDist(dist, { latestDate, mode, dates = [], inventory = new Map(), seoRoutes = null }) {
   const home = await homepage(dist);
-  assert.ok(home.links.length > 0, 'Homepage lists no articles');
+  assert.ok(home.caseLinks.length > 0 || home.links.length > 0, 'Homepage lists no startup cases or articles');
   assert.ok(home.volText.includes(latestDate.replaceAll('-', '.')), 'Homepage masthead is not using the latest database edition');
+  for (const link of home.caseLinks) {
+    const rel = `${new URL(link).pathname.replace(/^\//, '').replace(/\/$/, '')}/index.html`;
+    assert.ok(inventory.has(rel) || await isFile(path.join(dist, rel)), `Homepage links to a startup case that was not built: ${link}`);
+  }
   for (const link of home.links) {
     assert.ok(await isFile(path.join(dist, new URL(link).pathname, 'index.html')), `Homepage links to an article that was not built: ${link}`);
     if (seoRoutes?.retire_unlisted_articles) {
@@ -186,7 +192,14 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
   assert.ok(feedLinks.length > 0, 'RSS must not be empty');
   assert.equal(new Set(feedLinks).size, feedLinks.length, 'RSS contains duplicate articles');
   assert.deepEqual(feed.get('rss/channel/item/guid'), feedLinks, 'RSS GUIDs must match the original article URLs');
-  assert.deepEqual([...feedLinks].sort(), [...home.links].sort(), 'Homepage and RSS article links differ');
+  if (home.links.length > 0) {
+    assert.deepEqual([...feedLinks].sort(), [...home.links].sort(), 'Homepage and RSS article links differ');
+  } else {
+    for (const link of feedLinks) {
+      const key = `${sitePath(link).slice(1)}/index.html`;
+      assert.ok(await deployed(key), `RSS links to an article that is not deployed: ${link}`);
+    }
+  }
   const feedDate = new Date(feed.get('rss/channel/lastBuildDate')?.[0]).toISOString().slice(0, 10);
   assert.equal(feedDate, latestDate, 'RSS is not using the latest database edition');
 

@@ -228,8 +228,10 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /pagead2|AFDIAN_API_TOKEN/);
   assert.match(membership, /data-clarity-mask="true"/);
-  assert.match(home, /class="metric-label"[^>]*>Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
-  assert.doesNotMatch(home, /⭐\s*Stars/);
+  assert.match(home, /真实赚钱的独立产品样本/);
+  assert.match(home, /class="home-case-link" href="\/startups\//);
+  const dailyEdition = read(reference['2026-02-18'], 'daily/2026-02-18/index.html');
+  assert.match(dailyEdition, /class="metric-label"[^>]*>(?:⭐\s*)?Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');

@@ -121,12 +121,12 @@ try {
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
  if (checkHomepage) {
-   for (const link of [page.getByRole('link',{name:'AI 日报',exact:true}),page.locator('.masthead .logo')]) {
+   for (const link of [page.getByRole('link',{name:'首页',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
      await link.click({noWaitAfter:true});
      assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
      await page.getByRole('heading',{name:'向上研究所',level:1,exact:true}).waitFor();
-     assert.ok(await page.locator('#article-list a.article').count(),'Homepage must contain real news articles');
+     assert.ok(await page.locator('a.home-case-link').count(),'Homepage must contain verified startup cases');
      await page.goto(origin+'/meet');
      await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
      assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
@@ -135,7 +135,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/startups','/people','/blog','/deals'];
+   const paths = ['/','/startups','/deals','/people','/blog'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -149,7 +149,7 @@ try {
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
      assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
-       ['AI 日报','创业','人物','博客','福利']);
+       ['首页','创业','福利','人物','博客']);
      assert.equal(await nav.locator('details').count(), 0);
      assert.equal(await masthead.locator('a[href="/membership"]').count(), 0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
@@ -170,7 +170,7 @@ try {
        assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
      }
    }
-   for (const path of ['/startups','/people','/blog','/deals']) {
+   for (const path of ['/startups','/deals','/people','/blog']) {
      await nav.locator(`a[href="${path}"]`).click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);

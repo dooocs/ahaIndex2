@@ -173,7 +173,7 @@ try {
       await owner.page.locator(selector).click({ noWaitAfter: true });
       assert.equal((await response).status(), 200);
       await owner.page.getByRole('heading', { name: '向上研究所', level: 1, exact: true }).waitFor();
-      assert.ok(await owner.page.locator('#article-list a.article').count());
+      assert.ok(await owner.page.locator('a.home-case-link').count());
       // Return to the 社区 page after verifying homepage navigation.
       await owner.page.goto(`${origin}/meet`);
       await owner.page.locator('#post-total').getByText(String(baselineCount),{exact:true}).waitFor();

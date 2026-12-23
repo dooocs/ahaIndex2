@@ -3,7 +3,7 @@ import test from 'node:test';
 import { SHELVES, labGroups, sectionForPath, visibleShelves } from '../src/lib/site.ts';
 
 test('every path lights the tab of its section', () => {
-  assert.equal(sectionForPath('/'), 'daily');
+  assert.equal(sectionForPath('/'), 'home');
   assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');
   assert.equal(sectionForPath('/article/abc'), 'daily');
   assert.equal(sectionForPath('/history'), 'daily');
@@ -36,15 +36,15 @@ test('site pages outside a section have no active tab', () => {
   for (const p of ['/about', '/privacy', '/terms', '/login', '/dailyx', '/feeder', '/dreamer', '/racer', '/dark-roomer']) assert.equal(sectionForPath(p), null, p);
 });
 
-test('navigation focuses on core intelligence, startups, people, blog, and deals', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['daily', 'startups', 'people', 'blog', 'deals']);
-  assert.deepEqual(visibleShelves(true).map((s) => s.id), ['daily', 'startups', 'people', 'blog', 'deals']);
-  assert.deepEqual(visibleShelves(true).map((s) => s.tab), ['AI 日报', '创业', '人物', '博客', '福利']);
+test('navigation focuses on home, startups, deals, people, and blog while retiring AI 日报 from top bar', () => {
+  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['home', 'startups', 'deals', 'people', 'blog']);
+  assert.deepEqual(visibleShelves(true).map((s) => s.id), ['home', 'startups', 'deals', 'people', 'blog']);
+  assert.deepEqual(visibleShelves(true).map((s) => s.tab), ['首页', '创业', '福利', '人物', '博客']);
 });
 
 test('hidden sections stay out of navigation even with community enabled while retaining routes', () => {
   assert.ok(visibleShelves(true).every((s) => !s.hidden));
-  for (const id of ['feed', 'meet', 'lab', 'dream', 'race', 'dark-room', 'white-noise']) {
+  for (const id of ['daily', 'feed', 'meet', 'lab', 'dream', 'race', 'dark-room', 'white-noise']) {
     assert.ok(!visibleShelves(true).some((s) => s.id === id), id);
   }
   const meet = SHELVES.find((s) => s.id === 'meet');
@@ -62,4 +62,3 @@ test('Lab directory still groups games and white noise from SHELVES while stayin
   assert.deepEqual(labGroups(SHELVES).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
   assert.deepEqual(labGroups(SHELVES).map(g => g.label), ['游戏', '放松']);
 });
-
