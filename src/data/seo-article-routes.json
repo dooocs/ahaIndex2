@@ -48,5 +48,19 @@
     "6c6686c0a35727e0ff2b01951cdc561f",
     "bf0815b5d73d4343c0b13a636c709452"
   ],
-  "redirects": {}
+  "redirects": {
+    "f709bb149b4a19e10e90a8fe6e2f68fa": "/blog/2026/us-apple-gift-card-guide",
+    "acd2e7ac80169f421de021c5eb09d7cb": "/blog/2026/perfectpixel-8-direction-game-sprites",
+    "2418374e9d3f1acdcd03d23b9b3fde7f": "/blog/2026/perfectpixel-8-direction-game-sprites",
+    "dae3dabdc9a4cbbe78beaff39cd84d77": "/blog/2026/perfectpixel-8-direction-game-sprites",
+    "387929deae942053b0c860580ea42b86": "/blog/2026/linkswift-cloud-drive-direct-download",
+    "c458955ca4f54bb4d36e7f52cccadf50": "/blog/2026/virtuoso-bridge-lite-ic-design-automation",
+    "a38f6be756e7becbe44af74c8aa0e5ba": "/blog/2026/billion-context-llm-compression",
+    "bc9469b38a303e101c6cc0f8ada8eb10": "/blog/2026/rsinfer-hot-reload-llm-engine",
+    "60ba9c3915b57cd20c6eac59575addbd": "/blog/2026/basalt-blackwell-local-llm-engine",
+    "5ca74bf3a00bd0bb118260bdf784dcc7": "/blog/2026/crossover-apple-silicon-without-rosetta",
+    "5749931aeaf396ffe04cecf4de45b077": "/blog/2026/open-source-ai-bazi-ziwei-doushu",
+    "3fff46d92e864abfb365ed4afd33af11": "/blog/2026/open-source-ai-bazi-ziwei-doushu",
+    "32ef6ef289e1b291b849840911197c88": "/blog/2026/freefall-macos-voice-screen-agent"
+  }
 }
