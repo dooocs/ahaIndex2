@@ -5,7 +5,8 @@
 import { getSupabase } from './supabase';
 import { deployedEditionDates, isBlogBuild, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
-import { fetchPublishedBlogPosts } from './blog-data.ts';
+import { fetchPublishedBlogPosts, mergePublishedBlogPosts } from './blog-data.ts';
+import { getEditorialBlogPosts } from './blog-editorial.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import { applyCreatorSettings, feedAuthorProfiles, type CreatorSetting } from './feed-authors.ts';
 import { curatedHomeArticleIds, isArticleIndexable, loadSeoArticleRoutes } from './seo-routes.mjs';
@@ -52,15 +53,17 @@ export const getFeedProfiles = () => memo('feed-profiles', async () => {
 
 // ─── 博客 ───────────────────────────────────────────
 
-/** Every published blog post (public.blog_posts), newest update first. */
+/** Every published blog post (Supabase public.blog_posts + editorial SSG posts), newest update first. */
 export const getPublishedBlogPosts = () => memo('blogPosts', async () => {
+  const editorial = getEditorialBlogPosts();
   const hasDb = Boolean(
     (import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL) &&
     (import.meta.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_BUILD_KEY ||
       import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
   );
-  if (import.meta.env.DEV && !hasDb) return [];
-  return fetchPublishedBlogPosts(db());
+  if (import.meta.env.DEV && !hasDb) return mergePublishedBlogPosts([], editorial);
+  const dbPosts = await fetchPublishedBlogPosts(db());
+  return mergePublishedBlogPosts(dbPosts, editorial);
 });
 
 // ─── 人物 ───────────────────────────────────────────
