@@ -10,11 +10,11 @@ import { SITE_URL, siteTitle } from '../../../lib/site';
 import { today, entries } from '../../../lib/startups/data';
 import { founderInfo, founders } from '../../../lib/startups/founders';
 import { founderPath, founderSlug, pathOf } from '../../../lib/startups/model';
-import { isFeedBuild } from '../../../lib/build-scope';
+import { isBlogBuild, isFeedBuild } from '../../../lib/build-scope';
 import '../../../styles/startups.css';
 
 export function getStaticPaths() {
-  return isFeedBuild() ? [] : Array.from(founders.keys(), name => ({ params: {slug: founderSlug(name)}, props: {name} }));
+  return (isFeedBuild() || isBlogBuild()) ? [] : Array.from(founders.keys(), name => ({ params: {slug: founderSlug(name)}, props: {name} }));
 }
 interface Props { name: string }
 const {name} = Astro.props;

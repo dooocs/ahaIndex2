@@ -12,11 +12,11 @@ import Related from '../../components/startups/Related.astro';
 import { SITE_URL, siteTitle } from '../../lib/site';
 import { entries, today } from '../../lib/startups/data';
 import { amount, host, last, pathOf, topics, type Entry } from '../../lib/startups/model';
-import { isFeedBuild } from '../../lib/build-scope';
+import { isBlogBuild, isFeedBuild } from '../../lib/build-scope';
 import '../../styles/startups.css';
 
 export function getStaticPaths() {
-  return isFeedBuild() ? [] : entries.map(p => ({ params: {slug:p.slug}, props: {p} }));
+  return (isFeedBuild() || isBlogBuild()) ? [] : entries.map(p => ({ params: {slug:p.slug}, props: {p} }));
 }
 interface Props { p: Entry }
 const {p} = Astro.props;

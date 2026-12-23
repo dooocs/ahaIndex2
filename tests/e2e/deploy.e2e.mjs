@@ -328,3 +328,47 @@ test('re-running a rebuilt edition drops replaced articles from sitemap and pres
   assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-1</loc><lastmod>2026-02-18</lastmod>`));
   assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-2</loc><lastmod>2026-02-18</lastmod>`));
 });
+
+test('MODE=blog publishes a new blog post and its media without touching daily pages', async () => {
+  const bucket = bucketDir('blog-only');
+  copyBucket(reference['2026-02-19'], bucket);
+  const homeBefore = read(bucket, 'index.html');
+  const summaryBefore = read(bucket, 'data/summary.json');
+
+  const fixture = buildFixture();
+  const newMedia = '44444444-4444-4444-8444-444444444444.png';
+  fixture.blog_posts.push({
+    id: '00000000-0000-4000-8000-000000000004',
+    slug: '2026/ssg-launch-notes',
+    revision: 1,
+    draft: null,
+    published: {
+      title: '博客静态化上线记录',
+      summary: '验证 MODE=blog 增量发布新文章和媒体。',
+      tags: ['项目'],
+      slug: 'ssg-launch-notes',
+      doc: {
+        type: 'doc',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: '静态博客增量发布。' }] },
+          { type: 'blogMedia', attrs: { mediaId: newMedia, width: 80, alt: '上线配图' } },
+        ],
+      },
+    },
+    published_at: '2026-02-19T08:00:00Z',
+    published_updated_at: '2026-02-19T08:00:00Z',
+    updated_at: '2026-02-19T08:00:00Z',
+  });
+
+  const output = await ok(bucket, '2026-02-19', 'blog', { fixture });
+  assert.match(output, /\[deploy-files\] mode=blog /);
+  assert.equal(read(bucket, 'index.html'), homeBefore, 'MODE=blog must not overwrite homepage');
+  assert.equal(read(bucket, 'data/summary.json'), summaryBefore, 'MODE=blog must not touch daily summary');
+  assert.match(read(bucket, 'blog/index.html'), /href="\/blog\/2026\/ssg-launch-notes"/);
+  assert.match(read(bucket, 'blog/2026/ssg-launch-notes/index.html'), /博客静态化上线记录/);
+  assert.ok(read(bucket, 'sitemap-blog.xml').includes(`<loc>${SITE}/blog/2026/ssg-launch-notes</loc>`));
+  assert.ok(
+    objects(bucket).has(`blog/media/00000000-0000-4000-8000-000000000004/${newMedia}`),
+    'new published blog media must be uploaded in MODE=blog',
+  );
+});

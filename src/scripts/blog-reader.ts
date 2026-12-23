@@ -82,7 +82,7 @@ function mountBlogReader(): void {
         img.closest('.story-thumb')?.remove();
         row?.classList.remove('has-cover');
       };
-      if (img.complete && img.naturalWidth === 0) handleCoverError();
+      if (img.loading !== 'lazy' && img.complete && img.naturalWidth === 0) handleCoverError();
       else img.addEventListener('error', handleCoverError, { once: true, signal });
     }
 
@@ -131,7 +131,7 @@ function mountBlogReader(): void {
         fallback.textContent = '浏览器无法预览这个文件。';
         media.replaceWith(fallback);
       };
-      if (media instanceof HTMLImageElement && media.complete && media.naturalWidth === 0) {
+      if (media instanceof HTMLImageElement && media.loading !== 'lazy' && media.complete && media.naturalWidth === 0) {
         replaceWithFallback();
       } else {
         media.addEventListener('error', replaceWithFallback, { once: true, signal });

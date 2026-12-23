@@ -48,6 +48,8 @@ test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post
     await page.goto(origin + '/feed');
     const header = await headerBounds();
     await page.locator('.site-nav a[href="/blog"]').click();
+    await page.waitForURL('**/blog');
+    await page.locator('#blog-app[data-mounted="true"]').waitFor();
     await articles.first().waitFor();
     assert.deepEqual(await headerBounds(), header, `shared header at ${width}px`);
     assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'), '/blog');
@@ -78,6 +80,7 @@ test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post
 
     await articles.first().click();
     await page.waitForURL('**/blog/2026/fun-websites-treasure-map');
+    await page.locator('#blog-app[data-mounted="true"]').waitFor();
     await page.getByRole('heading', { name: titles[0], level: 1 }).waitFor();
     assert.deepEqual(await headerBounds(), header);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -104,12 +107,14 @@ test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post
 
   // Legacy /blog/post?id=<uuid> redirects cleanly to /blog/<YYYY>/<slug>
   await page.setViewportSize({ width: 1365, height: 850 });
-  await page.goto(origin + '/blog/post?id=00000000-0000-4000-8000-000000000001#section-2');
+  await page.goto(origin + '/blog/post?id=00000000-0000-4000-8000-000000000001#section-2', { waitUntil: 'commit' });
   await page.waitForURL('**/blog/2026/fun-websites-treasure-map#section-2');
+  await page.locator('#blog-app[data-mounted="true"]').waitFor();
   await page.getByRole('heading', { name: titles[0], level: 1 }).waitFor();
 
   // Mail submission popover works on /blog
   await page.goto(origin + '/blog');
+  await page.locator('#blog-app[data-mounted="true"]').waitFor();
   await page.getByText('邮件投稿', { exact: true }).click();
   assert.match(await page.getByRole('link', { name: 'hi@amazingindex.com' }).getAttribute('href'), /^mailto:/);
   assert.deepEqual(errors, []);
@@ -148,7 +153,11 @@ test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(origin + '/blog/edit');
     await page.getByRole('textbox', { name: '文章标题' }).fill('Test title');
-    await page.getByRole('button', { name: '按内容生成' }).click();
+    await Promise.all([
+      page.waitForResponse(res => res.url().endsWith('/functions/v1/meet-api/blog') && res.request().postDataJSON()?.action === 'suggest_slug'),
+      page.getByRole('button', { name: '按内容生成' }).click(),
+    ]);
+    await page.waitForFunction(() => document.getElementById('post-slug')?.value === 'test-title');
     assert.equal(await page.locator('#post-slug').inputValue(), 'test-title');
     assert.match(await page.locator('#slug-preview').textContent(), /\/blog\/\d{4}\/test-title/);
 
