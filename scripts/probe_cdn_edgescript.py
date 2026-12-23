@@ -330,15 +330,24 @@ def probe(cdn: Any, test_staging: bool = False, entry_count: int = 120) -> dict[
     return report
 
 
+def format_github_notice(title: str, payload: dict[str, Any]) -> str:
+    compact = json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
+    escaped = compact.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+    return f'::notice title={title}::{escaped}'
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Probe Alibaba Cloud CDN EdgeScript support.')
     parser.add_argument('--test-staging', action='store_true', help='Dry-run compile in staging and immediately roll back.')
     parser.add_argument('--entry-count', type=int, default=120, help='Number of synthetic 301 entries for staging test.')
+    parser.add_argument('--github-notice', action='store_true', help='Also emit compact sanitized JSON as a GitHub notice.')
     args = parser.parse_args(argv)
 
     cdn = make_client()
     report = probe(cdn, test_staging=args.test_staging, entry_count=args.entry_count)
     print(json.dumps(report, indent=2, ensure_ascii=False))
+    if args.github_notice:
+        print(format_github_notice('cdn-probe', report))
     # Fail workflow only if rollback failed after a staging write (leaves dirty staging).
     staging_cases = (report.get('staging_test') or {}).get('cases') or []
     if any(case.get('staged') and not case.get('rolled_back') for case in staging_cases):
