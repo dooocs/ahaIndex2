@@ -34,6 +34,7 @@ test('verified-deals API payload includes live verified items and excludes expir
   });
   assert.equal(expiredPayload.counts.freeTiers, 0);
   assert.equal(expiredPayload.counts.activeDeals, 0);
+  assert.equal(livePayload.generatedAt, expiredPayload.generatedAt, 'generatedAt follows deterministic snapshot checkedAt');
 });
 
 test('llms.txt exposes machine-readable endpoints, verified directories, and Wave 1 editorial guides', () => {

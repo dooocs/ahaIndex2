@@ -347,7 +347,7 @@
 .home-topic-btn span {
   font: 500 11.5px/1 var(--h-num);
   font-variant-numeric: tabular-nums;
-  color: #776b5f;
+  color: #63584d;
 }
 
 .home-topic-btn[aria-pressed="true"] {
@@ -561,7 +561,7 @@
 
 .home-stats-grid dt {
   font: 11px/1.3 var(--fd);
-  color: #70655a;
+  color: #63584d;
 }
 
 .home-stats-grid dd {
@@ -628,7 +628,7 @@
 .home-supply-meta {
   margin-top: 3px;
   font: 11.8px/1.5 var(--fd);
-  color: #695e53;
+  color: #63584d;
 }
 
 /* C11: Specific Guide Eyebrow (01 · 推理引擎) & Builder Avatars */
@@ -651,7 +651,7 @@
   gap: 5px;
   margin-bottom: 2px;
   font: 500 11px/1.3 var(--fd);
-  color: #786c60;
+  color: #63584d;
 }
 
 .home-guide-num {
@@ -722,7 +722,7 @@
 
 .home-builder-top span {
   font: 11px/1.3 var(--fd);
-  color: #74695e;
+  color: #63584d;
 }
 
 .home-builder-desc {
@@ -816,22 +816,15 @@
     margin-inline: 0;
     padding-inline: 0;
   }
-  /* C10: Soft right-edge fade mask signaling horizontal scroll on mobile topic pills */
+  /* Compact wrapped topic pills on mobile so all 6 filters stay visible without clipping */
   .home-topics {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-right: 28px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
-  }
-  .home-topics::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .home-topic-btn {
-    flex: none;
-    min-height: 38px;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
   }
 }
 

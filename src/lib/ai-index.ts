@@ -51,6 +51,23 @@ export interface VerifiedDealsApiPayload {
   deals: PublicVerifiedDealEntry[];
 }
 
+function latestSnapshotIso(freeCatalog: unknown, dealCatalog: DealCatalog | undefined, fallbackMs: number): string {
+  const candidates: number[] = [];
+  if (freeCatalog && typeof freeCatalog === 'object' && 'checkedAt' in freeCatalog) {
+    const raw = (freeCatalog as { checkedAt?: unknown }).checkedAt;
+    if (typeof raw === 'string') {
+      const ms = Date.parse(raw);
+      if (Number.isFinite(ms)) candidates.push(ms);
+    }
+  }
+  if (typeof dealCatalog?.checkedAt === 'string') {
+    const ms = Date.parse(dealCatalog.checkedAt);
+    if (Number.isFinite(ms)) candidates.push(ms);
+  }
+  const best = candidates.length > 0 ? Math.max(...candidates) : fallbackMs;
+  return new Date(best).toISOString();
+}
+
 export function buildVerifiedDealsApiPayload(options: {
   freeCatalog: unknown;
   dealCatalog: DealCatalog | undefined;
@@ -68,7 +85,7 @@ export function buildVerifiedDealsApiPayload(options: {
   return {
     version: 1,
     site: SITE_URL,
-    generatedAt: new Date(now).toISOString(),
+    generatedAt: latestSnapshotIso(options.freeCatalog, catalog, now),
     scope: 'CN-mainland',
     counts: {
       freeTiers: freeItems.length,

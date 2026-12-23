@@ -1,5 +1,6 @@
 // Pure data curation model for the Case-First Homepage (/).
 // Kept free of import.meta.glob so Node 22 unit tests and local preview renderers share exact logic.
+import { existsSync } from 'node:fs';
 import type { StaticBlogPost } from './blog-data.ts';
 import { dealUntil, isCurrent, reviewWindow, type DealCatalog } from './deals.ts';
 import type { PersonDossier } from './dossiers/types.ts';
@@ -310,17 +311,26 @@ export function buildHomeView(options: {
     summary: (p.summary || p.excerpt || '').trim(),
   }));
 
-  const builders: HomeBuilderItem[] = options.dossiers.slice(0, 4).map((d) => ({
-    slug: d.slug,
-    path: `/people/${d.slug}`,
-    name: d.name,
-    avatarUrl: d.avatarUrl ?? null,
-    initial: d.name.trim().slice(0, 1).toUpperCase(),
-    tone: toneForSlug(d.slug),
-    category: d.category,
-    headline: d.headline,
-    role: d.role,
-  }));
+  const builders: HomeBuilderItem[] = options.dossiers.slice(0, 4).map((d) => {
+    const localAvatarRel = `/people/avatars/${d.slug}.webp`;
+    const localAvatarAbs = new URL(`../../public${localAvatarRel}`, import.meta.url);
+    const avatarUrl = d.avatarUrl?.startsWith('/')
+      ? d.avatarUrl
+      : existsSync(localAvatarAbs)
+        ? localAvatarRel
+        : null;
+    return {
+      slug: d.slug,
+      path: `/people/${d.slug}`,
+      name: d.name,
+      avatarUrl,
+      initial: d.name.trim().slice(0, 1).toUpperCase(),
+      tone: toneForSlug(d.slug),
+      category: d.category,
+      headline: d.headline,
+      role: d.role,
+    };
+  });
 
   const soloCases = options.entries.filter((e) => e.team === '独立开发' || /^[1-3]\s*人$/.test(e.team)).length;
 
