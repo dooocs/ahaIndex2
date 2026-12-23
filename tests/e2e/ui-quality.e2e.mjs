@@ -105,7 +105,7 @@ function audit({ requireCover }) {
   const images = [...document.images].filter(visible);
   for (const img of images) {
     if (!img.complete || img.naturalWidth === 0) { problems.push(`broken image ${img.currentSrc || img.src}`); continue; }
-    if (!img.getAttribute('alt') && img.getAttribute('role') !== 'presentation') problems.push(`image without alt ${img.src}`);
+    if (img.getAttribute('alt') === null) problems.push(`image without alt ${img.src}`);
     const box = img.getBoundingClientRect();
     const drift = Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) / (img.naturalWidth / img.naturalHeight);
     if (getComputedStyle(img).objectFit === 'fill' && drift > 0.12) problems.push(`distorted image ${img.src}`);
@@ -164,5 +164,6 @@ test('pages meet contrast, layout, media and runtime quality gates', async t => 
       for (const message of [...problems, ...runtime]) failures.push(`[${viewport.width}px] ${route.path}: ${message}`);
     }
   }
-  assert.deepEqual(failures, [], '\n' + failures.join('\n'));
+  const unique = [...new Set(failures)];
+  assert.deepEqual(unique, [], "\n" + unique.join("\n"));
 });

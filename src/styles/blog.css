@@ -38,7 +38,7 @@
   margin-inline: auto;
 }
 
-.blog-frame .footer .footer-inner { color: #736e66; }
+.blog-frame .footer .footer-inner { color: #5f5a53; }
 
 @media (max-width: 768px) {
   .blog-frame { --blog-shell-gutter: 14px; }
@@ -268,7 +268,7 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.blog-frame .story-tag[data-tone="notes"] { background: #efeae2; color: #7a6f62; }
+.blog-frame .story-tag[data-tone="notes"] { background: #efeae2; color: #5f5447; }
 .blog-frame .story-tag[data-tone="project"] { background: #e6ebe6; color: #4a6352; }
 .blog-frame .story-tag[data-tone="ai"] { background: #f3e7e6; color: #9e3b3b; }
 .blog-frame .story-tag[data-tone="curated"] { background: #e8ece7; color: #3d5e52; }

@@ -55,7 +55,9 @@ export const getFeedProfiles = () => memo('feed-profiles', async () => {
 
 /** Every published blog post (Supabase public.blog_posts + editorial SSG posts), newest update first. */
 export const getPublishedBlogPosts = () => memo('blogPosts', async () => {
-  const editorial = getEditorialBlogPosts();
+  // Fixture-driven tests set AHA_DISABLE_EDITORIAL_BLOG=1 to isolate DB posts.
+  const editorial = (import.meta.env.AHA_DISABLE_EDITORIAL_BLOG ?? process.env.AHA_DISABLE_EDITORIAL_BLOG) === '1'
+    ? [] : getEditorialBlogPosts();
   const hasDb = Boolean(
     (import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL) &&
     (import.meta.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_BUILD_KEY ||
