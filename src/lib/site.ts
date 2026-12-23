@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room' | 'white-noise';
+export type SectionId = 'home' | 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room' | 'white-noise';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -27,7 +27,7 @@ export interface Shelf {
   href: string;
   name: string;
   desc: string;
-  /** The tab bar's label and link (the daily tab opens the homepage). */
+  /** The tab bar's label and link. */
   tab: string;
   tabHref: string;
   /** Small "beta" mark after the tab label. */
@@ -44,20 +44,16 @@ export interface Shelf {
 /** Sections in navigation and About page order. */
 export const SHELVES: Shelf[] = [
   {
-    id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
-    tab: 'AI 日报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
-  },
-  {
-    id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
-    tab: '动态', tabHref: '/feed', paths: ['/feed'],
-  },
-  {
-    id: 'meet', href: '/meet', name: '社区', desc: '认真介绍自己，认识同频的人',
-    tab: '社区', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
+    id: 'home', href: '/', name: '首页', desc: '精选独立产品真实营收披露、可复用获客打法与大陆可领算力补给',
+    tab: '首页', tabHref: '/', paths: ['/'],
   },
   {
     id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
     tab: '创业', tabHref: '/startups', paths: ['/startups'],
+  },
+  {
+    id: 'deals', href: '/deals', name: '福利', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    tab: '福利', tabHref: '/deals', paths: ['/deals'],
   },
   {
     id: 'people', href: '/people', name: '人物', desc: '看看独立开发者、创作者和转行者，怎样迈出下一步',
@@ -68,28 +64,36 @@ export const SHELVES: Shelf[] = [
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
-    id: 'deals', href: '/deals', name: '福利', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
-    tab: '福利', tabHref: '/deals', paths: ['/deals'],
+    id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
+    tab: 'AI 日报', tabHref: '/daily', hidden: true, paths: ['/daily', '/article', '/history'],
+  },
+  {
+    id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
+    tab: '动态', tabHref: '/feed', hidden: true, paths: ['/feed'],
+  },
+  {
+    id: 'meet', href: '/meet', name: '社区', desc: '认真介绍自己，认识同频的人',
+    tab: '社区', tabHref: '/meet', needsCommunity: true, hidden: true, paths: ['/meet'],
   },
   {
     id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与白噪音',
-    tab: '实验室', tabHref: '/lab', paths: ['/lab'],
+    tab: '实验室', tabHref: '/lab', hidden: true, paths: ['/lab'],
   },
   {
     id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
-    tab: '梦想人生', tabHref: '/dream', beta: true, paths: ['/dream'],
+    tab: '梦想人生', tabHref: '/dream', beta: true, hidden: true, paths: ['/dream'],
   },
   {
     id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '和好友绕西湖竞速，挑战杨公堤六连跳',
-    tab: '西湖飞车', tabHref: '/race', paths: ['/race'],
+    tab: '西湖飞车', tabHref: '/race', hidden: true, paths: ['/race'],
   },
   {
     id: 'dark-room', labGroup: '游戏', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
-    tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
+    tab: '小黑屋', tabHref: '/dark-room', hidden: true, paths: ['/dark-room'],
   },
   {
     id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听帐篷外的雨声，或壁炉里柴火的噼啪声',
-    tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
+    tab: '白噪音', tabHref: '/white-noise', hidden: true, paths: ['/white-noise'],
   },
 ];
 

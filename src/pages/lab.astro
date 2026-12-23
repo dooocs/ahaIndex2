@@ -1,14 +1,13 @@
 ---
 import type { ImageMetadata } from 'astro';
 import TabLayout from '../layouts/TabLayout.astro';
-import { community } from '../lib/community-config';
-import { labGroups, visibleShelves, SITE_URL, siteTitle, type SectionId } from '../lib/site';
+import { SHELVES, labGroups, SITE_URL, siteTitle, type SectionId } from '../lib/site';
 import dream from '../assets/lab/dream.webp';
 import race from '../assets/lab/race.webp';
 import darkRoom from '../assets/lab/dark-room.webp';
 import { tracks } from '../lib/white-noise';
 
-const groups = labGroups(visibleShelves(Boolean(community)));
+const groups = labGroups(SHELVES);
 const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster };
 ---
 <TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动游戏与白噪音。"

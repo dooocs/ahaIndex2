@@ -67,11 +67,12 @@ test('only article details have comments, scoped by article ID across navigation
   };
   const first = 'p-20260220-01';
   const second = 'p-20260220-02';
-  for (const path of ['/', '/daily/2026-02-20']) {
-    await page.goto(origin + path);
-    await page.locator('a.article').first().waitFor();
-    await assertNoThread();
-  }
+  await page.goto(origin + '/');
+  await page.locator('a.home-case-link').first().waitFor();
+  await assertNoThread();
+  await page.goto(origin + '/daily/2026-02-20');
+  await page.locator('a.article').first().waitFor();
+  await assertNoThread();
   assert.equal(widgets.length, 0);
   // Cards open in a new tab. Load the href directly to retain the network fixtures.
   const href = await page.locator('a.article').first().getAttribute('href');

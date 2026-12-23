@@ -22,6 +22,7 @@ const editorialSlugs = readdirSync(blogDataDir, { withFileTypes: true })
 
 // Routes that must stay clean. `cover: true` = must show a primary visual + og:image.
 const ROUTES = [
+  { path: '/' },
   { path: '/blog' },
   ...editorialSlugs.map(slug => ({ path: '/blog/' + slug, cover: true })),
 ];

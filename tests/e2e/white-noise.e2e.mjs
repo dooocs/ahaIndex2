@@ -44,7 +44,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
   assert.equal(await breadcrumb.getByRole('link', { name: '首页' }).getAttribute('href'), '/');
   assert.equal(await breadcrumb.getByRole('link', { name: '实验室' }).getAttribute('href'), '/lab');
   assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), '白噪音');
-  assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/lab');
+  assert.equal(await page.locator('.site-nav [aria-current]').count(), 0);
   // The global stable scrollbar gutter consumes part of the 320px viewport on Linux.
   assert.equal(await page.evaluate(() => innerWidth), 320);
   await assertNoHorizontalOverflow();
@@ -146,7 +146,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
   assert.equal(await page.title(), '壁炉之夜，听柴火噼啪作响 · 白噪音 | 向上研究所');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.amazingindex.com/white-noise/fireplace');
   assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /mSX3OyW9Rao\.jpg/);
-  assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/lab');
+  assert.equal(await page.locator('.site-nav [aria-current]').count(), 0);
   assert.equal(await breadcrumb.getByRole('link', { name: '白噪音' }).getAttribute('href'), '/white-noise');
   assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), '壁炉之夜，听柴火噼啪作响');
   const fireSrc = await video.getAttribute('src');

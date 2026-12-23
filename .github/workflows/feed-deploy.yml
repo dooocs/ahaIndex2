@@ -21,6 +21,12 @@ on:
   repository_dispatch:
     types: [feed-updated]
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force a manual /feed deploy even while scheduled feed deploys are paused.'
+        required: false
+        type: boolean
+        default: false
 
 # Its own group: an hourly run must never replace a waiting daily or full
 # deploy (production-build-deploy keeps one pending run). Only /feed and
@@ -32,6 +38,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ vars.FEED_DEPLOY_ENABLED == 'true' || inputs.force == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
