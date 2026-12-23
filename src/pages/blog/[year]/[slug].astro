@@ -101,6 +101,12 @@ const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.published
         {post.summary && <p>{post.summary}</p>}
       </header>
 
+      {post.source === 'editorial' && post.cover && (
+        <figure class="article-hero">
+          <img src={post.cover.url} alt={post.cover.alt} width="1280" height="720" fetchpriority="high" decoding="async" />
+        </figure>
+      )}
+
       {toc.length > 0 && (
         <details class="blog-toc-mobile">
           <summary>
