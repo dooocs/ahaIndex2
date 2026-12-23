@@ -33,7 +33,11 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertTrue(routes['retire_unlisted_articles'])
         self.assertTrue(routes['retire_daily_archives'])
         self.assertEqual(len(routes['keep_articles']), 44)
-        self.assertEqual(routes['redirects'], {})
+        self.assertGreaterEqual(len(routes['redirects']), 13)
+        keep_set = set(routes['keep_articles'])
+        for pid, target in routes['redirects'].items():
+            self.assertIn(pid, keep_set)
+            self.assertTrue(target.startswith('/blog/2026/'), f'Unexpected target: {target}')
 
     def test_build_edgescript_410_and_keep_without_redirects(self):
         script = mod.build_edgescript({
