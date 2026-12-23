@@ -122,6 +122,14 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertNotIn('ConfigId', fn)
 
     def test_publish_updates_existing_rule_in_place_via_batch_set(self):
+        batch_attempts = {'n': 0}
+
+        def batch_response(_body):
+            batch_attempts['n'] += 1
+            if batch_attempts['n'] == 1:
+                raise RuntimeError('ServiceBusy: The specified Domain is configuring, please retry later')
+            return {}
+
         fake_call, calls = make_fake_api(responses={
             'DescribeCdnDomainConfigs': {
                 'DomainConfigs': {
@@ -141,7 +149,7 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
             'DescribeCdnDomainStagingConfig': {'DomainConfigs': []},
             'SetCdnDomainStagingConfig': {},
             'RollbackStagingConfig': {},
-            'BatchSetCdnDomainConfig': {},
+            'BatchSetCdnDomainConfig': batch_response,
             'RefreshObjectCaches': {'RefreshTaskId': 'task-789'},
         })
         routes = {
@@ -171,10 +179,11 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertTrue(report['published'])
         self.assertTrue(report['updated_in_place'])
         self.assertTrue(report['live_verification']['passed'])
+        self.assertEqual(batch_attempts['n'], 2)
         actions = [a for a, _ in calls]
         self.assertEqual(
             [a for a in actions if a in ('SetCdnDomainStagingConfig', 'RollbackStagingConfig', 'BatchSetCdnDomainConfig', 'PublishStagingConfigToProduction')],
-            ['SetCdnDomainStagingConfig', 'RollbackStagingConfig', 'BatchSetCdnDomainConfig'],
+            ['SetCdnDomainStagingConfig', 'RollbackStagingConfig', 'BatchSetCdnDomainConfig', 'BatchSetCdnDomainConfig'],
         )
         batch_body = dict(calls)['BatchSetCdnDomainConfig']
         self.assertEqual(batch_body['DomainNames'], mod.DEFAULT_HOST)
