@@ -136,6 +136,7 @@ def build_edgescript(routes: dict[str, Any]) -> str:
                     '    ]',
                     '    dst = get(r, pid)',
                     '    if dst {',
+                    *(["      keep = '1'"] if retire_unlisted else []),
                     "      rewrite(dst, 'enhance_redirect', 301)",
                     '    }',
                 ])
@@ -460,10 +461,14 @@ def deploy(
     return report
 
 
+def format_github_annotation(level: str, title: str, message: str) -> str:
+    escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+    return f'::{level} title={title}::{escaped}'
+
+
 def format_github_notice(title: str, payload: dict[str, Any]) -> str:
     compact = json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
-    escaped = compact.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-    return f'::notice title={title}::{escaped}'
+    return format_github_annotation('notice', title, compact)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -477,7 +482,12 @@ def main(argv: list[str] | None = None) -> int:
 
     routes = load_routes(args.routes)
     cdn = make_client()
-    report = deploy(cdn, routes, mode=args.mode, host=args.host, site=args.site)
+    try:
+        report = deploy(cdn, routes, mode=args.mode, host=args.host, site=args.site)
+    except Exception as exc:
+        if args.github_notice:
+            print(format_github_annotation('error', 'cdn-edgescript-error', f'{type(exc).__name__}: {exc}'))
+        raise
     print(json.dumps(report, indent=2, ensure_ascii=False))
     if args.github_notice:
         print(format_github_notice('cdn-edgescript-deploy', report))
