@@ -226,7 +226,7 @@ def edge_function_payload(
         ],
     }
     if config_id is not None and str(config_id).strip():
-        fn['ConfigId'] = int(config_id) if str(config_id).isdigit() else str(config_id)
+        fn['configId'] = int(config_id) if str(config_id).isdigit() else str(config_id)
     return json.dumps([fn], separators=(',', ':'))
 
 
@@ -401,10 +401,16 @@ def deploy(
 
     preflight = preflight_redirect_targets(routes['redirects'], site=site, fetcher=fetcher)
     script = build_edgescript(routes)
-    payload = edge_function_payload(
-        script,
-        name=RULE_NAME,
-        config_id=existing['config_id'] if existing else None,
+    # Staging environment starts empty, so never pass a production configId to
+    # SetCdnDomainStagingConfig (Aliyun CDN rejects unknown staging IDs with
+    # InvalidConfigId). Use staging to compile/validate the DSL first, then
+    # promote new rules or atomically update existing production rules in place
+    # via BatchSetCdnDomainConfig with the production configId.
+    staging_payload = edge_function_payload(script, name=RULE_NAME, config_id=None)
+    update_payload = (
+        edge_function_payload(script, name=RULE_NAME, config_id=existing['config_id'])
+        if existing and existing.get('config_id') is not None
+        else None
     )
 
     report = {
@@ -424,7 +430,7 @@ def deploy(
 
     if mode == 'dry-run':
         try:
-            call_cdn_api(cdn, 'SetCdnDomainStagingConfig', {'DomainName': host, 'Functions': payload})
+            call_cdn_api(cdn, 'SetCdnDomainStagingConfig', {'DomainName': host, 'Functions': staging_payload})
             report['staged'] = True
         finally:
             if report['staged']:
@@ -436,12 +442,19 @@ def deploy(
 
     # mode == 'publish'
     try:
-        call_cdn_api(cdn, 'SetCdnDomainStagingConfig', {'DomainName': host, 'Functions': payload})
+        call_cdn_api(cdn, 'SetCdnDomainStagingConfig', {'DomainName': host, 'Functions': staging_payload})
         report['staged'] = True
-        call_cdn_api(cdn, 'PublishStagingConfigToProduction', {'DomainName': host})
+        if update_payload is not None:
+            # Staging compile succeeded; clear staging and update the existing production rule in place.
+            call_cdn_api(cdn, 'RollbackStagingConfig', {'DomainName': host})
+            report['rolled_back'] = True
+            call_cdn_api(cdn, 'BatchSetCdnDomainConfig', {'DomainNames': host, 'Functions': update_payload})
+            report['updated_in_place'] = True
+        else:
+            call_cdn_api(cdn, 'PublishStagingConfigToProduction', {'DomainName': host})
         report['published'] = True
     except Exception:
-        if report['staged'] and not report['published']:
+        if report['staged'] and not report.get('rolled_back') and not report['published']:
             try:
                 call_cdn_api(cdn, 'RollbackStagingConfig', {'DomainName': host})
                 report['rolled_back_on_error'] = True
