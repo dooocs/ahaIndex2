@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync, statSync } from 'node:fs';
 import { blogDiagramCount, blogId, isSafeBlogSvg } from '../src/lib/blog-content.ts';
 import { mergePublishedBlogPosts } from '../src/lib/blog-data.ts';
 import { buildEditorialBlogPosts, getEditorialBlogPosts } from '../src/lib/blog-editorial.ts';
@@ -154,4 +155,23 @@ test('buildEditorialBlogPosts rejects invalid UUIDs and duplicate slugs', () => 
     ]),
     /Duplicate editorial blog slug path/,
   );
+});
+
+test('every editorial post ships a valid 1280x720 WebP cover wired to list/og metadata', () => {
+  for (const post of getEditorialBlogPosts()) {
+    assert.ok(post.cover, `cover missing for ${post.slug}`);
+    assert.equal(post.cover.url, `/blog/covers/${post.slugName}.webp`);
+    assert.ok(post.cover.alt.length >= 8, `alt too short for ${post.slug}`);
+    const file = new URL(`../public${post.cover.url}`, import.meta.url);
+    const size = statSync(file).size;
+    assert.ok(size > 8_000 && size <= 250_000, `${post.slug} cover size ${size}`);
+    const buf = readFileSync(file);
+    assert.equal(buf.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(buf.subarray(8, 12).toString(), 'WEBP');
+    // VP8 / VP8X / VP8L: read canvas size from the lossy VP8 header when present.
+    if (buf.subarray(12, 16).toString() === 'VP8 ') {
+      assert.equal(buf.readUInt16LE(26) & 0x3fff, 1280);
+      assert.equal(buf.readUInt16LE(28) & 0x3fff, 720);
+    }
+  }
 });

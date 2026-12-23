@@ -15,6 +15,7 @@ on:
       - 'src/components/BlogPage.astro'
       - 'src/components/articles/**'
       - 'src/data/blog/**'
+      - 'public/blog/covers/**'
       - 'src/lib/blog-*.ts'
       - 'src/scripts/blog*.js'
       - 'src/scripts/blog*.ts'

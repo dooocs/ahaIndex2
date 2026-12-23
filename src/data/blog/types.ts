@@ -13,4 +13,6 @@ export interface EditorialBlogInput {
   tags: string[];
   doc: BlogNode;
   interactiveGuide?: BlogInteractiveGuide;
+  /** Override the default /blog/covers/<slug>.webp cover. */
+  cover?: { url: string; alt: string };
 }

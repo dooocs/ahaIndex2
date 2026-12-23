@@ -7,8 +7,10 @@ import {
   normalizeBlogVersion,
   stripDiagramEditorData,
 } from './blog-content.ts';
+import type { BlogNode } from './blog-content.ts';
 import type { StaticBlogPost } from './blog-data.ts';
-import { firstBlogCoverMedia } from './blog-render.ts';
+import { firstBlogCoverMedia, type BlogCover } from './blog-render.ts';
+
 import {
   blogPostPath,
   extractBlogPlainText,
@@ -17,6 +19,11 @@ import {
 } from './blog-slug.ts';
 import type { EditorialBlogInput } from '../data/blog/types.ts';
 import { WAVE1_EDITORIAL_POSTS } from '../data/blog/wave1/index.ts';
+
+/** Repo-managed cover at public/blog/covers/<slugName>.webp (1280x720); a doc-embedded media cover wins. */
+function editorialCover(id: string, slugName: string, title: string, doc: BlogNode): BlogCover {
+  return firstBlogCoverMedia(id, doc) ?? { id, url: `/blog/covers/${slugName}.webp`, alt: `${title} 封面插画` };
+}
 
 function buildExcerpt(summary: string, plainText: string): string {
   const source = summary || plainText;
@@ -77,7 +84,9 @@ export function buildEditorialBlogPosts(inputs: readonly EditorialBlogInput[]): 
       tags: normalized.tags,
       doc: normalized.doc,
       mediaIds: blogMediaIds(normalized.doc),
-      cover: firstBlogCoverMedia(item.id, normalized.doc),
+      cover: item.cover
+        ? { id: item.id, url: item.cover.url, alt: item.cover.alt }
+        : editorialCover(item.id, parts.slug, normalized.title, normalized.doc),
       plainText,
       excerpt: buildExcerpt(normalized.summary, plainText),
       source: 'editorial',
