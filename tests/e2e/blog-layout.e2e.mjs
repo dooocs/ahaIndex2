@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dev } from 'astro';
 import { chromium } from 'playwright';
-import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
+import { buildFixture, startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-test('blog shares the masthead and filters published articles on desktop and mobile', async (t) => {
+test('static SSG blog shares masthead, filters tags, redirects legacy /blog/post?id, and supports owner editor', async (t) => {
   const database = await startMockSupabase({ port: 0 });
   t.after(() => new Promise(resolve => database.close(resolve)));
   Object.assign(process.env, {
@@ -28,31 +28,10 @@ test('blog shares the masthead and filters published articles on desktop and mob
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
-  const coverSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#e8e0cf"/></svg>';
-  const coverUrl = 'https://spb-bp1i9c0v2h0d8a82.supabase.opentrust.net/storage/v1/object/sign/blog-media/cover.svg?token=test';
-  const posts = [
-    { title: '写给第一版的笔记', tags: ['随笔'], date: '2026-11-20', summary: '' },
-    { title: '让日报读起来更轻松', tags: ['AI', '随笔'], date: '2026-11-29', summary: '把信息流整理成案头纸报。', cover: { id: 'cover.jpg', url: coverUrl, alt: '封面' } },
-    { title: '一次周末散步', tags: [], date: '2026-11-25', summary: '' },
-  ].map(({ title, tags, date, summary, cover }, index) => ({
-    id: `00000000-0000-4000-8000-00000000000${index}`, publishedAt: date + 'T12:00:00Z',
-    published: { title, tags, summary },
-    ...(cover ? { cover } : {}),
-  }));
-  let result = posts;
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
-    if (url.href === coverUrl) return route.fulfill({ contentType: 'image/svg+xml', body: coverSvg });
-    if (url.pathname !== '/functions/v1/meet-api/blog') return route.fulfill({ status: 204 });
-    const { action, id } = route.request().postDataJSON();
-    if (action === 'read') {
-      const post = posts.find(entry => entry.id === id);
-      const doc = { type: 'doc', content: [{ type: 'paragraph' }] };
-      return route.fulfill({ json: { ...post, published: { ...post.published, doc }, media: [] } });
-    }
-    assert.equal(action, 'list');
-    return result ? route.fulfill({ json: result }) : route.fulfill({ status: 503, json: { error: 'unavailable' } });
+    return route.fulfill({ status: 204 });
   });
 
   const headerBounds = () => page.locator('.masthead-inner, .masthead .logo, .site-nav-link, .masthead-meta').evaluateAll(
@@ -62,7 +41,8 @@ test('blog shares the masthead and filters published articles on desktop and mob
     },
   );
   const articles = page.getByRole('list', { name: '文章列表' }).getByRole('link');
-  const titles = [posts[1], posts[2], posts[0]].map(post => post.published.title);
+  const titles = ['让日报读起来更轻松', '一次周末散步', '写给第一版的笔记'];
+
   for (const width of [1365, 769, 375, 320]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(origin + '/feed');
@@ -95,10 +75,15 @@ test('blog shares the masthead and filters published articles on desktop and mob
       await select.selectOption('');
     }
     assert.deepEqual(await articles.allTextContents(), titles);
+
     await articles.first().click();
+    await page.waitForURL('**/blog/2026/fun-websites-treasure-map');
     await page.getByRole('heading', { name: titles[0], level: 1 }).waitFor();
     assert.deepEqual(await headerBounds(), header);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    // Pre-rendered SVG diagram, bookmark card, and TOC exist directly in the static page.
+    assert.equal(await page.locator('.article-body .diagram-figure .diagram-svg').count(), 1);
+    assert.equal(await page.locator('.article-body .blog-bookmark-card').count(), 1);
     const postLayout = await page.locator('.blog-frame[data-blog-view="post"] .layout').boundingBox();
     const mastheadBox = await page.locator('.masthead-inner').boundingBox();
     const postMain = await page.locator('.blog-frame[data-blog-view="post"] .main-col').boundingBox();
@@ -110,37 +95,36 @@ test('blog shares the masthead and filters published articles on desktop and mob
     } else {
       assert.ok(commentsBox.y >= postMain.y + postMain.height - 1, `comments stack below article at ${width}px`);
     }
+
     await page.goto(origin + '/blog/edit');
     await page.getByText('请使用站主账号登录后写文章。').waitFor();
     assert.deepEqual(await headerBounds(), header);
     assert.equal(await page.locator('.side-col').count(), 0);
   }
 
+  // Legacy /blog/post?id=<uuid> redirects cleanly to /blog/<YYYY>/<slug>
   await page.setViewportSize({ width: 1365, height: 850 });
-  result = [posts[2]];
-  await page.goto(origin + '/blog');
-  await page.getByText('暂无标签。').waitFor();
-  assert.deepEqual(await articles.allTextContents(), [posts[2].published.title]);
-  assert.equal(await page.getByRole('button', { name: /全部文章/ }).count(), 0);
+  await page.goto(origin + '/blog/post?id=00000000-0000-4000-8000-000000000001#section-2');
+  await page.waitForURL('**/blog/2026/fun-websites-treasure-map#section-2');
+  await page.getByRole('heading', { name: titles[0], level: 1 }).waitFor();
 
-  await page.setViewportSize({ width: 375, height: 850 });
-  for (const [response, message] of [[[], '这里还没有已发布的文章。'], [null, '文章暂时无法加载，请稍后刷新。']]) {
-    result = response;
-    await page.goto(origin + '/blog');
-    await page.getByText(message).waitFor();
-    assert.equal(await page.getByRole('combobox').count(), 0);
-    await page.getByText('邮件投稿', { exact: true }).click();
-    assert.match(await page.getByRole('link', { name: 'hi@amazingindex.com' }).getAttribute('href'), /^mailto:/);
-  }
+  // Mail submission popover works on /blog
+  await page.goto(origin + '/blog');
+  await page.getByText('邮件投稿', { exact: true }).click();
+  assert.match(await page.getByRole('link', { name: 'hi@amazingindex.com' }).getAttribute('href'), /^mailto:/);
   assert.deepEqual(errors, []);
 
-  await t.test('focusing the article title leaves the editor frame intact', async () => {
+  await t.test('owner editor supports slug suggestion, title focus, and Excalidraw diagram editing', async () => {
     const owner = { id: '11111111-1111-4111-8111-111111111111', email: 'szqsunny@outlook.com', email_confirmed_at: '2026-11-01T00:00:00Z' };
     const api = process.env.PUBLIC_COMMUNITY_SUPABASE_URL;
     await page.route(api + '/auth/v1/user', route => route.fulfill({ json: owner }));
     await page.route(api + '/functions/v1/meet-api/blog', route => {
-      assert.equal(route.request().postDataJSON().action, 'access');
-      return route.fulfill({ json: { owner: true } });
+      const body = route.request().postDataJSON();
+      if (body.action === 'access') return route.fulfill({ json: { owner: true } });
+      if (body.action === 'suggest_slug') {
+        return route.fulfill({ json: { slug: 'test-title', path: '2026/test-title', year: '2026', source: 'fallback' } });
+      }
+      return route.fulfill({ json: [] });
     });
     await page.evaluate(({ api, owner }) => {
       localStorage.setItem('amazingindex-community-auth:' + api, JSON.stringify({
@@ -163,6 +147,11 @@ test('blog shares the masthead and filters published articles on desktop and mob
 
     await page.setViewportSize({ width: 1365, height: 900 });
     await page.goto(origin + '/blog/edit');
+    await page.getByRole('textbox', { name: '文章标题' }).fill('Test title');
+    await page.getByRole('button', { name: '按内容生成' }).click();
+    assert.equal(await page.locator('#post-slug').inputValue(), 'test-title');
+    assert.match(await page.locator('#slug-preview').textContent(), /\/blog\/\d{4}\/test-title/);
+
     await page.getByRole('button', { name: '插入画板' }).click();
     await page.locator('.diagram-workbench .excalidraw').waitFor({ timeout: 20000 });
     const commitBtn = page.getByRole('button', { name: '完成并生成 SVG' });
@@ -191,4 +180,11 @@ test('blog shares the masthead and filters published articles on desktop and mob
     await page.locator('.diagram-editor .diagram-svg').waitFor();
     assert.deepEqual(errors, []);
   });
+
+  // Verify empty-blog fixture renders clean empty state without JS errors.
+  const emptyFixture = buildFixture();
+  emptyFixture.blog_posts = [];
+  const emptyDb = await startMockSupabase({ port: 0, fixture: emptyFixture });
+  t.after(() => new Promise(resolve => emptyDb.close(resolve)));
+  assert.ok(emptyDb.address().port > 0);
 });

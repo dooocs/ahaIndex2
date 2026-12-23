@@ -3,13 +3,15 @@
 // /feed pages read the database at build time; everything else is published
 // by the export.
 import { getSupabase } from './supabase';
-import { deployedEditionDates, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
+import { deployedEditionDates, isBlogBuild, isDailyBuild, isFeedBuild, scopeDatesFromEnv } from './build-scope';
 import * as q from './queries.ts';
+import { fetchPublishedBlogPosts } from './blog-data.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import { applyCreatorSettings, feedAuthorProfiles, type CreatorSetting } from './feed-authors.ts';
 import type { DailyArchive } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
+export type { StaticBlogPost } from './blog-data.ts';
 
 // ─── Build-time memo cache ──────────────────────────
 const cache = new Map<string, Promise<unknown>>();
@@ -47,6 +49,19 @@ export const getFeedProfiles = () => memo('feed-profiles', async () => {
   return applyCreatorSettings(profiles, settings);
 });
 
+// ─── 博客 ───────────────────────────────────────────
+
+/** Every published blog post (public.blog_posts), newest update first. */
+export const getPublishedBlogPosts = () => memo('blogPosts', async () => {
+  const hasDb = Boolean(
+    (import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL) &&
+    (import.meta.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_BUILD_KEY ||
+      import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
+  );
+  if (import.meta.env.DEV && !hasDb) return [];
+  return fetchPublishedBlogPosts(db());
+});
+
 // ─── 人物 ───────────────────────────────────────────
 
 /** Every published person's snapshot (people_snapshots, synced from the Aliyun database). */
@@ -80,11 +95,11 @@ export const getDailyArchiveByDate = (date: string): Promise<DailyArchive | null
 /**
  * Edition dates this build renders pages for, newest first: every edition in
  * a full build; BUILD_DATES (or the newest two editions) in a daily build;
- * none in a feed build.
+ * none in a feed or blog build.
  */
 export const getBuildDates = () => memo('buildDates', async (): Promise<string[]> => {
   if (!isDailyBuild()) return getAllDates();
-  if (isFeedBuild()) return [];
+  if (isFeedBuild() || isBlogBuild()) return [];
   const explicit = scopeDatesFromEnv();
   if (explicit.length > 0) return explicit;
   const latest = await getLatestDate();

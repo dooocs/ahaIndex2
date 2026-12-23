@@ -7,8 +7,12 @@
 # MODE=feed is the hourly 动态 deploy: no plan or export; it builds the pages
 # that need no edition list and uploads only /feed and /people (plus new _astro assets).
 #
+# MODE=blog is triggered when a blog post is published: no plan or export;
+# it builds the blog pages and sitemap-blog.xml, syncs missing published blog media
+# to OSS, and uploads only /blog/**, sitemap-blog.xml, new media and new _astro assets.
+#
 # Environment:
-#   MODE            daily | full | feed (required)
+#   MODE            daily | full | feed | blog (required)
 #   BACKFILL        daily only: "" | missing | 2026-10-01,2026-10-02
 #   CLEANUP         full only: none | dry-run | delete (see deploy-oss.sh)
 #   DEPLOY_TARGET   oss (default) | local:/dir
@@ -16,7 +20,7 @@
 #   OSS_BUCKET, OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, SUPABASE_URL, SUPABASE_BUILD_KEY
 set -euo pipefail
 
-MODE="${MODE:?MODE must be daily, full or feed}"
+MODE="${MODE:?MODE must be daily, full, feed or blog}"
 TARGET="${DEPLOY_TARGET:-oss}"
 BUCKET="${OSS_BUCKET:-amazingindex}"
 PREFIX="${DEPLOY_PREFIX:-}"
@@ -42,6 +46,17 @@ if [[ "$MODE" == feed ]]; then
   # The page is complete: rendered from the database, not an error page or a shell.
   grep -qE 'class="[^"]*\bfeed-page\b' dist/feed/index.html || { echo "❌ dist/feed/index.html is not the feed page" >&2; exit 1; }
   if grep -q '__SHELL_' dist/feed/index.html; then echo "❌ dist/feed/index.html has a shell token" >&2; exit 1; fi
+  INVENTORY="$WORK/remote.json" DEPLOY_TARGET="$TARGET" bash scripts/deploy-oss.sh
+  exit 0
+fi
+
+if [[ "$MODE" == blog ]]; then
+  export BUILD_MODE=blog BUILD_DATES=
+  DEPLOY_INVENTORY="$WORK/remote.json" npm run build
+  grep -q 'data-blog-view="list"' dist/blog/index.html || { echo "❌ dist/blog/index.html is not the blog list page" >&2; exit 1; }
+  if grep -q '__SHELL_' dist/blog/index.html; then echo "❌ dist/blog/index.html has a shell token" >&2; exit 1; fi
+  [[ -s dist/sitemap-blog.xml ]] || { echo "❌ dist/sitemap-blog.xml was not built" >&2; exit 1; }
+  "${NODE_TS[@]}" scripts/sync-blog-media.ts --inventory "$WORK/remote.json" --out "$WORK/blog-media"
   INVENTORY="$WORK/remote.json" DEPLOY_TARGET="$TARGET" bash scripts/deploy-oss.sh
   exit 0
 fi
@@ -74,9 +89,10 @@ if [[ "$BUILD_MODE" == daily ]]; then
   done
 fi
 
-# 4–6. Build, export, verify: nothing is uploaded unless all three pass.
+# 4–6. Build, export, sync blog media, verify: nothing is uploaded unless all pass.
 DEPLOY_INVENTORY="$WORK/remote.json" npm run build
 "${NODE_TS[@]}" scripts/export-site-data.ts --dist dist --out export --mode "$BUILD_MODE" --inventory "$WORK/remote.json" --previous "$WORK/previous"
+"${NODE_TS[@]}" scripts/sync-blog-media.ts --inventory "$WORK/remote.json" --out "$WORK/blog-media"
 node scripts/verify-site.mjs --dist dist --export export --inventory "$WORK/remote.json" --previous "$WORK/previous"
 
 # A reviewed batch uses the narrow uploader and rollback journal in daily_release.py.

@@ -7,7 +7,7 @@
 # Other deletions require CLEANUP=delete on a full run.
 #
 # Environment:
-#   BUILD_MODE      daily | full | feed (required; feed = only /feed, /people and their assets)
+#   BUILD_MODE      daily | full | feed | blog (required; feed = /feed + /people, blog = /blog/** + sitemap-blog.xml)
 #   BUILD_DATES     daily mode: the edition dates that were built (comma-separated)
 #   INVENTORY       bucket listing from scripts/lib/inventory.mjs (default .deploy/remote.json; required for daily)
 #   DEPLOY_PREFIX   object key prefix, e.g. "__test__/" for staging (default: none)
@@ -18,7 +18,7 @@
 #   OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET   for DEPLOY_TARGET=oss
 set -euo pipefail
 
-MODE="${BUILD_MODE:?BUILD_MODE must be daily, full or feed}"
+MODE="${BUILD_MODE:?BUILD_MODE must be daily, full, feed or blog}"
 DATES="${BUILD_DATES:-}"
 PREFIX="${DEPLOY_PREFIX:-}"
 TARGET="${DEPLOY_TARGET:-oss}"
@@ -27,12 +27,15 @@ CLEANUP="${CLEANUP:-none}"
 DIST="${DIST_DIR:-dist}"
 EXPORT="${EXPORT_DIR:-export}"
 WORK="${DEPLOY_WORKDIR:-.deploy}"
+BLOG_MEDIA="${BLOG_MEDIA_DIR:-$WORK/blog-media}"
 INVENTORY="${INVENTORY:-$WORK/remote.json}"
 
 START=$(date +%s)
 INVENTORY_ARGS=()
 [[ -f "$INVENTORY" ]] && INVENTORY_ARGS=(--inventory "$INVENTORY")
-node scripts/lib/deploy-files.mjs --dist "$DIST" --export "$EXPORT" --mode "$MODE" --dates "$DATES" ${INVENTORY_ARGS[@]+"${INVENTORY_ARGS[@]}"} --out "$WORK"
+BLOG_MEDIA_ARGS=()
+[[ -d "$BLOG_MEDIA" ]] && BLOG_MEDIA_ARGS=(--blog-media "$BLOG_MEDIA")
+node scripts/lib/deploy-files.mjs --dist "$DIST" --export "$EXPORT" --mode "$MODE" --dates "$DATES" ${INVENTORY_ARGS[@]+"${INVENTORY_ARGS[@]}"} ${BLOG_MEDIA_ARGS[@]+"${BLOG_MEDIA_ARGS[@]}"} --out "$WORK"
 STAGE="$WORK/stage"
 
 if [[ "$TARGET" == oss ]]; then
@@ -79,9 +82,12 @@ put() {
 # 1. Assets first, so no uploaded page references a missing file.
 put "$STAGE/astro" "_astro/" "max-age=31536000,immutable" "" 20 &
 PID_ASTRO=$!
+put "$STAGE/blog-media" "blog/media/" "max-age=31536000,immutable" "" 10 &
+PID_BLOG_MEDIA=$!
 put "$STAGE/other" "" "" "" 10 &
 PID_OTHER=$!
 wait "$PID_ASTRO"
+wait "$PID_BLOG_MEDIA"
 wait "$PID_OTHER"
 echo "✅ assets uploaded"
 
@@ -122,7 +128,7 @@ done < "$WORK/retired-sitemaps.txt"
 RETIRED_PAGES=0
 for section in projects ai-timeline; do
   count=$(cat "$WORK/retired-${section}-count.txt")
-  if [[ "$MODE" == feed || "$count" == 0 ]]; then continue; fi
+  if [[ "$MODE" == feed || "$MODE" == blog || "$count" == 0 ]]; then continue; fi
   if [[ "$TARGET" == oss ]]; then
     ossutil rm "${DEST}${section}/" --recursive --force "${CREDS[@]}"
     remove_key "$section"

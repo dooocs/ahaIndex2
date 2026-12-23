@@ -1,3 +1,5 @@
+// Owner-only blog editor (/blog/edit). Public /blog list and article pages
+// are statically generated (SSG) and use the lightweight blog-reader.ts script.
 import { Editor, generateHTML } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {
@@ -14,6 +16,13 @@ import {
   BLOG_BOOKMARK_LIMIT, BLOG_DIAGRAM_LIMIT, BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT,
   blogBookmarkCount, blogDiagramCount, blogId, blogMediaIds, normalizeBookmarkUrl,
 } from '../lib/blog-content.ts';
+import {
+  beijingYearMonth,
+  isPlaceholderBlogSlug,
+  isValidBlogSlugSegment,
+  splitBlogSlug,
+  stripBlogSlugYear,
+} from '../lib/blog-slug.ts';
 import { isSiteOwnerCandidate } from '../lib/site-admin.ts';
 
 const extensions = [
@@ -36,12 +45,12 @@ const mediaNode = (mediaId, width = 80) => ({
   attrs: { mediaId, width, alt: assets.get(mediaId)?.name ?? '' },
 });
 
-function mountBlog() {
+function mountBlogEditor() {
   const app = document.getElementById('blog-app');
-  if (!app || app.dataset.mounted) return;
+  const frame = app?.closest('[data-blog-view]');
+  if (!app || !frame || frame.dataset.blogView !== 'edit' || app.dataset.mounted) return;
   app.dataset.mounted = 'true';
 
-  const frame = app.closest('[data-blog-view]');
   const status = document.getElementById('blog-status');
   const preview = document.getElementById('blog-preview');
   const previewBody = document.getElementById('blog-preview-body');
@@ -62,17 +71,8 @@ function mountBlog() {
   });
   let editor;
   let bookmarkDialog;
-  let tocObserver;
   let saveDraft;
   let statusTimer;
-
-  const tagTones = new Map([
-    ['随笔', 'notes'],
-    ['项目', 'project'],
-    ['AI', 'ai'],
-    ['清单', 'curated'],
-    ['藏宝图', 'curated'],
-  ]);
 
   function e(value = '') {
     return String(value).replace(/[&<>"']/g, (character) => (
@@ -85,7 +85,7 @@ function mountBlog() {
     status.textContent = message;
     status.classList.toggle('is-error', error);
     status.hidden = false;
-    statusTimer = setTimeout(() => { status.hidden = true; }, 5200);
+    statusTimer = setTimeout(() => { status.hidden = true; }, 6500);
   }
 
   function date(value) {
@@ -100,102 +100,6 @@ function mountBlog() {
 
   function handleFocus(element) {
     requestAnimationFrame(() => element?.focus({ preventScroll: true }));
-  }
-
-  function listPage(result) {
-    const stories = app.querySelector('#blog-stories');
-    const filters = frame.querySelector('#blog-tags');
-    const select = frame.querySelector('#blog-tag-select');
-    const posts = (result ?? []).filter((record) => record.published)
-      .sort((a, b) => Date.parse(b.publishedUpdatedAt ?? b.publishedAt) - Date.parse(a.publishedUpdatedAt ?? a.publishedAt));
-    if (!posts.length) {
-      stories.innerHTML = `<p class="empty-state" role="status">${result ? '这里还没有已发布的文章。' : '文章暂时无法加载，请稍后刷新。'}</p>`;
-      filters.textContent = result ? '暂无标签。' : '标签暂时无法加载。';
-      return;
-    }
-
-    const counts = new Map();
-    for (const { published } of posts) {
-      for (const tag of published.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-    const tags = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-    if (tags.length) {
-      for (const tag of ['', ...tags]) {
-        const label = tag || '全部文章';
-        const count = tag ? counts.get(tag) : posts.length;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.filter = tag;
-        button.innerHTML = `<span>${e(label)}</span><span class="tag-count">${count}<span class="sr-only"> 篇文章</span></span>`;
-        button.addEventListener('click', () => filterBy(tag));
-        filters.append(button);
-        select.add(new Option(`${label}（${count}）`, tag));
-      }
-      select.closest('label').hidden = false;
-      select.addEventListener('change', () => filterBy(select.value));
-    } else {
-      filters.textContent = '暂无标签。';
-    }
-
-    stories.innerHTML = `<ul class="story-list" aria-label="文章列表">
-      ${posts.map((record) => {
-        const coverUrl = typeof record.cover?.url === 'string' && /^https?:\/\//i.test(record.cover.url)
-          ? record.cover.url : '';
-        return `
-        <li${coverUrl ? ' class="has-cover"' : ''}>
-          <div class="story-meta">
-            <time datetime="${e(record.publishedAt)}">${date(record.publishedAt)}</time>
-            ${hasDistinctUpdateDate(record.publishedAt, record.publishedUpdatedAt)
-              ? `<span class="story-updated">更新于 <time datetime="${e(record.publishedUpdatedAt)}">${date(record.publishedUpdatedAt)}</time></span>`
-              : ''}
-            ${record.published.tags.map((tag) =>
-              `<span class="story-tag" data-tone="${tagTones.get(tag) ?? 'neutral'}">${e(tag)}</span>`).join('')}
-          </div>
-          <div class="story-copy">
-            <h2><a href="/blog/post?id=${encodeURIComponent(record.id)}" data-astro-reload>${e(record.published.title)}</a></h2>
-            ${record.published.summary ? `<p>${e(record.published.summary)}</p>` : ''}
-          </div>
-          ${coverUrl ? `
-            <div class="story-thumb" aria-hidden="true">
-              <img src="${e(coverUrl)}" alt="" loading="lazy" decoding="async">
-            </div>` : ''}
-        </li>`;
-      }).join('')}
-    </ul>`;
-    for (const img of stories.querySelectorAll('.story-thumb img')) {
-      img.addEventListener('error', () => {
-        const row = img.closest('li');
-        img.closest('.story-thumb')?.remove();
-        row?.classList.remove('has-cover');
-      }, { once: true });
-    }
-    const rows = stories.querySelectorAll('li');
-    const buttons = filters.querySelectorAll('button');
-    function filterBy(tag) {
-      select.value = tag;
-      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === tag));
-      rows.forEach((row, index) => {
-        row.hidden = Boolean(tag) && !posts[index].published.tags.includes(tag);
-      });
-      app.querySelector('#blog-result-count').textContent = `${tag || '全部文章'}，共 ${tag ? counts.get(tag) : posts.length} 篇`;
-    }
-    filterBy('');
-  }
-
-  function listOwnerActions(drafts = []) {
-    app.querySelector('#blog-owner-actions').innerHTML = ownerId ? `
-      ${drafts.length ? `
-        <details class="popover">
-          <summary class="button quiet">草稿 <span>${drafts.length}</span></summary>
-          <div class="popover-content draft-menu">
-            ${drafts.map((record) => `
-              <a href="/blog/edit?id=${encodeURIComponent(record.id)}" data-astro-reload>
-                <strong>${e(record.draft.title || '未命名草稿')}</strong>
-                <small>${date(record.updatedAt)}</small>
-              </a>`).join('')}
-          </div>
-        </details>` : ''}
-      <a href="/blog/edit" data-astro-reload class="button compose-action"><span>写文章</span></a>` : '';
   }
 
   function articleMarkup(version, publishedAt, publishedUpdatedAt) {
@@ -216,180 +120,6 @@ function mountBlog() {
       </article>`;
   }
 
-  function buildArticleToc() {
-    tocObserver?.disconnect();
-    tocObserver = undefined;
-    const desktopToc = frame.querySelector('#blog-toc');
-    const desktopList = desktopToc?.querySelector('.blog-toc-list');
-    if (desktopToc) desktopToc.hidden = true;
-    desktopList?.replaceChildren();
-
-    const body = app.querySelector('.article-body');
-    const header = app.querySelector('.article-header');
-    if (!body || !header) return;
-
-    const h2s = Array.from(body.querySelectorAll('h2')).filter((heading) => heading.textContent?.trim());
-    if (h2s.length < 2) return;
-
-    const allHeadings = Array.from(body.querySelectorAll('h2, h3')).filter((heading) => heading.textContent?.trim());
-    const includeH3 = h2s.length <= 4 && allHeadings.length <= 16;
-    const headings = includeH3 ? allHeadings : h2s;
-
-    const items = headings.map((heading, index) => {
-      const id = `section-${index + 1}`;
-      heading.id = id;
-      return {
-        id,
-        heading,
-        level: heading.tagName === 'H3' ? 3 : 2,
-        text: heading.textContent.trim(),
-      };
-    });
-
-    const linkMap = new Map();
-    const fillList = (list, closeMobile) => {
-      for (const item of items) {
-        const li = document.createElement('li');
-        li.dataset.level = String(item.level);
-        const link = document.createElement('a');
-        link.href = '#' + item.id;
-        link.textContent = item.text;
-        link.addEventListener('click', (event) => {
-          event.preventDefault();
-          // Close the mobile list first: it no longer shifts the page, but the
-          // target position should be measured with the bar collapsed.
-          if (closeMobile) closeMobile();
-          item.heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(history.state, '', '#' + item.id);
-        });
-        li.append(link);
-        list.append(li);
-        const existing = linkMap.get(item.id) ?? [];
-        existing.push(link);
-        linkMap.set(item.id, existing);
-      }
-    };
-
-    if (desktopToc && desktopList) {
-      fillList(desktopList);
-      desktopToc.hidden = false;
-    }
-
-    const mobileDetails = document.createElement('details');
-    mobileDetails.className = 'blog-toc-mobile';
-    const summaryEl = document.createElement('summary');
-    const summaryLabel = document.createElement('span');
-    summaryLabel.className = 'blog-toc-label';
-    summaryLabel.textContent = `目录（${items.length}）`;
-    // The pinned bar names the section being read.
-    const summaryCurrent = document.createElement('span');
-    summaryCurrent.className = 'blog-toc-current';
-    summaryEl.append(summaryLabel, summaryCurrent);
-    const mobileList = document.createElement('ol');
-    mobileList.className = 'blog-toc-list';
-    fillList(mobileList, () => { mobileDetails.open = false; });
-    mobileDetails.append(summaryEl, mobileList);
-    header.insertAdjacentElement('afterend', mobileDetails);
-
-    let activeId = items[0].id;
-    const setActive = (nextId) => {
-      if (nextId === activeId && summaryCurrent.textContent) return;
-      activeId = nextId;
-      summaryCurrent.textContent = items.find((item) => item.id === activeId)?.text ?? '';
-      for (const [id, links] of linkMap.entries()) {
-        for (const link of links) {
-          if (id === activeId) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        }
-      }
-    };
-    setActive(activeId);
-
-    // The active section is the last heading above a reading line a quarter of
-    // the way down the window. Measured on scroll (not with an observer) so a
-    // fast scroll that skips over a heading still lands on the right section.
-    let frameId = 0;
-    const syncActive = () => {
-      frameId = 0;
-      const line = innerHeight * 0.25;
-      let current = items[0];
-      for (const item of items) {
-        if (item.heading.getBoundingClientRect().top <= line) current = item;
-        else break;
-      }
-      setActive(current.id);
-    };
-    const onScroll = () => { if (!frameId) frameId = requestAnimationFrame(syncActive); };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    syncActive();
-    tocObserver = {
-      disconnect() {
-        removeEventListener('scroll', onScroll);
-        removeEventListener('resize', onScroll);
-        if (frameId) cancelAnimationFrame(frameId);
-      },
-    };
-  }
-
-  function articlePage(id) {
-    const record = records.get(id);
-    const side = frame.querySelector('.blog-post-side');
-    if (!record?.published) {
-      tocObserver?.disconnect();
-      const toc = frame.querySelector('#blog-toc');
-      if (toc) toc.hidden = true;
-      if (side) side.hidden = true;
-      document.title = '文章未找到 | 向上研究所';
-      app.className = 'list-page';
-      app.innerHTML = '<p class="empty-state">没有找到已发布的文章。</p><a class="button" href="/blog" data-astro-reload>返回列表</a>';
-      return;
-    }
-    if (side) side.hidden = false;
-    document.title = `${record.published.title} | 向上研究所`;
-    app.className = 'reader-page';
-    app.innerHTML = `
-      <div class="reader-toolbar">
-        <a class="text-link" href="/blog" data-astro-reload>返回列表</a>
-      </div>
-      ${articleMarkup(record.published, record.publishedAt, record.publishedUpdatedAt)}
-    `;
-    hydrateMedia(app);
-    hydrateDiagrams(app);
-    hydrateBookmarks(app);
-    buildArticleToc();
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.href = new URL('/blog/post?id=' + id, canonical.href).href;
-    if (app.dataset.giscusCategory) showComments(id);
-  }
-
-  function showComments(id) {
-    let section = frame.querySelector('#blog-comments');
-    if (!section) {
-      section = document.createElement('section');
-      section.id = 'blog-comments';
-      section.className = 'blog-comments';
-      section.setAttribute('aria-label', '评论');
-      section.innerHTML = '<h2 class="blog-section-title">评论</h2><div class="giscus"></div>';
-      app.append(section);
-    }
-    const container = section.querySelector('.giscus');
-    container?.replaceChildren();
-    section.querySelector('script')?.remove();
-    section.hidden = false;
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.crossOrigin = 'anonymous';
-    script.async = true;
-    Object.assign(script.dataset, {
-      repo: 'dooocs/ahaIndex2', repoId: 'R_kgDOR_pnTA',
-      category: '博客评论', categoryId: app.dataset.giscusCategory, mapping: 'specific',
-      term: 'blog:' + id, strict: '1', reactionsEnabled: '0', inputPosition: 'top',
-      theme: 'light', lang: 'zh-CN', loading: 'eager',
-    });
-    section.append(script);
-  }
-
   function showPreview(version, publishedAt, publishedUpdatedAt) {
     previewBody.innerHTML = articleMarkup(version, publishedAt, publishedUpdatedAt);
     hydrateMedia(previewBody);
@@ -402,9 +132,17 @@ function mountBlog() {
   function editorPage(id) {
     const record = records.get(id);
     const version = working.get(id) ?? record?.draft ?? record?.published ?? {
-      title: '', summary: '', tags: [], doc: documentWith(paragraph()),
+      title: '', summary: '', tags: [], slug: '', doc: documentWith(paragraph()),
     };
-    const tags = [...version.tags];
+    const tags = [...(version.tags ?? [])];
+    const recordSlug = typeof record?.slug === 'string' ? record.slug : '';
+    const recordSlugParts = recordSlug ? splitBlogSlug(recordSlug) : null;
+    const slugLocked = Boolean(record?.published && recordSlug && !isPlaceholderBlogSlug(recordSlug));
+    const slugYear = recordSlugParts?.year ?? beijingYearMonth(record?.publishedAt).year;
+    const initialSlugSegment = slugLocked
+      ? (recordSlugParts?.slug ?? '')
+      : stripBlogSlugYear(version.slug || recordSlugParts?.slug || '');
+
     document.title = '写文章 | 向上研究所';
     app.className = 'editor-page';
     app.innerHTML = `
@@ -412,6 +150,7 @@ function mountBlog() {
         <div class="editor-heading">
           <a class="text-link" href="/blog" data-astro-reload>博客</a>
           <h1>${record?.published ? '编辑文章' : '写文章'}</h1>
+          ${recordSlug ? `<a class="text-link" id="published-link" href="/blog/${e(recordSlug)}" target="_blank" rel="noopener">查看线上页 ↗</a>` : '<a class="text-link" id="published-link" hidden target="_blank" rel="noopener">查看线上页 ↗</a>'}
         </div>
         <div class="editor-actions">
           <span id="save-state" class="save-state" role="status">${working.has(id) ? '有未保存的更改' : record?.draft ? `已保存 ${shortTime.format(new Date(record.updatedAt))}` : ''}</span>
@@ -451,6 +190,20 @@ function mountBlog() {
         <aside class="editor-side" aria-label="文章设置">
           <h2>文章设置</h2>
           <div class="field">
+            <label for="post-slug">文章地址（Slug）</label>
+            <div class="slug-entry">
+              <input type="text" id="post-slug" maxlength="80" autocomplete="off" spellcheck="false"
+                placeholder="留空发布时按内容翻译" value="${e(initialSlugSegment)}" ${slugLocked ? 'readonly' : ''}>
+              <button type="button" class="button quiet" id="suggest-slug" ${slugLocked ? 'hidden' : ''}>按内容生成</button>
+            </div>
+            <p class="slug-preview" id="slug-preview"></p>
+            <p class="slug-hint" id="slug-hint">${slugLocked
+              ? '首次发布后地址已锁定，避免已收录链接失效。'
+              : isPlaceholderBlogSlug(recordSlug)
+                ? '当前为临时地址，可按内容生成正式英文名（发布后锁定）。'
+                : '使用小写英文与连字符；留空将在发布时按内容自动翻译并防重。'}</p>
+          </div>
+          <div class="field">
             <label for="post-summary">摘要</label>
             <textarea id="post-summary" rows="3" maxlength="500" placeholder="显示在博客列表中">${e(version.summary)}</textarea>
           </div>
@@ -468,6 +221,11 @@ function mountBlog() {
 
     const title = app.querySelector('#post-title');
     const summary = app.querySelector('#post-summary');
+    const slugInput = app.querySelector('#post-slug');
+    const suggestSlugBtn = app.querySelector('#suggest-slug');
+    const slugPreview = app.querySelector('#slug-preview');
+    const slugHint = app.querySelector('#slug-hint');
+    const publishedLink = app.querySelector('#published-link');
     const tagInput = app.querySelector('#post-tags');
     const savedStatus = app.querySelector('#save-state');
     const selectedTags = app.querySelector('#selected-tags');
@@ -478,13 +236,21 @@ function mountBlog() {
     const publishButton = app.querySelector('#publish-post');
     const buttons = Array.from(app.querySelectorAll('[data-command]'));
     let busy = false;
+    let isLocked = slugLocked;
+
+    function updateSlugPreview() {
+      const segment = stripBlogSlugYear(slugInput.value).toLowerCase();
+      slugPreview.textContent = `/blog/${slugYear}/${segment || '<自动生成>'}`;
+    }
 
     function currentVersion() {
+      const slug = stripBlogSlugYear(slugInput.value).toLowerCase();
       return {
         title: title.value.trim(),
         summary: summary.value.trim(),
         tags: [...tags],
         doc: editor.getJSON(),
+        ...(slug ? { slug } : {}),
       };
     }
 
@@ -665,6 +431,45 @@ function mountBlog() {
     }
     title.addEventListener('input', showDirty);
     summary.addEventListener('input', showDirty);
+    slugInput.addEventListener('input', () => {
+      updateSlugPreview();
+      if (!isLocked) showDirty();
+    });
+    suggestSlugBtn.addEventListener('click', async () => {
+      if (isLocked || busy) return;
+      const current = currentVersion();
+      if (!current.title && !current.summary && editor.isEmpty) {
+        notify('请先填写标题或正文内容，再按内容生成地址。', true);
+        title.focus();
+        return;
+      }
+      suggestSlugBtn.disabled = true;
+      const previousLabel = suggestSlugBtn.textContent;
+      suggestSlugBtn.textContent = '生成中…';
+      try {
+        const res = await request({
+          action: 'suggest_slug',
+          id,
+          title: current.title,
+          summary: current.summary,
+          tags: current.tags,
+          doc: current.doc,
+          publishedAt: records.get(id)?.publishedAt,
+        }, true);
+        if (ownerSignal.aborted) return;
+        if (res?.slug) {
+          slugInput.value = res.slug;
+          updateSlugPreview();
+          showDirty();
+          notify(`已按内容生成地址：/blog/${res.path}`);
+        }
+      } catch {
+        if (!ownerSignal.aborted) notify('暂时无法生成地址，请手动填写或发布时自动生成。', true);
+      } finally {
+        suggestSlugBtn.disabled = false;
+        suggestSlugBtn.textContent = previousLabel;
+      }
+    });
     app.querySelector('#add-tag').addEventListener('click', addTags);
     tagInput.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' || event.isComposing) return;
@@ -672,6 +477,7 @@ function mountBlog() {
       addTags();
     });
     drawTags();
+    updateSlugPreview();
 
     async function save(publish) {
       if (busy || !addTags()) return;
@@ -684,6 +490,11 @@ function mountBlog() {
       if (publish && editor.isEmpty) {
         notify('写一点正文、插入媒体或网站卡片后再发布。', true);
         editor.commands.focus();
+        return;
+      }
+      if (snapshot.slug && !isValidBlogSlugSegment(snapshot.slug)) {
+        notify('文章地址仅支持 2–80 位小写字母、数字和连字符（例如 ai-tools）。', true);
+        slugInput.focus();
         return;
       }
       const mediaIds = blogMediaIds(snapshot.doc);
@@ -724,33 +535,82 @@ function mountBlog() {
         savedStatus.textContent = publish ? '正在发布' : '正在保存';
         const saved = await request(payload, true);
         if (ownerSignal.aborted || editor !== editingSession) return;
+        const nextSlug = typeof saved.slug === 'string' ? saved.slug : current?.slug;
         records.set(id, {
           ...current,
           ...saved,
+          ...(nextSlug ? { slug: nextSlug } : {}),
           ...(publish
-            ? { draft: null, published: snapshot, publishedUpdatedAt: saved.updatedAt }
+            ? {
+                draft: null,
+                published: snapshot,
+                publishedAt: current?.publishedAt ?? saved.updatedAt,
+                publishedUpdatedAt: saved.updatedAt,
+              }
             : { draft: snapshot }),
         });
         if (working.get(id) === existingChanges) working.delete(id);
-        if (publish && !working.has(id)) location.assign('/blog/post?id=' + id);
-        else {
-          savedStatus.textContent = working.has(id) ? '有未保存的更改' : `已保存 ${shortTime.format(new Date(saved.updatedAt))}`;
-          notify(publish ? '已发布。编辑期间的新改动仍待保存。' : '草稿已保存');
+
+        if (publish && nextSlug) {
+          const parts = splitBlogSlug(nextSlug);
+          if (parts) {
+            slugInput.value = parts.slug;
+            if (!isPlaceholderBlogSlug(nextSlug)) {
+              isLocked = true;
+              slugInput.readOnly = true;
+              suggestSlugBtn.hidden = true;
+              slugHint.textContent = '首次发布后地址已锁定，避免已收录链接失效。';
+            }
+          }
+          updateSlugPreview();
+          publishedLink.href = '/blog/' + nextSlug;
+          publishedLink.hidden = false;
+        }
+
+        savedStatus.textContent = working.has(id)
+          ? '有未保存的更改'
+          : `${publish ? '已发布' : '已保存'} ${shortTime.format(new Date(saved.updatedAt))}`;
+
+        if (publish) {
+          const urlHint = nextSlug ? `/blog/${nextSlug}` : '';
+          if (working.has(id)) {
+            notify(`已发布${urlHint ? `（${urlHint}）` : ''}。编辑期间的新改动仍待保存。`);
+          } else if (saved.deployTriggered) {
+            notify(`已发布并触发静态页构建，约 1–2 分钟上线：${urlHint}`);
+          } else {
+            notify(`已发布${urlHint ? `（${urlHint}）` : ''}，将在下一次静态构建后上线。`);
+          }
+        } else {
+          notify('草稿已保存');
         }
       } catch (error) {
         if (ownerSignal.aborted) return;
         savedStatus.textContent = '保存失败';
-        const messages = {
-          revision_conflict: '文章已在其他页面更新。请先复制本页的更改，再重新打开文章。',
-          media_unavailable: '媒体存储暂不可用，当前编辑内容仍在。',
-          upload_failed: '媒体上传失败，请重试。',
-          missing_media: '有媒体文件尚未上传成功，请重新插入后保存。',
-          too_many_media: '每篇文章最多支持 32 个媒体文件。',
-          too_many_bookmarks: `每篇文章最多支持 ${BLOG_BOOKMARK_LIMIT} 个网站卡片。`,
-          owner_required: '请使用站主账号重新登录。',
-          login_required: '登录已过期，请重新登录。',
-        };
-        notify(messages[error.message] || '保存失败，当前编辑内容仍在，请重试。', true);
+        if (error.message === 'slug_conflict') {
+          const suggested = error.details?.suggested;
+          if (typeof suggested === 'string' && suggested) {
+            slugInput.value = suggested;
+            updateSlugPreview();
+            showDirty();
+            notify(`该文章地址已被占用，已自动切换为可用地址「${suggested}」，请再点一次发布。`, true);
+          } else {
+            notify('该文章地址已被其他文章使用，请修改后重试。', true);
+          }
+          slugInput.focus();
+        } else {
+          const messages = {
+            revision_conflict: '文章已在其他页面更新。请先复制本页的更改，再重新打开文章。',
+            invalid_slug: '文章地址格式无效，仅支持小写字母、数字和连字符。',
+            media_unavailable: '媒体存储暂不可用，当前编辑内容仍在。',
+            upload_failed: '媒体上传失败，请重试。',
+            missing_media: '有媒体文件尚未上传成功，请重新插入后保存。',
+            too_many_media: '每篇文章最多支持 32 个媒体文件。',
+            too_many_bookmarks: `每篇文章最多支持 ${BLOG_BOOKMARK_LIMIT} 个网站卡片。`,
+            owner_required: '请使用站主账号重新登录。',
+            login_required: '登录已过期，请重新登录。',
+          };
+          notify(messages[error.message] || '保存失败，当前编辑内容仍在，请重试。', true);
+        }
       } finally {
         busy = false;
         draftButton.disabled = false;
@@ -769,11 +629,6 @@ function mountBlog() {
   }
 
   function unavailable(text) {
-    tocObserver?.disconnect();
-    const toc = frame.querySelector('#blog-toc');
-    if (toc) toc.hidden = true;
-    const side = frame.querySelector('.blog-post-side');
-    if (side) side.hidden = true;
     app.className = 'list-page';
     app.innerHTML = '<p class="empty-state">' + e(text) + '</p><a class="button" href="/blog" data-astro-reload>返回列表</a>';
   }
@@ -799,57 +654,29 @@ function mountBlog() {
 
   async function load() {
     const id = new URLSearchParams(location.search).get('id');
-    const { blogView: view } = frame.dataset;
-    const ownerCheck = checkAccess().catch(() => {});
     try {
-      if (view === 'list') {
-        const posts = await request({ action: 'list' }).catch(() => null);
-        if (signal.aborted) return;
-        listPage(posts);
-        await ownerCheck;
-        if (signal.aborted || !ownerId) return;
-        const checkedOwner = ownerId;
-        const result = await request({ action: 'drafts' }, true).catch(() => []);
-        if (!signal.aborted && checkedOwner === ownerId) listOwnerActions(result);
-      } else if (view === 'post') {
-        if (!id || !blogId.test(id)) return unavailable('没有找到已发布的文章。');
-        const post = await request({ action: 'read', id });
-        if (signal.aborted) return;
-        records.set(id, post);
-        loadMedia(post.media);
-        articlePage(id);
-        await ownerCheck;
-        if (signal.aborted || !ownerId) return;
-        const link = document.createElement('a');
-        link.href = '/blog/edit?id=' + id;
-        link.className = 'button quiet';
-        link.dataset.astroReload = '';
-        link.textContent = '编辑文章';
-        app.querySelector('.reader-toolbar').append(link);
-      } else {
-        await ownerCheck;
-        if (signal.aborted) return;
-        if (!ownerId) return loginPrompt();
-        const checkedOwner = ownerId;
-        if (id && !blogId.test(id)) return unavailable('文章地址无效。');
-        const post = id ? await request({ action: 'edit', id }, true) : null;
-        if (signal.aborted || checkedOwner !== ownerId) return;
-        const editorId = id || crypto.randomUUID();
-        if (post) {
-          records.set(editorId, {
-            ...post,
-            updatedAt: post.updated_at,
-            publishedAt: post.published_at,
-            publishedUpdatedAt: post.published_updated_at ?? post.publishedUpdatedAt,
-          });
-          loadMedia(post.media);
-        }
-        if (!id) history.replaceState(history.state, '', '/blog/edit?id=' + editorId);
-        editorPage(editorId);
+      await checkAccess();
+      if (signal.aborted) return;
+      if (!ownerId) return loginPrompt();
+      const checkedOwner = ownerId;
+      if (id && !blogId.test(id)) return unavailable('文章地址无效。');
+      const post = id ? await request({ action: 'edit', id }, true) : null;
+      if (signal.aborted || checkedOwner !== ownerId) return;
+      const editorId = id || crypto.randomUUID();
+      if (post) {
+        records.set(editorId, {
+          ...post,
+          updatedAt: post.updated_at,
+          publishedAt: post.published_at,
+          publishedUpdatedAt: post.published_updated_at ?? post.publishedUpdatedAt,
+        });
+        loadMedia(post.media ?? []);
       }
+      if (!id) history.replaceState(history.state, '', '/blog/edit?id=' + editorId);
+      editorPage(editorId);
     } catch (error) {
       if (signal.aborted) return;
-      unavailable(error.message === 'not_found' ? '没有找到已发布的文章。' : '文章暂时无法加载，请稍后刷新。');
+      unavailable(error.message === 'not_found' ? '没有找到这篇文章。' : '编辑器暂时无法加载，请稍后刷新。');
     }
   }
 
@@ -860,19 +687,16 @@ function mountBlog() {
     if (!ownerId) return;
     ownerRequests.abort();
     ownerId = undefined;
-    if (frame.dataset.blogView === 'edit') {
-      editor?.destroy();
-      editor = undefined;
-      bookmarkDialog?.destroy();
-      bookmarkDialog = undefined;
-      saveDraft = undefined;
-      if (preview.open) preview.close();
-      working.clear();
-      records.clear();
-      clearAssets();
-      loginPrompt();
-    } else if (frame.dataset.blogView === 'list') listOwnerActions();
-    else app.querySelector('.reader-toolbar a[href^="/blog/edit"]')?.remove();
+    editor?.destroy();
+    editor = undefined;
+    bookmarkDialog?.destroy();
+    bookmarkDialog = undefined;
+    saveDraft = undefined;
+    if (preview.open) preview.close();
+    working.clear();
+    records.clear();
+    clearAssets();
+    loginPrompt();
   });
 
   document.addEventListener('keydown', (event) => {
@@ -888,11 +712,6 @@ function mountBlog() {
       }
     }
   }, { signal });
-  document.addEventListener('click', (event) => {
-    for (const disclosure of app.querySelectorAll('details[open]')) {
-      if (!disclosure.contains(event.target)) disclosure.open = false;
-    }
-  }, { signal });
   window.addEventListener('beforeunload', (event) => {
     if (working.size) {
       event.preventDefault();
@@ -906,7 +725,6 @@ function mountBlog() {
   document.addEventListener('astro:before-swap', () => {
     lifetime.abort();
     clearTimeout(statusTimer);
-    tocObserver?.disconnect();
     authListener?.data.subscription.unsubscribe();
     editor?.destroy();
     bookmarkDialog?.destroy();
@@ -915,5 +733,5 @@ function mountBlog() {
   void load();
 }
 
-document.addEventListener('astro:page-load', mountBlog);
-mountBlog();
+document.addEventListener('astro:page-load', mountBlogEditor);
+mountBlogEditor();

@@ -115,9 +115,26 @@ keeps one waiting run per group: a trigger that arrives while one run is in
 progress and another is waiting replaces the waiting one, so re-run a waiting
 full build if a daily run displaced it.
 
+### 博客 (/blog): SSG & Blog Deploy
+
+`/blog` and `/blog/<YYYY>/<slug>` are Astro SSG pages (`src/pages/blog/index.astro` and
+`src/pages/blog/[year]/[slug].astro`) rendered at build time from `public.blog_posts`
+(published versions only; drafts and Excalidraw scene data are never included).
+`/blog/post?id=<uuid>` stays as a `noindex` compatibility redirect to the new
+`/blog/<YYYY>/<slug>` URL, and `/blog/edit` remains the owner-only CSR editor.
+
+Published blog images and videos are incrementally copied from the private
+`blog-media` bucket to OSS under `blog/media/<post_id>/<media_id>` (`immutable`) by
+`scripts/sync-blog-media.ts`, leaving draft-only uploads private. When the owner
+publishes an article, `meet-api/blog` triggers **Blog Deploy** (`blog-deploy.yml`,
+`MODE=blog`, independent concurrency group), which builds `/blog/**` and
+`sitemap-blog.xml`, syncs missing published media, uploads changed files, and
+refreshes CDN + IndexNow. Daily and full runs also build and sync the blog.
+
 ### Where each page comes from
 
-- **Astro (SSG):** `/`, `/daily/<date>`, `/article/<pid>`,
+- **Astro (SSG):** `/`, `/daily/<date>`, `/article/<pid>`, `/blog`,
+  `/blog/<YYYY>/<slug>`, `/sitemap-blog.xml`, `/sitemap-startups.xml`,
   static pages.
 - **Export-rendered archive:** `/daily` and every `/daily/<YYYY-MM>` are
   written by the export on every run, daily and full, from the shell

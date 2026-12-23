@@ -2,20 +2,24 @@
 // site. BUILD_MODE=daily renders the homepage, the editions in BUILD_DATES
 // (comma-separated, from scripts/plan-build.ts) and their articles; pages
 // that are published from the export script or only rebuilt in full mode
-// render nothing. BUILD_MODE=feed (the hourly 动态 deploy) is a daily build
-// with no editions: the pages that need no edition list, of which only /feed
-// is uploaded.
+// render nothing. BUILD_MODE=feed (the hourly 动态 deploy) and BUILD_MODE=blog
+// (triggered when a blog post is published) are lightweight builds with no
+// editions, uploading only their own section pages and new _astro assets.
 import { readFileSync } from 'node:fs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EDITION_KEY = /^daily\/(\d{4}-\d{2}-\d{2})\/index\.html$/;
 
 export function isDailyBuild(): boolean {
-  return process.env.BUILD_MODE === 'daily' || isFeedBuild();
+  return process.env.BUILD_MODE === 'daily' || isFeedBuild() || isBlogBuild();
 }
 
 export function isFeedBuild(): boolean {
   return process.env.BUILD_MODE === 'feed';
+}
+
+export function isBlogBuild(): boolean {
+  return process.env.BUILD_MODE === 'blog';
 }
 
 /** Explicit daily edition dates, newest first. Empty = let the build choose. */

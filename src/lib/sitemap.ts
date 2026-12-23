@@ -6,7 +6,7 @@ import type { ArticleRouteItem } from './queries.ts';
 import { WHITE_NOISE_PATHS } from './white-noise-tracks.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/blog', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
+export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 export type SitemapIndexEntry = { url: string; lastmod?: string };
@@ -116,6 +116,7 @@ export function getSitemapIndexEntries(datesNewestFirst: string[], years: string
       url: absoluteUrl(getArticleSitemapPath(year)),
       lastmod: datesNewestFirst.find((date) => date.startsWith(`${year}-`)),
     })),
+    { url: absoluteUrl('/sitemap-blog.xml') },
     { url: absoluteUrl('/sitemap-startups.xml') },
   ];
 }

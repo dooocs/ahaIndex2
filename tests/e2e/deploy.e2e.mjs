@@ -169,13 +169,28 @@ test('reference: full builds into empty buckets', async () => {
     assert.match(read(reference['2026-02-18'], resource), /name="robots" content="noindex/);
   }
 
-  for (const route of ['index.html', 'blog/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
+  for (const route of ['index.html', 'blog/index.html', 'blog/2026/fun-websites-treasure-map/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
     const html = read(reference['2026-02-18'], route);
     assert.match(html, /test-clarity-project/);
     assert.match(html, /www\.clarity\.ms\/tag\//);
     assert.match(html, /googletagmanager\.com\/gtag\/js/);
   }
-  for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit']) {
+  const blogList = read(reference['2026-02-18'], 'blog/index.html');
+  const blogPost = read(reference['2026-02-18'], 'blog/2026/fun-websites-treasure-map/index.html');
+  const blogSitemap = read(reference['2026-02-18'], 'sitemap-blog.xml');
+  const blogMediaKey = 'blog/media/00000000-0000-4000-8000-000000000001/22222222-2222-4222-8222-222222222222.png';
+  assert.match(blogList, /href="\/blog\/2026\/fun-websites-treasure-map"/);
+  assert.doesNotMatch(blogList, /未发布草稿绝不能泄露|secret-draft/);
+  assert.equal(indexableUrl(blogPost), `${SITE}/blog/2026/fun-websites-treasure-map`);
+  assert.match(blogPost, /"@type":"BlogPosting"/);
+  assert.match(blogPost, /<svg [^>]*class="diagram-svg"/);
+  assert.doesNotMatch(blogPost, /"elements":\[\{"id":"1"/);
+  assert.ok(objects(reference['2026-02-18']).has(blogMediaKey), 'published blog media must be synced to OSS');
+  assert.ok(!objects(reference['2026-02-18']).has('blog/media/00000000-0000-4000-8000-000000000099/33333333-3333-4333-8333-333333333333.png'), 'draft-only blog media must stay private');
+  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog</loc>`));
+  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog/2026/fun-websites-treasure-map</loc>`));
+  assert.equal(indexableUrl(read(reference['2026-02-18'], 'blog/post/index.html')), null, 'legacy /blog/post redirect must stay noindex');
+  for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit', 'blog/post']) {
     const html = read(reference['2026-02-18'], `${route}/index.html`);
     assert.doesNotMatch(html, /test-clarity-project|www\.clarity\.ms\/tag\/|name="astro-view-transitions-enabled"/);
   }

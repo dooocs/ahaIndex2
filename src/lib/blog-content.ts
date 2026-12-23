@@ -1,3 +1,5 @@
+import { isValidBlogSlugSegment, stripBlogSlugYear } from './blog-slug.ts';
+
 export const BLOG_MEDIA_BUCKET = 'blog-media';
 export const BLOG_IMAGE_LIMIT = 10 * 1024 * 1024;
 export const BLOG_VIDEO_LIMIT = 50 * 1024 * 1024;
@@ -41,7 +43,7 @@ export type BlogNode = {
   marks?: BlogMark[];
   content?: BlogNode[];
 };
-export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode };
+export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode; slug?: string };
 const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
   'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text',
   'blogMedia', 'blogDiagram', 'blogBookmark']);
@@ -287,6 +289,10 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
     return node;
   }
 
+  const rawSlug = source.slug === undefined || source.slug === null ? '' : string(source.slug, 96).trim();
+  const slug = rawSlug ? stripBlogSlugYear(rawSlug).toLowerCase() : '';
+  if (slug && !isValidBlogSlugSegment(slug)) throw new Error('invalid_slug');
+
   const doc = cleanNode(source.doc, 0);
   const media = blogMediaIds(doc);
   if (media.length > BLOG_MEDIA_LIMIT) throw new Error('too_many_media');
@@ -295,7 +301,7 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
   if (publish && !media.length && !hasDiagrams(doc) && !hasBookmarks(doc) && !hasText(doc)) {
     throw new Error('invalid_request');
   }
-  return { title, summary, tags, doc };
+  return slug ? { title, summary, tags, doc, slug } : { title, summary, tags, doc };
 }
 
 function hasText(node: BlogNode): boolean {

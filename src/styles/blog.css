@@ -425,6 +425,12 @@
   font-size: 14px;
 }
 .blog-frame .field textarea { resize: vertical; }
+.blog-frame .field input[readonly] { background: #f2ece0; color: var(--muted); cursor: default; }
+.blog-frame .slug-entry { display: grid; gap: 6px; margin-top: 6px; }
+.blog-frame .slug-entry input { margin-top: 0; font-family: var(--fm); font-size: 13px; }
+.blog-frame .slug-entry .button { justify-self: start; min-height: 30px; padding: 3px 9px; font-size: 12px; }
+.blog-frame .slug-preview { margin-top: 6px; color: var(--accent); font: 12px/1.45 var(--fm); overflow-wrap: anywhere; }
+.blog-frame .slug-hint { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .blog-frame .tag-entry { display: flex; align-items: baseline; gap: 5px; }
 .blog-frame .tag-entry .button { padding-inline: 8px; min-height: 34px; }
 .blog-frame .selected-tags { display: flex; flex-wrap: wrap; gap: 5px; }
