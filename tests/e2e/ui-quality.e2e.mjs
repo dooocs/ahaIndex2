@@ -1,6 +1,7 @@
 // Generic UI quality gate (see "Web UI & visual quality evals" in AGENTS.md).
-// Add a route to ROUTES and it is audited for contrast, overflow, covered
-// controls, broken/distorted images, SVG text overflow and runtime errors.
+// Add a route to ROUTES (or call auditPage from any E2E test) to audit computed
+// WCAG contrast, horizontal overflow, covered controls, broken/distorted images,
+// SVG text overflow, and runtime errors across desktop & mobile viewports.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -8,13 +9,18 @@ import { dev } from 'astro';
 import { chromium } from 'playwright';
 import { buildFixture, startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-const wave1Dir = new URL('../../src/data/blog/wave1/', import.meta.url);
-const editorialSlugs = readdirSync(wave1Dir)
-  .filter(name => /^a\d+-.*\.ts$/.test(name))
-  .map(name => readFileSync(new URL(name, wave1Dir), 'utf8').match(/^\s*slug: '(\d{4}\/[^']+)'/m)?.[1])
-  .filter(Boolean);
+const blogDataDir = new URL('../../src/data/blog/', import.meta.url);
+const editorialSlugs = readdirSync(blogDataDir, { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && /^wave\d+$/.test(entry.name))
+  .flatMap(dir => {
+    const waveUrl = new URL(`${dir.name}/`, blogDataDir);
+    return readdirSync(waveUrl)
+      .filter(name => /^[ab]\d+-.*\.ts$/.test(name))
+      .map(name => readFileSync(new URL(name, waveUrl), 'utf8').match(/^\s*slug: '(\d{4}\/[^']+)'/m)?.[1])
+      .filter(Boolean);
+  });
 
-// Routes that must stay clean. `cover: true` = must show a primary visual.
+// Routes that must stay clean. `cover: true` = must show a primary visual + og:image.
 const ROUTES = [
   { path: '/blog' },
   ...editorialSlugs.map(slug => ({ path: '/blog/' + slug, cover: true })),
@@ -44,6 +50,23 @@ function audit({ requireCover }) {
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
+  const inClosedDetails = el => {
+    for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) {
+      const summary = d.querySelector(':scope > summary');
+      if (!summary || !summary.contains(el)) return true;
+    }
+    return false;
+  };
+  const effectiveOpacity = el => {
+    let alpha = 1;
+    for (let node = el; node; node = node.parentElement) {
+      const s = getComputedStyle(node);
+      if (s.display === 'none' || s.visibility === 'hidden') return 0;
+      alpha *= Number(s.opacity);
+      if (alpha <= 0.05) return 0;
+    }
+    return alpha;
+  };
   // Opaque background behind el, or null when an image/gradient makes it unknowable.
   const backdrop = el => {
     let acc = { r: 0, g: 0, b: 0, a: 0 };
@@ -57,10 +80,10 @@ function audit({ requireCover }) {
     return over(acc, { r: 255, g: 255, b: 255, a: 1 });
   };
   const visible = el => {
-    const style = getComputedStyle(el);
+    if (el.closest('[hidden], .sr-only, .visually-hidden') || inClosedDetails(el)) return false;
+    if (effectiveOpacity(el) <= 0.05) return false;
     const box = el.getBoundingClientRect();
-    return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0.05
-      && box.width > 1 && box.height > 1;
+    return box.width > 1 && box.height > 1;
   };
   const label = el => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''} "${(el.textContent || '').trim().slice(0, 24)}"`;
 
@@ -69,14 +92,15 @@ function audit({ requireCover }) {
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
     if (!text.nodeValue.trim()) continue;
     const el = text.parentElement;
-    if (!el || seen.has(el) || el.closest('svg, script, style, noscript, [hidden]') || !visible(el)) continue;
+    if (!el || seen.has(el) || el.closest('svg, script, style, noscript, option, optgroup, [hidden]') || !visible(el)) continue;
     seen.add(el);
     if (el.closest(':disabled, [aria-disabled="true"]')) continue;
     const style = getComputedStyle(el);
     const fg = parse(style.color);
     const bg = backdrop(el);
     if (!fg || !bg) continue;
-    const solidFg = over(fg, bg);
+    const alpha = fg.a * effectiveOpacity(el);
+    const solidFg = over({ ...fg, a: alpha }, bg);
     const size = parseFloat(style.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
@@ -89,15 +113,15 @@ function audit({ requireCover }) {
   }
 
   for (const el of document.querySelectorAll('button, a[href], summary, [role="button"]')) {
-    if (!visible(el) || el.closest('[hidden], details:not([open]) > :not(summary)')) continue;
+    if (!visible(el)) continue;
     const box = el.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) continue;
     const hit = document.elementFromPoint(
       Math.min(innerWidth - 1, Math.max(0, box.left + box.width / 2)),
       Math.min(innerHeight - 1, Math.max(0, box.top + box.height / 2)),
     );
-    // Sticky headers legitimately overlap scrolled content; only flag modal-like covers.
-    if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest('header, nav, .masthead')) {
+    // Sticky headers/TOC bars legitimately overlap scrolled content; only flag modal-like covers.
+    if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest('header, nav, .masthead, .blog-toc-mobile')) {
       problems.push(`control covered by ${label(hit)}: ${label(el)}`);
     }
   }
@@ -117,7 +141,7 @@ function audit({ requireCover }) {
 
   for (const t of document.querySelectorAll('svg text')) {
     const svg = t.ownerSVGElement;
-    if (!svg || !svg.viewBox?.baseVal?.width) continue;
+    if (!svg || !svg.viewBox?.baseVal?.width || !visible(svg)) continue;
     let box;
     try { box = t.getBBox(); } catch { continue; }
     const vb = svg.viewBox.baseVal;
@@ -126,6 +150,32 @@ function audit({ requireCover }) {
     }
   }
   return problems;
+}
+
+export async function auditPage(page, { requireCover = false } = {}) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const closed = el => {
+      for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) {
+        const summary = d.querySelector(':scope > summary');
+        if (!summary || !summary.contains(el)) return true;
+      }
+      return false;
+    };
+    const activeImages = [...document.images].filter(img => !img.closest('[hidden]') && !closed(img));
+    for (const img of activeImages) {
+      if (img.loading === 'lazy') img.loading = 'eager';
+    }
+    await Promise.all(activeImages.map(img =>
+      img.complete ? null : new Promise(resolve => {
+        const done = () => { clearTimeout(timer); resolve(); };
+        const timer = setTimeout(done, 5000);
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }),
+    ));
+  });
+  return page.evaluate(audit, { requireCover });
 }
 
 test('pages meet contrast, layout, media and runtime quality gates', async t => {
@@ -145,6 +195,9 @@ test('pages meet contrast, layout, media and runtime quality gates', async t => 
   page.setDefaultTimeout(30000);
   const runtime = [];
   page.on('pageerror', error => runtime.push('pageerror: ' + error.message));
+  page.on('console', msg => {
+    if (msg.type() === 'error') runtime.push('console.error: ' + msg.text());
+  });
   page.on('response', response => {
     if (new URL(response.url()).origin === origin && response.status() >= 400) runtime.push(`${response.status()} ${response.url()}`);
   });
@@ -158,12 +211,28 @@ test('pages meet contrast, layout, media and runtime quality gates', async t => 
       runtime.length = 0;
       const response = await page.goto(origin + route.path, { waitUntil: 'load' });
       assert.equal(response.status(), 200, route.path);
-      await page.evaluate(async () => { await document.fonts.ready; });
-      await page.waitForTimeout(250);
-      const problems = await page.evaluate(audit, { requireCover: Boolean(route.cover) });
+      const problems = await auditPage(page, { requireCover: Boolean(route.cover) });
       for (const message of [...problems, ...runtime]) failures.push(`[${viewport.width}px] ${route.path}: ${message}`);
     }
   }
+
+  // Re-audit after key interactive state transitions (embedded dark stage + раскрытые details + mobile TOC).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  runtime.length = 0;
+  await page.goto(origin + '/blog/2026/perfectpixel-8-direction-game-sprites', { waitUntil: 'load' });
+  await page.locator('[data-perfectpixel] #bg').click();
+  await page.locator('[data-perfectpixel] details > summary').click();
+  for (const message of [...await auditPage(page, { requireCover: true }), ...runtime]) {
+    failures.push(`[1280px interactive] /blog/2026/perfectpixel-8-direction-game-sprites: ${message}`);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  runtime.length = 0;
+  await page.locator('.blog-toc-mobile > summary').click();
+  for (const message of [...await auditPage(page, { requireCover: true }), ...runtime]) {
+    failures.push(`[390px mobile-toc-open] /blog/2026/perfectpixel-8-direction-game-sprites: ${message}`);
+  }
+
   const unique = [...new Set(failures)];
-  assert.deepEqual(unique, [], "\n" + unique.join("\n"));
+  assert.deepEqual(unique, [], '\n' + unique.join('\n'));
 });
