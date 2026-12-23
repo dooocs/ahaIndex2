@@ -445,10 +445,20 @@ def deploy(
         call_cdn_api(cdn, 'SetCdnDomainStagingConfig', {'DomainName': host, 'Functions': staging_payload})
         report['staged'] = True
         if update_payload is not None:
-            # Staging compile succeeded; clear staging and update the existing production rule in place.
+            # Staging compile succeeded; clear staging and wait briefly if CDN is
+            # still finishing the rollback transition before updating production.
             call_cdn_api(cdn, 'RollbackStagingConfig', {'DomainName': host})
             report['rolled_back'] = True
-            call_cdn_api(cdn, 'BatchSetCdnDomainConfig', {'DomainNames': host, 'Functions': update_payload})
+            for attempt in range(1, 10):
+                try:
+                    call_cdn_api(cdn, 'BatchSetCdnDomainConfig', {'DomainNames': host, 'Functions': update_payload})
+                    break
+                except Exception as exc:
+                    msg = str(exc)
+                    if attempt < 9 and ('ServiceBusy' in msg or 'is configuring' in msg):
+                        sleeper(5.0)
+                        continue
+                    raise
             report['updated_in_place'] = True
         else:
             call_cdn_api(cdn, 'PublishStagingConfigToProduction', {'DomainName': host})
