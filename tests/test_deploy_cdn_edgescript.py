@@ -78,7 +78,7 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
                 fetcher=fake_fetch,
             )
 
-    def test_dry_run_stages_with_existing_config_id_and_rolls_back(self):
+    def test_dry_run_stages_without_production_config_id_and_rolls_back(self):
         fake_call, calls = make_fake_api(responses={
             'DescribeCdnDomainConfigs': {
                 'DomainConfigs': {
@@ -115,9 +115,71 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertIn('SetCdnDomainStagingConfig', actions)
         self.assertIn('RollbackStagingConfig', actions)
         self.assertNotIn('PublishStagingConfigToProduction', actions)
+        self.assertNotIn('BatchSetCdnDomainConfig', actions)
         stage_body = dict(calls)['SetCdnDomainStagingConfig']
         fn = json.loads(stage_body['Functions'])[0]
-        self.assertEqual(fn['ConfigId'], 987654321)
+        self.assertNotIn('configId', fn)
+        self.assertNotIn('ConfigId', fn)
+
+    def test_publish_updates_existing_rule_in_place_via_batch_set(self):
+        fake_call, calls = make_fake_api(responses={
+            'DescribeCdnDomainConfigs': {
+                'DomainConfigs': {
+                    'DomainConfig': [{
+                        'FunctionName': 'edge_function',
+                        'ConfigId': 987654321,
+                        'Status': 'success',
+                        'FunctionArgs': {
+                            'FunctionArg': [
+                                {'ArgName': 'name', 'ArgValue': mod.RULE_NAME},
+                                {'ArgName': 'rule', 'ArgValue': 'exit(410)'},
+                            ]
+                        },
+                    }]
+                }
+            },
+            'DescribeCdnDomainStagingConfig': {'DomainConfigs': []},
+            'SetCdnDomainStagingConfig': {},
+            'RollbackStagingConfig': {},
+            'BatchSetCdnDomainConfig': {},
+            'RefreshObjectCaches': {'RefreshTaskId': 'task-789'},
+        })
+        routes = {
+            'retire_unlisted_articles': True,
+            'retire_daily_archives': True,
+            'keep_articles': ['pid_keep', 'pid_moved'],
+            'redirects': {'pid_moved': '/blog/2026/moved'},
+        }
+
+        def fake_fetch(url):
+            if url.endswith('/article/pid_moved'):
+                return 301, {'location': '/blog/2026/moved'}
+            if '/article/retired-seo-check-410' in url or url.endswith('/daily') or '/daily/' in url:
+                return 410, {'x-robots-tag': 'noindex'}
+            return 200, {}
+
+        with mock.patch.object(mod, 'call_cdn_api', side_effect=fake_call):
+            report = mod.deploy(
+                object(),
+                routes,
+                mode='publish',
+                fetcher=fake_fetch,
+                sleeper=lambda _: None,
+                verify_attempts=2,
+                verify_delay=0,
+            )
+        self.assertTrue(report['published'])
+        self.assertTrue(report['updated_in_place'])
+        self.assertTrue(report['live_verification']['passed'])
+        actions = [a for a, _ in calls]
+        self.assertEqual(
+            [a for a in actions if a in ('SetCdnDomainStagingConfig', 'RollbackStagingConfig', 'BatchSetCdnDomainConfig', 'PublishStagingConfigToProduction')],
+            ['SetCdnDomainStagingConfig', 'RollbackStagingConfig', 'BatchSetCdnDomainConfig'],
+        )
+        batch_body = dict(calls)['BatchSetCdnDomainConfig']
+        self.assertEqual(batch_body['DomainNames'], mod.DEFAULT_HOST)
+        fn = json.loads(batch_body['Functions'])[0]
+        self.assertEqual(fn['configId'], 987654321)
 
     def test_publish_verifies_live_200_301_and_410(self):
         fake_call, calls = make_fake_api(responses={
