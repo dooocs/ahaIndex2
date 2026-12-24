@@ -251,7 +251,7 @@ export function renderLlmsTxt(options: {
     '',
     `- [每周情报 (/)](${SITE_URL}/): Weekly curated AI & indie-builder intelligence summary list.`,
     `- [工具与免费额度核验表 (/deals)](${SITE_URL}/deals): ${payload.counts.freeTiers} verified free API/hosting/SaaS tiers and ${payload.counts.activeDeals} active verified offers.`,
-    `- [独立开发产品与收入核验库 (/startups)](${SITE_URL}/startups): Cross-checked MRR/ARR disclosures, pricing models, and customer acquisition paths.`,
+    `- [项目与收入核验库 (/startups)](${SITE_URL}/startups): Cross-checked MRR/ARR disclosures, pricing models, and customer acquisition paths.`,
     `- [深度技术专栏 (/blog)](${SITE_URL}/blog): Value-delivery methods, architecture deep-dives, local LLM inference benchmarks, and practical guides.`,
     `- [独立人物志 (/people)](${SITE_URL}/people): Cross-verified profiles of indie builders and founders.`,
     `- [实验室 (/lab)](${SITE_URL}/lab): Interactive demos and indie experiments with community demo submission.`,

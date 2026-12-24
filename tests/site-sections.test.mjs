@@ -40,7 +40,7 @@ test('navigation shows 每周情报, startups, deals, people, blog, and lab tabs
   const topTabs = (community) => visibleShelves(community).filter((s) => !s.labGroup);
   assert.deepEqual(topTabs(false).map((s) => s.id), ['daily', 'startups', 'deals', 'people', 'blog', 'lab']);
   assert.deepEqual(topTabs(true).map((s) => s.id), ['daily', 'startups', 'deals', 'people', 'blog', 'lab']);
-  assert.deepEqual(topTabs(true).map((s) => s.tab), ['每周情报', '创业', '福利', '人物', '博客', '实验室']);
+  assert.deepEqual(topTabs(true).map((s) => s.tab), ['每周情报', '项目', '福利', '人物', '博客', '实验室']);
   assert.equal(topTabs(true)[0].tabHref, '/');
 });
 

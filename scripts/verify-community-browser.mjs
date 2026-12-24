@@ -149,7 +149,7 @@ try {
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
      assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
-       ['每周情报','创业','福利','人物','博客','实验室']);
+       ['每周情报','项目','福利','人物','博客','实验室']);
      assert.equal(await nav.locator('details').count(), 0);
      assert.equal(await masthead.locator('a[href="/membership"]').count(), 0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);

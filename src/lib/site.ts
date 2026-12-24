@@ -48,8 +48,8 @@ export const SHELVES: Shelf[] = [
     tab: '每周情报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'startups', href: '/startups', name: '创业', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解独立产品的定价模型与价值交付路径',
-    tab: '创业', tabHref: '/startups', paths: ['/startups'],
+    id: 'startups', href: '/startups', name: '项目', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解独立项目的定价模型与价值交付路径',
+    tab: '项目', tabHref: '/startups', paths: ['/startups'],
   },
   {
     id: 'deals', href: '/deals', name: '福利', desc: '经官方条款逐字核验的中国大陆可用免费大模型 API、云主机与开发工具额度',
