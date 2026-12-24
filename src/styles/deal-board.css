@@ -57,7 +57,7 @@ deal-board {
   .tabs,.tools,.search,.selects,.select,.scope,.switch,.under,.dia-head,.name,.action,.badge,.notice,.pages{display:flex;align-items:center}
   .tabs{position:sticky;top:var(--hdr-offset);z-index:3;background:var(--paper);transition:var(--hdr-ease);gap:clamp(18px,2.55vw,38px);white-space:nowrap;align-items:stretch;box-shadow:inset 0 -1px var(--rule);padding-top:3px}
   .tab{height:38px;gap:6px;position:relative;color:#625b53;font-size:.8125rem;font-weight:400}
-  .tab .num{font:400 .71875rem/16px Arial,sans-serif;border-radius:4px;min-width:17px;color:#736d63;background:var(--paper-dark);padding-inline:4px}
+  .tab .num{font:400 .71875rem/16px Arial,sans-serif;border-radius:4px;min-width:17px;color:#5f5950;background:var(--paper-dark);padding-inline:4px}
   .tab[aria-selected=true]{color:var(--red);font-weight:600}
   .tab[aria-selected=true]:after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:currentColor}
   .tab[aria-selected=true] .num{background:#f6e4dc;color:var(--red)}
@@ -67,13 +67,13 @@ deal-board {
   .tab:last-child svg{width:14px}
   .tools{gap:8px;white-space:nowrap;color:var(--sub);padding:9px 0;font-size:var(--small)}
   .search,.select{position:relative;gap:7px;background:var(--paper);color:#554f47;height:27px;border:1px solid var(--border-strong);border-radius:5px;padding:0 8px}
-  .search{width:clamp(185px,18vw,230px);cursor:text;color:#776f65}
+  .search{width:clamp(185px,18vw,230px);cursor:text;color:#655e55}
   .search input{height:100%;width:100%;outline:none;color:var(--ink)}
   .search input::-webkit-search-cancel-button{cursor:pointer}
   .search input::placeholder{color:#817b72;opacity:1}
   .search:hover,.select:hover{border-color:#aa9f90}
   .search:focus-within{border-color:#b56c54;box-shadow:0 0 0 2px #b56c541a}
-  kbd{font: .7rem/14px ui-monospace,monospace;border:1px solid #e1dcd3;border-radius:3px;min-width:14px;text-align:center;color:#867e73}
+  kbd{font: .7rem/14px ui-monospace,monospace;border:1px solid #e1dcd3;border-radius:3px;min-width:14px;text-align:center;color:#655e55}
   .search:focus-within kbd,.search input:not(:placeholder-shown)+kbd{display:none}
   .selects{gap:7px}
   .select{gap:13px;justify-content:space-between}
@@ -106,7 +106,7 @@ deal-board {
   .name{gap:7px;color:#2b2620;font-size:.8125rem;font-weight:500;letter-spacing:-.01em}
   .name img{width:18px;height:18px;object-fit:contain;flex-shrink:0}
   .name>div{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .use{color:#746c62;font-size:var(--small)}
+  .use{color:var(--muted);font-size:var(--small)}
   .qty{font-size:var(--small);color:#625b54}
   .qty b{font-weight:550;color:#302a23;font-size:.8125rem;margin-right:3px}
   .badge{gap:5px;font-size:var(--small);width:max-content;max-width:100%}
@@ -117,7 +117,7 @@ deal-board {
   .plain{color:#50493f}
   .entry td:last-child{padding:0 3px}
   .action{justify-content:center;gap:8px}
-  .more,.save{font-size:var(--small);height:min(27px,calc(var(--row) - 1px));color:#746d64}
+  .more,.save{font-size:var(--small);height:min(27px,calc(var(--row) - 1px));color:#655e55}
   .more{gap:2px;min-width:41px}
   .more svg{width:12px;height:12px}
   .more[aria-expanded=true] svg{transform:rotate(180deg)}

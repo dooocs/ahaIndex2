@@ -23,6 +23,9 @@ const editorialSlugs = readdirSync(blogDataDir, { withFileTypes: true })
 // Routes that must stay clean. `cover: true` = must show a primary visual + og:image.
 const ROUTES = [
   { path: '/' },
+  { path: '/startups' },
+  { path: '/deals' },
+  { path: '/people' },
   { path: '/blog' },
   ...editorialSlugs.map(slug => ({ path: '/blog/' + slug, cover: true })),
 ];
@@ -202,8 +205,17 @@ test('pages meet contrast, layout, media and runtime quality gates', async t => 
   page.on('response', response => {
     if (new URL(response.url()).origin === origin && response.status() >= 400) runtime.push(`${response.status()} ${response.url()}`);
   });
-  await page.route('**/*', route => new URL(route.request().url()).origin === origin
-    ? route.continue() : route.fulfill({ status: 204 }));
+  const ONE_PX_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.route('**/*', route => {
+    if (new URL(route.request().url()).origin === origin) return route.continue();
+    if (route.request().resourceType() === 'image') {
+      return route.fulfill({ status: 200, contentType: 'image/png', body: ONE_PX_PNG });
+    }
+    return route.fulfill({ status: 204 });
+  });
 
   const failures = [];
   for (const viewport of VIEWPORTS) {

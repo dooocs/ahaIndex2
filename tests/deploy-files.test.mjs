@@ -118,11 +118,11 @@ test('a feed deploy uploads /feed and new assets only, and refreshes both /feed 
   assert.deepEqual([unchanged.upload, unchanged.urls], [[], []]);
 });
 
-test('a blog deploy takes only /blog pages, sitemap-blog.xml, blog media, and new _astro assets', async (t) => {
+test('a blog deploy takes only /blog pages, sitemap-blog.xml, llms.txt, blog media, and new _astro assets', async (t) => {
   assert.equal(uploadClass('blog/media/p/m.webp'), 'blog-media');
   assert.deepEqual(
-    selectPages([...DIST, 'blog/index.html', 'blog/2026/hello/index.html', 'blog/post/index.html', 'sitemap-blog.xml'], 'blog').sort(),
-    ['_astro/a.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/post/index.html', 'sitemap-blog.xml'],
+    selectPages([...DIST, 'blog/index.html', 'blog/2026/hello/index.html', 'blog/post/index.html', 'sitemap-blog.xml', 'llms.txt'], 'blog').sort(),
+    ['_astro/a.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/post/index.html', 'llms.txt', 'sitemap-blog.xml'],
   );
   const dist = await tree(t, {
     'index.html': 'h',
