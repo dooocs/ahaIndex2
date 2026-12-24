@@ -6,8 +6,10 @@
 //      `sync-blog-media.ts` against an isolated mock database and serves the
 //      merged static output (`export/` + `.deploy/blog-media/` + `dist/`)
 //      identically to production OSS, catching build-time CSS bundle order bugs.
-//   2. `--origin http://127.0.0.1:PORT`: audits any already-running web app
-//      (Vite, Next.js, Astro, static server) in any project.
+//   2. `--origin https://...` (or `http://127.0.0.1:PORT`): audits any live or
+//      locally running web app across desktop, mobile, narrow 320px, and
+//      interactive states. Uses Playwright when installed, falling back to
+//      zero-dependency `cdp-lite.mjs` when `--origin` runs without `node_modules`.
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -16,9 +18,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import zlib from 'node:zlib';
-import { chromium } from 'playwright';
 import { buildFixture, startMockSupabase } from './dev/mock-supabase.mjs';
-import { auditPlaywrightPage, evaluateAgainstBaseline } from './lib/ui-quality-inspector.mjs';
+import { launchCdpBrowser } from './lib/cdp-lite.mjs';
+import { auditCdpPage, auditPlaywrightPage, evaluateAgainstBaseline } from './lib/ui-quality-inspector.mjs';
 
 function runAsync(cmd, args, options) {
   return new Promise((resolve, reject) => {
@@ -106,16 +108,24 @@ export function discoverDefaultRoutes(repoRoot = process.cwd()) {
     }
   }
   return [
-    // Strict zero-defect routes
-    { path: '/' },
-    { path: '/blog' },
+    // Strict zero-defect shelves, detail templates, and utility routes
+    { path: '/', narrowMobile: true },
+    { path: '/blog', narrowMobile: true },
     ...editorialSlugs.map(slug => ({ path: `/blog/${slug}`, cover: true })),
-    { path: '/people' },
-    { path: '/startups' },
+    { path: '/people', narrowMobile: true },
+    { path: '/people/bhanu-teja-pachipulusu' },
+    { path: '/people/fangzheng-xunji' },
+    { path: '/startups', narrowMobile: true },
+    { path: '/startups/klipy-ai' },
+    { path: '/startups/founders/jung-hong-kim' },
+    { path: '/deals', narrowMobile: true },
     { path: '/lab' },
-    // Site-wide core routes (0 layout/media/svg/runtime defects; ratcheted legacy contrast)
+    { path: '/white-noise' },
+    { path: '/membership' },
+    { path: '/login' },
+    { path: '/404', expectedStatuses: [200, 404] },
+    // Site-wide legacy routes (0 layout/media/svg/runtime defects; ratcheted legacy contrast)
     { path: '/feed' },
-    { path: '/deals' },
     { path: '/about' },
     { path: '/contact' },
     { path: '/privacy' },
@@ -153,18 +163,142 @@ function startStaticMergedServer(roots) {
   });
 }
 
+async function createBrowserSession({ targetOrigin, useOfflineStubs, mockImgBuf }) {
+  const pw = await import('playwright').catch(() => null);
+  if (pw?.chromium) {
+    const browser = await pw.chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined });
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    page.setDefaultTimeout(30000);
+    let runtimeWatch = { allowedDocPath: '', allowedStatuses: [200] };
+    const runtime = [];
+
+    page.on('pageerror', error => runtime.push({ category: 'runtime', message: 'pageerror: ' + error.message }));
+    page.on('console', msg => {
+      if (msg.type() === 'error') {
+        const text = msg.text();
+        if (/Failed to load resource: the server responded with a status of 404/i.test(text) && runtimeWatch.allowedStatuses.includes(404)) {
+          return;
+        }
+        runtime.push({ category: 'runtime', message: 'console.error: ' + text });
+      }
+    });
+    page.on('response', response => {
+      const u = new URL(response.url());
+      if (u.origin === targetOrigin && response.status() >= 400) {
+        if (response.request().resourceType() === 'document' && u.pathname === runtimeWatch.allowedDocPath && runtimeWatch.allowedStatuses.includes(response.status())) {
+          return;
+        }
+        runtime.push({ category: 'runtime', message: `HTTP ${response.status()} ${response.url()}` });
+      }
+    });
+
+    if (useOfflineStubs) {
+      await page.route('**/*', route => {
+        const u = new URL(route.request().url());
+        if (u.pathname.endsWith('/22222222-2222-4222-8222-222222222222.png')) {
+          return route.fulfill({ status: 200, contentType: 'image/png', body: mockImgBuf });
+        }
+        if (u.origin === targetOrigin) return route.continue();
+        if (route.request().resourceType() === 'image') {
+          return route.fulfill({ status: 200, contentType: 'image/png', body: mockImgBuf });
+        }
+        return route.fulfill({ status: 204 });
+      });
+    }
+
+    return {
+      resetRuntime(watch = {}) {
+        runtime.length = 0;
+        runtimeWatch = {
+          allowedDocPath: watch.allowedDocPath || '',
+          allowedStatuses: watch.allowedStatuses || [200],
+        };
+      },
+      getRuntimeProblems() {
+        return [...runtime];
+      },
+      async setViewport(vp) {
+        await page.setViewportSize(vp);
+      },
+      async goto(url) {
+        return page.goto(url, { waitUntil: 'load' });
+      },
+      async audit(opts) {
+        return auditPlaywrightPage(page, opts);
+      },
+      async clickSelector(sel) {
+        const loc = page.locator(sel).first();
+        if ((await loc.count()) === 0) return false;
+        await loc.click();
+        return true;
+      },
+      async clickAllSelectors(sel) {
+        const all = await page.locator(sel).all();
+        for (const loc of all) await loc.click();
+        return all.length;
+      },
+      async screenshot(filePath) {
+        await page.screenshot({ path: filePath, fullPage: true }).catch(() => {});
+      },
+      async close() {
+        await browser.close();
+      },
+    };
+  }
+
+  if (useOfflineStubs) {
+    throw new Error('Playwright is required for --build-static / --offline cross-origin request stubbing.');
+  }
+
+  const cdp = await launchCdpBrowser();
+  return {
+    resetRuntime(watch = {}) {
+      cdp.resetRuntime({
+        origin: targetOrigin,
+        allowedDocPath: watch.allowedDocPath || '',
+        allowedStatuses: watch.allowedStatuses || [200],
+      });
+    },
+    getRuntimeProblems() {
+      return cdp.getRuntimeProblems();
+    },
+    async setViewport(vp) {
+      await cdp.setViewport(vp);
+    },
+    async goto(url) {
+      return cdp.goto(url);
+    },
+    async audit(opts) {
+      return auditCdpPage(cdp, opts);
+    },
+    async clickSelector(sel) {
+      return cdp.clickSelector(sel);
+    },
+    async clickAllSelectors(sel) {
+      return cdp.clickAllSelectors(sel);
+    },
+    async screenshot(filePath) {
+      await cdp.screenshot(filePath).catch(() => {});
+    },
+    async close() {
+      await cdp.close();
+    },
+  };
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       origin: { type: 'string', default: '' },
       'build-static': { type: 'boolean', default: false },
+      offline: { type: 'boolean', default: false },
       baseline: { type: 'string', default: 'tests/e2e/ui-quality-baseline.json' },
       out: { type: 'string', default: '/tmp/ui-quality' },
     },
   });
 
   if (!values.origin && !values['build-static']) {
-    throw new Error('Specify either --build-static or --origin http://127.0.0.1:PORT');
+    throw new Error('Specify either --build-static or --origin https://...');
   }
 
   const repoRoot = process.cwd();
@@ -177,7 +311,8 @@ async function main() {
   let mockDb = null;
   let staticServer = null;
   let workDir = null;
-  let targetOrigin = values.origin;
+  let targetOrigin = values.origin.replace(/\/+$/, '');
+  const useOfflineStubs = Boolean(values['build-static'] || values.offline);
 
   try {
     if (values['build-static']) {
@@ -221,86 +356,96 @@ async function main() {
     const viewports = [{ width: 1280, height: 800 }, { width: 390, height: 844 }];
     const mockImgBuf = makeMockFixturePng();
 
-    const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined });
+    const session = await createBrowserSession({ targetOrigin, useOfflineStubs, mockImgBuf });
     try {
-      const page = await browser.newPage({ reducedMotion: 'reduce' });
-      page.setDefaultTimeout(30000);
-      const runtime = [];
-      page.on('pageerror', error => runtime.push({ category: 'runtime', message: 'pageerror: ' + error.message }));
-      page.on('console', msg => {
-        if (msg.type() === 'error') runtime.push({ category: 'runtime', message: 'console.error: ' + msg.text() });
-      });
-      page.on('response', response => {
-        if (new URL(response.url()).origin === targetOrigin && response.status() >= 400) {
-          runtime.push({ category: 'runtime', message: `HTTP ${response.status()} ${response.url()}` });
-        }
-      });
-
-      await page.route('**/*', route => {
-        const u = new URL(route.request().url());
-        if (u.pathname.endsWith('/22222222-2222-4222-8222-222222222222.png')) {
-          return route.fulfill({ status: 200, contentType: 'image/png', body: mockImgBuf });
-        }
-        if (u.origin === targetOrigin) return route.continue();
-        if (route.request().resourceType() === 'image') {
-          return route.fulfill({ status: 200, contentType: 'image/png', body: mockImgBuf });
-        }
-        return route.fulfill({ status: 204 });
-      });
-
       const entries = [];
       const captureIfFailed = async (key, problems) => {
         const budget = baseline.legacyContrastBudgets?.[key] ?? 0;
         const failed = problems.some(p => p.category !== 'contrast') || problems.filter(p => p.category === 'contrast').length > budget;
         if (failed) {
           const slug = key.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_|_$/g, '');
-          await page.screenshot({ path: path.join(outDir, `fail-${slug}.png`), fullPage: true }).catch(() => {});
+          await session.screenshot(path.join(outDir, `fail-${slug}.png`));
         }
       };
 
-      for (const vp of viewports) {
-        await page.setViewportSize(vp);
-        for (const r of routes) {
-          runtime.length = 0;
-          const res = await page.goto(targetOrigin + r.path, { waitUntil: 'load' });
-          const problems = [];
-          if (!res || res.status() !== 200) {
-            problems.push({ category: 'runtime', message: `route returned HTTP ${res?.status()}` });
-          } else {
-            const audited = await auditPlaywrightPage(page, {
-              requireCover: Boolean(r.cover),
-              probeHover: vp.width >= 1024 && !Object.hasOwn(baseline.legacyContrastBudgets || {}, `[${vp.width}px] ${r.path}`),
-            });
-            problems.push(...audited.problems, ...runtime);
-          }
+      const auditRouteAtViewport = async (r, vp) => {
+        const allowedStatuses = r.expectedStatuses || [200];
+        session.resetRuntime({ allowedDocPath: r.path, allowedStatuses });
+        const res = await session.goto(targetOrigin + r.path);
+        const problems = [];
+        const status = res?.status?.() ?? 0;
+        if (!res || !allowedStatuses.includes(status)) {
+          problems.push({ category: 'runtime', message: `route returned HTTP ${status}` });
+        } else {
           const key = `[${vp.width}px] ${r.path}`;
-          entries.push({ key, problems });
-          await captureIfFailed(key, problems);
+          const audited = await session.audit({
+            requireCover: Boolean(r.cover),
+            probeHover: vp.width >= 1024 && !Object.hasOwn(baseline.legacyContrastBudgets || {}, key),
+          });
+          problems.push(...audited.problems, ...session.getRuntimeProblems());
         }
+        const key = `[${vp.width}px] ${r.path}`;
+        entries.push({ key, problems });
+        await captureIfFailed(key, problems);
+      };
+
+      for (const vp of viewports) {
+        await session.setViewport(vp);
+        for (const r of routes) {
+          await auditRouteAtViewport(r, vp);
+        }
+      }
+
+      // Narrow 320px mobile overflow & clipping stress test on the 5 primary shelves
+      const narrowVp = { width: 320, height: 640 };
+      await session.setViewport(narrowVp);
+      for (const r of routes.filter(route => route.narrowMobile)) {
+        await auditRouteAtViewport(r, narrowVp);
+      }
+
+      // Interactive filter/tab transition re-audits on primary shelves
+      await session.setViewport({ width: 1280, height: 800 });
+      const shelfInteractions = [
+        { path: '/', selector: '.home-topics .home-topic-btn:nth-of-type(2)', label: 'filter' },
+        { path: '/deals', selector: '[role="tab"]:nth-of-type(2)', label: 'tab-switch' },
+        { path: '/people', selector: '.practice-filters button:nth-of-type(2)', label: 'filter' },
+        { path: '/blog', selector: '#blog-tags button:nth-of-type(2)', label: 'tag-filter' },
+      ];
+      for (const item of shelfInteractions) {
+        if (!routes.some(r => r.path === item.path)) continue;
+        session.resetRuntime({ allowedDocPath: item.path, allowedStatuses: [200] });
+        await session.goto(targetOrigin + item.path);
+        const clicked = await session.clickSelector(item.selector);
+        if (!clicked) continue;
+        const audited = await session.audit({ requireCover: false, probeHover: true });
+        const probs = [...audited.problems, ...session.getRuntimeProblems()];
+        const key = `[1280px ${item.label}] ${item.path}`;
+        entries.push({ key, problems: probs });
+        await captureIfFailed(key, probs);
       }
 
       // Interactive state re-audit on PerfectPixel embedded guide + mobile TOC drawer
       const ppPath = '/blog/2026/perfectpixel-8-direction-game-sprites';
       if (routes.some(r => r.path === ppPath)) {
-        await page.setViewportSize({ width: 1280, height: 800 });
-        runtime.length = 0;
-        await page.goto(targetOrigin + ppPath, { waitUntil: 'load' });
-        await page.locator('[data-perfectpixel] #bg').click();
-        for (const summary of await page.locator('[data-perfectpixel] details > summary').all()) {
-          await summary.click();
-        }
-        const ppDesktop = await auditPlaywrightPage(page, { requireCover: true });
+        await session.setViewport({ width: 1280, height: 800 });
+        session.resetRuntime({ allowedDocPath: ppPath, allowedStatuses: [200] });
+        await session.goto(targetOrigin + ppPath);
+        await session.clickSelector('[data-perfectpixel] #bg');
+        await session.clickAllSelectors('[data-perfectpixel] details > summary');
+        const ppDesktop = await session.audit({ requireCover: true });
         const k1 = `[1280px interactive] ${ppPath}`;
-        entries.push({ key: k1, problems: [...ppDesktop.problems, ...runtime] });
-        await captureIfFailed(k1, [...ppDesktop.problems, ...runtime]);
+        const p1 = [...ppDesktop.problems, ...session.getRuntimeProblems()];
+        entries.push({ key: k1, problems: p1 });
+        await captureIfFailed(k1, p1);
 
-        await page.setViewportSize({ width: 390, height: 844 });
-        runtime.length = 0;
-        await page.locator('.blog-toc-mobile > summary').click();
-        const ppMobile = await auditPlaywrightPage(page, { requireCover: true, probeHover: false });
+        await session.setViewport({ width: 390, height: 844 });
+        session.resetRuntime({ allowedDocPath: ppPath, allowedStatuses: [200] });
+        await session.clickSelector('.blog-toc-mobile > summary');
+        const ppMobile = await session.audit({ requireCover: true, probeHover: false });
         const k2 = `[390px mobile-toc-open] ${ppPath}`;
-        entries.push({ key: k2, problems: [...ppMobile.problems, ...runtime] });
-        await captureIfFailed(k2, [...ppMobile.problems, ...runtime]);
+        const p2 = [...ppMobile.problems, ...session.getRuntimeProblems()];
+        entries.push({ key: k2, problems: p2 });
+        await captureIfFailed(k2, p2);
       }
 
       const evaluation = evaluateAgainstBaseline(entries, baseline);
@@ -314,7 +459,9 @@ async function main() {
       }
       if (evaluation.hardFailures.length > 0) {
         const summary = evaluation.hardFailures.slice(0, 25).join('\n');
-        console.log('::error title=UI Quality Gate::' + summary.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
+        if (process.env.GITHUB_ACTIONS) {
+          console.log('::error title=UI Quality Gate::' + summary.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
+        }
         console.error(`[eval-ui-quality] FAILED with ${evaluation.hardFailures.length} violation(s):`);
         for (const f of evaluation.hardFailures) console.error('  - ' + f);
         process.exitCode = 1;
@@ -322,7 +469,7 @@ async function main() {
         console.log(`[eval-ui-quality] PASSED all ${entries.length} route x viewport & interactive state audits!`);
       }
     } finally {
-      await browser.close();
+      await session.close();
     }
   } finally {
     if (staticServer) await new Promise(resolve => staticServer.close(resolve));

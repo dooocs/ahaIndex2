@@ -1,15 +1,15 @@
 {
-  "comment": "All 5 primary shelves (/, /startups, /deals, /people, /blog + /blog/**) and /lab allow 0 defects in every category. Legacy hidden/static routes listed below enforce 0 defects on overflow/clipping/obstruction/media/svg/runtime and ratchet legacy --muted (#888) contrast counts downward only.",
+  "comment": "All 5 primary shelves (/, /startups/**, /deals, /people/**, /blog/**), /lab, /white-noise, /membership, /login, and /404 allow 0 defects in every category. Legacy hidden/static routes below enforce 0 defects on overflow/clipping/obstruction/media/svg/runtime and ratchet unique legacy --muted (#888) CSS selector rule counts downward only (data-volume invariant across mock and live feeds).",
   "legacyContrastBudgets": {
-    "[1280px] /feed": 60,
-    "[390px] /feed": 45,
-    "[1280px] /about": 7,
-    "[390px] /about": 7,
-    "[1280px] /contact": 8,
-    "[390px] /contact": 8,
-    "[1280px] /privacy": 17,
-    "[390px] /privacy": 17,
-    "[1280px] /terms": 10,
-    "[390px] /terms": 10
+    "[1280px] /feed": 10,
+    "[390px] /feed": 9,
+    "[1280px] /about": 1,
+    "[390px] /about": 1,
+    "[1280px] /contact": 4,
+    "[390px] /contact": 4,
+    "[1280px] /privacy": 3,
+    "[390px] /privacy": 3,
+    "[1280px] /terms": 2,
+    "[390px] /terms": 2
   }
 }

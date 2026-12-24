@@ -23,10 +23,44 @@ export async function inPageAudit(options = {}) {
   const {
     requireCover = false,
     stickyAllowSelector = 'header, nav, .masthead, .blog-toc-mobile, [data-ui-sticky]',
+    hoverRootSelector = '',
   } = options;
 
   const problems = [];
   const push = (category, message) => problems.push({ category, message });
+
+  let freezeStyle = null;
+  if (!document.getElementById('__ui_no_transition__')) {
+    freezeStyle = document.createElement('style');
+    freezeStyle.setAttribute('data-ui-audit-freeze', '1');
+    freezeStyle.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+    (document.head || document.documentElement).appendChild(freezeStyle);
+    void document.documentElement.offsetHeight;
+  }
+
+  try {
+  if (!hoverRootSelector) {
+    await document.fonts.ready;
+    const closedDetails = el => {
+      for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) {
+        const summary = d.querySelector(':scope > summary');
+        if (!summary || !summary.contains(el)) return true;
+      }
+      return false;
+    };
+    const pendingImgs = [...document.images].filter(img => !img.closest('[hidden]') && !closedDetails(img));
+    for (const img of pendingImgs) {
+      if (img.loading === 'lazy') img.loading = 'eager';
+    }
+    await Promise.all(pendingImgs.map(img =>
+      img.complete ? null : new Promise(resolve => {
+        const done = () => { clearTimeout(timer); resolve(); };
+        const timer = setTimeout(done, 5000);
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }),
+    ));
+  }
 
   // 1x1 Canvas rasterizer converts any valid CSS Color 4/5 value (rgb, hsl, oklch, color-mix, etc.) to sRGB bytes.
   const colorCanvas = document.createElement('canvas');
@@ -310,15 +344,24 @@ export async function inPageAudit(options = {}) {
     return worst;
   };
 
-  // 1. HTML text contrast
+  // WCAG 2.1 SC 1.4.3: pure decorative punctuation dividers explicitly hidden from assistive tech have no text contrast requirement.
+  const isPureDecorativeDivider = (el, trimmed) =>
+    /^[/|·•—–›»→\\-]+$/.test(trimmed) &&
+    Boolean(el.closest('[aria-hidden="true"], [role="presentation"], [role="none"]'));
+
+  // 1. HTML text contrast (also serves full-engine :hover subtree probing when hoverRootSelector is set)
+  const walkRoot = hoverRootSelector ? document.querySelector(hoverRootSelector) : document.body;
+  if (!walkRoot) return problems;
   const seen = new Set();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(walkRoot, NodeFilter.SHOW_TEXT);
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (!text.nodeValue.trim()) continue;
+    const trimmed = text.nodeValue.trim();
+    if (!trimmed) continue;
     const el = text.parentElement;
     if (!el || seen.has(el) || el.closest('svg, script, style, noscript, option, optgroup, [hidden]') || !visible(el)) continue;
     seen.add(el);
     if (el.closest(':disabled, [aria-disabled="true"]')) continue;
+    if (isPureDecorativeDivider(el, trimmed)) continue;
     const style = getComputedStyle(el);
     const fg = parseColor(style.color);
     if (!fg) continue;
@@ -327,8 +370,10 @@ export async function inPageAudit(options = {}) {
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
     const got = worstContrast(fg, effectiveOpacity(el), bgs);
-    if (got < need) push('contrast', `contrast ${got.toFixed(2)}:1 < ${need} on ${label(el)}`);
+    const prefix = hoverRootSelector ? 'hover contrast' : 'contrast';
+    if (got < need) push('contrast', `${prefix} ${got.toFixed(2)}:1 < ${need} on ${label(el)}`);
   }
+  if (hoverRootSelector) return problems;
 
   // 2. Form control value & ::placeholder contrast
   for (const ctrl of document.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select')) {
@@ -533,6 +578,9 @@ export async function inPageAudit(options = {}) {
   }
 
   return problems;
+  } finally {
+    freezeStyle?.remove();
+  }
 }
 
 /** Pre-loads fonts and active (non-hidden, non-closed-details) lazy images before auditing. */
@@ -559,61 +607,37 @@ export async function preparePageForAudit() {
   ));
 }
 
-/** Checks contrast of a single focused/hovered interactive control inside the browser. */
-export function inPageCheckElementContrast(selector) {
-  const el = document.querySelector(selector);
-  if (!el) return null;
-  const colorCanvas = document.createElement('canvas');
-  colorCanvas.width = 1;
-  colorCanvas.height = 1;
-  const ctx = colorCanvas.getContext('2d', { willReadFrequently: true });
-  const parse = raw => {
-    if (!raw || raw === 'none') return null;
-    if (raw === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
-    if (typeof CSS !== 'undefined' && CSS.supports && !CSS.supports('color', raw)) return null;
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0)';
-    ctx.fillStyle = raw;
-    ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-    return { r, g, b, a: a / 255 };
-  };
-  const over = (top, bottom) => {
-    const a = top.a + bottom.a * (1 - top.a);
-    if (a <= 0) return { r: 0, g: 0, b: 0, a: 0 };
-    const mix = k => (top[k] * top.a + bottom[k] * bottom.a * (1 - top.a)) / a;
-    return { r: mix('r'), g: mix('g'), b: mix('b'), a };
-  };
-  const lum = ({ r, g, b }) => {
-    const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-  };
-  const ratio = (a, b) => {
-    const l1 = lum(a), l2 = lum(b);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-  };
-  const text = (el.textContent || '').trim();
-  if (!text) return null;
-  let acc = { r: 0, g: 0, b: 0, a: 0 };
-  for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
-    const s = getComputedStyle(node);
-    if (s.backgroundImage !== 'none' && !s.backgroundImage.includes('gradient(')) return null;
-    const bg = parse(s.backgroundColor);
-    if (bg && bg.a > 0) acc = over(acc, bg);
-    if (acc.a >= 0.999) break;
+function markHoverProbeTargets() {
+  const seenSig = new Set();
+  const targets = [];
+  let idx = 0;
+  for (const el of document.querySelectorAll('button, a.button, a.solid, [role="button"], [role="tab"]')) {
+    if (el.closest('[hidden], details:not([open]), :disabled, [aria-disabled="true"]')) continue;
+    const s = getComputedStyle(el);
+    const b = el.getBoundingClientRect();
+    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) <= 0.05) continue;
+    if (b.width < 4 || b.height < 4 || b.bottom <= 0 || b.top >= innerHeight) continue;
+    if (!(el.textContent || '').trim()) continue;
+    const sig = `${el.tagName}:${typeof el.className === 'string' ? el.className.trim() : ''}:${el.getAttribute('aria-pressed') || ''}`;
+    if (seenSig.has(sig)) continue;
+    seenSig.add(sig);
+    const attr = `hover-probe-${idx++}`;
+    el.setAttribute('data-ui-probe', attr);
+    targets.push(`[data-ui-probe="${attr}"]`);
+    if (targets.length >= 24) break;
   }
-  const bg = over(acc, { r: 255, g: 255, b: 255, a: 1 });
-  const s = getComputedStyle(el);
-  const fg = parse(s.color);
-  if (!fg) return null;
-  const solidFg = over(fg, bg);
-  const size = parseFloat(s.fontSize);
-  const need = (size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700)) ? 3 : 4.5;
-  const got = ratio(solidFg, bg);
-  if (got < need) {
-    return `hover contrast ${got.toFixed(2)}:1 < ${need} on ${el.tagName.toLowerCase()} "${text.replace(/\s+/g, ' ').slice(0, 24)}"`;
+  if (targets.length > 0) {
+    const st = document.createElement('style');
+    st.id = '__ui_no_transition__';
+    st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+    document.head.appendChild(st);
   }
-  return null;
+  return targets;
+}
+
+function clearHoverProbeTargets() {
+  document.getElementById('__ui_no_transition__')?.remove();
+  for (const el of document.querySelectorAll('[data-ui-probe]')) el.removeAttribute('data-ui-probe');
 }
 
 /**
@@ -627,49 +651,19 @@ export async function auditPlaywrightPage(page, options = {}) {
 
   const vp = page.viewportSize();
   if (probeHover && vp && vp.width >= 900) {
-    const probeSelectors = await page.evaluate(() => {
-      const seenSig = new Set();
-      const targets = [];
-      let idx = 0;
-      for (const el of document.querySelectorAll('button, a.button, a.solid, [role="button"], [role="tab"]')) {
-        if (el.closest('[hidden], details:not([open]), :disabled, [aria-disabled="true"]')) continue;
-        const s = getComputedStyle(el);
-        const b = el.getBoundingClientRect();
-        if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) <= 0.05) continue;
-        if (b.width < 4 || b.height < 4 || b.bottom <= 0 || b.top >= innerHeight) continue;
-        if (!(el.textContent || '').trim()) continue;
-        const sig = `${el.tagName}:${typeof el.className === 'string' ? el.className.trim() : ''}:${el.getAttribute('aria-pressed') || ''}`;
-        if (seenSig.has(sig)) continue;
-        seenSig.add(sig);
-        const attr = `hover-probe-${idx++}`;
-        el.setAttribute('data-ui-probe', attr);
-        targets.push(`[data-ui-probe="${attr}"]`);
-        if (targets.length >= 24) break;
-      }
-      if (targets.length > 0) {
-        const st = document.createElement('style');
-        st.id = '__ui_no_transition__';
-        st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
-        document.head.appendChild(st);
-      }
-      return targets;
-    });
-
+    const probeSelectors = await page.evaluate(markHoverProbeTargets);
     try {
       for (const sel of probeSelectors) {
         try {
           await page.locator(sel).hover({ timeout: 1500 });
-          const err = await page.evaluate(inPageCheckElementContrast, sel);
-          if (err) problems.push({ category: 'contrast', message: err });
+          const hoverProbs = await page.evaluate(inPageAudit, { hoverRootSelector: sel });
+          problems.push(...hoverProbs);
         } catch {
           // Element moved or detached during hover; ignore.
         }
       }
     } finally {
-      await page.evaluate(() => {
-        document.getElementById('__ui_no_transition__')?.remove();
-        for (const el of document.querySelectorAll('[data-ui-probe]')) el.removeAttribute('data-ui-probe');
-      });
+      await page.evaluate(clearHoverProbeTargets);
       await page.mouse.move(0, 0).catch(() => {});
     }
   }
@@ -681,10 +675,52 @@ export async function auditPlaywrightPage(page, options = {}) {
 }
 
 /**
+ * Full zero-dependency CDP page audit (identical checks & desktop :hover probe as auditPlaywrightPage).
+ */
+export async function auditCdpPage(cdp, options = {}) {
+  const { requireCover = false, probeHover = true } = options;
+  await cdp.evaluate(preparePageForAudit);
+  const problems = await cdp.evaluate(inPageAudit, { requireCover, stickyAllowSelector: options.stickyAllowSelector });
+
+  const vp = cdp.viewportSize();
+  if (probeHover && vp && vp.width >= 900) {
+    const probeSelectors = await cdp.evaluate(markHoverProbeTargets);
+    try {
+      for (const sel of probeSelectors) {
+        try {
+          const hovered = await cdp.hoverSelector(sel);
+          if (hovered) {
+            const hoverProbs = await cdp.evaluate(inPageAudit, { hoverRootSelector: sel });
+            problems.push(...hoverProbs);
+          }
+        } catch {}
+      }
+    } finally {
+      await cdp.evaluate(clearHoverProbeTargets);
+      await cdp.resetMouse();
+    }
+  }
+
+  return {
+    problems,
+    messages: problems.map(p => p.message),
+  };
+}
+
+/**
+ * Normalizes a contrast message into a data-volume-invariant UI rule signature
+ * (strips the quoted dynamic text sample at the end so 50 identical feed cards
+ * count as 1 CSS rule signature rather than 50).
+ */
+export function contrastRuleSignature(message) {
+  return message.replace(/:?\s+"[^"]*"$/, '');
+}
+
+/**
  * Evaluates collected route problems against a ratcheted baseline map.
  * - Routes not in `baseline.legacyContrastBudgets` are STRICT (0 issues in every category).
  * - Legacy routes still enforce 0 issues on overflow, clipping, obstruction, media, svg, and runtime,
- *   and enforce `contrastCount <= budget` so regressions are blocked while debt ratchets down.
+ *   and enforce `uniqueContrastRules <= budget` so regressions are blocked regardless of list row volume.
  */
 export function evaluateAgainstBaseline(entries, baseline = {}) {
   const budgets = baseline.legacyContrastBudgets || {};
@@ -699,13 +735,28 @@ export function evaluateAgainstBaseline(entries, baseline = {}) {
     for (const p of nonContrastIssues) {
       hardFailures.push(`${key} [${p.category}]: ${p.message}`);
     }
-    if (contrastIssues.length > budget) {
-      const extra = contrastIssues.length - budget;
-      for (const p of contrastIssues.slice(0, Math.max(8, extra))) {
-        hardFailures.push(`${key} [contrast ${contrastIssues.length} > budget ${budget}]: ${p.message}`);
+
+    if (budget === 0) {
+      for (const p of contrastIssues.slice(0, 12)) {
+        hardFailures.push(`${key} [contrast ${contrastIssues.length} > budget 0]: ${p.message}`);
       }
-    } else if (budget > 0 && contrastIssues.length < budget) {
-      ratchetNotes.push(`${key}: contrast issues dropped ${budget} -> ${contrastIssues.length} (can tighten baseline)`);
+      continue;
+    }
+
+    const byRule = new Map();
+    for (const p of contrastIssues) {
+      const sig = contrastRuleSignature(p.message);
+      if (!byRule.has(sig)) byRule.set(sig, p);
+    }
+    const uniqueCount = byRule.size;
+
+    if (uniqueCount > budget) {
+      const extra = uniqueCount - budget;
+      for (const p of [...byRule.values()].slice(0, Math.max(8, extra))) {
+        hardFailures.push(`${key} [contrast rules ${uniqueCount} > budget ${budget}]: ${p.message}`);
+      }
+    } else if (uniqueCount < budget) {
+      ratchetNotes.push(`${key}: legacy contrast rules dropped ${budget} -> ${uniqueCount} (can tighten baseline)`);
     }
   }
 

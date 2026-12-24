@@ -348,6 +348,7 @@
   font: 500 11.5px/1 var(--h-num);
   font-variant-numeric: tabular-nums;
   color: #63584d;
+  transition: color 0.15s ease;
 }
 
 .home-topic-btn[aria-pressed="true"] {

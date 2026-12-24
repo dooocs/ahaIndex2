@@ -22,27 +22,31 @@ Apply to every user-facing page, layout, embedded widget and media change
 before merge or deploy. The suite is modular and framework-agnostic so it can
 be reused across repositories:
 
-1. **Production-bundle DOM & Canvas UI gate** (`npm run eval:ui` ->
-   `scripts/eval-ui-quality.mjs` + `scripts/lib/ui-quality-inspector.mjs`,
-   wired into `.github/workflows/ui-quality.yml` and `tests/e2e/ui-quality.e2e.mjs`):
-   - Audits the real `astro build` static bundle across desktop (`1280x800`),
-     mobile (`390x844`) and key interactive states (`:hover`, drawers, toggles).
+1. **Production-bundle & live-origin DOM/Canvas UI gate** (`npm run eval:ui` /
+   `npm run eval:ui:live` -> `scripts/eval-ui-quality.mjs` +
+   `scripts/lib/ui-quality-inspector.mjs`, wired into
+   `.github/workflows/ui-quality.yml` and `tests/e2e/ui-quality.e2e.mjs`):
+   - Audits the real `astro build` static bundle (and live `--origin` URLs)
+     across desktop (`1280x800`), mobile (`390x844`), narrow mobile (`320x640`
+     on the 5 primary shelves), and interactive states (`:hover`, shelf
+     filter/tab switches, drawers, toggles).
    - **Contrast**: WCAG 2.1 AA (`>= 4.5:1` text/controls, `>= 3:1` large text /
-     placeholders) across all CSS Color 4/5 formats (`oklch`, `color-mix`, etc.
-     via `1x1` Canvas rasterization), CSS gradients (worst-stop), photo/URL
-     overlays (Canvas pixel quantile sampling), form inputs/placeholders, and
-     inline SVG `<text>`.
+     placeholders; pure decorative divider punctuation requires explicit
+     `aria-hidden="true"` per SC 1.4.3) across all CSS Color 4/5 formats
+     (`oklch`, `color-mix`, etc. via `1x1` Canvas rasterization), CSS gradients
+     (worst-stop), photo/URL overlays (Canvas pixel quantile sampling), form
+     inputs/placeholders, inline SVG `<text>`, and subtree/gradient `:hover`.
    - **Layout & SVG**: zero horizontal overflow, zero unintentional
      `overflow: hidden` text clipping on controls/badges, zero covered controls
      (`elementFromPoint`), and SVG `<text>` within `viewBox` and enclosing
      `<rect>` boxes without sibling text collisions.
-   - **Runtime**: zero `pageerror`, zero `console.error`, zero `>= 400` local
-     asset responses. Keep layout-level CSS resets at zero specificity
-     (`:where(...)`) so embedded widgets keep their own colors.
-   - Strict routes (`/`, `/blog/**`, `/people`, `/startups`, `/lab`, and all new
-     routes) allow `0` defects; legacy routes in
-     `tests/e2e/ui-quality-baseline.json` allow `0` non-contrast defects and
-     ratchet legacy contrast counts downward only.
+   - **Runtime**: zero `pageerror`, zero `console.error`, zero unexpected
+     `>= 400` local asset responses. Keep layout-level CSS resets at zero
+     specificity (`:where(...)`) so embedded widgets keep their own colors.
+   - Strict routes (`/`, `/startups/**`, `/deals`, `/people/**`, `/blog/**`,
+     `/lab`, `/white-noise`, `/membership`, `/login`, and all new routes) allow
+     `0` defects; legacy routes in `tests/e2e/ui-quality-baseline.json` allow
+     `0` non-contrast defects and ratchet legacy contrast counts downward only.
 2. **Primary visual signal & multi-scale clarity gate** (`npm run eval:media` ->
    `scripts/eval-media-signals.py`):
    - Every visible `<img>` loads (`naturalWidth > 0`) with `alt`, no aspect
