@@ -38,7 +38,7 @@ const feedbackHref = `mailto:hi@amazingindex.com?subject=${encodeURIComponent(`�
   <article class="ds-article">
     <div class="ds-topbar">
       <nav class="ds-back" aria-label="所在栏目">
-        <a href={PEOPLE_PATH}>← 人物</a><span>/</span><a href={categoryURL}>{d.category}</a>
+        <a href={PEOPLE_PATH}>← 人物</a><span aria-hidden="true">/</span><a href={categoryURL}>{d.category}</a>
       </nav>
       <div class="ds-topbar-right">
         <span class="ds-stage-pill" data-stage={d.stage}>{d.stage}</span>

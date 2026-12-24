@@ -38,13 +38,24 @@ test('pages meet hardened contrast, gradient/overlay, clipping, layout, media, S
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   page.setDefaultTimeout(30000);
 
+  let activeRoute = { path: '', expectedStatuses: [200] };
   const runtime = [];
   page.on('pageerror', error => runtime.push({ category: 'runtime', message: 'pageerror: ' + error.message }));
   page.on('console', msg => {
-    if (msg.type() === 'error') runtime.push({ category: 'runtime', message: 'console.error: ' + msg.text() });
+    if (msg.type() === 'error') {
+      const text = msg.text();
+      if (/Failed to load resource: the server responded with a status of 404/i.test(text) && activeRoute.expectedStatuses.includes(404)) {
+        return;
+      }
+      runtime.push({ category: 'runtime', message: 'console.error: ' + text });
+    }
   });
   page.on('response', response => {
-    if (new URL(response.url()).origin === origin && response.status() >= 400) {
+    const u = new URL(response.url());
+    if (u.origin === origin && response.status() >= 400) {
+      if (response.request().resourceType() === 'document' && u.pathname === activeRoute.path && activeRoute.expectedStatuses.includes(response.status())) {
+        return;
+      }
       runtime.push({ category: 'runtime', message: `${response.status()} ${response.url()}` });
     }
   });
@@ -70,9 +81,11 @@ test('pages meet hardened contrast, gradient/overlay, clipping, layout, media, S
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     for (const route of strictRoutes) {
+      const allowed = route.expectedStatuses || [200];
+      activeRoute = { path: route.path, expectedStatuses: allowed };
       runtime.length = 0;
       const response = await page.goto(origin + route.path, { waitUntil: 'load' });
-      assert.equal(response.status(), 200, route.path);
+      assert.ok(allowed.includes(response.status()), `${route.path}: unexpected status ${response.status()}`);
       const audited = await auditPlaywrightPage(page, {
         requireCover: Boolean(route.cover),
         probeHover: viewport.width >= 1024,

@@ -23,6 +23,7 @@
     "preview:site": "node scripts/dev/preview-site.mjs",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.e2e.mjs",
     "eval:ui": "node --experimental-strip-types scripts/eval-ui-quality.mjs --build-static",
+    "eval:ui:live": "node --experimental-strip-types scripts/eval-ui-quality.mjs --origin https://www.amazingindex.com",
     "eval:media": "python3 scripts/eval-media-signals.py --dir public/blog/covers"
   },
   "dependencies": {

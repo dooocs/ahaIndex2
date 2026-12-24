@@ -107,19 +107,82 @@ export async function launchCdpBrowser(chromeBin = findChromeBinary()) {
     });
 
   await send('Page.enable');
+  await send('Network.enable');
   await send('Runtime.enable');
   await send('DOM.enable');
   await send('CSS.enable');
 
+  let currentViewport = { width: 1280, height: 800 };
+  let runtimeWatch = { origin: '', allowedDocPath: '', allowedStatuses: [200] };
+  const runtimeProblems = [];
+
+  const addListener = (method, fn) => {
+    const set = listeners.get(method) || new Set();
+    listeners.set(method, set);
+    set.add(fn);
+  };
+
+  addListener('Runtime.exceptionThrown', params => {
+    const desc = params?.exceptionDetails?.exception?.description || params?.exceptionDetails?.text || 'uncaught error';
+    runtimeProblems.push({ category: 'runtime', message: `pageerror: ${desc}` });
+  });
+
+  addListener('Runtime.consoleAPICalled', params => {
+    if (params?.type === 'error') {
+      const text = (params.args || []).map(a => a.value ?? a.description ?? '').join(' ').trim();
+      // Chrome emits a generic console error on 404 navigations; Network.responseReceived tracks unexpected HTTP >= 400 explicitly.
+      if (/Failed to load resource: the server responded with a status of 404/i.test(text) && runtimeWatch.allowedStatuses.includes(404)) {
+        return;
+      }
+      runtimeProblems.push({ category: 'runtime', message: `console.error: ${text}` });
+    }
+  });
+
+  let lastDocStatus = 200;
+  addListener('Network.responseReceived', params => {
+    const resp = params?.response;
+    if (!resp?.url) return;
+    if (params.type === 'Document') {
+      lastDocStatus = resp.status;
+    }
+    if (!runtimeWatch.origin) return;
+    try {
+      const u = new URL(resp.url);
+      if (u.origin === runtimeWatch.origin && resp.status >= 400) {
+        if (params.type === 'Document' && u.pathname === runtimeWatch.allowedDocPath && runtimeWatch.allowedStatuses.includes(resp.status)) {
+          return;
+        }
+        runtimeProblems.push({ category: 'runtime', message: `HTTP ${resp.status} ${resp.url}` });
+      }
+    } catch {}
+  });
+
   return {
     send,
+    viewportSize() {
+      return currentViewport;
+    },
+    resetRuntime(watch = {}) {
+      runtimeProblems.length = 0;
+      runtimeWatch = {
+        origin: watch.origin || '',
+        allowedDocPath: watch.allowedDocPath || '',
+        allowedStatuses: watch.allowedStatuses || [200],
+      };
+    },
+    getRuntimeProblems() {
+      return [...runtimeProblems];
+    },
     async setViewport({ width, height }) {
+      currentViewport = { width, height };
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
     },
     async goto(url) {
-      const loaded = waitEvent('Page.loadEventFired', 15000);
+      lastDocStatus = 200;
+      const loaded = waitEvent('Page.loadEventFired', 30000);
       await send('Page.navigate', { url });
       await loaded;
+      return { status: () => lastDocStatus };
     },
     async evaluate(fn, arg) {
       const expr = `(${fn.toString()})(${arg === undefined ? '' : JSON.stringify(arg)})`;
@@ -138,11 +201,35 @@ export async function launchCdpBrowser(chromeBin = findChromeBinary()) {
         const el = document.querySelector(sel);
         if (!el) return null;
         const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return null;
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       }, selector);
       if (!box) return false;
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
       return true;
+    },
+    async resetMouse() {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 }).catch(() => {});
+    },
+    async clickSelector(selector) {
+      return Boolean(await this.evaluate(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return false;
+        el.click();
+        return true;
+      }, selector));
+    },
+    async clickAllSelectors(selector) {
+      return Number(await this.evaluate(sel => {
+        const els = [...document.querySelectorAll(sel)];
+        for (const el of els) el.click();
+        return els.length;
+      }, selector));
+    },
+    async screenshot(outFilePath) {
+      const { writeFileSync } = await import('node:fs');
+      const res = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      if (res?.data) writeFileSync(outFilePath, Buffer.from(res.data, 'base64'));
     },
     async close() {
       try { ws.close(); } catch {}

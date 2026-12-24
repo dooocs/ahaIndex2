@@ -9,7 +9,6 @@ import { findChromeBinary, launchCdpBrowser } from '../scripts/lib/cdp-lite.mjs'
 import {
   evaluateAgainstBaseline,
   inPageAudit,
-  inPageCheckElementContrast,
   preparePageForAudit,
 } from '../scripts/lib/ui-quality-inspector.mjs';
 import { getEditorialBlogPosts } from '../src/lib/blog-editorial.ts';
@@ -89,6 +88,7 @@ const CLEAN_CONTROL_HTML = `<!doctype html>
     <div class="hero-scrim"><h1>带深色遮罩的可读白色标题</h1></div>
   </div>
   <p>一段标准正文，用来确认高对比度暖纸排版在默认状态下 0 误报。</p>
+  <nav aria-label="面包屑"><a href="/" style="color:#9f392e">首页</a> <span aria-hidden="true" style="color:#bfb8ad">/</span> <span>当前页</span></nav>
   <button class="grad-btn" type="button">深色渐变高对比按钮</button>
   <span class="ellipsis-tag">带省略号的合法截断标签文案</span>
   <input class="clean" value="清晰输入内容" placeholder="清晰占位提示" aria-label="搜索" />
@@ -114,9 +114,10 @@ const FAULT_INJECTION_HTML = `<!doctype html>
     .f4-img-overlay span { position: absolute; inset: 12px; color: #241d16; font-size: 15px; }
     /* Fault 5: Dark text over dark CSS background-image url(...) */
     .f5-bg-url { width: 320px; padding: 12px; background: url('/dark-hero.png') center/cover no-repeat; color: #241d16; }
-    /* Fault 6: Readable at rest, low-contrast red-on-red on :hover */
+    /* Fault 6: Readable at rest, low-contrast child span or gradient on :hover */
     .f6-hover-bad { background: #241d16; color: #faf7ef; padding: 8px 14px; border: 0; width: max-content; }
-    .f6-hover-bad:hover { background: #a83d31; color: #8f2d22; }
+    .f6-hover-bad:hover { background: linear-gradient(90deg, #1b1714 0%, #f4efe6 100%); }
+    .f6-hover-bad:hover span { color: #faf7ef; }
     /* Fault 7: Low-contrast input value & placeholder */
     .f7-input-val { background: #3a342e; color: #4a433c; padding: 6px; border: 1px solid #666; width: 200px; }
     .f7-input-ph { background: #faf7ef; color: #241d16; padding: 6px; border: 1px solid #ccc; width: 200px; }
@@ -131,6 +132,9 @@ const FAULT_INJECTION_HTML = `<!doctype html>
     .f10-stretched { width: 320px; height: 60px; object-fit: fill; }
     .f10-collapsed { width: 360px; height: 14px; object-fit: cover; }
     .f10-upscaled { width: 360px; height: 202px; object-fit: cover; }
+    /* Fault 12: Unhidden faint slash + aria-hidden real words must still be caught */
+    .f12-unhidden-sep { color: #bfb8ad; }
+    .f12-hidden-words { color: #bfb8ad; }
   </style>
 </head>
 <body>
@@ -142,7 +146,7 @@ const FAULT_INJECTION_HTML = `<!doctype html>
     <span>F4 深色照片上直接叠深色字</span>
   </div>
   <div class="f5-bg-url">F5 CSS背景图叠深色字</div>
-  <button id="hover-fault" class="f6-hover-bad" type="button">F6 悬停撞色按钮</button>
+  <button id="hover-fault" class="f6-hover-bad" type="button"><span>F6 悬停渐变子标签撞色按钮</span></button>
   <input class="f7-input-val" value="F7 看不清的输入值" aria-label="低对比输入" />
   <input class="f7-input-ph" placeholder="F7 看不清的占位符" aria-label="低对比占位" />
   <button class="f8-clipped-btn" type="button">F8 立即下载完整工程包与清单</button>
@@ -150,6 +154,8 @@ const FAULT_INJECTION_HTML = `<!doctype html>
     <button class="f9-target" type="button">F9 被遮挡按钮</button>
     <div class="f9-blocker">浮层遮挡物</div>
   </div>
+  <span class="f12-unhidden-sep">/</span>
+  <span class="f12-hidden-words" aria-hidden="true">F12 真实文字不能借aria-hidden逃避对比度</span>
   <img src="/missing-404.png" alt="破图" width="120" height="80" />
   <img src="/warm-hero.png" width="160" height="90" />
   <img class="f10-stretched" src="/warm-hero.png" alt="拉伸变形图" width="1280" height="720" />
@@ -169,17 +175,24 @@ const FAULT_INJECTION_HTML = `<!doctype html>
 </body>
 </html>`;
 
-test('evaluateAgainstBaseline enforces 0 tolerance on strict routes and ratchets legacy contrast budgets', () => {
+test('evaluateAgainstBaseline enforces 0 tolerance on strict routes and ratchets data-volume-invariant legacy contrast rules', () => {
   const res = evaluateAgainstBaseline(
     [
       { key: '[1280px] /blog', problems: [] },
-      { key: '[1280px] /legacy', problems: [{ category: 'contrast', message: 'c1' }, { category: 'contrast', message: 'c2' }] },
+      {
+        key: '[1280px] /legacy-feed',
+        problems: [
+          { category: 'contrast', message: 'contrast 2.98:1 < 4.5 on time.feed-time "12:01"' },
+          { category: 'contrast', message: 'contrast 2.98:1 < 4.5 on time.feed-time "12:02"' },
+          { category: 'contrast', message: 'contrast 2.98:1 < 4.5 on span.feed-handle "@a"' },
+        ],
+      },
       { key: '[1280px] /legacy-regressed', problems: [{ category: 'contrast', message: 'c1' }, { category: 'contrast', message: 'c2' }] },
       { key: '[1280px] /legacy-broken-img', problems: [{ category: 'media', message: 'broken image' }] },
     ],
     {
       legacyContrastBudgets: {
-        '[1280px] /legacy': 3,
+        '[1280px] /legacy-feed': 3,
         '[1280px] /legacy-regressed': 1,
         '[1280px] /legacy-broken-img': 5,
       },
@@ -188,7 +201,7 @@ test('evaluateAgainstBaseline enforces 0 tolerance on strict routes and ratchets
   assert.equal(res.ratchetNotes.length, 2);
   assert.match(res.ratchetNotes[0], /3 -> 2/);
   assert.equal(res.hardFailures.length, 3);
-  assert.ok(res.hardFailures.some(m => m.includes('/legacy-regressed [contrast 2 > budget 1]')));
+  assert.ok(res.hardFailures.some(m => m.includes('/legacy-regressed [contrast rules 2 > budget 1]')));
   assert.ok(res.hardFailures.some(m => m.includes('/legacy-broken-img [media]: broken image')));
 });
 
@@ -249,13 +262,12 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
   const galleryProblems = await browser.evaluate(inPageAudit, { requireCover: false });
   assert.deepEqual(galleryProblems, [], `Wave 1 SVG gallery had issues:\n${JSON.stringify(galleryProblems, null, 2)}`);
 
-  // 3. 100% recall across all 11 injected visual defect classes
+  // 3. 100% recall across all 12 injected visual defect classes (21 distinct assertions)
   await browser.goto(`${origin}/faults`);
-  await browser.evaluate(preparePageForAudit);
   const faultProblems = await browser.evaluate(inPageAudit, { requireCover: true });
   await browser.hoverSelector('#hover-fault');
-  const hoverErr = await browser.evaluate(inPageCheckElementContrast, '#hover-fault');
-  if (hoverErr) faultProblems.push({ category: 'contrast', message: hoverErr });
+  const hoverProbs = await browser.evaluate(inPageAudit, { hoverRootSelector: '#hover-fault' });
+  faultProblems.push(...hoverProbs);
 
   const msgs = faultProblems.map(p => p.message);
   const expectMatch = (pattern, desc) => {
@@ -267,7 +279,7 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
   expectMatch(/contrast .* on button\.f3-grad-btn/, 'F3 half-light gradient white text');
   expectMatch(/contrast .*F4 深色照片上直接叠深色字/, 'F4 dark text over dark <img> overlay');
   expectMatch(/contrast .*F5 CSS背景图叠深色字/, 'F5 dark text over dark CSS background-image url()');
-  expectMatch(/hover contrast .*F6 悬停撞色按钮/, 'F6 :hover low-contrast button');
+  expectMatch(/hover contrast .*F6 悬停渐变子标签撞色按钮/, 'F6 :hover gradient + child span low-contrast button');
   expectMatch(/input contrast .*f7-input-val/, 'F7 low-contrast <input> value');
   expectMatch(/placeholder contrast .*f7-input-ph/, 'F7 low-contrast ::placeholder');
   expectMatch(/text clipped horizontally .*f8-clipped-btn/, 'F8 overflow:hidden chopped button label');
@@ -281,4 +293,6 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
   expectMatch(/svg text contrast .*SVG深底暗字/, 'F11a SVG low-contrast text on rect');
   expectMatch(/svg text overflows enclosing box .*这段SVG文字明显撑破了80px窄框/, 'F11b SVG text overflowing enclosing rect');
   expectMatch(/svg text overlap between "重叠标签第一行内容" and "重叠标签第二行压字"/, 'F11c overlapping sibling SVG text');
+  expectMatch(/contrast .*span\.f12-unhidden-sep "\/"/, 'F12a faint divider missing aria-hidden="true"');
+  expectMatch(/contrast .*span\.f12-hidden-words "F12 真实文字/, 'F12b real words inside aria-hidden="true" cannot bypass contrast');
 });
