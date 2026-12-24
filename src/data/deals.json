@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-24T08:28:22.948393+08:00",
+  "checkedAt": "2026-12-24T08:53:31.515165+08:00",
   "collectedAt": "2026-12-24T07:18:54.825684+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-24T08:28:22.948393+08:00",
-      "validUntil": "2026-12-31T08:28:22.948393+08:00",
+      "reviewedAt": "2026-12-24T08:53:31.515165+08:00",
+      "validUntil": "2026-12-31T08:53:31.515165+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -46,10 +46,10 @@
         ],
         "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 83
+        "score": 82
       },
-      "reviewedAt": "2026-12-24T08:28:22.948393+08:00",
-      "validUntil": "2026-12-31T08:28:22.948393+08:00",
+      "reviewedAt": "2026-12-24T08:53:31.515165+08:00",
+      "validUntil": "2026-12-31T08:53:31.515165+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     }
   ],
@@ -262,20 +262,6 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798154334825
-    },
-    {
-      "id": "031a8a458a8bc524078f4b58",
-      "group": "deal",
-      "name": "限免｜Idyoma：和外国人互相教母语、练口语，终身会员免费领",
-      "use": "软件折扣",
-      "domain": "www.appinn.com",
-      "url": "https://www.appinn.com/idyoma/",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
       "until": 1798154334825
     },
     {
@@ -500,20 +486,6 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798154334825
-    },
-    {
-      "id": "a9aab09d3b9c0aee08b9dea2",
-      "group": "deal",
-      "name": "建设银行：惠省钱0.99元购10元立减金",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4159.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
       "until": 1798154334825
     },
     {
@@ -783,6 +755,20 @@
       "until": 1798154334825
     },
     {
+      "id": "a9aab09d3b9c0aee08b9dea2",
+      "group": "deal",
+      "name": "建设银行：惠省钱0.99元购10元立减金",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4159.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
       "id": "d3a3e64a6370733d532c198b",
       "group": "deal",
       "name": "昆明市商务局：昆明消费券：支付宝满100减15元起",
@@ -877,6 +863,20 @@
       "cycle": "限时活动",
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-01-08 00:00（北京时间）",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "8b758ebb151a5471e81d5c0b",
+      "group": "deal",
+      "name": "邮储银行美团卡：美团5折减至5元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4163.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-11 00:00（北京时间）",
       "source": "news",
       "until": 1798154334825
     },
@@ -1147,62 +1147,6 @@
       "until": 1798154334825
     },
     {
-      "id": "b7cfa891aae219d8b35fa811",
-      "group": "deal",
-      "name": "PlanEmber：项目管理",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/PZ5ExWbNGD3WrD6g",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "5a3a97046f5573affb5ab54d",
-      "group": "deal",
-      "name": "Sonder Calendar",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/az5PdmOdpqbnZ6BO",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "4e505f51d033fdf671c626d0",
-      "group": "deal",
-      "name": "NoteWorthy: Smart Notes",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/az5PdmOd73bnZ6BO",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "d367bec2c239aa8f265920b8",
-      "group": "deal",
-      "name": "RLX：屏幕时间与专注",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/4QVoNnzJGbYn7vKD",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
       "id": "7e4ee4cebea496c1784e5959",
       "group": "deal",
       "name": "岁末赴金陵，“票根”可享近千店优惠",
@@ -1441,6 +1385,20 @@
       "until": 1798154334825
     },
     {
+      "id": "1f8b302e5888c1583850af25",
+      "group": "deal",
+      "name": "兴业银行借记卡：财富新客礼遇领3元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4161.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
       "id": "80fe95a12e02d00d3480ef7d",
       "group": "deal",
       "name": "冕宁县商务经济合作和外事局：冕宁零售通用券：满200减40元起",
@@ -1525,20 +1483,6 @@
       "until": 1798154334825
     },
     {
-      "id": "8b758ebb151a5471e81d5c0b",
-      "group": "deal",
-      "name": "邮储银行美团卡：美团5折减至5元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4163.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-11 00:00（北京时间）",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
       "id": "be3b868377f4a9ccc8daa49e",
       "group": "deal",
       "name": "烟台高新区管委会：烟台高新区券：满108减30元起",
@@ -1592,6 +1536,20 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
+      "until": 1798154334825
+    },
+    {
+      "id": "031a8a458a8bc524078f4b58",
+      "group": "deal",
+      "name": "限免｜Idyoma：和外国人互相教母语、练口语，终身会员免费领",
+      "use": "软件折扣",
+      "domain": "www.appinn.com",
+      "url": "https://www.appinn.com/idyoma/",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
       "until": 1798154334825
     },
     {
@@ -1973,62 +1931,6 @@
       "until": 1798154334825
     },
     {
-      "id": "7e747bd595a821a1297b6f3a",
-      "group": "deal",
-      "name": "Thru: Virtual Hiking",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/d9YjemZkV6dnLP5Z",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "8039d37bbed0b9070cd25414",
-      "group": "deal",
-      "name": "Monthly: Budget Planner",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/Yd89jmVe0GYW4Dg5",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "6ae29fa5fb2741ef37b962fd",
-      "group": "deal",
-      "name": "Dazzy: Day Planner & To-Do",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/eBGqKWdedjomLvlO",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "fc4e54bd9f80aa892bc7e9a1",
-      "group": "deal",
-      "name": "悦读AI - Readify大模型自然语音听书阅读器",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/VjvLrnE193Nn4B9a",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
       "id": "9e730323de087de9a175cc83",
       "group": "deal",
       "name": "《A to Z神秘案件》第3辑 中英双语 套装共6本",
@@ -2081,6 +1983,20 @@
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "f587c6fe226128e6d7a9d8fe",
+      "group": "deal",
+      "name": "工商银行借记卡：宜都抢1.08元微信立减金活动",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4165.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1798154334825
     },
@@ -2351,6 +2267,104 @@
       "until": 1798154334825
     },
     {
+      "id": "b7cfa891aae219d8b35fa811",
+      "group": "deal",
+      "name": "PlanEmber：项目管理",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/PZ5ExWbNGD3WrD6g",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "7e747bd595a821a1297b6f3a",
+      "group": "deal",
+      "name": "Thru: Virtual Hiking",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/d9YjemZkV6dnLP5Z",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "5a3a97046f5573affb5ab54d",
+      "group": "deal",
+      "name": "Sonder Calendar",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/az5PdmOdpqbnZ6BO",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "8039d37bbed0b9070cd25414",
+      "group": "deal",
+      "name": "Monthly: Budget Planner",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/Yd89jmVe0GYW4Dg5",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "6ae29fa5fb2741ef37b962fd",
+      "group": "deal",
+      "name": "Dazzy: Day Planner & To-Do",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/eBGqKWdedjomLvlO",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "4e505f51d033fdf671c626d0",
+      "group": "deal",
+      "name": "NoteWorthy: Smart Notes",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/az5PdmOd73bnZ6BO",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
+      "id": "fc4e54bd9f80aa892bc7e9a1",
+      "group": "deal",
+      "name": "悦读AI - Readify大模型自然语音听书阅读器",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/VjvLrnE193Nn4B9a",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798154334825
+    },
+    {
       "id": "4238f2744490818580037962",
       "group": "deal",
       "name": "BriefFeed",
@@ -2365,16 +2379,16 @@
       "until": 1798154334825
     },
     {
-      "id": "f587c6fe226128e6d7a9d8fe",
+      "id": "d367bec2c239aa8f265920b8",
       "group": "deal",
-      "name": "工商银行借记卡：宜都抢1.08元微信立减金活动",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4165.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "name": "RLX：屏幕时间与专注",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/4QVoNnzJGbYn7vKD",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
       "until": 1798154334825
     },
@@ -2407,12 +2421,12 @@
       "until": 1798154334825
     },
     {
-      "id": "1f8b302e5888c1583850af25",
+      "id": "dbfd0f8f9c89e37a3522b296",
       "group": "deal",
-      "name": "兴业银行借记卡：财富新客礼遇领3元",
+      "name": "建设银行借记卡：微信转账最高减10元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4161.html",
+      "url": "https://bank.vooqqqm.com/activities/4162.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
@@ -2571,20 +2585,6 @@
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798154334825
-    },
-    {
-      "id": "dbfd0f8f9c89e37a3522b296",
-      "group": "deal",
-      "name": "建设银行借记卡：微信转账最高减10元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4162.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1798154334825
     },
