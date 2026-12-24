@@ -197,7 +197,7 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
   assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
   assert.match(home, /<title>一人公司 · AmazingIndex<\/title>/);
-  assert.match(home, /<meta property="og:title" content="一人公司 · 真营收 · 真算力 · 真工程"/);
+  assert.match(home, /<meta property="og:title" content="一人公司 · 真营收 · 新机会 · 真福利"/);
   assert.doesNotMatch(home.slice(home.indexOf('<body')), /天天(?:<span[^>]*>)?向上/);
   assert.match(home, /<h1 class="sr-only"[^>]*>一人公司<\/h1>/);
   const intro = '面向一人公司与独立开发者的真实营收案例、免费算力与 AI 工程实证索引。';
