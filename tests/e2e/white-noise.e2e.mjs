@@ -94,7 +94,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
       'https://www.youtube.com/watch?v=' + id);
     await Promise.all([page.waitForRequest(origin + nextSrc), next.click()]);
     assert.equal(new URL(page.url()).pathname, '/white-noise/' + slug);
-    assert.equal(await page.title(), `${title} · 白噪音 | 向上研究所`);
+    assert.equal(await page.title(), `${title} · 白噪音 | 一人公司`);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://www.amazingindex.com/white-noise/${slug}`);
     assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), title);
     assert.equal(await video.getAttribute('src'), nextSrc);
@@ -112,7 +112,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
   assert.match(await video.getAttribute('src'), /fireplace-/);
   assert.equal(await page.locator('.track[aria-current]').getAttribute('href'), '/white-noise/fireplace');
   assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), '壁炉之夜，听柴火噼啪作响');
-  assert.equal(await page.title(), '壁炉之夜，听柴火噼啪作响 · 白噪音 | 向上研究所');
+  assert.equal(await page.title(), '壁炉之夜，听柴火噼啪作响 · 白噪音 | 一人公司');
   assert.equal(requests.length, requestsBeforeHistory);
 
   await page.goBack();
@@ -123,7 +123,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
   assert.equal(requests.length, requestsBeforeHistory);
 
   await page.goBack();
-  await page.waitForFunction(() => location.pathname === '/white-noise' && document.title === '白噪音 | 向上研究所');
+  await page.waitForFunction(() => location.pathname === '/white-noise' && document.title === '白噪音 | 一人公司');
   assert.equal(await breadcrumb.locator('[aria-current="page"]').innerText(), '白噪音');
   assert.match(await video.getAttribute('src'), /kirin-camp-rain-/);
   assert.equal(requests.length, requestsBeforeHistory);
@@ -143,7 +143,7 @@ test('Lab plays white noise inline with a dedicated link per video and only load
   requests.length = 0;
   await page.goto(origin + '/white-noise/fireplace');
   await page.getByRole('button', { name: '播放视频' }).waitFor();
-  assert.equal(await page.title(), '壁炉之夜，听柴火噼啪作响 · 白噪音 | 向上研究所');
+  assert.equal(await page.title(), '壁炉之夜，听柴火噼啪作响 · 白噪音 | 一人公司');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.amazingindex.com/white-noise/fireplace');
   assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /mSX3OyW9Rao\.jpg/);
   assert.equal(await page.locator('.site-nav [aria-current]').count(), 0);

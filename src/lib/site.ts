@@ -1,8 +1,8 @@
 // Site-wide brand copy. Change names here, not in individual pages.
-export const SITE_NAME = '向上研究所';
-export const HOME_TAB_TITLE = `${SITE_NAME} · 天天向上`;
-export const SITE_SLOGAN = '成为有价值的独立个体';
-export const SITE_INTRO = '面向独立个体的 AI 情报、创业案例与工具福利站。';
+export const SITE_NAME = '一人公司';
+export const HOME_TAB_TITLE = `${SITE_NAME} · AmazingIndex`;
+export const SITE_SLOGAN = '真营收 · 真算力 · 真工程';
+export const SITE_INTRO = '面向一人公司与独立开发者的真实营收案例、免费算力与 AI 工程实证索引。';
 export const SITE_DESCRIPTION = SITE_INTRO;
 
 // The daily AI briefing keeps its original name as a column of the site.
@@ -44,23 +44,23 @@ export interface Shelf {
 /** Sections in navigation and About page order. */
 export const SHELVES: Shelf[] = [
   {
-    id: 'home', href: '/', name: '首页', desc: '精选独立产品真实营收披露、可复用获客打法与大陆可领算力补给',
+    id: 'home', href: '/', name: '首页', desc: '精选一人公司与微型团队的真实营收披露、可复用获客打法与大陆可领算力补给',
     tab: '首页', tabHref: '/', paths: ['/'],
   },
   {
-    id: 'startups', href: '/startups', name: '创业', desc: '看创业者如何找到付费客户，核对产品的收入记录和增长历程',
+    id: 'startups', href: '/startups', name: '创业', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解定价模型与首批付费客户来源',
     tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
   {
-    id: 'deals', href: '/deals', name: '福利', desc: '查看中国大陆用户可以领取的优惠、适用人群和领取条件',
+    id: 'deals', href: '/deals', name: '福利', desc: '经官方条款逐字核验的中国大陆可用免费大模型 API、云主机与开发工具额度',
     tab: '福利', tabHref: '/deals', paths: ['/deals'],
   },
   {
-    id: 'people', href: '/people', name: '人物', desc: '看看独立开发者、创作者和转行者，怎样迈出下一步',
+    id: 'people', href: '/people', name: '人物', desc: '跨网交叉核验的独立构建者档案，看一个人如何靠代码与产品跑通商业闭环',
     tab: '人物', tabHref: '/people', paths: ['/people'],
   },
   {
-    id: 'blog', href: '/blog', name: '博客', desc: '随笔与项目记录',
+    id: 'blog', href: '/blog', name: '博客', desc: 'AI 推理架构、Agent 自动化与一人公司工程基建实战拆解',
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {

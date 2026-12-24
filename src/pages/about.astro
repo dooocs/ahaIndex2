@@ -4,12 +4,9 @@ import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_NAME, SITE_SLOGAN, SITE_INTRO, SITE_DESCRIPTION, visibleShelves, siteTitle } from '../lib/site';
 import { community } from '../lib/community-config';
-import { loadSeoArticleRoutes } from '../lib/seo-routes.mjs';
 
-const seoRoutes = loadSeoArticleRoutes();
 const shelves = visibleShelves(Boolean(community))
-  .filter(s => !s.labGroup)
-  .map(s => (seoRoutes.retire_daily_archives && s.id === 'daily' ? { ...s, href: '/' } : s));
+  .filter(s => !s.labGroup && s.id !== 'home');
 ---
 
 <BaseLayout
@@ -22,55 +19,52 @@ const shelves = visibleShelves(Boolean(community))
     <div style="margin-bottom: 24px;">
       <a href="/" class="back-link" data-astro-reload>← 返回首页</a>
     </div>
-    <div class="vol">About · {SITE_NAME}</div>
+    <div class="vol">About · {SITE_NAME} · AmazingIndex</div>
     <h1>{SITE_SLOGAN}</h1>
     <p class="subtitle">{SITE_INTRO}</p>
   </div>
 
   <main class="page-content">
     <div class="static-section">
-      <div class="static-section-label">Origin · 起源</div>
-      <h2>为什么叫{SITE_NAME}</h2>
-      <p>这里会陆续做出各种<strong>前沿、好玩、有用的小东西</strong>：有的帮你跟上技术的变化，有的帮你省点时间，有的只是让你会心一笑。</p>
-      <p>所里人不多，出东西也不快，但每一样都认真做。目标只有一个：{SITE_SLOGAN}。</p>
+      <div class="static-section-label">Positioning · 定位</div>
+      <h2>为什么叫「{SITE_NAME}」</h2>
+      <p>在 AI Agent 与云原生基建成熟的今天，<strong>一个人（或 1–3 人的微型团队）加上代码与算力，就是一家高利润、高自由度的公司</strong>。</p>
+      <p>但中文独立开发圈长期充斥着两种噪音：一是没有原始凭证的“出海暴富截图党”，二是早已过期或暗藏扣费陷阱的“白嫖算力水文”。<strong>{SITE_NAME}（AmazingIndex）</strong>不做泛科技新闻搬运，也不灌情绪鸡汤，只做一份<strong>经一手证据核验的商业与算力实证索引</strong>。</p>
     </div>
 
     <div class="static-section">
-      <div class="static-section-label">Lab · 栏目</div>
-      <h2>所里在做什么</h2>
+      <div class="static-section-label">Index · 四大实证板块</div>
+      <h2>这里收录什么</h2>
       <ul class="about-shelves">
         {shelves.map((shelf) => (
           <li><a href={shelf.href} data-astro-reload><strong>{shelf.name}</strong></a> — {shelf.desc}</li>
         ))}
       </ul>
-      <p>这里会一直长出新东西。新栏目上线时，会出现在导航和首页里。</p>
     </div>
 
     <div class="static-section">
-      <div class="static-section-label">How · AmazingIndex 方法论</div>
-      <h2>如果每天只读一份 AI 简报，应该读什么？</h2>
-      <p>AmazingIndex 是本站的第一个栏目。它每天从数十个来源收集内容，用一套多维度量化算法给每条信息打分：</p>
+      <div class="static-section-label">Methodology · 核验铁律</div>
+      <h2>无一手证据，不收录</h2>
+      <p>每一条进入 AmazingIndex 索引库的数据，都必须通过自动化核验管线与人工复核的三道门槛：</p>
       <ul>
-        <li><strong>可操作性</strong> — 对从业者的直接价值</li>
-        <li><strong>技术深度</strong> — 内容的专业程度</li>
-        <li><strong>宏观影响</strong> — 对行业格局的潜在影响</li>
-        <li><strong>事件稀缺性</strong> — 是否具有独特性</li>
-        <li><strong>受众契合度</strong> — 是否符合 AI 从业者的核心关注</li>
+        <li><strong>营收必有原始凭证</strong> — 仅收录附带 Stripe / TrustMRR 验证、公开财报或创始人一手营收披露链接与时间戳的产品样本</li>
+        <li><strong>算力必对官方条款原文</strong> — 免费 API 与云资源逐条核对官方文档原文，明确标注中国大陆实名要求、绑卡扣费风险与自动失效窗口</li>
+        <li><strong>工程必可复现验证</strong> — 推理引擎、Agent 工作流与人物档案均指向可交叉查证的代码仓库、基准数据与公开履历</li>
       </ul>
-      <div class="highlight-box">"The Absolute Threshold" — 只有真正越过阈值的内容，才会出现在每日精选里。</div>
+      <div class="highlight-box">No Primary Evidence, No Entry — 过期额度自动下架，无原始出处案例不予入库。</div>
     </div>
 
     <div class="static-section">
-      <div class="static-section-label">Identity · 定位</div>
-      <h2>谁在运营</h2>
-      <p>{SITE_NAME}由独立开发者「蜗牛快跑」运营。蜗牛跑得不快，但一直在往上爬，“向上”就是这个意思。我们不代表任何机构或投资方，保持独立的判断。</p>
-      <p>AmazingIndex 的内容基于算法与人工双重审核，来源涵盖 arXiv、HuggingFace、Hacker News、Reddit 等主流平台。</p>
+      <div class="static-section-label">Vision · 双层事实源</div>
+      <h2>既服务人类构建者，也服务 AI Coding Agent</h2>
+      <p>我们的愿景是成为华语一人公司构建者与编程 Agent 首选的<strong>商业选品与算力采购事实源（Source of Truth）</strong>。除网页检索外，全站同步开放机器可读接口（<a href="/llms.txt" class="inline-link">/llms.txt</a> 与 <a href="/api/v1/verified-deals.json" class="inline-link">/api/v1/verified-deals.json</a>），支持 AI 搜索与 IDE Agent 实时读取当日有效算力与技术索引。</p>
+      <p>{SITE_NAME}由独立开发者独立运营，不代表任何投资机构；未来任何商业合作或厂商额度推荐同样须通过实测核验标准并公开标注。</p>
     </div>
 
     <div class="static-section">
-      <div class="static-section-label">Contact · 联系</div>
-      <h2>来所里聊聊</h2>
-      <p>有内容建议、合作想法、想看到的新点子，或任何反馈，欢迎发邮件至 <a href="mailto:hi@amazingindex.com" style="color: var(--accent); text-decoration: underline;">hi@amazingindex.com</a>。每一封来信我们都会认真读。</p>
+      <div class="static-section-label">Contact · 联系与线索提交</div>
+      <h2>提交样本或纠错</h2>
+      <p>如果你发现了值得收录的一人公司营收披露、国内实测可用的新算力福利，或发现某条权益条款已变更，欢迎发邮件至 <a href="mailto:hi@amazingindex.com" class="inline-link">hi@amazingindex.com</a>。每一封来信都会进入核验队列。</p>
     </div>
   </main>
   <Footer />
@@ -78,12 +72,19 @@ const shelves = visibleShelves(Boolean(community))
 
 <style>
   .back-link {
-    color: var(--ink2);
+    color: var(--ink);
     text-decoration: none;
     font-size: 13px;
     transition: color 0.2s;
   }
-  .back-link:hover { color: var(--ink); }
-  .about-shelves a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-  .about-shelves a:hover { color: var(--accent); }
+  .back-link:hover { color: #a33124; }
+  .about-shelves a,
+  .inline-link {
+    color: #a33124;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .about-shelves a { color: var(--ink); }
+  .about-shelves a:hover,
+  .inline-link:hover { color: #82251a; }
 </style>
