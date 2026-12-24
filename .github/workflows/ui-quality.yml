@@ -33,6 +33,8 @@ jobs:
           fi
           node -e "import('playwright').then(async p => { const b = await p.chromium.launch(); await b.close(); })" || npx playwright install --with-deps chromium
       - name: Fault-injection Meta-Evals (UI inspector + media signals)
+        env:
+          REQUIRE_PILLOW: '1'
         run: |
           node --experimental-strip-types --test tests/ui-quality-meta.test.mjs tests/media-signals.test.mjs
       - name: Primary visual signal audit & Hero + 184px Thumbnail contact sheet

@@ -7,7 +7,14 @@ import path from 'node:path';
 import test from 'node:test';
 import { evaluateVlmRubric } from '../scripts/eval-visual-appeal.mjs';
 
+const hasPillow = spawnSync('python3', ['-c', 'import PIL'], { stdio: 'ignore' }).status === 0;
+
 test('eval-media-signals.py passes all real Wave 1 covers and renders multi-scale contact sheet', t => {
+  if (!hasPillow && process.env.REQUIRE_PILLOW !== '1') {
+    t.skip('python3 Pillow not installed in Node-only job; enforced by UI & Visual Quality Gate');
+    return;
+  }
+  assert.ok(hasPillow, 'Pillow must be installed when REQUIRE_PILLOW=1');
   const work = mkdtempSync(path.join(tmpdir(), 'aha-media-eval-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const sheetPath = path.join(work, 'contact-sheet.png');
@@ -24,6 +31,11 @@ test('eval-media-signals.py passes all real Wave 1 covers and renders multi-scal
 });
 
 test('Meta-Eval: eval-media-signals.py rejects blank, washed-out, heavily blurred, wrong-dimension, and whiteout WebP images', t => {
+  if (!hasPillow && process.env.REQUIRE_PILLOW !== '1') {
+    t.skip('python3 Pillow not installed in Node-only job; enforced by UI & Visual Quality Gate');
+    return;
+  }
+  assert.ok(hasPillow, 'Pillow must be installed when REQUIRE_PILLOW=1');
   const work = mkdtempSync(path.join(tmpdir(), 'aha-media-faults-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
 

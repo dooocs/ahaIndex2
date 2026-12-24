@@ -9,7 +9,7 @@
 //   2. `--origin http://127.0.0.1:PORT`: audits any already-running web app
 //      (Vite, Next.js, Astro, static server) in any project.
 
-import { execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -19,6 +19,17 @@ import zlib from 'node:zlib';
 import { chromium } from 'playwright';
 import { buildFixture, startMockSupabase } from './dev/mock-supabase.mjs';
 import { auditPlaywrightPage, evaluateAgainstBaseline } from './lib/ui-quality-inspector.mjs';
+
+function runAsync(cmd, args, options) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { ...options, stdio: 'inherit' });
+    child.on('error', reject);
+    child.on('close', code => {
+      if (code === 0) resolve();
+      else reject(new Error(`${cmd} ${args.join(' ')} exited with code ${code}`));
+    });
+  });
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -171,7 +182,7 @@ async function main() {
   try {
     if (values['build-static']) {
       workDir = mkdtempSync(path.join(tmpdir(), 'aha-ui-static-'));
-      const distDir = path.join(workDir, 'dist');
+      const distDir = path.resolve(repoRoot, 'dist');
       const exportDir = path.join(workDir, 'export');
       const mediaDir = path.join(workDir, 'blog-media');
       const invFile = path.join(workDir, 'remote.json');
@@ -188,17 +199,17 @@ async function main() {
         BUILD_DATES: '',
         DEPLOY_INVENTORY: invFile,
       };
-      console.log('[eval-ui-quality] Building production static bundle (`astro build` + `export-site-data`)...');
-      execFileSync('npx', ['astro', 'build', '--outDir', distDir], { cwd: repoRoot, env: buildEnv, stdio: 'inherit' });
-      execFileSync(
+      console.log('[eval-ui-quality] Building production static bundle (`npm run build` + `export-site-data`)...');
+      await runAsync('npm', ['run', 'build'], { cwd: repoRoot, env: buildEnv });
+      await runAsync(
         'node',
         ['--experimental-strip-types', '--no-warnings', 'scripts/export-site-data.ts', '--dist', distDir, '--out', exportDir, '--mode', 'full', '--inventory', invFile],
-        { cwd: repoRoot, env: buildEnv, stdio: 'inherit' },
+        { cwd: repoRoot, env: buildEnv },
       );
-      execFileSync(
+      await runAsync(
         'node',
         ['--experimental-strip-types', '--no-warnings', 'scripts/sync-blog-media.ts', '--inventory', invFile, '--out', mediaDir],
-        { cwd: repoRoot, env: buildEnv, stdio: 'inherit' },
+        { cwd: repoRoot, env: buildEnv },
       );
 
       staticServer = await startStaticMergedServer([exportDir, mediaDir, distDir]);
@@ -302,6 +313,8 @@ async function main() {
         console.log(`[ratchet] ${note}`);
       }
       if (evaluation.hardFailures.length > 0) {
+        const summary = evaluation.hardFailures.slice(0, 25).join('\n');
+        console.log('::error title=UI Quality Gate::' + summary.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
         console.error(`[eval-ui-quality] FAILED with ${evaluation.hardFailures.length} violation(s):`);
         for (const f of evaluation.hardFailures) console.error('  - ' + f);
         process.exitCode = 1;
