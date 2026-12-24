@@ -1570,7 +1570,7 @@ a.snapshot-day-link:hover {
   font-size: 11px;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #5c554c;
   margin-bottom: 16px;
 }
 .page-hero h1 {
@@ -1607,7 +1607,7 @@ a.snapshot-day-link:hover {
   font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #5c554c;
   margin-bottom: 18px;
 }
 

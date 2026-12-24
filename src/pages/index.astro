@@ -55,7 +55,7 @@ const mastheadDate = latestDate ?? today;
   description={SITE_INTRO}
   canonicalUrl={`${SITE_URL}/`}
   ogTitle={`${SITE_NAME} · ${SITE_SLOGAN}`}
-  keywords="独立开发,创业案例,MRR,月营收,SaaS,AI工具,免费API额度,向上研究所"
+  keywords="一人公司,独立开发,AmazingIndex,创业案例,MRR,月营收,SaaS,AI工具,免费API额度"
 >
   <h1 class="sr-only">{SITE_NAME}</h1>
 
@@ -185,9 +185,9 @@ const mastheadDate = latestDate ?? today;
     <section class="home-rail-block" aria-labelledby="rail-about">
       <div class="home-rail-head">
         <h2 id="rail-about"><a href="/about" data-astro-reload>关于本站</a></h2>
-        <a href="/about" data-astro-reload>研究所说明 →</a>
+        <a href="/about" data-astro-reload>实证准则 →</a>
       </div>
-      <p class="home-rail-intro">{SITE_INTRO}{SITE_SLOGAN}。</p>
+      <p class="home-rail-intro">{SITE_INTRO}无一手披露与官方条款核验，不予收录。</p>
       <dl class="home-stats-grid">
         <div><dt>收入案例</dt><dd>{view.stats.totalCases}</dd></div>
         <div><dt>核验补给</dt><dd>{view.stats.verifiedSupplies}</dd></div>
@@ -272,11 +272,12 @@ const mastheadDate = latestDate ?? today;
       <div class="home-rail-head">
         <h2 id="rail-open-data">开放数据与 Agent 接口</h2>
       </div>
-      <p>支持 AI 搜索与编程 Agent 直接读取本站每日核验的免费算力与技术索引：</p>
+      <p>支持 AI 搜索与编程 Agent 直接读取本站每日核验的营收样本与免费算力索引：</p>
       <div class="home-colophon-links">
         <a href="/llms.txt">/llms.txt</a>
+        <a href="/openapi.json">/openapi.json</a>
+        <a href="/api/v1/indie-startups.json">/api/v1/indie-startups.json</a>
         <a href="/api/v1/verified-deals.json">/api/v1/verified-deals.json</a>
-        <a href="/rss.xml">/rss.xml</a>
       </div>
     </section>
   </SidePanel>

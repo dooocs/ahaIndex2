@@ -125,7 +125,7 @@ try {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
      await link.click({noWaitAfter:true});
      assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
-     await page.getByRole('heading',{name:'向上研究所',level:1,exact:true}).waitFor();
+     await page.getByRole('heading',{name:'一人公司',level:1,exact:true}).waitFor();
      assert.ok(await page.locator('a.home-case-link').count(),'Homepage must contain verified startup cases');
      await page.goto(origin+'/meet');
      await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();

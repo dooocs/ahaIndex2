@@ -81,7 +81,7 @@ test('llms.txt exposes machine-readable endpoints, OpenAPI schema, verified dire
   const posts = getEditorialBlogPosts();
   const txt = renderLlmsTxt({ payload, posts });
 
-  assert.match(txt, /^# 向上研究所 \(AmazingIndex\)/);
+  assert.match(txt, /^# 一人公司 \(AmazingIndex\)/);
   assert.ok(txt.includes('https://www.amazingindex.com/openapi.json'));
   assert.ok(txt.includes('https://www.amazingindex.com/api/v1/verified-deals.json'));
   assert.ok(txt.includes('https://www.amazingindex.com/api/v1/indie-startups.json'));
