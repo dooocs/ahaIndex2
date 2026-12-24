@@ -65,6 +65,36 @@ be reused across repositories:
    - Whenever modifying the eval scripts, verify 100% recall against all
      injected visual/media failure fixtures and 0% false positives on controls.
 
+# AdSense & Publisher-Content Policy Gate
+
+Google Publisher Policies strictly prohibit loading `pagead2.googlesyndication.com` /
+`adsbygoogle.js` on screens without substantial publisher content. Treat this as a
+hard release blocker on every page, layout, and route change:
+
+- **Default-Deny Content Allowlist (`src/lib/adsense.mjs`)**: AdSense scripts may
+  ONLY load via `shouldLoadAdsense(Astro.url.pathname, { noindex, ads })` in
+  `src/layouts/BaseLayout.astro` on indexable editorial/publisher-content routes
+  (`/`, `/startups`, `/startups/<slug>`, `/startups/founders/<slug>`, `/deals`,
+  `/people`, `/people/<slug>`, `/blog`, `/blog/<YYYY>/<slug>`, and kept
+  `/article/<pid>`). Never revert to a denylist regex or inline unconditional
+  `adsbygoogle.js` script tags in individual pages.
+- **Hard Exclusions (Zero Violations Allowed)**:
+  - **All `noindex` pages** (including `/404`, `/membership`, `/login`,
+    `/auth/callback`, `/account`, `/meet/**`, `/blog/edit`, `/blog/post`,
+    unwritten `/people/*`, thin `/startups/founders/*`, and retired `/daily/*`).
+  - **Error, auth, account, legal, and client loading shell screens** (`/404`,
+    `/login`, `/auth/*`, `/account`, `/membership`, `/about`, `/contact`,
+    `/privacy`, `/terms`, `/history`, `/shell/*`, `/feed`, `/daily/*`,
+    `/subjects/*`).
+  - **Pure interactive tools, games, media players, and demo directories**
+    (`/lab`, `/dream`, `/race`, `/race/multiplayer`, `/dark-room`,
+    `/white-noise`, `/white-noise/*`, and any future Lab demos or utilities).
+- **Automated Verification**: Every build/export runs `verifyAdsensePolicy` in
+  `scripts/lib/verify-site.mjs` (scanning every `.html` file in `dist/` and
+  `export/`), backed by unit tests in `tests/adsense-policy.test.mjs`,
+  fault-injection checks in `tests/verify-site.test.mjs`, and full-build
+  assertions in `tests/e2e/deploy.e2e.mjs`.
+
 # Site Architecture & Engineering Guide
 
 ## Product Scope & Navigation
