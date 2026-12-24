@@ -9,6 +9,12 @@ import path from 'node:path';
 import { parse } from 'parse5';
 import sax from 'sax';
 import { isArticleIndexable } from '../../src/lib/seo-routes.mjs';
+import {
+  containsAdsenseScript,
+  htmlHasNoindex,
+  isAdsenseAllowedPath,
+  routeFromDistFile,
+} from '../../src/lib/adsense.mjs';
 
 const SITE = 'https://www.amazingindex.com';
 const SHELL_TOKENS = ['__SHELL_TITLE__', '__SHELL_DESCRIPTION__', '__SHELL_PATH__'];
@@ -89,6 +95,42 @@ function assertNoArticleComments(nodes, page) {
     || attr(node, 'name') === 'giscus:backlink'), `Unexpected article comments on listing: ${page}`);
 }
 
+async function listHtmlFiles(rootDir, relDir = '') {
+  const fullDir = relDir ? path.join(rootDir, relDir) : rootDir;
+  const entries = await readdir(fullDir, { withFileTypes: true }).catch(() => []);
+  const files = [];
+  for (const entry of entries) {
+    const rel = relDir ? `${relDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...await listHtmlFiles(rootDir, rel));
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      files.push(rel);
+    }
+  }
+  return files;
+}
+
+/**
+ * Enforces Google AdSense publisher-content policy on every built or exported
+ * HTML page: AdSense scripts may never appear on noindex pages or routes
+ * outside the editorial content allowlist (e.g. /404, auth/account/membership,
+ * client loading shells, legal utilities, or pure games/tools).
+ */
+export async function verifyAdsensePolicy(rootDir) {
+  const htmlFiles = await listHtmlFiles(rootDir);
+  for (const rel of htmlFiles) {
+    const html = await readFile(path.join(rootDir, rel), 'utf8');
+    if (!containsAdsenseScript(html)) continue;
+    assert.ok(!htmlHasNoindex(html), `AdSense policy violation: noindex page loads AdSense script: ${rel}`);
+    const route = routeFromDistFile(rel);
+    assert.ok(
+      isAdsenseAllowedPath(route),
+      `AdSense policy violation: non-publisher-content route loads AdSense script: ${rel} (${route})`,
+    );
+  }
+  return htmlFiles.length;
+}
+
 /**
  * `dates`: the editions a daily build rendered; ignored for full builds.
  * `inventory`: what is on the bucket, for links to pages this run did not build.
@@ -146,6 +188,7 @@ export async function verifyDist(dist, { latestDate, mode, dates = [], inventory
   }
   const entries = await readdir(dist);
   assert.ok(!entries.includes('projects'), 'Retired project heatmap pages were built');
+  await verifyAdsensePolicy(dist);
   return { mode, latestDate, articles: articleIds.length };
 }
 
@@ -320,5 +363,6 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
       assert.ok(links.has(`/daily/${date}`), `/daily/${month} does not link the edition ${date}`);
     }
   }
+  await verifyAdsensePolicy(exportDir);
   return { latestDate, published: dates.length, rssItems: feedLinks.length, sitemapUrls: entries.length, builtArticles: builtArticles.length };
 }

@@ -6,6 +6,7 @@ import '../styles/global.css';
 import '../styles/archive.css';
 import '../styles/projects.css';
 import { SITE_NAME, SITE_SLOGAN, SITE_DESCRIPTION, DAILY_NAME, DAILY_TAGLINE, SITE_URL } from '../lib/site';
+import { ADSENSE_SCRIPT_SRC, shouldLoadAdsense } from '../lib/adsense.mjs';
 
 interface Props {
   title?: string;
@@ -20,6 +21,7 @@ interface Props {
   jsonLd?: Record<string, any>;
   noindex?: boolean;
   analytics?: boolean;
+  ads?: boolean;
   giscusBacklink?: string;
 }
 
@@ -42,6 +44,7 @@ const {
   jsonLd,
   noindex = false,
   analytics = true,
+  ads = true,
   giscusBacklink,
 } = Astro.props;
 const clarityProjectId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
@@ -130,7 +133,9 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {!/^\/(membership|login|auth\/callback)(?:\/|$)/.test(Astro.url.pathname) && <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158" crossorigin="anonymous"></script>}
+    {shouldLoadAdsense(Astro.url.pathname, { noindex, ads }) && (
+      <script is:inline async src={ADSENSE_SCRIPT_SRC} crossorigin="anonymous"></script>
+    )}
 
     {analytics && <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXX784QFN0"></script>}
     {analytics && <script is:inline>

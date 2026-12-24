@@ -229,6 +229,28 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(membership, /手动续费/);
   assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /pagead2|AFDIAN_API_TOKEN/);
+  for (const deniedRoute of [
+    '404.html', 'login/index.html', 'auth/callback/index.html', 'account/index.html',
+    'meet/index.html', 'meet/new/index.html', 'meet/post/index.html', 'meet/review/index.html',
+    'blog/edit/index.html', 'blog/post/index.html', 'history/index.html', 'feed/index.html',
+    'lab/index.html', 'dream/index.html', 'race/index.html', 'race/multiplayer/index.html',
+    'dark-room/index.html', 'white-noise/index.html', 'white-noise/fireplace/index.html',
+    'daily/index.html', 'daily/2026-02-18/index.html', 'about/index.html',
+    'contact/index.html', 'privacy/index.html', 'terms/index.html',
+  ]) {
+    assert.doesNotMatch(
+      read(reference['2026-02-18'], deniedRoute),
+      /pagead2\.googlesyndication\.com|adsbygoogle/i,
+      `AdSense script must not load on non-publisher-content route: ${deniedRoute}`,
+    );
+  }
+  for (const allowedRoute of ['index.html', 'deals/index.html', 'blog/index.html', 'blog/2026/fun-websites-treasure-map/index.html']) {
+    assert.match(
+      read(reference['2026-02-18'], allowedRoute),
+      /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/,
+      `Expected AdSense script on editorial content route: ${allowedRoute}`,
+    );
+  }
   assert.match(membership, /data-clarity-mask="true"/);
   assert.match(home, /每周情报/);
   assert.match(home, /<article class="article featured"/);

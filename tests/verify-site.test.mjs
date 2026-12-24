@@ -241,3 +241,52 @@ test('accepts Weekly Intelligence homepage with non-linking briefing cards', asy
   await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory });
   await verifyExport(exportDir, dist, { latestDate: DATE, inventory });
 });
+
+test('rejects AdSense scripts on 404, noindex, tool, game, shell, and utility pages while allowing editorial pages', async (t) => {
+  const { dist, exportDir, d, e, inventory } = await fixture(t);
+  const adsTag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9054903983954158"></script>';
+
+  // Allowed indexable editorial pages may carry the AdSense script.
+  await d('index.html', `${adsTag}<div class="masthead-vol">2026.10.07</div><a class="article" href="/article/a">A</a>`);
+  await d('blog/2026/demo/index.html', `${adsTag}<h1>Demo</h1>`);
+  await d('deals/index.html', `${adsTag}<h1>Deals</h1>`);
+  await d('people/ada/index.html', `${adsTag}<h1>Ada</h1>`);
+  await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory });
+
+  // Fault 1: noindex editorial page must be rejected.
+  await d('people/stub/index.html', `<meta name="robots" content="noindex, nofollow">${adsTag}<h1>Stub</h1>`);
+  await assert.rejects(
+    verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory }),
+    /AdSense policy violation: noindex page loads AdSense script: people\/stub\/index\.html/,
+  );
+  await d('people/stub/index.html', '<meta name="robots" content="noindex, nofollow"><h1>Stub</h1>');
+
+  // Fault 2: 404, games, pure tools, loading shells, auth/legal routes must all be rejected.
+  for (const [file, route] of [
+    ['404.html', '/404'],
+    ['dream/index.html', '/dream'],
+    ['race/index.html', '/race'],
+    ['dark-room/index.html', '/dark-room'],
+    ['white-noise/index.html', '/white-noise'],
+    ['white-noise/fireplace/index.html', '/white-noise/fireplace'],
+    ['lab/index.html', '/lab'],
+    ['history/index.html', '/history'],
+    ['account/index.html', '/account'],
+    ['privacy/index.html', '/privacy'],
+  ]) {
+    await d(file, `${adsTag}<h1>Page</h1>`);
+    await assert.rejects(
+      verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory }),
+      new RegExp(`AdSense policy violation: non-publisher-content route loads AdSense script: ${file.replaceAll('/', '\\/')} \\(${route.replaceAll('/', '\\/')}\\)`),
+    );
+    await d(file, '<h1>Page</h1>');
+  }
+
+  // Fault 3: exported archive HTML must also never load AdSense.
+  await e('daily/index.html', `${adsTag}<title>Archive</title><a href="/daily/2026-10">十月</a>`);
+  await assert.rejects(
+    verifyExport(exportDir, dist, { latestDate: DATE, inventory }),
+    /AdSense policy violation: non-publisher-content route loads AdSense script: daily\/index\.html/,
+  );
+});
+
