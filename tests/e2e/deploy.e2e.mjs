@@ -20,7 +20,6 @@ import { buildFixture, startMockSupabase } from '../../scripts/dev/mock-supabase
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const work = mkdtempSync(path.join(tmpdir(), 'aha-e2e-'));
-const PORT = 54398;
 const SITE = 'https://www.amazingindex.com';
 
 // `ossutil` on PATH is the fake.
@@ -30,9 +29,11 @@ writeFileSync(path.join(bin, 'ossutil'), `#!/bin/sh\nexec node ${path.join(repo,
 chmodSync(path.join(bin, 'ossutil'), 0o755);
 
 let server;
+let serverPort;
 async function database(latestDate, fixture) {
   if (server) await new Promise((resolve) => server.close(resolve));
-  server = await startMockSupabase({ port: PORT, latestDate, ...(fixture ? { fixture } : {}) });
+  server = await startMockSupabase({ port: 0, latestDate, ...(fixture ? { fixture } : {}) });
+  serverPort = server.address().port;
 }
 test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
@@ -50,7 +51,7 @@ async function run(bucket, date, mode, { backfill = '', fail = '', fixture } = {
         PATH: `${bin}:${process.env.PATH}`,
         FAKE_OSS_ROOT: bucket,
         FAKE_OSS_FAIL: fail,
-        SUPABASE_URL: `http://127.0.0.1:${PORT}`,
+        SUPABASE_URL: `http://127.0.0.1:${serverPort}`,
         SUPABASE_BUILD_KEY: 'sb_publishable_mock',
         OSS_ACCESS_KEY_ID: 'id',
         OSS_ACCESS_KEY_SECRET: 'secret',
