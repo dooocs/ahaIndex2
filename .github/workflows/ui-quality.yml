@@ -1,0 +1,60 @@
+name: UI & Visual Quality Gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Pillow for deterministic media signal checks
+        run: python3 -c "import PIL" 2>/dev/null || pip install --quiet Pillow
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Ensure Playwright Chromium is runnable
+        run: |
+          if [[ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]]; then
+            npx playwright install chromium
+          fi
+          node -e "import('playwright').then(async p => { const b = await p.chromium.launch(); await b.close(); })" || npx playwright install --with-deps chromium
+      - name: Fault-injection Meta-Evals (UI inspector + media signals)
+        env:
+          REQUIRE_PILLOW: '1'
+        run: |
+          node --experimental-strip-types --test tests/ui-quality-meta.test.mjs tests/media-signals.test.mjs
+      - name: Primary visual signal audit & Hero + 184px Thumbnail contact sheet
+        run: |
+          mkdir -p /tmp/ui-quality
+          python3 scripts/eval-media-signals.py --dir public/blog/covers --contact-sheet /tmp/ui-quality/covers-contact-sheet.png
+      - name: Production static-bundle UI quality gate (22+ routes, desktop + mobile + interactive)
+        run: |
+          node --experimental-strip-types scripts/eval-ui-quality.mjs --build-static --out /tmp/ui-quality
+      - name: Independent VLM visual appeal rubric (when vision token configured)
+        env:
+          VLM_JUDGE_API_KEY: ${{ secrets.VLM_JUDGE_API_KEY }}
+          VLM_JUDGE_BASE_URL: ${{ vars.VLM_JUDGE_BASE_URL }}
+          VLM_JUDGE_MODEL: ${{ vars.VLM_JUDGE_MODEL }}
+        run: |
+          node scripts/eval-visual-appeal.mjs --dir public/blog/covers
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-quality-diagnostics
+          path: |
+            /tmp/ui-quality/*.png
+            /tmp/ui-quality/*.json

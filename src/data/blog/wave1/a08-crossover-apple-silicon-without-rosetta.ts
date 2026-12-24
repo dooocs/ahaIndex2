@@ -9,7 +9,7 @@ const crossoverStackSvg = svgCanvas({
   subtitle: 'Apple 将在 macOS 28（2027）大范围停用 Rosetta 2；CodeWeavers 用 4 年上游 Wine 工程铺出无 Rosetta 路线',
   footer: '时间线：Wine 8 PE/WoW64 → Wine 9 ARM → Wine 10 ARM64EC → 2026.7 macOS ARM64 Preview → 2027 初 CrossOver 27 正式版',
   body: [
-    svgPanel({ x: 24, y: 74, w: 356, h: 178, title: '旧链路：依赖 Rosetta 2（将随 macOS 28 谢幕）', tag: '全进程转译', tone: 'ochre' }),
+    svgPanel({ x: 24, y: 74, w: 356, h: 178, title: '旧链路：依赖 Rosetta 2（macOS 28 停用）', tag: '全进程转译', tone: 'ochre' }),
     svgBox({ x: 40, y: 108, w: 324, h: 42, tone: 'neutral', align: 'center', titleSize: 12, title: 'Win x86/x64 应用 + 整套 x86_64 Wine' }),
     svgArrow({ prefix: 'a08-stack', x1: 202, y1: 150, x2: 202, y2: 170, tone: 'ochre' }),
     svgBox({ x: 40, y: 172, w: 324, h: 36, tone: 'accent', align: 'center', titleSize: 12, title: 'Rosetta 2 整包转译（macOS 27 及以前）' }),
@@ -18,7 +18,7 @@ const crossoverStackSvg = svgCanvas({
 
     svgArrow({ prefix: 'a08-stack', x1: 380, y1: 162, x2: 416, y2: 162, tone: 'teal', width: 2, label: '升级', labelDy: -8 }),
 
-    svgPanel({ x: 418, y: 74, w: 358, h: 178, title: '新链路：原生 ARM64 Wine + FEX（零 Rosetta）', tag: 'macOS 26.5+', tone: 'teal' }),
+    svgPanel({ x: 418, y: 74, w: 358, h: 178, title: '新链路：原生 ARM64 Wine + FEX', tag: 'macOS 26.5+', tone: 'teal' }),
     svgBox({ x: 434, y: 108, w: 154, h: 52, tone: 'neutral', align: 'center', title: 'Win x86/x64 指令', lines: ['由定制 macOS 版', 'FEX 局部翻译'] }),
     svgBox({ x: 604, y: 108, w: 156, h: 52, tone: 'teal', align: 'center', title: 'Wine ARM64EC 宿主', lines: ['系统调用与框架', '原生跑在 ARM64'] }),
     svgArrow({ prefix: 'a08-stack', x1: 511, y1: 160, x2: 511, y2: 180, tone: 'teal' }),
