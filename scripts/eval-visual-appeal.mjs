@@ -153,12 +153,12 @@ async function main() {
     },
   });
 
-  const apiKey = process.env.VLM_JUDGE_API_KEY || process.env.GH_MODELS_TOKEN || '';
-  const baseUrl = process.env.VLM_JUDGE_BASE_URL || 'https://models.inference.ai.azure.com';
+  const apiKey = (process.env.VLM_JUDGE_API_KEY || '').trim();
+  const baseUrl = process.env.VLM_JUDGE_BASE_URL || 'https://api.openai.com/v1';
   const model = process.env.VLM_JUDGE_MODEL || 'gpt-4o';
 
   if (!apiKey) {
-    const msg = 'No VLM_JUDGE_API_KEY or GH_MODELS_TOKEN configured; skipping VLM judge (deterministic pixel/thumbnail signal gates still apply).';
+    const msg = 'No VLM_JUDGE_API_KEY configured; skipping VLM judge (deterministic pixel/thumbnail signal gates still apply).';
     if (values['require-api']) {
       console.error(`ERROR: ${msg}`);
       process.exit(2);
@@ -189,7 +189,9 @@ async function main() {
     console.log(`[${status}] ${file} (${check.total}/25) scores=${JSON.stringify(judgment.scores)} notes=${judgment.notes || ''}`);
     if (!check.ok) {
       failures++;
-      console.error(`  -> ${check.problems.join('; ')}`);
+      const detail = `${file}: ${check.problems.join('; ')}`;
+      console.log(`::error title=VLM Visual Appeal Judge::${detail}`);
+      console.error(`  -> ${detail}`);
     }
   }
   if (failures > 0) process.exit(1);
