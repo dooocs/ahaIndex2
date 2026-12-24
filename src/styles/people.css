@@ -4,6 +4,10 @@
 
 /* ─── Shared ────────────────────────────────────────── */
 
+.people-page {
+  --muted: #655e55;
+}
+
 .people-k {
   display: flex;
   align-items: center;

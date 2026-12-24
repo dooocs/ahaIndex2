@@ -1,9 +1,11 @@
-// Structured AI-native discovery helpers for /llms.txt and /api/v1/verified-deals.json.
+// Structured AI-native discovery helpers for /llms.txt, /openapi.json,
+// /api/v1/verified-deals.json, and /api/v1/indie-startups.json.
 // Reuses the exact verification windows of /deals so expired or unverified candidates never leak.
 import type { StaticBlogPost } from './blog-data.ts';
 import { dealUntil, isCurrent, reviewWindow, type Deal, type DealCatalog } from './deals.ts';
 import { currentResources, type Resource } from './free-resources.ts';
 import { SITE_INTRO, SITE_NAME, SITE_SLOGAN, SITE_URL } from './site.ts';
+import { last, pathOf, topics, type Entry, type Observation } from './startups/model.ts';
 
 export interface PublicFreeTierEntry {
   id: string;
@@ -49,6 +51,33 @@ export interface VerifiedDealsApiPayload {
   };
   freeTiers: PublicFreeTierEntry[];
   deals: PublicVerifiedDealEntry[];
+}
+
+export interface PublicStartupEntry {
+  slug: string;
+  name: string;
+  officialUrl: string | null;
+  detailUrl: string;
+  founders: string[];
+  team: string;
+  category: string;
+  pricingModel: string;
+  disclosureKind: string;
+  metric: string;
+  latestObservation: Observation;
+  history: Observation[];
+  collections: string[];
+  summary: string;
+  takeaway: string;
+  addedDate: string;
+}
+
+export interface VerifiedStartupsApiPayload {
+  version: 1;
+  site: string;
+  generatedDate: string;
+  count: number;
+  cases: PublicStartupEntry[];
 }
 
 function latestSnapshotIso(freeCatalog: unknown, dealCatalog: DealCatalog | undefined, fallbackMs: number): string {
@@ -125,6 +154,79 @@ export function buildVerifiedDealsApiPayload(options: {
   };
 }
 
+export function buildVerifiedStartupsApiPayload(options: {
+  entries: readonly Entry[];
+  generatedDate: string;
+}): VerifiedStartupsApiPayload {
+  const { entries, generatedDate } = options;
+  return {
+    version: 1,
+    site: SITE_URL,
+    generatedDate,
+    count: entries.length,
+    cases: entries.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      officialUrl: p.url || null,
+      detailUrl: `${SITE_URL}${pathOf(p)}`,
+      founders: p.founders,
+      team: p.team,
+      category: p.category,
+      pricingModel: p.model,
+      disclosureKind: p.kind,
+      metric: p.metric,
+      latestObservation: last(p),
+      history: p.history,
+      collections: topics(p),
+      summary: p.summary,
+      takeaway: p.takeaway,
+      addedDate: p.added,
+    })),
+  };
+}
+
+export function buildOpenApiDocument() {
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: `${SITE_NAME} (AmazingIndex) Public Knowledge API`,
+      version: '1.0.0',
+      description:
+        'Read-only, zero-auth JSON & text endpoints exposing official-terms-verified Mainland China free API/cloud/SaaS tiers, developer/student benefits, and sourced indie SaaS revenue disclosures.',
+    },
+    servers: [{ url: SITE_URL }],
+    paths: {
+      '/llms.txt': {
+        get: {
+          operationId: 'getLlmsIndex',
+          summary: 'LLM & coding-agent site directory in plain Markdown text',
+          responses: {
+            '200': { description: 'Markdown index of active verified endpoints and editorial guides' },
+          },
+        },
+      },
+      '/api/v1/verified-deals.json': {
+        get: {
+          operationId: 'getVerifiedMainlandDealsAndFreeTiers',
+          summary: 'Official-terms-verified free API/hosting/SaaS tiers and developer deals usable from Mainland China',
+          responses: {
+            '200': { description: 'VerifiedDealsApiPayload JSON snapshot' },
+          },
+        },
+      },
+      '/api/v1/indie-startups.json': {
+        get: {
+          operationId: 'getVerifiedIndieStartupRevenueCases',
+          summary: 'Sourced indie SaaS and AI product MRR/ARR revenue disclosures and growth takeaways',
+          responses: {
+            '200': { description: 'VerifiedStartupsApiPayload JSON snapshot' },
+          },
+        },
+      },
+    },
+  };
+}
+
 export function renderLlmsTxt(options: {
   payload: VerifiedDealsApiPayload;
   posts: readonly Pick<StaticBlogPost, 'title' | 'path' | 'summary' | 'excerpt'>[];
@@ -139,7 +241,9 @@ export function renderLlmsTxt(options: {
     '',
     '## Machine-Readable Endpoints',
     '',
+    `- [OpenAPI 3.1 Tool Discovery Schema](${SITE_URL}/openapi.json): Read-only OpenAPI specification for coding agents, GPT Actions, and MCP clients.`,
     `- [Verified Free Tiers & Mainland China Deals JSON](${SITE_URL}/api/v1/verified-deals.json): Official-source-verified API credits, cloud hosting free tiers, and developer/student benefits with Mainland China eligibility and overage warnings.`,
+    `- [Verified Indie SaaS & AI Revenue Cases JSON](${SITE_URL}/api/v1/indie-startups.json): Sourced MRR/ARR observation timelines, pricing models, and growth takeaways.`,
     `- [Blog Sitemap](${SITE_URL}/sitemap-blog.xml): Canonical index of evergreen engineering deep-dives.`,
     `- [Startups Sitemap](${SITE_URL}/sitemap-startups.xml): Canonical index of verified indie SaaS & AI revenue cases.`,
     '',

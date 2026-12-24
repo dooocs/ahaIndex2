@@ -10,7 +10,7 @@ export const PALETTE = {
   warmDeep: '#e8dfd0',
   ink: '#241d16',
   muted: '#61564a',
-  faint: '#8c7f70',
+  faint: '#6f6458',
   line: '#d6c9b8',
   strongLine: '#b7a692',
   accent: '#9f392e',
