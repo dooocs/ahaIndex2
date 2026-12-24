@@ -121,12 +121,12 @@ try {
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
  if (checkHomepage) {
-   for (const link of [page.getByRole('link',{name:'首页',exact:true}),page.locator('.masthead .logo')]) {
+   for (const link of [page.getByRole('link',{name:'每周情报',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
      await link.click({noWaitAfter:true});
      assert.equal((await response).status(),200,'Homepage must load with the news Supabase configuration');
-     await page.getByRole('heading',{name:'一人公司',level:1,exact:true}).waitFor();
-     assert.ok(await page.locator('a.home-case-link').count(),'Homepage must contain verified startup cases');
+     await page.getByRole('heading',{name:'向上研究所',level:1,exact:true}).waitFor();
+     assert.ok(await page.locator('article.article').count(),'Homepage must contain weekly intelligence items');
      await page.goto(origin+'/meet');
      await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
      assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
@@ -135,7 +135,7 @@ try {
    await page.goto(origin+'/');
    const masthead = page.locator('.masthead');
    const nav = masthead.getByRole('navigation',{name:'站点导航',exact:true});
-   const paths = ['/','/startups','/deals','/people','/blog'];
+   const paths = ['/','/startups','/deals','/people','/blog','/lab'];
    const tabBounds = async () => {
      await page.evaluate(async () => { await document.fonts.ready; });
      return nav.getByRole('link').evaluateAll(links=>links.map(link=>{
@@ -149,7 +149,7 @@ try {
      assert.deepEqual(visible,paths);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/');
      assert.deepEqual(await nav.locator('.site-nav-label--visible').allTextContents(),
-       ['首页','创业','福利','人物','博客']);
+       ['每周情报','项目','福利','人物','博客','实验室']);
      assert.equal(await nav.locator('details').count(), 0);
      assert.equal(await masthead.locator('a[href="/membership"]').count(), 0);
      assert.match(await masthead.locator('.masthead-vol').textContent(),/^\d{4}\.\d{2}\.\d{2}$/);
@@ -170,14 +170,15 @@ try {
        assert.deepEqual(await tabBounds(),dailyBounds,`Switching to ${path} moved a navigation tab at ${width}px`);
      }
    }
-   for (const path of ['/startups','/deals','/people','/blog']) {
+   for (const path of ['/startups','/deals','/people','/blog','/lab']) {
      await nav.locator(`a[href="${path}"]`).click();
      await page.waitForURL(url=>url.pathname.replace(/\/$/,'')===path);
      assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),path);
    }
    await page.goto(origin+'/lab');
-   assert.deepEqual(await page.locator('.lab-directory a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
+   assert.deepEqual(await page.locator('.lab-group a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
      ['/dream','/race','/dark-room','/white-noise']);
+   assert.match(await page.locator('.lab-submit-primary').getAttribute('href'), /^mailto:hi@amazingindex\.com\?subject=/);
    await page.goto(origin+'/meet');
    assert.equal(await nav.locator('[aria-current="page"]').count(),0);
    await page.setViewportSize({width:1365,height:900});

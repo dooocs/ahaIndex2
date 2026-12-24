@@ -337,28 +337,36 @@ html {
 
 .article {
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 48px minmax(0, 1fr);
   gap: 0 24px;
   padding: 32px 0;
   border-bottom: 1px solid var(--border);
   position: relative;
-  cursor: pointer;
+  min-width: 0;
   transition: background 0.2s ease;
 }
 
-.article:first-child { padding-top: 0; }
+.article[hidden] {
+  display: none;
+}
 
-.article:hover { background: rgba(26, 23, 20, 0.02); }
+a.article {
+  cursor: pointer;
+}
+
+a.article:hover { background: rgba(26, 23, 20, 0.02); }
+
+.article:first-child { padding-top: 0; }
 
 .article-num {
   font-size: 11px;
   letter-spacing: 0.1em;
-  color: var(--muted);
+  color: #5c5349;
   padding-top: 6px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
-.article-body {}
+.article-body { min-width: 0; }
 
 .article-title {
   font-family: 'Noto Serif SC', serif;
@@ -375,7 +383,7 @@ html {
 .article-desc {
   font-size: 13px;
   line-height: 1.75;
-  color: rgba(26, 23, 20, 0.65);
+  color: #4a423a;
   margin-bottom: 18px;
   font-family: 'Noto Serif SC', serif;
   font-weight: 400;
@@ -388,7 +396,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   flex-wrap: wrap;
   width: 100%;
 }
@@ -396,37 +404,38 @@ html {
 .article-extra {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin-left: auto;
 }
 
 .tag {
-  font-size: 9px;
-  letter-spacing: 0.18em;
+  font-size: 10px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 4px 10px;
   border: 1px solid var(--border-strong);
-  color: var(--muted);
+  color: #595047;
   font-weight: 400;
 }
 
 .tag.primary {
-  background: var(--accent-muted);
-  border-color: rgba(200, 67, 42, 0.25);
-  color: var(--accent);
+  background: rgba(192, 57, 43, 0.09);
+  border-color: rgba(158, 42, 30, 0.28);
+  color: #9e2a1e;
 }
 
 .article-source {
-  font-size: 9px;
-  letter-spacing: 0.15em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 300;
+  color: #595047;
+  font-weight: 400;
 }
 
 .article-source-name {
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
   font-weight: 600;
@@ -439,13 +448,13 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.05em;
-  color: var(--muted);
+  color: #595047;
 }
 
 .metric-label {
-  opacity: 0.8;
+  color: #595047;
 }
 
 .metric-value {
@@ -454,11 +463,11 @@ html {
 }
 
 .article-time {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(138, 130, 120, 0.6);
-  font-weight: 300;
+  color: #595047;
+  font-weight: 400;
 }
 
 /* ─── WORTH READING SCORE (SIDEBAR) ───────────────── */

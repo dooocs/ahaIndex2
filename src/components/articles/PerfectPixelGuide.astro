@@ -17,7 +17,7 @@ const compass = [5, 4, 3, 6, -1, 2, 7, 0, 1];
   {!embedded && (
     <>
       <header id="guide-top">
-        <div class="byline">一人公司 · AmazingIndex 游戏开发指南　<time datetime={perfectPixel.updated}>{perfectPixel.updated.replaceAll('-', '.')} 更新</time></div>
+        <div class="byline">向上研究所 · 游戏开发指南　<time datetime={perfectPixel.updated}>{perfectPixel.updated.replaceAll('-', '.')} 更新</time></div>
         <h1 class="snapshot-title">{perfectPixel.title}</h1>
         <p class="lead">用 PerfectPixel 做游戏角色动画，可以直接导入角色图，也可以用一句话生成角色。选「走路」，再点八方向按钮，AI 会画出五个方向，另外三个靠左右翻转补齐。这样做有个问题，角色一转身，手里的剑就可能换到另一只手。</p>
       </header>
@@ -197,7 +197,7 @@ wails dev</pre></div>
       </section>
 
       <footer class="references">
-        <p><b>资料与验证</b>　2026 年 6 月 16 日收录，12 月 17 日按 PerfectPixel 代码版本 <code>a1385cc</code> 更新。文内探险者取自项目公开样片，播放对照和轮廓测量由一人公司（AmazingIndex）完成。小邮差和 Godot 工程是本站原创教学示例。</p>
+        <p><b>资料与验证</b>　2026 年 6 月 16 日收录，12 月 17 日按 PerfectPixel 代码版本 <code>a1385cc</code> 更新。文内探险者取自项目公开样片，播放对照和轮廓测量由向上研究所完成。小邮差和 Godot 工程是本站原创教学示例。</p>
         <details><summary>查看项目来源、核对文件与许可</summary>
           <ul>
             <li><a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/README.md" target="_blank" rel="noopener noreferrer">项目说明</a> · <a href="https://github.com/gykim80/perfectpixel-studio/releases" target="_blank" rel="noopener noreferrer">发布记录</a> · <a href="https://github.com/gykim80/perfectpixel-studio/blob/a1385cc99eb4b6983c945adb8cca7b2b71f53d0f/samples/walk.gif" target="_blank" rel="noopener noreferrer">走路 GIF</a></li>
@@ -228,7 +228,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
         {!embedded && (
-          <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/blog' ? '返回博客' : backUrl === '/daily' ? '返回日报归档' : `返回 ${dateText} 日报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
+          <div class="guide-line bottom"><a href={backUrl}>← {backUrl === '/blog' ? '返回博客' : backUrl === '/daily' ? '返回情报归档' : `返回 ${dateText} 情报`}</a><a href="#guide-top">回到顶部 ↑</a></div>
         )}
       </footer>
     </article>

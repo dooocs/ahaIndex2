@@ -20,7 +20,6 @@ import { buildFixture, startMockSupabase } from '../../scripts/dev/mock-supabase
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const work = mkdtempSync(path.join(tmpdir(), 'aha-e2e-'));
-const PORT = 54398;
 const SITE = 'https://www.amazingindex.com';
 
 // `ossutil` on PATH is the fake.
@@ -30,9 +29,11 @@ writeFileSync(path.join(bin, 'ossutil'), `#!/bin/sh\nexec node ${path.join(repo,
 chmodSync(path.join(bin, 'ossutil'), 0o755);
 
 let server;
+let serverPort;
 async function database(latestDate, fixture) {
   if (server) await new Promise((resolve) => server.close(resolve));
-  server = await startMockSupabase({ port: PORT, latestDate, ...(fixture ? { fixture } : {}) });
+  server = await startMockSupabase({ port: 0, latestDate, ...(fixture ? { fixture } : {}) });
+  serverPort = server.address().port;
 }
 test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
@@ -50,7 +51,7 @@ async function run(bucket, date, mode, { backfill = '', fail = '', fixture } = {
         PATH: `${bin}:${process.env.PATH}`,
         FAKE_OSS_ROOT: bucket,
         FAKE_OSS_FAIL: fail,
-        SUPABASE_URL: `http://127.0.0.1:${PORT}`,
+        SUPABASE_URL: `http://127.0.0.1:${serverPort}`,
         SUPABASE_BUILD_KEY: 'sb_publishable_mock',
         OSS_ACCESS_KEY_ID: 'id',
         OSS_ACCESS_KEY_SECRET: 'secret',
@@ -196,16 +197,17 @@ test('reference: full builds into empty buckets', async () => {
   }
   assert.match(home, /<meta name="baidu-site-verification" content="test-baidu-site"/);
   assert.doesNotMatch(read(reference['2026-02-18'], 'about/index.html'), /baidu-site-verification/);
-  assert.match(home, /<title>一人公司 · AmazingIndex<\/title>/);
-  assert.match(home, /<meta property="og:title" content="一人公司 · 真营收 · 新机会 · 真福利"/);
+  assert.match(home, /<title>向上研究所 · AmazingIndex<\/title>/);
+  assert.match(home, /<meta property="og:title" content="向上研究所 · 独立个体与开发者的价值交付方法"/);
   assert.doesNotMatch(home.slice(home.indexOf('<body')), /天天(?:<span[^>]*>)?向上/);
-  assert.match(home, /<h1 class="sr-only"[^>]*>一人公司<\/h1>/);
-  const intro = '面向一人公司与独立开发者的真实营收案例、免费算力与 AI 工程实证索引。';
+  assert.match(home, /<h1 class="sr-only"[^>]*>向上研究所<\/h1>/);
+  const intro = '每周精选 AI 与独立产品情报、一手核验营收案例、大陆可领算力福利与可复用的实战拆解。';
   assert.ok(home.includes(intro));
   assert.match(home, /class="home-intro-mobile"/);
   assert.doesNotMatch(home, /向上研究所年度会员|可加入向上交流群|¥1\.99|href="\/membership"|data-membership-link/);
   assert.doesNotMatch(home, /近期福利|home-perks|data-perk-preview|data-perk-dialog|查看全部福利|\/deals#offer-/);
   assert.match(home, /href="\/deals" class="site-nav-link"/);
+  assert.match(home, /href="\/lab" class="site-nav-link"/);
   assert.doesNotMatch(home, /data-mini-cal|data-lab-menu/);
   assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   assert.ok(!sitemap.includes(`${SITE}/membership`), 'membership must stay out of sitemap while offline');
@@ -228,10 +230,21 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(membership, /支付后回到本页自动核单/);
   assert.doesNotMatch(membership, /pagead2|AFDIAN_API_TOKEN/);
   assert.match(membership, /data-clarity-mask="true"/);
-  assert.match(home, /真实赚钱的独立产品样本/);
-  assert.match(home, /class="home-case-link" href="\/startups\//);
+  assert.match(home, /每周情报/);
+  assert.match(home, /<article class="article featured"/);
+  assert.doesNotMatch(home, /<a [^>]*class="article\b/);
+  assert.match(home, /data-briefing-toggle/);
+  assert.match(home, /data-briefing-extra/);
+  const totalHomeCards = (home.match(/<article class="article\b/g) ?? []).length;
+  const hiddenHomeCards = (home.match(/<article [^>]*data-briefing-extra\b/g) ?? []).length;
+  assert.ok(totalHomeCards > 5, 'expected more than 5 weekly briefing cards on mock homepage');
+  assert.equal(totalHomeCards - hiddenHomeCards, 5, 'homepage must initially reveal exactly 5 weekly briefing cards');
+  const labHtml = read(reference['2026-02-18'], 'lab/index.html');
+  assert.match(labHtml, /欢迎提交你的 Demo/);
+  assert.match(labHtml, /mailto:hi@amazingindex\.com\?subject=/);
   const dailyEdition = read(reference['2026-02-18'], 'daily/2026-02-18/index.html');
   assert.match(dailyEdition, /class="metric-label"[^>]*>(?:⭐\s*)?Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
+  assert.doesNotMatch(dailyEdition, /<a [^>]*class="article\b/);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');

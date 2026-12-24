@@ -4,7 +4,7 @@ import { dev } from 'astro';
 import { chromium } from 'playwright';
 import { startMockSupabase } from '../../scripts/dev/mock-supabase.mjs';
 
-test('创业 product search, income sort, founder pages, disclosure history and mobile navigation', async t => {
+test('项目 product search, income sort, founder pages, disclosure history and mobile navigation', async t => {
   const db = await startMockSupabase({port:0});
   t.after(() => new Promise(resolve => db.close(resolve)));
   process.env.SUPABASE_URL = 'http://127.0.0.1:' + db.address().port;

@@ -113,9 +113,9 @@ function briefingCard(item: CardItem): string {
   const tags = (item.tags || []).slice(1, 3);
   const metrics = (item.display_metrics?.items || []).filter((m) => m.label !== '📖 来源');
   return [
-    `<a href="/article/${esc(item.processed_item_id)}" target="_blank" rel="noopener noreferrer" class="article" style="position: relative; text-decoration: none; color: inherit;"`,
+    `<article class="article"`,
     ` data-item-id="${esc(item.processed_item_id)}" data-snapshot-date="${esc(item.snapshot_date)}" data-category="${esc(item.category)}"`,
-    ` data-event="click_article" data-track-impression="true">`,
+    ` data-track-impression="true">`,
     `<div class="article-num">${esc(left)}</div>`,
     `<div class="article-body"><h2 class="article-title">${esc(title)}</h2><p class="article-desc">${esc(item.summary || '无摘要')}</p>`,
     `<div class="article-meta"><div class="flex items-center gap-2 flex-wrap"><span class="tag primary">${esc(category)}</span>`,
@@ -123,7 +123,7 @@ function briefingCard(item: CardItem): string {
     `</div><div class="article-extra">`,
     item.source_name ? `<span class="article-source-name">${esc(item.source_name)}</span>` : '',
     metrics.map((m) => `<span class="article-metric"><span class="metric-label">${esc(m.label)}</span><span class="metric-value">${esc(m.value)}</span></span>`).join(''),
-    `</div></div></div></a>`,
+    `</div></div></div></article>`,
   ].join('');
 }
 

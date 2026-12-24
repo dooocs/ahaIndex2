@@ -26,16 +26,16 @@ const description = bio || name + ' 参与的产品及收入记录，收录了' 
 <TabLayout tab="startups" date={today} title={siteTitle(name + ' · 创业者')} description={description} canonicalUrl={url} ogUrl={url}
   noindex={!bio && works.length < 2} showScore={false} mainClass="ventures" keywords={null}>
   <div class="v-path">
-    <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部创业案例</a>
+    <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部项目案例</a>
   </div>
   <Founder name={name} page role={works.length === 1 ? works[0].role : undefined}/>
   <section class="v-portfolio">
-    <h2 class="v-kicker">参与的产品 <small>{works.length} 款</small></h2>
+    <h2 class="v-kicker">参与的项目 <small>{works.length} 款</small></h2>
     <ol class="v-list">{works.map(p => <ProductRow product={p} owner={name}/>)}</ol>
-    <p class="v-note">金额来自各产品的历史披露，不能合计为个人收入。</p>
+    <p class="v-note">金额来自各项目的历史披露，不能合计为个人收入。</p>
   </section>
   <section class="v-experience">
-    <h2 class="v-kicker">创业经历</h2>
+    <h2 class="v-kicker">项目经历</h2>
     {works.map(p => <div>
       <a href={pathOf(p)} data-astro-reload>{p.name}</a>
       <p>{p.story}</p>

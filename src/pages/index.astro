@@ -1,285 +1,51 @@
 ---
-import TabLayout from '../layouts/TabLayout.astro';
-import SidePanel from '../components/panel/SidePanel.astro';
-import freeResourcesSnapshot from '../data/free-resources.json';
-import { getEditorialBlogPosts } from '../lib/blog-editorial';
+import DailyPage from '../components/DailyPage.astro';
 import { isFeedBuild } from '../lib/build-scope';
-import { getLatestDate, getPublishedBlogPosts, type StaticBlogPost } from '../lib/data';
-import type { DealCatalog } from '../lib/deals';
-import { buildHomeView } from '../lib/home-model';
-import { PERSON_DOSSIERS } from '../lib/people-dossiers';
+import { getDailyArchiveByDate, getItemsByDate, getLatestDailyArchive, getLatestDate } from '../lib/data';
 import { HOME_TAB_TITLE, SITE_INTRO, SITE_NAME, SITE_SLOGAN, SITE_URL } from '../lib/site';
-import { entries, featured, today } from '../lib/startups/data';
-import '../styles/home.css';
-
-const dealFiles = import.meta.glob<DealCatalog>('../data/deals.json', { eager: true, import: 'default' });
-const dealCatalog = dealFiles['../data/deals.json'];
+import type { DailyArchive, ProcessedItem } from '../lib/types';
 
 let latestDate: string | null = null;
+let items: ProcessedItem[] = [];
+let dailyArchive: DailyArchive | null = null;
+
 if (!isFeedBuild()) {
   try {
     latestDate = await getLatestDate();
+    items = latestDate ? await getItemsByDate(latestDate) : [];
+    dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
   } catch (error) {
     if (!import.meta.env.DEV) throw error;
   }
 }
 
-let posts: StaticBlogPost[] = getEditorialBlogPosts();
-if (!isFeedBuild()) {
-  try {
-    posts = await getPublishedBlogPosts();
-  } catch (error) {
-    if (!import.meta.env.DEV) throw error;
-  }
-}
-
-const view = buildHomeView({
-  entries,
-  featured,
-  freeCatalog: freeResourcesSnapshot,
-  dealCatalog,
-  posts,
-  dossiers: PERSON_DOSSIERS,
+// Stored metric labels can include emoji or plain star and triangle symbols.
+const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
+const homeItems = items.map(item => {
+  if (!item.display_metrics?.items?.length) return item;
+  const metrics = item.display_metrics.items
+    .map(metric => ({ ...metric, label: metric.label.replace(metricIcons, '').trim() }))
+    .filter(metric => metric.label !== '来源');
+  return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
 });
-const mastheadDate = latestDate ?? today;
 ---
 
-<TabLayout
-  tab="home"
-  date={mastheadDate}
+<DailyPage
+  items={homeItems}
+  dailyArchive={dailyArchive}
+  date={latestDate ?? undefined}
+  prevDate={null}
   showScore={false}
   showArchiveBanner={false}
-  mainClass="home-main"
-  sideClass="home-side"
+  heading={SITE_NAME}
+  eyebrow="WEEKLY INTELLIGENCE · 每周情报"
+  leadTitle="每周情报"
+  leadSubcopy="面向独立个体与独立开发者的 AI 进展、产品信号与价值交付精选，只留列表摘要，高效速览。"
+  initialLimit={5}
+  sidebarMode="intro"
   title={HOME_TAB_TITLE}
   description={SITE_INTRO}
   canonicalUrl={`${SITE_URL}/`}
   ogTitle={`${SITE_NAME} · ${SITE_SLOGAN}`}
-  keywords="一人公司,独立开发,AmazingIndex,创业案例,MRR,月营收,SaaS,AI工具,免费API额度"
->
-  <h1 class="sr-only">{SITE_NAME}</h1>
-
-  <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
-    <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto">{SITE_SLOGAN} →</span>
-  </a>
-
-  <div data-home-cases>
-    <header class="home-lead">
-      <div class="home-lead-top">
-        <span class="home-kicker">VERIFIED INDIE REVENUE &amp; BUILDER PLAYBOOKS</span>
-        <span class="home-ledger-note">已收录 {view.stats.totalCases} 个公开收入样本</span>
-      </div>
-      <p class="home-heading">真实赚钱的独立产品样本</p>
-      <p class="home-subcopy">逐条核对创始人的公开营收披露、定价模型与第一批付费客户来源。</p>
-    </header>
-
-    {view.spotlight && (
-      <section class="home-spotlight" aria-labelledby="spotlight-heading">
-        <div class="home-spotlight-bar">
-          <div class="home-badge-group">
-            <span class="home-badge">今日深度拆解</span>
-            <span class="home-badge-sub">SPOTLIGHT CASE</span>
-          </div>
-          <div class="home-spotlight-revenue">
-            <span class="home-rev-metric">{view.spotlight.metric}</span>
-            {view.spotlight.amountQualifier && <span class="home-rev-qual">{view.spotlight.amountQualifier}</span>}
-            <span class="home-rev-val">{view.spotlight.amountValue}</span>
-          </div>
-        </div>
-
-        <div class="home-spotlight-hero">
-          <span class="home-mark" data-tone={view.spotlight.tone} aria-hidden="true">
-            {view.spotlight.iconUrl
-              ? <img width="44" height="44" decoding="async" src={view.spotlight.iconUrl} alt="" />
-              : <span>{view.spotlight.monogram}</span>}
-          </span>
-          <div>
-            <div class="home-spotlight-title">
-              <h2 id="spotlight-heading">
-                <a href={view.spotlight.path} data-astro-reload>{view.spotlight.name}</a>
-              </h2>
-              <span class="home-spotlight-meta">
-                {view.spotlight.category} · {view.spotlight.team} · {view.spotlight.model}
-              </span>
-            </div>
-            <p class="home-spotlight-summary">{view.spotlight.summary}</p>
-          </div>
-        </div>
-
-        <p class="home-takeaway">
-          <strong>可复用打法：</strong>{view.spotlight.takeaway}
-        </p>
-
-        <div class="home-spotlight-foot">
-          <span>
-            原始披露：<a href={view.spotlight.evidenceUrl} target="_blank" rel="noopener noreferrer">{view.spotlight.evidenceDate} · {view.spotlight.kind} ↗</a>
-          </span>
-          <a href={view.spotlight.path} data-astro-reload>阅读完整增长历程 →</a>
-        </div>
-      </section>
-    )}
-
-    <section aria-labelledby="home-feed-heading">
-      <div class="home-feed-header">
-        <div class="home-section-bar">
-          <div class="home-section-title-wrap">
-            <h2 id="home-feed-heading">最新核验收入案例</h2>
-            <span class="home-filter-status" data-home-filter-badge hidden></span>
-            <button type="button" class="home-filter-reset" data-home-filter-reset hidden>重置</button>
-          </div>
-          <a class="home-section-link" href="/startups" data-astro-reload>全部 {view.stats.totalCases} 个案例与筛选器 →</a>
-        </div>
-
-        <div class="home-topics" role="group" aria-label="按专题快速筛选下方案例">
-          {view.topicChips.map((chip, idx) => (
-            <button
-              type="button"
-              class="home-topic-btn"
-              data-home-topic={chip.value}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              {chip.label}<span>{chip.count}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <span class="sr-only" role="status" data-home-count>展示 {view.feedCases.length} 个最新精选案例</span>
-
-      <ol class="home-cases">
-        {view.feedCases.map((item) => (
-          <li class="home-case-row" data-case-topics={item.topics.join('|')}>
-            <span class="home-mark" data-tone={item.tone} aria-hidden="true">
-              {item.iconUrl
-                ? <img width="38" height="38" loading="lazy" decoding="async" src={item.iconUrl} alt="" />
-                : <span>{item.monogram}</span>}
-            </span>
-            <div class="home-case-head">
-              <div class="home-case-name">
-                <h3><a class="home-case-link" href={item.path} data-astro-reload>{item.name}</a></h3>
-                <span class="home-chip">{item.category}</span>
-              </div>
-              <div class="home-case-amount">
-                <span class="home-rev-metric">{item.metric}</span>
-                {item.amountQualifier && <span class="home-rev-qual">{item.amountQualifier}</span>}
-                <span class="home-rev-val">{item.amountValue}</span>
-              </div>
-            </div>
-            <p class="home-case-summary">{item.summary}</p>
-            <div class="home-case-foot">
-              <span>{item.team} · {item.model}{item.topics.length > 0 ? ` · ${item.topics.join(' / ')}` : ''}</span>
-              <a class="home-case-evidence" href={item.evidenceUrl} target="_blank" rel="noopener noreferrer">{item.evidenceDate} · {item.kind} ↗</a>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div class="home-more-bar">
-        <span>共核对 {view.stats.totalCases} 个公开营收案例（其中 {view.stats.soloCases} 个为 1–3 人独立小团队）</span>
-        <a href="/startups" data-astro-reload>进入全量案例检索库 →</a>
-      </div>
-    </section>
-  </div>
-
-  <SidePanel slot="side" class="home-rail">
-    <section class="home-rail-block" aria-labelledby="rail-about">
-      <div class="home-rail-head">
-        <h2 id="rail-about"><a href="/about" data-astro-reload>关于本站</a></h2>
-        <a href="/about" data-astro-reload>实证准则 →</a>
-      </div>
-      <p class="home-rail-intro">{SITE_INTRO}无一手披露与官方条款核验，不予收录。</p>
-      <dl class="home-stats-grid">
-        <div><dt>收入案例</dt><dd>{view.stats.totalCases}</dd></div>
-        <div><dt>核验补给</dt><dd>{view.stats.verifiedSupplies}</dd></div>
-        <div><dt>人物档案</dt><dd>{view.stats.dossiersCount}</dd></div>
-      </dl>
-    </section>
-
-    {view.supplies.length > 0 && (
-      <section class="home-rail-block home-supply" aria-labelledby="rail-supply">
-        <div class="home-rail-head">
-          <h2 id="rail-supply">起步算力与工具补给</h2>
-          <a href="/deals" data-astro-reload>全部 {view.stats.verifiedSupplies} 项 →</a>
-        </div>
-        <ul class="home-supply-list">
-          {view.supplies.map((s) => (
-            <li>
-              <a class="home-supply-item" href="/deals" data-astro-reload>
-                <div class="home-supply-top">
-                  <strong>{s.name}</strong>
-                  <span class:list={['home-supply-quota', { 'is-safe': s.safeTier }]}>{s.quotaBadge}</span>
-                </div>
-                <p class="home-supply-meta">{s.groupLabel} · {s.accessNote}</p>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {view.guides.length > 0 && (
-      <section class="home-rail-block" aria-labelledby="rail-guides">
-        <div class="home-rail-head">
-          <h2 id="rail-guides">硬核工程专栏</h2>
-          <a href="/blog" data-astro-reload>全部文章 →</a>
-        </div>
-        <ul class="home-guide-list">
-          {view.guides.map((g) => (
-            <li>
-              <a href={g.path}>
-                <span class="home-guide-eyebrow">
-                  <span class="home-guide-num">{g.indexLabel}</span>
-                  <span>· {g.tag}</span>
-                </span>
-                <span class="home-guide-title">{g.title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {view.builders.length > 0 && (
-      <section class="home-rail-block" aria-labelledby="rail-builders">
-        <div class="home-rail-head">
-          <h2 id="rail-builders">独立人物志</h2>
-          <a href="/people" data-astro-reload>全部人物 →</a>
-        </div>
-        <ul class="home-builder-list">
-          {view.builders.map((b) => (
-            <li>
-              <a class="home-builder-card" href={b.path} data-astro-reload>
-                <span class="home-builder-avatar" data-tone={b.tone} aria-hidden="true">
-                  {b.avatarUrl
-                    ? <img width="30" height="30" loading="lazy" decoding="async" src={b.avatarUrl} alt="" />
-                    : <span>{b.initial}</span>}
-                </span>
-                <div>
-                  <div class="home-builder-top">
-                    <strong>{b.name}</strong>
-                    <span>{b.category}</span>
-                  </div>
-                  <p class="home-builder-desc">{b.headline}</p>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    <section class="home-rail-block home-colophon" aria-labelledby="rail-open-data">
-      <div class="home-rail-head">
-        <h2 id="rail-open-data">开放数据与 Agent 接口</h2>
-      </div>
-      <p>支持 AI 搜索与编程 Agent 直接读取本站每日核验的营收样本与免费算力索引：</p>
-      <div class="home-colophon-links">
-        <a href="/llms.txt">/llms.txt</a>
-        <a href="/openapi.json">/openapi.json</a>
-        <a href="/api/v1/indie-startups.json">/api/v1/indie-startups.json</a>
-        <a href="/api/v1/verified-deals.json">/api/v1/verified-deals.json</a>
-      </div>
-    </section>
-  </SidePanel>
-</TabLayout>
-<script src="../scripts/home.ts"></script>
+  keywords="向上研究所,每周情报,独立开发者,独立个体,价值交付,AmazingIndex,项目案例,免费API额度"
+/>

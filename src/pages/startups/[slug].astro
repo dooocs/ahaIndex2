@@ -33,12 +33,12 @@ const series = p.history.length > 1;
 const multiple = p.founders.length > 1;
 const role = p.role || (multiple ? '联合创始人' : '创业者');
 ---
-<TabLayout tab="startups" date={today} title={siteTitle(p.name + ' · 创业案例')} description={detail}
+<TabLayout tab="startups" date={today} title={siteTitle(p.name + ' · 项目案例')} description={detail}
   canonicalUrl={url} ogUrl={url} showScore={false} mainClass="ventures" ogType="article"
   keywords={null}>
   <article class="v-article">
     <div class="v-path">
-      <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部创业案例</a>
+      <a href="/startups" data-astro-reload><Icon icon={ArrowLeft} size={16}/>全部项目案例</a>
       {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">产品官网<Icon icon={ArrowUpRight} size={15}/></a>}
     </div>
     <header class:list={['v-profile', {'v-large-team': p.founders.length > 2}]}>
@@ -47,7 +47,7 @@ const role = p.role || (multiple ? '联合创始人' : '创业者');
         <h1>{p.name}</h1>
         <p>{[p.category, p.model, p.team].filter(Boolean).join(' · ')}</p>
       </div>
-      <section class:list={['v-makers', {'v-team': multiple}]} aria-label="创业者介绍">
+      <section class:list={['v-makers', {'v-team': multiple}]} aria-label="创始人介绍">
         {multiple && <span class="v-role">{role}</span>}
         {p.founders.map(name => <Founder name={name} role={multiple ? undefined : role}/>)}
       </section>
@@ -71,7 +71,7 @@ const role = p.role || (multiple ? '联合创始人' : '创业者');
       <p class="v-note">日期指统计期或披露时间。金额未经本站支付核验，不代表利润、个人所得或当前业绩。</p>
     </section>
     <section class="v-narrative">
-      <h2>创业故事</h2>
+      <h2>项目故事</h2>
       <p>{p.story}</p>
     </section>
     <section class="v-insight">
