@@ -119,7 +119,7 @@ export function discoverDefaultRoutes(repoRoot = process.cwd()) {
     { path: '/startups/klipy-ai' },
     { path: '/startups/founders/jung-hong-kim' },
     { path: '/deals', narrowMobile: true },
-    { path: '/lab' },
+    { path: '/lab', narrowMobile: true },
     { path: '/white-noise' },
     { path: '/membership' },
     { path: '/login' },
@@ -406,7 +406,7 @@ async function main() {
       // Interactive filter/tab transition re-audits on primary shelves
       await session.setViewport({ width: 1280, height: 800 });
       const shelfInteractions = [
-        { path: '/', selector: '.home-topics .home-topic-btn:nth-of-type(2)', label: 'filter' },
+        { path: '/', selector: '[data-briefing-toggle]', label: 'expand-more' },
         { path: '/deals', selector: '[role="tab"]:nth-of-type(2)', label: 'tab-switch' },
         { path: '/people', selector: '.practice-filters button:nth-of-type(2)', label: 'filter' },
         { path: '/blog', selector: '#blog-tags button:nth-of-type(2)', label: 'tag-filter' },

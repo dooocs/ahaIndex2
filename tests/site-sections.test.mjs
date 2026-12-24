@@ -3,7 +3,7 @@ import test from 'node:test';
 import { SHELVES, labGroups, sectionForPath, visibleShelves } from '../src/lib/site.ts';
 
 test('every path lights the tab of its section', () => {
-  assert.equal(sectionForPath('/'), 'home');
+  assert.equal(sectionForPath('/'), 'daily');
   assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');
   assert.equal(sectionForPath('/article/abc'), 'daily');
   assert.equal(sectionForPath('/history'), 'daily');
@@ -36,15 +36,17 @@ test('site pages outside a section have no active tab', () => {
   for (const p of ['/about', '/privacy', '/terms', '/login', '/dailyx', '/feeder', '/dreamer', '/racer', '/dark-roomer']) assert.equal(sectionForPath(p), null, p);
 });
 
-test('navigation focuses on home, startups, deals, people, and blog while retiring AI 日报 from top bar', () => {
-  assert.deepEqual(visibleShelves(false).map((s) => s.id), ['home', 'startups', 'deals', 'people', 'blog']);
-  assert.deepEqual(visibleShelves(true).map((s) => s.id), ['home', 'startups', 'deals', 'people', 'blog']);
-  assert.deepEqual(visibleShelves(true).map((s) => s.tab), ['首页', '创业', '福利', '人物', '博客']);
+test('navigation shows 每周情报, startups, deals, people, blog, and lab tabs', () => {
+  const topTabs = (community) => visibleShelves(community).filter((s) => !s.labGroup);
+  assert.deepEqual(topTabs(false).map((s) => s.id), ['daily', 'startups', 'deals', 'people', 'blog', 'lab']);
+  assert.deepEqual(topTabs(true).map((s) => s.id), ['daily', 'startups', 'deals', 'people', 'blog', 'lab']);
+  assert.deepEqual(topTabs(true).map((s) => s.tab), ['每周情报', '创业', '福利', '人物', '博客', '实验室']);
+  assert.equal(topTabs(true)[0].tabHref, '/');
 });
 
 test('hidden sections stay out of navigation even with community enabled while retaining routes', () => {
   assert.ok(visibleShelves(true).every((s) => !s.hidden));
-  for (const id of ['daily', 'feed', 'meet', 'lab', 'dream', 'race', 'dark-room', 'white-noise']) {
+  for (const id of ['feed', 'meet']) {
     assert.ok(!visibleShelves(true).some((s) => s.id === id), id);
   }
   const meet = SHELVES.find((s) => s.id === 'meet');
@@ -57,8 +59,8 @@ test('section ids are unique', () => {
   assert.equal(new Set(SHELVES.map((s) => s.id)).size, SHELVES.length);
 });
 
-test('Lab directory still groups games and white noise from SHELVES while staying hidden from visibleShelves', () => {
-  assert.deepEqual(labGroups(visibleShelves(true)), []);
+test('Lab directory groups games and white noise from visibleShelves and SHELVES', () => {
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
   assert.deepEqual(labGroups(SHELVES).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
   assert.deepEqual(labGroups(SHELVES).map(g => g.label), ['游戏', '放松']);
 });

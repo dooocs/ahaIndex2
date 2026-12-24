@@ -159,7 +159,7 @@ export function renderRss(items: ProcessedItem[], latestDate: string | null): st
     '<channel>',
     '<title>AmazingIndex</title>',
     `<link>${escapeXml(absoluteUrl('/'))}</link>`,
-    '<description>每日 AI 行业精选简报，过滤噪音，直达洞察。</description>',
+    '<description>每周 AI 与独立开发精选情报，过滤噪音，直达洞察。</description>',
     '<language>zh-CN</language>',
     ...(latestDate ? [`<lastBuildDate>${escapeXml(rssPubDate(latestDate))}</lastBuildDate>`] : []),
     ...selectDailyItems(items).map(renderRssItem),

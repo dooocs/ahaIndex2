@@ -72,11 +72,12 @@ async function homepage(dist) {
   const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
   const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
+  const cards = nodes.filter((node) => hasClass(node, 'article'));
   const caseLinks = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'home-case-link'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
   const allHrefs = nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href'));
   const vol = nodes.find((node) => hasClass(node, 'masthead-vol'));
-  return { links, caseLinks, allHrefs, volText: vol ? textContent(vol) : '' };
+  return { links, cards, caseLinks, allHrefs, volText: vol ? textContent(vol) : '' };
 }
 
 async function listDirs(dir) {
@@ -94,7 +95,7 @@ function assertNoArticleComments(nodes, page) {
  */
 export async function verifyDist(dist, { latestDate, mode, dates = [], inventory = new Map(), seoRoutes = null }) {
   const home = await homepage(dist);
-  assert.ok(home.caseLinks.length > 0 || home.links.length > 0, 'Homepage lists no startup cases or articles');
+  assert.ok(home.caseLinks.length > 0 || home.links.length > 0 || home.cards.length > 0, 'Homepage lists no briefing items, startup cases, or articles');
   assert.ok(home.volText.includes(latestDate.replaceAll('-', '.')), 'Homepage masthead is not using the latest database edition');
   for (const link of home.caseLinks) {
     const rel = `${new URL(link).pathname.replace(/^\//, '').replace(/\/$/, '')}/index.html`;

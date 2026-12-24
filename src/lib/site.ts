@@ -1,13 +1,13 @@
 // Site-wide brand copy. Change names here, not in individual pages.
-export const SITE_NAME = '一人公司';
+export const SITE_NAME = '向上研究所';
 export const HOME_TAB_TITLE = `${SITE_NAME} · AmazingIndex`;
-export const SITE_SLOGAN = '真营收 · 新机会 · 真福利';
-export const SITE_INTRO = '面向一人公司与独立开发者的真实营收案例、免费算力与 AI 工程实证索引。';
+export const SITE_SLOGAN = '独立个体与开发者的价值交付方法';
+export const SITE_INTRO = '每周精选 AI 与独立产品情报、一手核验营收案例、大陆可领算力福利与可复用的实战拆解。';
 export const SITE_DESCRIPTION = SITE_INTRO;
 
-// The daily AI briefing keeps its original name as a column of the site.
+// The weekly intelligence column keeps AmazingIndex as its edition identifier.
 export const DAILY_NAME = 'AmazingIndex';
-export const DAILY_TAGLINE = '每日 AI 精选';
+export const DAILY_TAGLINE = '每周情报';
 
 export const SITE_URL = 'https://www.amazingindex.com';
 
@@ -16,7 +16,7 @@ export function siteTitle(page: string): string {
   return `${page} | ${SITE_NAME}`;
 }
 
-export type SectionId = 'home' | 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room' | 'white-noise';
+export type SectionId = 'daily' | 'deals' | 'feed' | 'startups' | 'people' | 'blog' | 'lab' | 'meet' | 'dream' | 'race' | 'dark-room' | 'white-noise';
 
 /**
  * One section of the site. The tab bar and the About page share this list.
@@ -44,11 +44,11 @@ export interface Shelf {
 /** Sections in navigation and About page order. */
 export const SHELVES: Shelf[] = [
   {
-    id: 'home', href: '/', name: '首页', desc: '精选一人公司与微型团队的真实营收披露、可复用获客打法与大陆可领算力补给',
-    tab: '首页', tabHref: '/', paths: ['/'],
+    id: 'daily', href: '/', name: '每周情报', desc: '每周筛出值得独立个体与独立开发者行动的 AI 进展、产品信号与方法动态',
+    tab: '每周情报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
   },
   {
-    id: 'startups', href: '/startups', name: '创业', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解定价模型与首批付费客户来源',
+    id: 'startups', href: '/startups', name: '创业', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解独立产品的定价模型与价值交付路径',
     tab: '创业', tabHref: '/startups', paths: ['/startups'],
   },
   {
@@ -56,16 +56,16 @@ export const SHELVES: Shelf[] = [
     tab: '福利', tabHref: '/deals', paths: ['/deals'],
   },
   {
-    id: 'people', href: '/people', name: '人物', desc: '跨网交叉核验的独立构建者档案，看一个人如何靠代码与产品跑通商业闭环',
+    id: 'people', href: '/people', name: '人物', desc: '跨网交叉核验的独立个体与构建者档案，看一个人如何靠产品与方法跑通价值闭环',
     tab: '人物', tabHref: '/people', paths: ['/people'],
   },
   {
-    id: 'blog', href: '/blog', name: '博客', desc: 'AI 推理架构、Agent 自动化与一人公司工程基建实战拆解',
+    id: 'blog', href: '/blog', name: '博客', desc: '独立个体与独立开发者的价值交付方法、AI 推理架构与 Agent 工程实战拆解',
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
-    id: 'daily', href: '/daily', name: `${DAILY_NAME} 每日 AI 精选`, desc: '每天用算法从全网筛出最值得看的 AI 动态',
-    tab: 'AI 日报', tabHref: '/daily', hidden: true, paths: ['/daily', '/article', '/history'],
+    id: 'lab', href: '/lab', name: '实验室', desc: '互动实验、独立开发者小工具 Demo 与白噪音，欢迎提交你的 Demo 一起展示',
+    tab: '实验室', tabHref: '/lab', paths: ['/lab'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
@@ -76,24 +76,20 @@ export const SHELVES: Shelf[] = [
     tab: '社区', tabHref: '/meet', needsCommunity: true, hidden: true, paths: ['/meet'],
   },
   {
-    id: 'lab', href: '/lab', name: '实验室', desc: '互动游戏与白噪音',
-    tab: '实验室', tabHref: '/lab', hidden: true, paths: ['/lab'],
-  },
-  {
     id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
-    tab: '梦想人生', tabHref: '/dream', beta: true, hidden: true, paths: ['/dream'],
+    tab: '梦想人生', tabHref: '/dream', beta: true, paths: ['/dream'],
   },
   {
     id: 'race', labGroup: '游戏', href: '/race', name: '西湖飞车', desc: '和好友绕西湖竞速，挑战杨公堤六连跳',
-    tab: '西湖飞车', tabHref: '/race', hidden: true, paths: ['/race'],
+    tab: '西湖飞车', tabHref: '/race', paths: ['/race'],
   },
   {
     id: 'dark-room', labGroup: '游戏', href: '/dark-room', name: '小黑屋', desc: '从一间寒冷的小黑屋开始，生火、建造、探索',
-    tab: '小黑屋', tabHref: '/dark-room', hidden: true, paths: ['/dark-room'],
+    tab: '小黑屋', tabHref: '/dark-room', paths: ['/dark-room'],
   },
   {
     id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听帐篷外的雨声，或壁炉里柴火的噼啪声',
-    tab: '白噪音', tabHref: '/white-noise', hidden: true, paths: ['/white-noise'],
+    tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
   },
 ];
 

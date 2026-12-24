@@ -234,3 +234,10 @@ test('accepts Case-First homepage linking to built startup cases and rejects mis
     /startup case that was not built: .*missing-case/,
   );
 });
+
+test('accepts Weekly Intelligence homepage with non-linking briefing cards', async (t) => {
+  const { dist, exportDir, d, inventory } = await fixture(t);
+  await d('index.html', '<div class="masthead-vol">2026.10.07</div><article class="article featured"><h2>情报 1</h2></article>');
+  await verifyDist(dist, { latestDate: DATE, mode: 'daily', dates: [DATE], inventory });
+  await verifyExport(exportDir, dist, { latestDate: DATE, inventory });
+});

@@ -1,37 +1,92 @@
 ---
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import SidePanel from './panel/SidePanel.astro';
+
+const shortcuts = [
+  { href: '/startups', label: '创业案例', note: '核验营收与定价模型' },
+  { href: '/deals', label: '算力福利', note: '大陆可用免费额度' },
+  { href: '/people', label: '独立人物', note: '构建者方法与闭环' },
+  { href: '/blog', label: '工程专栏', note: 'AI 架构与实战拆解' },
+  { href: '/lab', label: '实验室', note: '互动作品与 Demo 提交' },
+];
 ---
 <SidePanel class="home-sidebar">
   <section aria-labelledby="home-about">
     <h2 id="home-about"><a href="/about" data-astro-reload>关于本站</a><span>/ ABOUT</span></h2>
     <p class="purpose">{SITE_INTRO}</p>
-    <p class="motto">{SITE_SLOGAN}。</p>
+    <p class="motto">{SITE_SLOGAN}</p>
     <dl>
-      <dt>情报</dt><dd>AI 日报与行业动态</dd>
-      <dt>样本</dt><dd>独立创业、人物与博客</dd>
-      <dt>补给</dt><dd>API 福利与实验室工具</dd>
+      <dt>情报</dt><dd>每周精选 AI 与产品机会</dd>
+      <dt>案例</dt><dd>真实营收与人物交付路径</dd>
+      <dt>补给</dt><dd>大陆可领福利、专栏与实验室</dd>
     </dl>
+  </section>
+
+  <section class="home-side-section" aria-labelledby="home-explore">
+    <h2 id="home-explore">站内板块<span>/ INDEX</span></h2>
+    <ul class="home-shortcuts">
+      {shortcuts.map((item) => (
+        <li>
+          <a href={item.href} data-astro-reload>
+            <strong>{item.label}</strong>
+            <span>{item.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="home-side-section" aria-labelledby="home-open-data">
+    <h2 id="home-open-data">开放接口<span>/ API</span></h2>
+    <div class="home-api-links">
+      <a href="/llms.txt">/llms.txt</a>
+      <a href="/openapi.json">/openapi.json</a>
+      <a href="/api/v1/indie-startups.json">/api/v1/indie-startups.json</a>
+      <a href="/api/v1/verified-deals.json">/api/v1/verified-deals.json</a>
+    </div>
   </section>
 </SidePanel>
 <style>
   .home-sidebar { color: var(--ink); font: 13px/1.65 var(--fd); }
   h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 11px; font: 600 13px/1.4 var(--fd); }
-  h2 span { font: 400 10px/1.4 var(--fm); color: #766c61; letter-spacing: .11em; }
+  h2 span { font: 400 10px/1.4 var(--fm); color: #5c5349; letter-spacing: .11em; }
   h2::after { content: ''; flex: 1; height: 1px; margin-left: 4px; background: var(--border-strong); }
   a { color: inherit; text-decoration: none; }
-  a:hover { color: #9f3023; }
-  .purpose { font: 500 15px/1.65 var(--fs); text-wrap: balance; }
-  .motto { margin: 4px 0 10px; color: #a33124; font: 700 15px/1.6 var(--fs); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 8px; color: #665d53; font: 12px/1.65 var(--fd); }
-  dd::before { content: '·'; margin-right: 8px; color: #897f72; }
-  @media(min-width: 769px) and (max-height: 820px) {
-    h2 { margin-bottom: 7px; }
-    .motto { margin-block: 3px 6px; }
+  a:hover { color: #9e2a1e; }
+  .purpose { font: 500 14.5px/1.68 var(--fs); text-wrap: balance; color: var(--ink); }
+  .motto { margin: 6px 0 10px; color: #9e2a1e; font: 700 14.5px/1.6 var(--fs); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 8px; color: #4f463d; font: 12px/1.65 var(--fd); }
+  dt { font-weight: 600; color: var(--ink); }
+  dd::before { content: '·'; margin-right: 8px; color: #665d53; }
+  .home-side-section { margin-top: 22px; }
+  .home-shortcuts { list-style: none; display: grid; gap: 4px; }
+  .home-shortcuts a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
   }
-  @media(min-width:769px) and (max-height:780px) {
-    .motto { margin: 1px 0 5px; }
-    dl { gap: 0 8px; }
+  .home-shortcuts li:last-child a { border-bottom: none; }
+  .home-shortcuts strong { font: 600 13px/1.4 var(--fd); color: var(--ink); flex: none; }
+  .home-shortcuts span { font: 12px/1.4 var(--fd); color: #595047; text-align: right; }
+  .home-shortcuts a:hover strong,
+  .home-shortcuts a:hover span { color: #9e2a1e; }
+  .home-api-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .home-api-links a {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    background: #f8f5ee;
+    color: #4a423a;
+    font: 11px/1.3 var(--fm);
+  }
+  .home-api-links a:hover {
+    border-color: #9e2a1e;
+    color: #9e2a1e;
   }
   @media(max-width: 768px) {
     .home-sidebar { position: static; max-height: none; overflow: visible; }

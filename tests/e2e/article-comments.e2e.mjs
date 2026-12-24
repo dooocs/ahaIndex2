@@ -68,16 +68,19 @@ test('only article details have comments, scoped by article ID across navigation
   const first = 'p-20260220-01';
   const second = 'p-20260220-02';
   await page.goto(origin + '/');
-  await page.locator('a.home-case-link').first().waitFor();
+  await page.locator('article.article').first().waitFor();
+  assert.equal(await page.locator('a.article').count(), 0);
+  assert.equal(await page.locator('article.article:visible').count(), 5);
+  await page.locator('[data-briefing-toggle]').click();
+  assert.ok(await page.locator('article.article:visible').count() > 5);
   await assertNoThread();
   await page.goto(origin + '/daily/2026-02-20');
-  await page.locator('a.article').first().waitFor();
+  await page.locator('article.article').first().waitFor();
+  assert.equal(await page.locator('a.article').count(), 0);
   await assertNoThread();
   assert.equal(widgets.length, 0);
-  // Cards open in a new tab. Load the href directly to retain the network fixtures.
-  const href = await page.locator('a.article').first().getAttribute('href');
-  assert.equal(href, '/article/' + first);
-  await page.goto(origin + href);
+  // Briefing lists do not link to article detail pages; visit the article route directly to test comments.
+  await page.goto(origin + '/article/' + first);
   await jump.click();
   const initial = await checkThread(first);
   assert.equal(initial.get('session'), '');

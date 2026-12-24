@@ -102,7 +102,7 @@ const backUrl = seoRoutes.retire_daily_archives
   : (Astro.props.hasEdition === false ? '/daily' : `/daily/${date}`);
 const backLabel = seoRoutes.retire_daily_archives
   ? '返回博客'
-  : (Astro.props.hasEdition === false ? '返回日报归档' : `返回 ${dateText} 日报`);
+  : (Astro.props.hasEdition === false ? '返回情报归档' : `返回 ${dateText} 情报`);
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
 const hideOriginalJump = isV2exItem(item);
@@ -190,7 +190,7 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
         }
       : {
           "@type": "CreativeWork",
-          "name": `${dateText} AI 日报`,
+          "name": `${dateText} 每周情报`,
           "url": dailyUrl,
         },
     "publisher": { "@type": "Organization", "name": SITE_NAME, "alternateName": "AmazingIndex" }

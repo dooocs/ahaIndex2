@@ -15,8 +15,8 @@ const items = await getItemsByDate(date!);
 const dailyArchive = await getDailyArchiveByDate(date!);
 const prev = await getPreviousPublished(date!);
 
-const pageTitle = siteTitle(`AI 日报 · ${date}`);
-const pageDesc = `AmazingIndex ${date} 每日 AI 行业精选简报。基于多维度量化算法，为您筛选当日最具价值的 AI 行业动态与创新洞察。`;
+const pageTitle = siteTitle(`每周情报 · ${date}`);
+const pageDesc = `AmazingIndex ${date} 每周情报精选列表。聚焦独立个体与独立开发者，筛选当下最具价值的 AI 进展与产品洞察。`;
 ---
 
 <DailyPage
@@ -25,7 +25,9 @@ const pageDesc = `AmazingIndex ${date} 每日 AI 行业精选简报。基于多�
   date={date}
   prevDate={prev}
   noindex={seoRoutes.retire_daily_archives}
-  heading={`${date} AI 行业精选简报`}
+  heading={`${date} 每周情报`}
+  eyebrow="WEEKLY INTELLIGENCE · 每周情报"
+  leadTitle={`每周情报 · ${date}`}
   title={pageTitle}
   description={pageDesc}
   canonicalUrl={`https://www.amazingindex.com/daily/${date}`}

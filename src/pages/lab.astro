@@ -9,13 +9,27 @@ import { tracks } from '../lib/white-noise';
 
 const groups = labGroups(SHELVES);
 const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster };
+
+const submitMailto = `mailto:hi@amazingindex.com?subject=${encodeURIComponent('实验室 Demo 提交')}&body=${encodeURIComponent(
+  'Demo 名称：\n在线体验地址 / 源码仓库：\n一句话说明解决的问题或交付价值：\n作者署名与个人主页（可选）：\n',
+)}`;
+const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${encodeURIComponent('[Lab Demo] ')}&body=${encodeURIComponent(
+  '### Demo 名称\n\n### 在线体验地址 / 源码仓库\n\n### 一句话说明解决的问题或交付价值\n\n### 作者署名与个人主页（可选）\n',
+)}`;
 ---
-<TabLayout tab="lab" title={siteTitle('实验室')} description="一人公司的互动实验与白噪音。"
+<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动实验、独立开发者 Demo 与白噪音，欢迎提交你的 Demo 一起展示。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
   <div class="lab-directory">
-    <h1>实验室 <span>LAB</span></h1>
+    <header class="lab-head">
+      <div class="lab-head-copy">
+        <h1>实验室 <span>LAB</span></h1>
+        <p class="lab-lead">独立个体与开发者的互动实验、小工具 Demo 与白噪音空间。把想法做成一个能直接点开的 Demo，就是最实在的价值交付起点。</p>
+      </div>
+      <a href="#submit-demo" class="lab-head-cta">提交你的 Demo ↓</a>
+    </header>
+
     {groups.map(group => (
-      <section aria-label={group.label}>
+      <section class="lab-group" aria-label={group.label}>
         <h2>{group.label}</h2>
         <ul>
           {group.items.map(item => {
@@ -44,50 +58,199 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
         </ul>
       </section>
     ))}
+
+    <section id="submit-demo" class="lab-submit" aria-labelledby="lab-submit-heading">
+      <div class="lab-submit-eyebrow">SUBMIT DEMO · 共建实验室</div>
+      <h2 id="lab-submit-heading" class="lab-submit-title">欢迎提交你的 Demo</h2>
+      <p class="lab-submit-copy">
+        做了有趣的 AI 小工具、互动网页、独立开发者原型或开源实验？不需要包装成庞大商业产品，只要有可直接体验的在线地址或仓库，说清它解决了什么问题、交付了什么价值，欢迎提交到这里一起展示。
+      </p>
+      <ul class="lab-submit-checklist">
+        <li><strong>可体验链接</strong> — 公开可访问的在线 Demo 地址或开源仓库</li>
+        <li><strong>价值说明</strong> — 一句话讲清给谁用、解决了什么具体痛点</li>
+        <li><strong>作者署名</strong> — 你的昵称与个人主页 / GitHub，方便读者顺藤摸瓜找到你</li>
+      </ul>
+      <div class="lab-submit-actions">
+        <a href={submitMailto} class="lab-submit-primary">邮件提交 Demo →</a>
+        <a href={submitIssueUrl} target="_blank" rel="noopener noreferrer" class="lab-submit-secondary">通过 GitHub Issue 提交 ↗</a>
+        <a href="/contact" class="lab-submit-alt" data-astro-reload>其他联系方式</a>
+      </div>
+    </section>
   </div>
 </TabLayout>
 
 <style>
   .lab-directory { color: var(--ink); }
-  h1 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 20px; font: 700 30px/1.25 var(--fs); }
-  h1 span { color: #6c6257; font: 500 13px/1.5 var(--fm); letter-spacing: .1em; }
-  section + section { margin-top: 32px; }
-  h2 { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font: 600 15px/1.5 var(--fd); }
-  h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); list-style: none; }
-  a { display: grid; gap: 12px; text-decoration: none; color: inherit; }
-  .details:only-child { grid-column: 1 / -1; }
-  .cover { display: block; overflow: hidden; border-radius: 6px; background: var(--paper-dark); }
-  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  strong { display: flex; align-items: center; font: 700 21px/1.4 var(--fs); }
-  sup { margin-left: 5px; color: #6c6257; font: 400 10px/1 var(--fm); }
-  svg { flex: none; margin-left: auto; color: #a33124; }
-  .summary {
+  .lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .lab-head-copy { min-width: 0; flex: 1 1 360px; }
+  h1 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; font: 700 30px/1.25 var(--fs); }
+  h1 span { color: #5c5349; font: 500 13px/1.5 var(--fm); letter-spacing: .1em; }
+  .lab-lead { color: #4a423a; font: 14px/1.7 var(--fd); max-width: 56ch; }
+  .lab-head-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid rgba(26, 22, 18, 0.32);
+    border-radius: 4px;
+    background: #f8f5ee;
+    color: var(--ink);
+    font: 600 13px/1.4 var(--fd);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .lab-head-cta:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #f8f5ee;
+  }
+  .lab-head-cta:focus-visible { outline: 2px solid #9e2a1e; outline-offset: 3px; }
+
+  .lab-group + .lab-group { margin-top: 32px; }
+  .lab-group h2 { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font: 600 15px/1.5 var(--fd); }
+  .lab-group h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .lab-group ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); list-style: none; }
+  .lab-group a { display: grid; gap: 12px; text-decoration: none; color: inherit; }
+  .lab-group .details:only-child { grid-column: 1 / -1; }
+  .lab-group .cover { display: block; overflow: hidden; border-radius: 6px; background: var(--paper-dark); }
+  .lab-group img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .lab-group strong { display: flex; align-items: center; font: 700 21px/1.4 var(--fs); }
+  .lab-group sup { margin-left: 5px; color: #5c5349; font: 400 10px/1 var(--fm); }
+  .lab-group svg { flex: none; margin-left: auto; color: #9e2a1e; }
+  .lab-group .summary {
     display: block;
     margin-top: 5px;
-    color: #5c5349;
+    color: #4f463d;
     font: 14px/1.7 var(--fd);
     word-break: keep-all;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-  a:is(:hover, :focus-visible) strong { color: #a33124; }
-  li:only-child a.sound {
+  .lab-group a:focus-visible { outline: 2px solid #9e2a1e; outline-offset: 5px; }
+  .lab-group a:is(:hover, :focus-visible) strong { color: #9e2a1e; }
+  .lab-group li:only-child a.sound {
     background: linear-gradient(to right, #f2e1d1, #e6cdb8 45%, #d8ae92 70%);
     border-radius: 6px;
     overflow: hidden;
   }
-  .sound .summary { color: #463d34; }
-  li:only-child .sound .cover {
+  .lab-group .sound .summary { color: #463d34; }
+  .lab-group li:only-child .sound .cover {
     border-radius: 0;
     mask-image: linear-gradient(to right, transparent, #0002 3%, #000e 13%, black 16%);
   }
-  li:only-child .sound img { aspect-ratio: 16 / 9; }
+  .lab-group li:only-child .sound img { aspect-ratio: 16 / 9; }
+
+  .lab-submit {
+    margin-top: 40px;
+    padding: 24px 26px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: #f7f3ea;
+  }
+  .lab-submit-eyebrow {
+    font: 600 11px/1.4 var(--fm);
+    letter-spacing: 0.14em;
+    color: #9e2a1e;
+    margin-bottom: 6px;
+  }
+  .lab-submit-title {
+    margin: 0 0 10px;
+    font: 700 22px/1.35 var(--fs);
+    color: var(--ink);
+  }
+  .lab-submit-copy {
+    color: #453d35;
+    font: 14px/1.75 var(--fd);
+    max-width: 68ch;
+  }
+  .lab-submit-checklist {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    margin: 16px 0 20px;
+    padding: 0;
+    color: #453d35;
+    font: 13.5px/1.65 var(--fd);
+  }
+  .lab-submit-checklist li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .lab-submit-checklist li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #9e2a1e;
+    font-weight: 700;
+  }
+  .lab-submit-checklist strong { color: var(--ink); font-weight: 600; }
+  .lab-submit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+  }
+  .lab-submit-primary,
+  .lab-submit-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 4px;
+    font: 600 13.5px/1.4 var(--fd);
+    text-decoration: none;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .lab-submit-primary {
+    background: #9e2a1e;
+    border: 1px solid #9e2a1e;
+    color: #fffdf8;
+  }
+  .lab-submit-primary:hover {
+    background: #7f2016;
+    border-color: #7f2016;
+    color: #fffdf8;
+  }
+  .lab-submit-secondary {
+    background: #f0ebe0;
+    border: 1px solid rgba(26, 22, 18, 0.32);
+    color: var(--ink);
+  }
+  .lab-submit-secondary:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fffdf8;
+  }
+  .lab-submit-alt {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 4px;
+    color: #4f463d;
+    font: 13px/1.4 var(--fd);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lab-submit-alt:hover { color: #9e2a1e; }
+  .lab-submit-primary:focus-visible,
+  .lab-submit-secondary:focus-visible,
+  .lab-submit-alt:focus-visible { outline: 2px solid #9e2a1e; outline-offset: 3px; }
 
   @media (min-width: 721px) {
-    li:only-child { grid-column: 1 / -1; }
-    li:only-child a {
+    .lab-group li:only-child { grid-column: 1 / -1; }
+    .lab-group li:only-child a {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
       gap: 0;
@@ -95,40 +258,46 @@ const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-r
       border-radius: 6px;
       overflow: hidden;
     }
-    li:only-child .cover {
+    .lab-group li:only-child .cover {
       grid-column: 2;
       grid-row: 1;
       border-radius: 0;
       mask-image: linear-gradient(to right, transparent, black 26%);
     }
-    li:only-child img { aspect-ratio: 5 / 2; object-position: 50% 14%; }
-    li:only-child a.sound { grid-template-columns: 1fr 42%; }
-    li:only-child .details { padding: 24px clamp(28px, 4vw, 56px); }
-    li:only-child svg { margin-left: 12px; }
+    .lab-group li:only-child img { aspect-ratio: 5 / 2; object-position: 50% 14%; }
+    .lab-group li:only-child a.sound { grid-template-columns: 1fr 42%; }
+    .lab-group li:only-child .details { padding: 24px clamp(28px, 4vw, 56px); }
+    .lab-group li:only-child svg { margin-left: 12px; }
   }
   @media (max-width: 720px) {
-    h1 { margin-bottom: 16px; font-size: 25px; }
-    section + section { margin-top: 24px; }
-    h2 { margin-bottom: 12px; font-size: 14px; }
-    ul { grid-template-columns: 1fr; }
-    a { grid-template-columns: min(38%, 200px) 1fr; align-items: center; gap: 14px; }
-    img { aspect-ratio: 4 / 3; max-height: 112px; }
-    strong { font-size: 18px; }
-    .summary { font-size: 13px; line-height: 1.6; }
-    li:only-child a.sound {
+    h1 { font-size: 25px; }
+    .lab-head { margin-bottom: 18px; padding-bottom: 14px; }
+    .lab-group + .lab-group { margin-top: 24px; }
+    .lab-group h2 { margin-bottom: 12px; font-size: 14px; }
+    .lab-group ul { grid-template-columns: 1fr; }
+    .lab-group a { grid-template-columns: min(38%, 200px) 1fr; align-items: center; gap: 14px; }
+    .lab-group img { aspect-ratio: 4 / 3; max-height: 112px; }
+    .lab-group strong { font-size: 18px; }
+    .lab-group .summary { font-size: 13px; line-height: 1.6; }
+    .lab-group li:only-child a.sound {
       grid-template-columns: 1fr 46%;
       gap: 0;
     }
-    .sound img { max-height: none; }
-    .sound .details { order: -1; padding: 8px 6px 8px 14px; }
-    .sound svg { margin-left: 8px; }
+    .lab-group .sound img { max-height: none; }
+    .lab-group .sound .details { order: -1; padding: 8px 6px 8px 14px; }
+    .lab-group .sound svg { margin-left: 8px; }
+    .lab-submit { margin-top: 28px; padding: 18px 16px; }
+    .lab-submit-title { font-size: 20px; }
   }
   @media (max-width: 369px) {
-    li:only-child a.sound { padding: 6px 10px 6px 0; grid-template-columns: 1fr 40%; }
-    li:only-child .sound .cover { border-radius: 5px; mask-image: none; }
+    .lab-group li:only-child a.sound { padding: 6px 10px 6px 0; grid-template-columns: 1fr 40%; }
+    .lab-group li:only-child .sound .cover { border-radius: 5px; mask-image: none; }
+    .lab-head-cta,
+    .lab-submit-primary,
+    .lab-submit-secondary { width: 100%; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    img { transition: transform .25s ease-out; }
-    a:hover img { transform: scale(1.035); }
+    .lab-group img { transition: transform .25s ease-out; }
+    .lab-group a:hover img { transform: scale(1.035); }
   }
 </style>
