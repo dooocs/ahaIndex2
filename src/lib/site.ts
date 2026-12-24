@@ -1,7 +1,7 @@
 // Site-wide brand copy. Change names here, not in individual pages.
 export const SITE_NAME = '一人公司';
 export const HOME_TAB_TITLE = `${SITE_NAME} · AmazingIndex`;
-export const SITE_SLOGAN = '真营收 · 真算力 · 真工程';
+export const SITE_SLOGAN = '真营收 · 新机会 · 真福利';
 export const SITE_INTRO = '面向一人公司与独立开发者的真实营收案例、免费算力与 AI 工程实证索引。';
 export const SITE_DESCRIPTION = SITE_INTRO;
 
