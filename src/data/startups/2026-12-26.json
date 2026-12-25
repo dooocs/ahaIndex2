@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "rakazo",
+    "name": "Rakazo",
+    "url": "https://rakazo.com/",
+    "founders": [
+      "Elie Steinbock"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "托管订阅与用量",
+    "kind": "创始人自述",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-22",
+        "usd": 10000,
+        "qualifier": "约",
+        "source": "https://x.com/elie2222/status/2135304393130184744"
+      }
+    ],
+    "topics": [
+      "从开源到商业化",
+      "AI 赚钱了"
+    ],
+    "summary": "面向希望让 AI 助手持续处理工作的个人与小团队，提供可自托管的开源 Agent，也销售带常驻电脑环境的托管方案；付费点不是模型本身，而是省去服务器维护。",
+    "story": "Elie Steinbock 将 Rakazo 做成开源、自托管的 AI 助手：用户可以给不同 Bot 分配任务，让它们使用浏览器、终端和文件，按计划运行并在关键操作前请求批准。代码以 Apache-2.0 开放，自行部署可以免费使用；需要常驻云端电脑、托管环境和更高计算额度的用户购买订阅。创始人在 2026 年 12 月 22 日公开自述，产品 MRR 约为 10,000 美元。该数字是创始人披露，不代表支付平台独立核验。",
+    "takeaway": "开源项目不一定要把代码功能分层收费。可以先把核心能力完整开源，再把用户必须长期运维的资源做成托管服务；用托管转化率、每个活跃 Bot 的计算成本和第三个月留存，验证用户究竟是在为功能还是省心付费。"
+  },
+  {
+    "slug": "maxfusion",
+    "name": "MaxFusion",
+    "url": "https://maxfusion.ai/",
+    "founders": [
+      "Stav Zilbershtein"
+    ],
+    "team": "",
+    "category": "营销工具",
+    "model": "订阅与用量",
+    "kind": "创始人自述",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "usd": 1500000,
+        "source": "https://x.com/mightyking/status/2136114714979807714"
+      }
+    ],
+    "summary": "向品牌、电商团队和广告代理商销售 AI 创意工作台，把竞品研究、广告图片与视频生成、素材编辑和发布串成一套流程，减少创意生产与测试的重复劳动。",
+    "story": "Stav Zilbershtein 创办的 MaxFusion 面向需要持续生产广告素材的品牌、代理商和创业团队。产品将竞品广告研究、创意生成、素材编辑与发布放进同一工作台，也可通过 MCP 接入 AI Agent。官网提供按月订阅与按量付费两种路径。Stav 于 2026 年 12 月 24 日公开自述，MaxFusion 的 ARR 达到 150 万美元；这是创始人披露的经营指标，并非支付账户审计结果。",
+    "takeaway": "广告生成工具不能只用“生成了多少张图”衡量价值。找一个真实投放团队，连续两周记录从 brief 到可投放素材的耗时、每个素材的测试成本和胜出率；只有素材迭代更快且投放结果不变差，工作流整合才有可持续的付费理由。"
+  },
+  {
+    "slug": "postpeer",
+    "name": "PostPeer",
+    "url": "https://www.postpeer.dev/",
+    "founders": [
+      "Jonathan Geiger",
+      "Yoav Mendelson"
+    ],
+    "team": "",
+    "category": "开发工具",
+    "model": "按量订阅",
+    "kind": "创始人自述",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-12-04",
+        "usd": 100000,
+        "source": "https://x.com/JonathanGeige18/status/2128820799045788040"
+      }
+    ],
+    "topics": [
+      "靠 API 赚钱",
+      "小而美的网站"
+    ],
+    "summary": "向 SaaS 开发者、代理商和营销团队销售统一社交媒体 API，用一次集成完成多平台发布、排程和管理，省去逐个平台处理 OAuth、SDK 与令牌刷新。",
+    "story": "Jonathan Geiger 与 Yoav Mendelson 都在自己的产品中遇到同一个工程问题：每个平台都有不同 API、OAuth 流程和令牌规则，原本一个下午能完成的集成常常拖成数周。两人把这套重复劳动做成 PostPeer，让开发者通过一个 API 发布和管理多个社交平台内容。产品按额度提供免费试用，持续使用的团队购买订阅与 credits。Jonathan 于 2026 年 12 月 4 日公开自述，PostPeer 的 ARR 已达到 100,000 美元；该数值按 ARR 记录，不把它误写成月营收。",
+    "takeaway": "面向开发者的 API 产品，先不要追求覆盖所有平台。挑三个目标客户最常用的平台，测量从注册到首次成功发布的时间、失败重试率和每月调用量；若接入时间明显缩短且客户愿意持续购买额度，再扩展更多平台。"
+  }
+]
