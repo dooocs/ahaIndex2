@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-25T08:28:23.920532+08:00",
+  "checkedAt": "2026-12-25T19:28:27.950130+08:00",
   "collectedAt": "2026-12-25T07:18:35.717784+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-25T08:28:23.920532+08:00",
-      "validUntil": "2027-01-01T08:28:23.920532+08:00",
+      "reviewedAt": "2026-12-25T19:28:27.950130+08:00",
+      "validUntil": "2027-01-01T19:28:27.950130+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -46,10 +46,10 @@
         ],
         "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 78
+        "score": 80
       },
-      "reviewedAt": "2026-12-25T08:28:23.920532+08:00",
-      "validUntil": "2027-01-01T08:28:23.920532+08:00",
+      "reviewedAt": "2026-12-25T19:28:27.950130+08:00",
+      "validUntil": "2027-01-01T19:28:27.950130+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     },
     {
@@ -72,8 +72,8 @@
         "alternative": "下单前和已有会员红包比较实付金额。",
         "score": 68
       },
-      "reviewedAt": "2026-12-25T08:28:23.920532+08:00",
-      "validUntil": "2026-12-26T08:28:23.920532+08:00",
+      "reviewedAt": "2026-12-25T19:28:27.950130+08:00",
+      "validUntil": "2026-12-26T19:28:27.950130+08:00",
       "origin": "2dbc523bd956deba719ce53b"
     }
   ],
@@ -275,6 +275,20 @@
       "until": 1798240715717
     },
     {
+      "id": "031a8a458a8bc524078f4b58",
+      "group": "deal",
+      "name": "限免｜Idyoma：和外国人互相教母语、练口语，终身会员免费领",
+      "use": "软件折扣",
+      "domain": "www.appinn.com",
+      "url": "https://www.appinn.com/idyoma/",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798240715717
+    },
+    {
       "id": "d50dda9b0c638ee4a6c268f9",
       "group": "edu",
       "name": "Stripe",
@@ -421,6 +435,20 @@
       "use": "学习课程",
       "domain": "education.github.com",
       "url": "https://education.github.com/pack#educative",
+      "quota": "学生包项目",
+      "cycle": "期限待查",
+      "check": "核对学校与地区资格",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "pack",
+      "until": 1798240715717
+    },
+    {
+      "id": "6b02aa39860c3b2ea35f705f",
+      "group": "edu",
+      "name": "Visme",
+      "use": "开发工具",
+      "domain": "education.github.com",
+      "url": "https://education.github.com/pack#visme",
       "quota": "学生包项目",
       "cycle": "期限待查",
       "check": "核对学校与地区资格",
@@ -617,20 +645,6 @@
       "use": "开发工具",
       "domain": "education.github.com",
       "url": "https://education.github.com/pack#pageclip",
-      "quota": "学生包项目",
-      "cycle": "期限待查",
-      "check": "核对学校与地区资格",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "pack",
-      "until": 1798240715717
-    },
-    {
-      "id": "6b02aa39860c3b2ea35f705f",
-      "group": "edu",
-      "name": "Visme",
-      "use": "开发工具",
-      "domain": "education.github.com",
-      "url": "https://education.github.com/pack#visme",
       "quota": "学生包项目",
       "cycle": "期限待查",
       "check": "核对学校与地区资格",
@@ -1532,20 +1546,6 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798240715717
-    },
-    {
-      "id": "031a8a458a8bc524078f4b58",
-      "group": "deal",
-      "name": "限免｜Idyoma：和外国人互相教母语、练口语，终身会员免费领",
-      "use": "软件折扣",
-      "domain": "www.appinn.com",
-      "url": "https://www.appinn.com/idyoma/",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
       "until": 1798240715717
     },
     {
