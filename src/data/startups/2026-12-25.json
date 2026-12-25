@@ -1,0 +1,76 @@
+[
+  {
+    "slug": "my-askai",
+    "name": "My AskAI",
+    "url": "https://myaskai.com/",
+    "founders": [
+      "Alex Rainey",
+      "Mike Heap"
+    ],
+    "team": "2 人",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-17",
+        "usd": 60000,
+        "source": "https://www.youtube.com/watch?v=p8Mms9hCe3o"
+      }
+    ],
+    "summary": "向使用 Zendesk、Intercom、Gorgias 等工单系统的 SaaS 与电商客服团队销售 AI 客服代理，在现有帮助台内自动回答重复问题、调用知识与订单信息，减少人工处理工单的成本。",
+    "story": "Alex Rainey 与 Mike Heap 于 2023 年创办 My AskAI，最初提供可定制的 AI 助手；两人发现 AI 能显著减少自己业务中的客服工作后，把产品聚焦到客户支持，并选择嵌入企业已经在用的 Zendesk、Intercom 等帮助台，而不是要求客户更换整套系统。2026 年 12 月 17 日的公开访谈中，两位创始人称团队仍只有两人、业务保持自举，服务 200 多家企业，MRR 约为 6 万美元。访谈还回顾了正式开发前的预售验证：先用假付费墙测试购买意愿，50 位用户各付 100 美元购买尚未开发的功能，之后才投入开发。",
+    "takeaway": "先别训练一个“什么都能答”的客服机器人。挑一家真实企业，抽取最近 1,000 张已解决工单，在现有帮助台旁路运行两周；比较自动解决率、人工接管率和每张工单成本，只有三项优于现状才谈替换或扩张。"
+  },
+  {
+    "slug": "campfire",
+    "name": "Campfire",
+    "url": "https://campfire.ai/",
+    "founders": [
+      "John Glasgow"
+    ],
+    "team": "",
+    "category": "企业服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-12-07",
+        "usd": 10000000,
+        "source": "https://www.buzzsprout.com/1889238/episodes/20214250-everyone-told-him-to-shut-down-9-months-in-then-he-hit-10m-arr-2-years-later-john-glasgow-co-founder-ceo-of-campfire"
+      }
+    ],
+    "topics": [
+      "低谷与转折"
+    ],
+    "summary": "向中型企业财务团队销售 AI 原生 ERP，把总账、银行、账单、工资和费用数据接在一起，自动匹配与对账，缩短月结并减少手工录入。",
+    "story": "John Glasgow 有十年金融从业经验，创办 Campfire 是为了做出自己在财务岗位上希望拥有的 ERP。产品早期几乎没有增长，团队一度从四人缩到一人；随着 AI 能力成熟，财务自动化的需求开始集中释放。2026 年 12 月 7 日的公开访谈称，Campfire 的 ARR 在不到一年内从 100 万美元增长到 1,000 万美元，约九成需求转为主动流入。它主要面向中型企业，而非预算和流程都较简单的小商户。",
+    "takeaway": "企业软件的迁移风险往往比功能差异更影响成交。可以先选一类财务流程，让新系统与旧 ERP 或 QuickBooks 并行一个月，逐项核对凭证、收入确认和月结结果；先证明数据能对上，再推动客户替换核心系统。"
+  },
+  {
+    "slug": "vugola",
+    "name": "Vugola",
+    "url": "https://www.vugola.com/",
+    "founders": [
+      "Vadim Strizheus"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-10-11",
+        "usd": 10000,
+        "qualifier": "超过",
+        "source": "https://www.starterstory.com/stories/i-m-19-and-i-built-this-11k-month-saas"
+      }
+    ],
+    "summary": "向 YouTube 创作者、播客和短视频团队销售 AI 视频编辑工具，把剪辑、切片和字幕等重复制作步骤变成可快速完成的工作流。",
+    "story": "Vadim Strizheus 在 19 岁时离开营销岗位，之前没有发布过应用。他观察到视频剪辑和内容切片已有明确市场，于是用 AI 编程工具在约五个月内做出 Vugola，并通过持续发布内容寻找用户。2026 年 10 月 11 日的 Starter Story 访谈中，他称产品拥有超过 20,000 名用户，月收入超过 10,000 美元。这里按月营收记录，不将其误写为 MRR；官网目前将产品定位为面向创作者的 AI Creator Studio。",
+    "takeaway": "别先做通用视频编辑器。找十位每周稳定发布视频的创作者，分别测量从原片到首条可发布短视频的耗时、字幕返工率和每周发布量；如果剪辑时间明显下降且发布频率提高，再决定是否扩展模板和多平台分发。"
+  }
+]
