@@ -1,19 +1,27 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
 import { isFeedBuild } from '../lib/build-scope';
-import { getDailyArchiveByDate, getItemsByDate, getLatestDailyArchive, getLatestDate } from '../lib/data';
+import { getDailyArchiveByDate, getItemsByDate, getLatestDailyArchive, getLatestDate, getTopicReportsByDate } from '../lib/data';
 import { HOME_TAB_TITLE, SITE_INTRO, SITE_NAME, SITE_SLOGAN, SITE_URL } from '../lib/site';
-import type { DailyArchive, ProcessedItem } from '../lib/types';
+import type { DailyArchive, DailyTopicReport, ProcessedItem } from '../lib/types';
 
 let latestDate: string | null = null;
 let items: ProcessedItem[] = [];
+let topicReports: DailyTopicReport[] = [];
 let dailyArchive: DailyArchive | null = null;
 
 if (!isFeedBuild()) {
   try {
     latestDate = await getLatestDate();
-    items = latestDate ? await getItemsByDate(latestDate) : [];
-    dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
+    if (latestDate) {
+      [items, topicReports, dailyArchive] = await Promise.all([
+        getItemsByDate(latestDate),
+        getTopicReportsByDate(latestDate),
+        getDailyArchiveByDate(latestDate),
+      ]);
+    } else {
+      dailyArchive = await getLatestDailyArchive();
+    }
   } catch (error) {
     if (!import.meta.env.DEV) throw error;
   }
@@ -28,19 +36,25 @@ const homeItems = items.map(item => {
     .filter(metric => metric.label !== '来源');
   return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
 });
+const hasTopics = topicReports.length > 0;
 ---
 
 <DailyPage
   items={homeItems}
+  topicReports={topicReports}
   dailyArchive={dailyArchive}
   date={latestDate ?? undefined}
   prevDate={null}
   showScore={false}
   showArchiveBanner={false}
   heading={SITE_NAME}
-  eyebrow="WEEKLY INTELLIGENCE · 每周情报"
-  leadTitle="每周情报"
-  leadSubcopy="面向独立个体与独立开发者的 AI 进展、产品信号与价值交付精选，只留列表摘要，高效速览。"
+  eyebrow={hasTopics ? 'COMMERCIAL PROPOSITION RADAR · 商业命题情报' : 'WEEKLY INTELLIGENCE · 每周情报'}
+  leadTitle={hasTopics ? '商业命题情报' : '每周情报'}
+  leadSubcopy={
+    hasTopics
+      ? '不按单条资讯罗列，围绕核心商业化命题深度拆解每日开源项目——研判托管省心税、国内本土化套利、AI 降维重构与 Agent 基建机会。'
+      : '面向独立个体与独立开发者的 AI 进展、产品信号与价值交付精选，只留列表摘要，高效速览。'
+  }
   initialLimit={5}
   sidebarMode="intro"
   title={HOME_TAB_TITLE}
