@@ -1,0 +1,96 @@
+[
+  {
+    "slug": "dropmagic",
+    "name": "DropMagic",
+    "url": "https://dropmagic.ai/",
+    "founders": [
+      "Loïc Berthelot"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-16",
+        "usd": 150000,
+        "source": "https://www.starterstory.com/stories/my-saas-makes-150k-mrr-here-s-my-exact-playbook"
+      }
+    ],
+    "summary": "向想快速开店的电商新手销售 AI 建站与营销工具，把商品导入、店铺搭建和广告启动压缩成一条短流程。",
+    "story": "Loïc Berthelot 先靠 YouTube 联盟推广把 DropMagic 做到约 40,000 美元 MRR；当预付推广费上涨、可合作的创作者有限时，团队转向持续生产短视频的 UGC 模式。2026 年 12 月 16 日的公开访谈中，Loïc 披露 DropMagic 的 MRR 已达到 150,000 美元，约十位创作者按月收取 500 至 800 美元基础费用，另有播放量奖金；这套内容渠道贡献了超过六成获客。",
+    "takeaway": "不要一开始签下一百位创作者。先找正在替同类产品制作内容的人，和一两位合作两周；把视频播放、站点访问、试用启动和付费分开追踪，只有能持续带来目标买家的格式才扩量。"
+  },
+  {
+    "slug": "soundboost",
+    "name": "SoundBoost",
+    "url": "https://soundboost.ai/",
+    "founders": [
+      "Berkan Cesur"
+    ],
+    "team": "",
+    "category": "AI 应用",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-09",
+        "usd": 38000,
+        "qualifier": "约",
+        "source": "https://www.starterstory.com/stories/how-i-built-it-45k-month-ai-micro-saas"
+      }
+    ],
+    "summary": "向音乐人和独立制作人提供 AI 母带处理、音轨分离与音乐视频生成，让创作者用文字描述声音目标并快速试听。",
+    "story": "音乐人 Berkan Cesur 从自己混音时遇到的麻烦出发，做出可用文字提示调整声音的 AI 母带工具。2026 年 12 月 9 日访谈中，他称最近 30 天总营收约 46,000 美元，其中月度经常性收入接近 38,000 美元；这两个口径不同，本文只记录 MRR。免费音轨分离工具每天处理约 8,000 次，虽然直接付费转化不高，却成为约三分之一新付费客户的首次接触入口。",
+    "takeaway": "免费工具不一定要独立赚钱。给它设一个明确的下游目标，例如让用户试听母带或购买视频生成，再按首次使用工具的用户群追踪后续付费，而不是只看免费功能本身的转化率。"
+  },
+  {
+    "slug": "levla",
+    "name": "Levla",
+    "url": "https://levla.app/",
+    "founders": [
+      "Edwin"
+    ],
+    "team": "",
+    "category": "移动应用",
+    "model": "订阅与买断",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "usd": 20000,
+        "qualifier": "约",
+        "source": "https://www.starterstory.com/stories/how-i-built-it-20k-month-mobile-app"
+      }
+    ],
+    "summary": "向想坚持习惯和待办计划的人提供带闲置 RPG 养成的习惯追踪器，完成日常任务可获得经验、金币并推动角色冒险。",
+    "story": "创始人 Edwin 花了近一年打磨 Levla，把习惯与待办清单接到一套持续运行的角色养成系统。2026 年 12 月 6 日访谈展示的近 30 天销售额接近 20,000 美元，但创始人说明其中约九成来自年付和终身买断，因此这不是 20,000 美元 MRR。产品先用约 50 名来自相邻习惯应用社群的测试者打磨体验，再逐步扩大推广。",
+    "takeaway": "当用户购买的是年付或终身方案，别只盯月度订阅。把首日留存、试用启动、年付占比和续费 cohort 分开看，才能判断精致体验究竟带来长期使用，还是只带来一次性购买。"
+  },
+  {
+    "slug": "ui-arc",
+    "name": "UI Arc",
+    "url": "https://uiarc.dev/",
+    "founders": [
+      "Elia Kuratli"
+    ],
+    "team": "独立开发",
+    "category": "开发工具",
+    "model": "年度与买断",
+    "kind": "媒体访谈",
+    "metric": "ARR",
+    "history": [
+      {
+        "date": "2026-12-20",
+        "usd": 14000,
+        "source": "https://www.starterstory.com/stories/i-built-a-website-that-made-95k-in-45-days"
+      }
+    ],
+    "summary": "向前端开发者和 AI 编程代理销售有统一设计规范的 UI 组件、页面区块与 MCP 指引，减少生成界面时的同质化和反复修整。",
+    "story": "瑞士开发者 Elia Kuratli 在 2026 年 9 月开始制作 UI Arc，先把自己反复需要的动效组件整理成库，再提供给 AI 代理调用的 MCP 服务。公开访谈披露，产品有 73 名订阅者，年度经常性收入约 14,000 美元；另外的终身授权销售和累计收入不应混算进 ARR。发布前他先用社交平台内容收集约 600 人候补名单，再推出付费组件。",
+    "takeaway": "组件库的价值不只是组件数量，而是让用户少做多少视觉返工。先公开一小组高质量组件和可运行示例，观察候补名单里真实项目的采用率，再决定哪些高级区块值得收费。"
+  }
+]
