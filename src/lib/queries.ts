@@ -12,12 +12,19 @@ import type {
   ProcessedItem,
   TrackInfo,
 } from './types.ts';
+import {
+  normalizeTopicReport,
+  topicReportsToScoreRows,
+  type DailyTopicReport,
+} from './topic-reports.ts';
 
 export type Db = SupabaseClient;
 
 // Server-side views are mandatory. Never retry against the raw table.
 const TABLE = 'published_edition_items';
 const ARTICLES = 'published_display_items';
+const TOPIC_REPORTS = 'published_daily_topic_reports';
+const TOPIC_REPORT_COLUMNS = 'report_date, topic_id, topic_order, topic_title, topic_subtitle, stats_summary, featured_blueprints, watchlist_items, cluster_signals, updated_at';
 /** Hosted Supabase returns at most this many rows per request. */
 export const PAGE_SIZE = 1000;
 
@@ -56,24 +63,116 @@ export function isMissingRelationError(error: unknown): boolean {
   );
 }
 
-// ─── Daily editions ─────────────────────────────────
+// ─── Daily editions & Proposition reports ───────────
 
-export async function getLatestDate(db: Db): Promise<string | null> {
-  const { data, error } = await db.from(TABLE).select('snapshot_date').order('snapshot_date', { ascending: false }).limit(1);
-  if (error) throw error;
-  return data?.[0]?.snapshot_date ?? null;
+export async function getTopicReportsByDate(db: Db, date: string): Promise<DailyTopicReport[]> {
+  try {
+    const rows = await fetchAllRows<unknown>((from, to) =>
+      db.from(TOPIC_REPORTS)
+        .select(TOPIC_REPORT_COLUMNS)
+        .eq('report_date', date)
+        .order('topic_order', { ascending: true })
+        .order('topic_id', { ascending: true })
+        .range(from, to),
+    );
+    return rows.map(normalizeTopicReport).filter((r): r is DailyTopicReport => r !== null);
+  } catch (error) {
+    if (isMissingRelationError(error)) return [];
+    throw error;
+  }
 }
 
-/** Every edition date, newest first. Reads two narrow columns. */
+export async function getTopicReportsForDates(db: Db, dates: string[]): Promise<DailyTopicReport[]> {
+  if (dates.length === 0) return [];
+  try {
+    const rows = await fetchAllRows<unknown>((from, to) =>
+      db.from(TOPIC_REPORTS)
+        .select(TOPIC_REPORT_COLUMNS)
+        .in('report_date', [...new Set(dates)])
+        .order('report_date', { ascending: false })
+        .order('topic_order', { ascending: true })
+        .order('topic_id', { ascending: true })
+        .range(from, to),
+    );
+    return rows.map(normalizeTopicReport).filter((r): r is DailyTopicReport => r !== null);
+  } catch (error) {
+    if (isMissingRelationError(error)) return [];
+    throw error;
+  }
+}
+
+export async function getAllTopicReports(db: Db): Promise<DailyTopicReport[]> {
+  try {
+    const rows = await fetchAllRows<unknown>((from, to) =>
+      db.from(TOPIC_REPORTS)
+        .select(TOPIC_REPORT_COLUMNS)
+        .order('report_date', { ascending: false })
+        .order('topic_order', { ascending: true })
+        .order('topic_id', { ascending: true })
+        .range(from, to),
+    );
+    return rows.map(normalizeTopicReport).filter((r): r is DailyTopicReport => r !== null);
+  } catch (error) {
+    if (isMissingRelationError(error)) return [];
+    throw error;
+  }
+}
+
+async function getLatestTopicReportDate(db: Db): Promise<string | null> {
+  try {
+    const { data, error } = await db.from(TOPIC_REPORTS).select('report_date').order('report_date', { ascending: false }).limit(1);
+    if (error) {
+      if (isMissingRelationError(error)) return null;
+      throw error;
+    }
+    return (data?.[0] as { report_date?: string } | undefined)?.report_date ?? null;
+  } catch (error) {
+    if (isMissingRelationError(error)) return null;
+    throw error;
+  }
+}
+
+async function getAllTopicReportDates(db: Db): Promise<string[]> {
+  try {
+    const rows = await fetchAllRows<{ report_date: string }>((from, to) =>
+      db.from(TOPIC_REPORTS)
+        .select('report_date, topic_id')
+        .order('report_date', { ascending: false })
+        .order('topic_id', { ascending: true })
+        .range(from, to),
+    );
+    return [...new Set(rows.map((r) => r.report_date))];
+  } catch (error) {
+    if (isMissingRelationError(error)) return [];
+    throw error;
+  }
+}
+
+export async function getLatestDate(db: Db): Promise<string | null> {
+  const [{ data, error }, latestTopicDate] = await Promise.all([
+    db.from(TABLE).select('snapshot_date').order('snapshot_date', { ascending: false }).limit(1),
+    getLatestTopicReportDate(db),
+  ]);
+  if (error) throw error;
+  const legacyDate = data?.[0]?.snapshot_date ?? null;
+  if (!legacyDate) return latestTopicDate;
+  if (!latestTopicDate) return legacyDate;
+  return latestTopicDate > legacyDate ? latestTopicDate : legacyDate;
+}
+
+/** Every edition date, newest first. Unifies legacy editions and proposition topic reports. */
 export async function getAllDates(db: Db): Promise<string[]> {
-  const data = await fetchAllRows<{ snapshot_date: string }>((from, to) =>
-    db.from(TABLE)
-      .select('snapshot_date, processed_item_id')
-      .order('snapshot_date', { ascending: false })
-      .order('processed_item_id', { ascending: true })
-      .range(from, to),
-  );
-  return [...new Set(data.map((r) => r.snapshot_date))];
+  const [data, topicDates] = await Promise.all([
+    fetchAllRows<{ snapshot_date: string }>((from, to) =>
+      db.from(TABLE)
+        .select('snapshot_date, processed_item_id')
+        .order('snapshot_date', { ascending: false })
+        .order('processed_item_id', { ascending: true })
+        .range(from, to),
+    ),
+    getAllTopicReportDates(db),
+  ]);
+  return [...new Set([...data.map((r) => r.snapshot_date), ...topicDates])].sort((a, b) => b.localeCompare(a));
 }
 
 // Apply the same byline and headline to the edition, detail and archive.
@@ -133,13 +232,37 @@ export async function getItemsByIds(db: Db, pids: string[]): Promise<ProcessedIt
 
 /** The edition dates immediately before and after `date`, if any. */
 export async function getNeighborDates(db: Db, date: string): Promise<{ prev: string | null; next: string | null }> {
-  const [prev, next] = await Promise.all([
+  const queryTopicNeighbor = async (dir: 'prev' | 'next'): Promise<string | null> => {
+    try {
+      const qBuilder = dir === 'prev'
+        ? db.from(TOPIC_REPORTS).select('report_date').lt('report_date', date).order('report_date', { ascending: false }).limit(1)
+        : db.from(TOPIC_REPORTS).select('report_date').gt('report_date', date).order('report_date', { ascending: true }).limit(1);
+      const { data, error } = await qBuilder;
+      if (error) {
+        if (isMissingRelationError(error)) return null;
+        throw error;
+      }
+      return (data?.[0] as { report_date?: string } | undefined)?.report_date ?? null;
+    } catch (error) {
+      if (isMissingRelationError(error)) return null;
+      throw error;
+    }
+  };
+
+  const [prev, next, topicPrev, topicNext] = await Promise.all([
     db.from(TABLE).select('snapshot_date').lt('snapshot_date', date).order('snapshot_date', { ascending: false }).limit(1),
     db.from(TABLE).select('snapshot_date').gt('snapshot_date', date).order('snapshot_date', { ascending: true }).limit(1),
+    queryTopicNeighbor('prev'),
+    queryTopicNeighbor('next'),
   ]);
   if (prev.error) throw prev.error;
   if (next.error) throw next.error;
-  return { prev: prev.data?.[0]?.snapshot_date ?? null, next: next.data?.[0]?.snapshot_date ?? null };
+
+  const legacyPrev = prev.data?.[0]?.snapshot_date ?? null;
+  const legacyNext = next.data?.[0]?.snapshot_date ?? null;
+  const bestPrev = !legacyPrev ? topicPrev : !topicPrev ? legacyPrev : (topicPrev > legacyPrev ? topicPrev : legacyPrev);
+  const bestNext = !legacyNext ? topicNext : !topicNext ? legacyNext : (topicNext < legacyNext ? topicNext : legacyNext);
+  return { prev: bestPrev, next: bestNext };
 }
 
 export interface ArticleRouteItem {
@@ -197,30 +320,49 @@ export interface ScoreRow {
 const SCORE_COLUMNS = 'snapshot_date, processed_item_id, rank, aha_index, processed_title, source_name, tags, original_url';
 
 export async function getScoreRows(db: Db): Promise<ScoreRow[]> {
-  const rows = await fetchAllRows<ScoreRow>((from, to) =>
-    db.from(TABLE)
-      .select(SCORE_COLUMNS)
-      .order('snapshot_date', { ascending: false })
-      .order('rank', { ascending: true })
-      .order('processed_item_id', { ascending: true })
-      .range(from, to),
+  const [rows, topicReports] = await Promise.all([
+    fetchAllRows<ScoreRow>((from, to) =>
+      db.from(TABLE)
+        .select(SCORE_COLUMNS)
+        .order('snapshot_date', { ascending: false })
+        .order('rank', { ascending: true })
+        .order('processed_item_id', { ascending: true })
+        .range(from, to),
+    ),
+    getAllTopicReports(db),
+  ]);
+  const legacyRows = rows.map(withEditorialCopy);
+  const legacyDates = new Set(legacyRows.map((r) => r.snapshot_date));
+  const topicRows = topicReportsToScoreRows(topicReports, legacyDates);
+  if (topicRows.length === 0) return legacyRows;
+  return [...legacyRows, ...topicRows].sort(
+    (a, b) => b.snapshot_date.localeCompare(a.snapshot_date) || a.rank - b.rank || a.processed_item_id.localeCompare(b.processed_item_id),
   );
-  return rows.map(withEditorialCopy);
 }
 
 /** Score rows of the given editions only, in the same order as getScoreRows. */
 export async function getScoreRowsForDates(db: Db, dates: string[]): Promise<ScoreRow[]> {
   if (dates.length === 0) return [];
-  const rows = await fetchAllRows<ScoreRow>((from, to) =>
-    db.from(TABLE)
-      .select(SCORE_COLUMNS)
-      .in('snapshot_date', [...new Set(dates)])
-      .order('snapshot_date', { ascending: false })
-      .order('rank', { ascending: true })
-      .order('processed_item_id', { ascending: true })
-      .range(from, to),
+  const uniqueDates = [...new Set(dates)];
+  const [rows, topicReports] = await Promise.all([
+    fetchAllRows<ScoreRow>((from, to) =>
+      db.from(TABLE)
+        .select(SCORE_COLUMNS)
+        .in('snapshot_date', uniqueDates)
+        .order('snapshot_date', { ascending: false })
+        .order('rank', { ascending: true })
+        .order('processed_item_id', { ascending: true })
+        .range(from, to),
+    ),
+    getTopicReportsForDates(db, uniqueDates),
+  ]);
+  const legacyRows = rows.map(withEditorialCopy);
+  const legacyDates = new Set(legacyRows.map((r) => r.snapshot_date));
+  const topicRows = topicReportsToScoreRows(topicReports, legacyDates);
+  if (topicRows.length === 0) return legacyRows;
+  return [...legacyRows, ...topicRows].sort(
+    (a, b) => b.snapshot_date.localeCompare(a.snapshot_date) || a.rank - b.rank || a.processed_item_id.localeCompare(b.processed_item_id),
   );
-  return rows.map(withEditorialCopy);
 }
 
 /** (article, date) pairs of editions in [from, to], newest date first. */

@@ -23,10 +23,25 @@ const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error('Site verification requires SUPABASE_URL and SUPABASE_BUILD_KEY');
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const { data, error } = await client.from('published_edition_items').select('snapshot_date')
-  .order('snapshot_date', { ascending: false }).limit(1).abortSignal(AbortSignal.timeout(20_000));
+const [{ data, error }, topicRes] = await Promise.all([
+  client.from('published_edition_items').select('snapshot_date')
+    .order('snapshot_date', { ascending: false }).limit(1).abortSignal(AbortSignal.timeout(20_000)),
+  client.from('published_daily_topic_reports').select('report_date')
+    .order('report_date', { ascending: false }).limit(1).abortSignal(AbortSignal.timeout(20_000)),
+]);
 if (error) throw new Error(`Could not verify the latest database edition: ${error.code} ${error.message}`);
-const latestDate = data?.[0]?.snapshot_date;
+const missingTopicView = topicRes.error && (
+  topicRes.error.code === '42P01' ||
+  topicRes.error.code === 'PGRST205' ||
+  topicRes.error.message?.includes('schema cache') ||
+  topicRes.error.message?.includes('Could not find the table')
+);
+if (topicRes.error && !missingTopicView) {
+  throw new Error(`Could not verify the latest topic report edition: ${topicRes.error.code} ${topicRes.error.message}`);
+}
+const legacyLatest = data?.[0]?.snapshot_date ?? null;
+const topicLatest = missingTopicView ? null : (topicRes.data?.[0]?.report_date ?? null);
+const latestDate = !legacyLatest ? topicLatest : !topicLatest ? legacyLatest : (topicLatest > legacyLatest ? topicLatest : legacyLatest);
 if (!latestDate) throw new Error('No latest database edition found');
 
 const dist = path.resolve(values.dist);

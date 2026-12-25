@@ -10,7 +10,7 @@ import { getEditorialBlogPosts } from './blog-editorial.ts';
 import { getFeedPosts, getOverviewPosts } from './feed.ts';
 import { applyCreatorSettings, feedAuthorProfiles, type CreatorSetting } from './feed-authors.ts';
 import { curatedHomeArticleIds, isArticleIndexable, loadSeoArticleRoutes } from './seo-routes.mjs';
-import type { DailyArchive } from './types';
+import type { DailyArchive, DailyTopicReport } from './types';
 
 export type { ArticleRouteItem } from './queries.ts';
 export type { StaticBlogPost } from './blog-data.ts';
@@ -81,6 +81,8 @@ export const getLatestDate = () => memo('latestDate', () => q.getLatestDate(db()
 export const getAllDates = () => memo('allDates', () => q.getAllDates(db()));
 export const getArticleItems = (date: string) => memo(`articleItems:${date}`, () => q.getItemsByDate(db(), date, true));
 export const getItemsByDate = (date: string) => memo(`itemsByDate:${date}`, () => q.getItemsByDate(db(), date));
+export const getTopicReportsByDate = (date: string): Promise<DailyTopicReport[]> =>
+  memo(`topicReports:${date}`, () => q.getTopicReportsByDate(db(), date));
 export const getNeighborDates = (date: string) => memo(`neighbors:${date}`, async () => {
   if (!isDailyBuild()) {
     // A full build has every date in hand (newest first); no extra queries.

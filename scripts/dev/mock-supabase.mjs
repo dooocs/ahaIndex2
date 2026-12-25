@@ -516,11 +516,163 @@ function visibleTables(fixture, latestDate) {
   if (!latestDate) return fixture;
   return Object.fromEntries(Object.entries(fixture).map(([table, rows]) => [
     table,
-    rows.filter((row) => !row.snapshot_date || row.snapshot_date <= latestDate),
+    rows.filter((row) => {
+      const d = row.snapshot_date || row.report_date;
+      return !d || d <= latestDate;
+    }),
   ]));
 }
 
+export function buildMockTopicReports(reportDate = '2026-02-20') {
+  return [
+    {
+      report_date: reportDate,
+      topic_id: 'saas_opportunity',
+      topic_order: 1,
+      topic_title: '命题一 · GitHub 开源项目 SaaS 化机会',
+      topic_subtitle: '从每日热门开源仓库中筛选具备托管省心税、国内本土化套利、AI 降维重构与 Agent 基建潜力的商业标的',
+      stats_summary: {
+        total_scanned: 58,
+        dedup_skipped: 15,
+        rule_filtered: 29,
+        triage_filtered: 7,
+        deep_evaluated: 7,
+        featured_count: 2,
+        watchlist_count: 2,
+      },
+      featured_blueprints: [
+        {
+          repo_key: 'documenso/documenso',
+          repo_full_name: 'documenso/documenso',
+          html_url: 'https://github.com/documenso/documenso',
+          homepage_url: 'https://documenso.com',
+          stars_count: 9200,
+          stars_delta_24h: 340,
+          primary_language: 'TypeScript',
+          license_spdx: 'MIT',
+          license_tier: 'GREEN',
+          grade: 'S',
+          final_score: 91,
+          primary_playbook: 'CHINA_ARBITRAGE',
+          primary_playbook_label: '出海反哺 · 国内版 SaaS',
+          secondary_playbooks: ['AI_REBUILD'],
+          secondary_playbook_labels: ['AI 化重构 · 降维自动驾驶'],
+          domain_tags: ['跨境电子签章', '外贸合规'],
+          one_line_commercial_pitch: '面向出海与跨境外贸团队的中英双语 AI 合同风险审查与轻量电子签章 SaaS',
+          external_facts_verified: {
+            has_official_saas: true,
+            official_pricing_anchor: 'Individual $24/mo · Teams $49/mo',
+            pricing_probe_url: 'https://documenso.com/pricing',
+            china_giant_free_monopoly: false,
+            china_market_status: '国内传统电子签侧重境内重商务销售，跨境轻量外贸中英签署与飞书审批打通存在空白',
+            compliance_risk_notes: '主打跨境外贸业务合同流转，境内法定效力场景需对接持牌 CA 通道',
+          },
+          target_buyer_persona: '中小型跨境电商、外贸 SOHO 与出海 SaaS 商务团队',
+          why_they_pay: '免去证书签发与海外邮件送达运维，支持微信/支付宝订阅开票并内置双语合同 AI 审阅。',
+          must_build_cloud_features: [
+            '国内加速节点 + 微信/支付宝订阅与增值税电子专票体系',
+            '基于国产大模型的中英外贸合同条款风险一键标红 Copilot',
+            '飞书 / 企业微信审批通过后自动发送外贸签署链接闭环',
+          ],
+          pricing_strategy: '免费版每月 3 份带品牌水印；专业版 99 元/月；AI 合同深审按 Credits 点数包计费。',
+          gtm_cold_start: '跨境卖家社群上线「免费外贸英文合同 AI 避坑体检」小工具获客转化。',
+          fatal_risks_and_pitfalls: '需锁定 MIT 分支提交并替换全部原品牌商标，明确界定跨境商务适用边界。',
+        },
+        {
+          repo_key: 'firecrawl/firecrawl',
+          repo_full_name: 'firecrawl/firecrawl',
+          html_url: 'https://github.com/firecrawl/firecrawl',
+          homepage_url: 'https://www.firecrawl.dev',
+          stars_count: 24500,
+          stars_delta_24h: 510,
+          primary_language: 'TypeScript',
+          license_spdx: 'AGPL-3.0',
+          license_tier: 'YELLOW_STRICT',
+          grade: 'A',
+          final_score: 79,
+          primary_playbook: 'AGENT_INFRA',
+          primary_playbook_label: 'Agent 基建 · 云端 MCP/API',
+          secondary_playbooks: [],
+          secondary_playbook_labels: [],
+          domain_tags: ['网页抓取MCP', 'Agent基建'],
+          one_line_commercial_pitch: '面向国内 AI Agent 开发者的免海外卡高并发动态网页清洗与标准 MCP 云服务',
+          external_facts_verified: {
+            has_official_saas: true,
+            official_pricing_anchor: 'Hobby $16/mo · Standard $83/mo',
+            pricing_probe_url: 'https://www.firecrawl.dev/pricing',
+            china_giant_free_monopoly: false,
+            china_market_status: '国内开发者绑美元卡不便且自建无头浏览器集群代理池运维极重',
+            compliance_risk_notes: '严格遵守 robots.txt 与公开网页边界，禁止用于非公开或个人隐私数据采集',
+          },
+          target_buyer_persona: 'AI Agent 独立开发者、企业知识库 RAG 团队',
+          why_they_pay: '自维护 Playwright 渲染集群与反爬代理池成本远高于按次 API 调用费。',
+          must_build_cloud_features: [
+            '标准 MCP Server 与兼容 SDK 一键接入 + 支付宝/微信按量充值',
+            '无头浏览器弹性沙箱池与 Markdown 干净正文结构化缓存',
+          ],
+          pricing_strategy: '注册赠 500 Credits，按成功解析页数阶梯计费，严控并发防算力薅穿。',
+          gtm_cold_start: '发布 Cursor / Claude Desktop 即插即用国内高速 MCP 插件包引流。',
+          fatal_risks_and_pitfalls: 'AGPL-3.0 协议要求网络服务端若修改核心引擎需同步开源修改部分。',
+        },
+      ],
+      watchlist_items: [
+        {
+          repo_full_name: 'n8n-io/n8n',
+          html_url: 'https://github.com/n8n-io/n8n',
+          homepage_url: 'https://n8n.io',
+          stars_count: 58000,
+          stars_delta_24h: 290,
+          license_spdx: 'NOASSERTION',
+          license_tier: 'RED_RESTRICTED',
+          grade: 'B',
+          final_score: 71,
+          primary_playbook: 'AI_REBUILD',
+          primary_playbook_label: 'AI 化重构 · 降维自动驾驶',
+          domain_tags: ['工作流自动化'],
+          highlight: '对话直接生成自动化工作流需求极强，海外 Cloud 定价 €24/月起',
+          blocker: 'Sustainable Use 协议禁止直接托管售卖，仅可独立重写垂直场景',
+        },
+        {
+          repo_full_name: 'plausible/analytics',
+          html_url: 'https://github.com/plausible/analytics',
+          homepage_url: 'https://plausible.io',
+          stars_count: 21200,
+          stars_delta_24h: 85,
+          license_spdx: 'AGPL-3.0',
+          license_tier: 'YELLOW_STRICT',
+          grade: 'B',
+          final_score: 66,
+          primary_playbook: 'CLASSIC_CLOUD',
+          primary_playbook_label: '经典平替 · 一键托管云',
+          domain_tags: ['轻量网站统计'],
+          highlight: 'ClickHouse 自部署内存开销大，独立站长有轻量托管需求',
+          blocker: 'AGPL 传染协议 + 国内百度/腾讯免费统计挤压低端市场',
+        },
+      ],
+      cluster_signals: [
+        {
+          track_name: '网页抓取MCP',
+          repo_count: 3,
+          avg_score: 76.3,
+          dominant_playbook: 'AGENT_INFRA',
+          dominant_playbook_label: 'Agent 基建 · 云端 MCP/API',
+          signal_summary: '近 7 日在「网页抓取MCP」方向连续涌现 3 个商业潜力达标开源项目（均分 76.3），底层开源供给已跨过可用阈值，适合围绕「Agent 基建 · 云端 MCP/API」整合切入。',
+          sample_repos: [
+            { repo_full_name: 'firecrawl/firecrawl', html_url: 'https://github.com/firecrawl/firecrawl', final_score: 79, grade: 'A', primary_playbook: 'AGENT_INFRA', pitch: '动态网页清洗 MCP' },
+            { repo_full_name: 'browserbase/stagehand', html_url: 'https://github.com/browserbase/stagehand', final_score: 77, grade: 'A', primary_playbook: 'AGENT_INFRA', pitch: 'AI 浏览器操作框架' },
+            { repo_full_name: 'unclecode/crawl4ai', html_url: 'https://github.com/unclecode/crawl4ai', final_score: 73, grade: 'A', primary_playbook: 'AGENT_INFRA', pitch: 'LLM 友好异步爬虫' },
+          ],
+        },
+      ],
+      updated_at: `${reportDate}T02:00:00Z`,
+    },
+  ];
+}
+
 export function startMockSupabase({ port = PORT, latestDate = process.env.MOCK_LATEST_DATE, fixture = buildFixture() } = {}) {
+  if (process.env.MOCK_TOPIC_REPORTS === '1' && !fixture.published_daily_topic_reports) {
+    fixture = { ...fixture, published_daily_topic_reports: buildMockTopicReports(latestDate || '2026-02-20') };
+  }
   const tables = visibleTables(fixture, latestDate);
   if (process.env.MOCK_FEED_FILE) tables.proc_feed_posts = JSON.parse(readFileSync(process.env.MOCK_FEED_FILE, 'utf8'));
   // 1x1 transparent PNG for mock blog-media downloads.
