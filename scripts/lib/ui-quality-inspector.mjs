@@ -577,6 +577,39 @@ export async function inPageAudit(options = {}) {
     }
   }
 
+  // 8. Layout geometry: structural grid/container track blowout & crushed narrow prose columns
+  for (const container of document.querySelectorAll('.layout, main, .main-col, .side-col')) {
+    if (!visible(container)) continue;
+    const cs = getComputedStyle(container);
+    if (cs.overflowX === 'auto' || cs.overflowX === 'scroll' || cs.overflowX === 'hidden' || cs.overflowX === 'clip') continue;
+    const cBox = container.getBoundingClientRect();
+    for (const child of container.children) {
+      if (!visible(child)) continue;
+      const chStyle = getComputedStyle(child);
+      if (chStyle.position === 'fixed' || chStyle.position === 'absolute') continue;
+      const chBox = child.getBoundingClientRect();
+      if (chBox.right > cBox.right + 4 || chBox.left < cBox.left - 4) {
+        push(
+          'layout',
+          `container track overflow (${Math.round(chBox.left)}..${Math.round(chBox.right)} outside ${Math.round(cBox.left)}..${Math.round(cBox.right)}) on ${label(child)}`,
+        );
+      }
+    }
+  }
+
+  for (const el of document.querySelectorAll('p, dd, li, blockquote, h1, h2, h3, h4')) {
+    if (!visible(el)) continue;
+    const compact = (el.textContent || '').trim().replace(/\s+/g, '');
+    if (compact.length < 18) continue;
+    const s = getComputedStyle(el);
+    if (s.writingMode && !s.writingMode.startsWith('horizontal')) continue;
+    const box = el.getBoundingClientRect();
+    const lineH = parseFloat(s.lineHeight) || (parseFloat(s.fontSize) || 14) * 1.4;
+    if (box.width < 84 && box.height >= lineH * 3.5 && box.height > box.width * 2.2) {
+      push('layout', `crushed narrow text column (${box.width.toFixed(0)}x${box.height.toFixed(0)}px) on ${label(el)}`);
+    }
+  }
+
   return problems;
   } finally {
     freezeStyle?.remove();

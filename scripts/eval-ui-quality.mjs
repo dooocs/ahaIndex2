@@ -18,8 +18,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import zlib from 'node:zlib';
-import { buildFixture, startMockSupabase } from './dev/mock-supabase.mjs';
-import { launchCdpBrowser } from './lib/cdp-lite.mjs';
+import { buildFixture, buildMockTopicReports, startMockSupabase } from './dev/mock-supabase.mjs';
+import { findChromeBinary, launchCdpBrowser } from './lib/cdp-lite.mjs';
 import { auditCdpPage, auditPlaywrightPage, evaluateAgainstBaseline } from './lib/ui-quality-inspector.mjs';
 
 function runAsync(cmd, args, options) {
@@ -110,6 +110,7 @@ export function discoverDefaultRoutes(repoRoot = process.cwd()) {
   return [
     // Strict zero-defect shelves, detail templates, and utility routes
     { path: '/', narrowMobile: true },
+    { path: '/daily/2026-02-19' },
     { path: '/blog', narrowMobile: true },
     ...editorialSlugs.map(slug => ({ path: `/blog/${slug}`, cover: true })),
     { path: '/people', narrowMobile: true },
@@ -166,7 +167,14 @@ function startStaticMergedServer(roots) {
 async function createBrowserSession({ targetOrigin, useOfflineStubs, mockImgBuf }) {
   const pw = await import('playwright').catch(() => null);
   if (pw?.chromium) {
-    const browser = await pw.chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined });
+    let browser;
+    try {
+      browser = await pw.chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined });
+    } catch (err) {
+      const fallbackBin = findChromeBinary();
+      if (!fallbackBin) throw err;
+      browser = await pw.chromium.launch({ executablePath: fallbackBin });
+    }
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.setDefaultTimeout(30000);
     let runtimeWatch = { allowedDocPath: '', allowedStatuses: [200] };
@@ -291,14 +299,18 @@ async function main() {
     options: {
       origin: { type: 'string', default: '' },
       'build-static': { type: 'boolean', default: false },
+      'prebuilt-dist': { type: 'string', default: '' },
+      'prebuilt-export': { type: 'string', default: '' },
+      'prebuilt-media': { type: 'string', default: '' },
+      routes: { type: 'string', default: '' },
       offline: { type: 'boolean', default: false },
       baseline: { type: 'string', default: 'tests/e2e/ui-quality-baseline.json' },
       out: { type: 'string', default: '/tmp/ui-quality' },
     },
   });
 
-  if (!values.origin && !values['build-static']) {
-    throw new Error('Specify either --build-static or --origin https://...');
+  if (!values.origin && !values['build-static'] && !values['prebuilt-dist']) {
+    throw new Error('Specify --build-static, --prebuilt-dist <dir>, or --origin https://...');
   }
 
   const repoRoot = process.cwd();
@@ -312,10 +324,19 @@ async function main() {
   let staticServer = null;
   let workDir = null;
   let targetOrigin = values.origin.replace(/\/+$/, '');
-  const useOfflineStubs = Boolean(values['build-static'] || values.offline);
+  const useOfflineStubs = Boolean(values['build-static'] || values['prebuilt-dist'] || values.offline);
 
   try {
-    if (values['build-static']) {
+    if (values['prebuilt-dist']) {
+      const roots = [
+        values['prebuilt-export'] ? path.resolve(repoRoot, values['prebuilt-export']) : '',
+        values['prebuilt-media'] ? path.resolve(repoRoot, values['prebuilt-media']) : '',
+        path.resolve(repoRoot, values['prebuilt-dist']),
+      ].filter(dir => dir && existsSync(dir));
+      staticServer = await startStaticMergedServer(roots);
+      targetOrigin = `http://127.0.0.1:${staticServer.address().port}`;
+      console.log(`[eval-ui-quality] Serving prebuilt production bundle at ${targetOrigin}`);
+    } else if (values['build-static']) {
       workDir = mkdtempSync(path.join(tmpdir(), 'aha-ui-static-'));
       const distDir = path.resolve(repoRoot, 'dist');
       const exportDir = path.join(workDir, 'export');
@@ -323,7 +344,12 @@ async function main() {
       const invFile = path.join(workDir, 'remote.json');
       writeFileSync(invFile, JSON.stringify({ objects: {} }));
 
-      mockDb = await startMockSupabase({ port: 0, fixture: buildFixture() });
+      const baseFixture = buildFixture();
+      const staticFixture = {
+        ...baseFixture,
+        published_daily_topic_reports: buildMockTopicReports('2026-02-20'),
+      };
+      mockDb = await startMockSupabase({ port: 0, fixture: staticFixture });
       const buildEnv = {
         ...process.env,
         SUPABASE_URL: `http://127.0.0.1:${mockDb.address().port}`,
@@ -352,7 +378,13 @@ async function main() {
       console.log(`[eval-ui-quality] Serving static production bundle at ${targetOrigin}`);
     }
 
-    const routes = discoverDefaultRoutes(repoRoot);
+    const explicitRoutes = values.routes
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const routes = explicitRoutes.length > 0
+      ? explicitRoutes.map(p => ({ path: p, narrowMobile: true }))
+      : discoverDefaultRoutes(repoRoot);
     const viewports = [{ width: 1280, height: 800 }, { width: 390, height: 844 }];
     const mockImgBuf = makeMockFixturePng();
 
@@ -396,11 +428,12 @@ async function main() {
         }
       }
 
-      // Narrow 320px mobile overflow & clipping stress test on the 5 primary shelves
-      const narrowVp = { width: 320, height: 640 };
-      await session.setViewport(narrowVp);
-      for (const r of routes.filter(route => route.narrowMobile)) {
-        await auditRouteAtViewport(r, narrowVp);
+      // Narrow 1024px split-screen desktop & 320px mobile overflow/track-blowout stress tests on primary shelves
+      for (const stressVp of [{ width: 1024, height: 768 }, { width: 320, height: 640 }]) {
+        await session.setViewport(stressVp);
+        for (const r of routes.filter(route => route.narrowMobile)) {
+          await auditRouteAtViewport(r, stressVp);
+        }
       }
 
       // Interactive filter/tab transition re-audits on primary shelves
