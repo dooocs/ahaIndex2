@@ -1,27 +1,18 @@
 ---
 import TabLayout from '../layouts/TabLayout.astro';
 import BriefingCard from './BriefingCard.astro';
-import TopicDailyView from './TopicDailyView.astro';
-import Sidebar from './Sidebar.astro';
-import type { ProcessedItem, DailyArchive, DailyTopicReport } from '../lib/types';
+import type { ProcessedItem, DailyArchive } from '../lib/types';
 import HomeSidebar from './HomeSidebar.astro';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
 
-/** A weekly intelligence edition (homepage or /daily/<date>); page metadata goes straight to TabLayout. */
+/** Single-page Weekly Intelligence listing (homepage); page metadata goes straight to TabLayout. */
 interface Props extends LayoutProps {
   items: ProcessedItem[];
-  topicReports?: DailyTopicReport[];
   dailyArchive?: DailyArchive | null;
   date?: string;
-  /**
-   * The edition before this one, linked as 上一期 in the HTML: a crawler walks
-   * the archive backwards from the edition. 下一期 is filled in by
-   * scripts/sidebar.ts from /data/summary.json, so an old page never needs a
-   * rebuild to link to a newer edition.
-   */
   prevDate?: string | null;
   showArchiveBanner?: boolean;
   heading?: string;
@@ -35,64 +26,55 @@ interface Props extends LayoutProps {
 
 const {
   items,
-  topicReports = [],
-  dailyArchive = null,
   date,
-  prevDate = null,
-  showArchiveBanner = true,
   heading,
   eyebrow,
   leadTitle,
   leadSubcopy,
   initialLimit,
-  sidebarMode = 'score',
+  sidebarMode = 'intro',
   ...layout
 } = Astro.props;
 
-const hasTopicReports = topicReports.length > 0;
-const snapshotDate = date || topicReports[0]?.report_date || (items.length > 0 ? items[0].snapshot_date : undefined);
+const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefined);
 const displayItems = selectDailyItems(items);
 const isHome = sidebarMode === 'intro';
 const visibleLimit = typeof initialLimit === 'number' && initialLimit > 0 ? initialLimit : displayItems.length;
-const capped = !hasTopicReports && displayItems.length > visibleLimit;
+const capped = displayItems.length > visibleLimit;
 const remainingCount = capped ? displayItems.length - visibleLimit : 0;
 const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
 ---
 
-<TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
+<TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={false}>
   {heading && <h1 class="sr-only">{heading}</h1>}
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
       <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"> · {SITE_SLOGAN}</span>
     </a>
   )}
-  {!hasTopicReports && (eyebrow || leadTitle || leadSubcopy) && (
+  {(eyebrow || leadTitle || leadSubcopy) && (
     <header class="briefing-lead">
       <div class="briefing-lead-top">
         {eyebrow && <span class="briefing-kicker">{eyebrow}</span>}
-        {displayItems.length > 0 ? (
+        {displayItems.length > 0 && (
           <span class="briefing-ledger-note">
             {formattedDate ? `更新于 ${formattedDate} · ` : ''}共 {displayItems.length} 条
           </span>
-        ) : null}
+        )}
       </div>
       {leadTitle && <p class="briefing-heading">{leadTitle}</p>}
       {leadSubcopy && <p class="briefing-subcopy">{leadSubcopy}</p>}
     </header>
   )}
-  {hasTopicReports ? (
-    <TopicDailyView reports={topicReports} editionDate={formattedDate} />
-  ) : (
-    <div class="article-list" id="article-list">
-      {displayItems.length > 0 ? (
-        displayItems.map((item, index) => (
-          <BriefingCard item={item} index={index} date={snapshotDate} hidden={capped && index >= visibleLimit} />
-        ))
-      ) : (
-        <div class="loading-state">本期暂无更新</div>
-      )}
-    </div>
-  )}
+  <div class="article-list" id="article-list">
+    {displayItems.length > 0 ? (
+      displayItems.map((item, index) => (
+        <BriefingCard item={item} index={index} date={snapshotDate} hidden={capped && index >= visibleLimit} />
+      ))
+    ) : (
+      <div class="loading-state">本期暂无更新</div>
+    )}
+  </div>
   {capped && (
     <>
       <div
@@ -122,12 +104,8 @@ const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
       </noscript>
     </>
   )}
-  <nav class="edition-nav" aria-label="往期导航" data-edition-nav hidden={!prevDate}>
-    {prevDate ? <a href={`/daily/${prevDate}`} rel="prev">← 上一期 · {prevDate}</a> : <span></span>}
-    <a data-next-edition rel="next" hidden></a>
-  </nav>
   <Fragment slot="side">
-    {isHome ? <HomeSidebar /> : <Sidebar items={items} dailyArchive={dailyArchive} date={snapshotDate} />}
+    <HomeSidebar />
   </Fragment>
 </TabLayout>
 
@@ -216,32 +194,6 @@ const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
   .briefing-more-btn:focus-visible {
     outline: 2px solid #9e2a1e;
     outline-offset: 2px;
-  }
-
-  .edition-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin: 32px 0 8px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    font-family: var(--fm);
-    font-size: 11px;
-    letter-spacing: 0.05em;
-  }
-
-  .edition-nav[hidden],
-  .edition-nav [hidden] {
-    display: none;
-  }
-
-  .edition-nav a {
-    color: #9e2a1e;
-    text-decoration: none;
-  }
-
-  .edition-nav a:hover {
-    color: var(--ink);
   }
 
   @media (max-width: 768px) {

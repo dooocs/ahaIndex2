@@ -4,9 +4,9 @@ import { SHELVES, labGroups, sectionForPath, visibleShelves } from '../src/lib/s
 
 test('every path lights the tab of its section', () => {
   assert.equal(sectionForPath('/'), 'daily');
-  assert.equal(sectionForPath('/daily/2026-10-19'), 'daily');
+  assert.equal(sectionForPath('/daily/2026-10-19'), null);
   assert.equal(sectionForPath('/article/abc'), 'daily');
-  assert.equal(sectionForPath('/history'), 'daily');
+  assert.equal(sectionForPath('/history'), null);
   assert.equal(sectionForPath('/projects/x'), null);
   for (const path of ['/ai-timeline', '/ai-timeline/', '/ai-timeline/domain/learning/', '/ai-timeline/events/2018-bert/']) {
     assert.equal(sectionForPath(path), null, path);

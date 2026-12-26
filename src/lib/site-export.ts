@@ -311,10 +311,10 @@ export function retiredPortalRoutes(keys: Iterable<string>): Map<string, string>
   for (const key of keys) {
     const route = key.replace(/\/index\.html$/, '');
     let target: string;
-    if (/^topics(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(route)) target = '/daily';
+    if (/^topics(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(route)) target = '/';
     else if (route === 'pricing') target = '/';
     else if (route === 'lab') target = '/about';
-    else if (route === 'search') target = '/history';
+    else if (route === 'search') target = '/';
     else continue;
     routes.set(route + '/index.html', target);
   }

@@ -6,7 +6,7 @@ import type { ArticleRouteItem } from './queries.ts';
 import { WHITE_NOISE_PATHS } from './white-noise-tracks.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/history', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
+export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 export type SitemapIndexEntry = { url: string; lastmod?: string };
@@ -65,23 +65,17 @@ export function renderSitemapIndex(entries: SitemapIndexEntry[]): string {
   ].join('');
 }
 
-/** `dates`: deployed edition dates, any order. `people`: written people (unwritten pages are noindex). */
+/** `dates`: deployed edition dates (unused for pages now that Weekly Intelligence lives on `/`). `people`: written people. */
 export function getPagesSitemapEntries(
-  dates: string[],
+  _dates: string[],
   people: PersonDates[],
-  options: { includeDailyIndex?: boolean } = {},
+  _options: { includeDailyIndex?: boolean } = {},
 ): SitemapEntry[] {
-  const { includeDailyIndex = true } = options;
-  const sortedDates = [...dates].sort();
-  const months = [...new Set(sortedDates.map((date) => date.slice(0, 7)))].sort();
   const sortedPeople = [...people].sort((a, b) => a.slug.localeCompare(b.slug));
   const latestPerson = sortedPeople.map((p) => p.updated_at).sort().at(-1);
   return [
     ...STATIC_PATHS.map((path) => ({ url: absoluteUrl(path) })),
-    ...(includeDailyIndex ? [{ url: absoluteUrl('/daily') }] : []),
     { url: absoluteUrl('/people'), lastmod: latestPerson },
-    ...months.map((month) => ({ url: absoluteUrl(`/daily/${month}`) })),
-    ...sortedDates.map((date) => ({ url: absoluteUrl(`/daily/${date}`), lastmod: date })),
     ...sortedPeople.map((p) => ({ url: absoluteUrl(`/people/${p.slug}`), lastmod: p.updated_at })),
   ];
 }

@@ -112,8 +112,8 @@ test('only uploaded portal URLs receive a fallback, including bare-only and inde
   const routes = retiredPortalRoutes(['topics', 'topics/index.html', 'topics/tag-abc/index.html', 'pricing',
     'lab/index.html', 'search', 'subjects/x/index.html', 'topics/folder/img.svg', 'topics/../people', 'daily/2026-12-14']);
   assert.deepEqual(Object.fromEntries(routes), {
-    'topics/index.html': '/daily', 'topics/tag-abc/index.html': '/daily', 'pricing/index.html': '/',
-    'lab/index.html': '/about', 'search/index.html': '/history',
+    'topics/index.html': '/', 'topics/tag-abc/index.html': '/', 'pricing/index.html': '/',
+    'lab/index.html': '/about', 'search/index.html': '/',
   });
   assert.equal(retiredPortalRoutes([]).size, 0);
 });

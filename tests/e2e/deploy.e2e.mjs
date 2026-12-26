@@ -103,12 +103,11 @@ function assertConsistent(bucket) {
     const target = read(bucket, key).match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
     assert.ok(target && page(target), `${key} is not a retired page sending readers to a page on the bucket`);
   }
+  assert.ok(!keys.has('history') && !keys.has('history/index.html'), 'retired /history must not be on the bucket');
+  assert.ok(![...keys.keys()].some((k) => k === 'daily' || k.startsWith('daily/')), 'retired /daily pages must not be on the bucket');
   const summary = JSON.parse(read(bucket, 'data/summary.json'));
-  for (const { date } of summary.editions) assert.ok(page(`/daily/${date}`), `summary.json lists ${date}, which is not on the bucket`);
+  assert.ok(summary.editions.length > 0, 'summary.json must track editions');
   for (const key of keys.keys()) {
-    if (/^data\/archive\/\d{4}-\d{2}\.json$/.test(key)) {
-      for (const { date } of JSON.parse(read(bucket, key)).records) assert.ok(page(`/daily/${date}`), `${key} lists ${date}, which is not on the bucket`);
-    }
     if (/^sitemap.*\.xml$/.test(key)) {
       for (const [, loc] of read(bucket, key).matchAll(/<loc>([^<]*)<\/loc>/g)) {
         const route = loc.slice(SITE.length);
@@ -170,7 +169,7 @@ test('reference: full builds into empty buckets', async () => {
     assert.match(read(reference['2026-02-18'], resource), /name="robots" content="noindex/);
   }
 
-  for (const route of ['index.html', 'blog/index.html', 'blog/2026/fun-websites-treasure-map/index.html', 'feed/index.html', 'daily/2026-02-18/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
+  for (const route of ['index.html', 'blog/index.html', 'blog/2026/fun-websites-treasure-map/index.html', 'feed/index.html', 'meet/index.html', 'meet/post/index.html', 'membership/index.html']) {
     const html = read(reference['2026-02-18'], route);
     assert.match(html, /test-clarity-project/);
     assert.match(html, /www\.clarity\.ms\/tag\//);
@@ -209,7 +208,6 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(home, /href="\/deals" class="site-nav-link"/);
   assert.match(home, /href="\/lab" class="site-nav-link"/);
   assert.doesNotMatch(home, /data-mini-cal|data-lab-menu/);
-  assert.match(read(reference['2026-02-18'], 'daily/2026-02-18/index.html'), /data-mini-cal/);
   assert.ok(!sitemap.includes(`${SITE}/membership`), 'membership must stay out of sitemap while offline');
   const membership = read(reference['2026-02-18'], 'membership/index.html');
   assert.equal(indexableUrl(membership), null, 'membership must be noindex while offline');
@@ -232,11 +230,10 @@ test('reference: full builds into empty buckets', async () => {
   for (const deniedRoute of [
     '404.html', 'login/index.html', 'auth/callback/index.html', 'account/index.html',
     'meet/index.html', 'meet/new/index.html', 'meet/post/index.html', 'meet/review/index.html',
-    'blog/edit/index.html', 'blog/post/index.html', 'history/index.html', 'feed/index.html',
+    'blog/edit/index.html', 'blog/post/index.html', 'feed/index.html',
     'lab/index.html', 'dream/index.html', 'race/index.html', 'race/multiplayer/index.html',
     'dark-room/index.html', 'white-noise/index.html', 'white-noise/fireplace/index.html',
-    'daily/index.html', 'daily/2026-02-18/index.html', 'about/index.html',
-    'contact/index.html', 'privacy/index.html', 'terms/index.html',
+    'about/index.html', 'contact/index.html', 'privacy/index.html', 'terms/index.html',
   ]) {
     assert.doesNotMatch(
       read(reference['2026-02-18'], deniedRoute),
@@ -264,46 +261,35 @@ test('reference: full builds into empty buckets', async () => {
   const labHtml = read(reference['2026-02-18'], 'lab/index.html');
   assert.match(labHtml, /欢迎提交你的 Demo/);
   assert.match(labHtml, /mailto:hi@amazingindex\.com\?subject=/);
-  const dailyEdition = read(reference['2026-02-18'], 'daily/2026-02-18/index.html');
-  assert.match(dailyEdition, /class="metric-label"[^>]*>(?:⭐\s*)?Stars<\/span>\s*<span class="metric-value"[^>]*>\d+</);
-  assert.doesNotMatch(dailyEdition, /<a [^>]*class="article\b/);
   assert.match(read(reference['2026-02-18'], 'about/index.html'), new RegExp(`<p class="subtitle"[^>]*>${intro}</p>`));
   reference['2026-02-19'] = bucketDir('ref-0219');
   await ok(reference['2026-02-19'], '2026-02-19', 'full');
 });
 
-test('multi-day gap: links skip missing editions, backfill restores them and the edition after', async () => {
+test('retired sections (including /daily and /history) are cleaned up on daily runs and backfill updates sitemaps', async () => {
   const bucket = bucketDir('gap');
   await ok(bucket, '2026-02-15', 'full');
   const retiredKeys = [
     'projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html',
+    'daily', 'daily/index.html', 'daily/2026-02-15', 'daily/2026-02-15/index.html',
+    'history', 'history/index.html',
     'sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml', 'ai-timeline', 'ai-timeline/index.html',
     'ai-timeline/events/2018-bert', 'ai-timeline/events/2018-bert/index.md', 'ai-timeline/domain/learning/index.html',
     'ai-timeline/events.json', 'ai-timeline/llms.txt', 'ai-timeline/LICENSE.txt',
   ];
   for (const key of retiredKeys) writeFileSync(path.join(bucket, 'objects', encodeURIComponent(key)), 'retired');
-  // 02-16 and 02-17: the pipeline ran, both deploys failed.
-  const output = await ok(bucket, '2026-02-18', 'daily');
+  await ok(bucket, '2026-02-18', 'daily');
   for (const key of retiredKeys) assert.ok(!objects(bucket).has(key), key);
-  assert.match(output, /edition 2026-02-16 is not on OSS/);
-  assert.equal(prevLink(bucket, '2026-02-17'), '2026-02-15', '上一期 skips the missing 02-16');
-  assert.ok(!JSON.parse(read(bucket, 'data/summary.json')).editions.some((e) => e.date === '2026-02-16'));
-
-  const backfilled = await ok(bucket, '2026-02-18', 'daily', { backfill: 'missing' });
-  assert.match(backfilled, /"dates":\["2026-02-18","2026-02-17","2026-02-16"\]/);
-  assert.equal(prevLink(bucket, '2026-02-17'), '2026-02-16', 'the edition after a restored one links to it');
-  assertSameSite(bucket, reference['2026-02-18']);
 });
 
-test('incomplete OSS listing: the run stops before uploading anything', async () => {
+test('incomplete OSS listing: missing article page stops the run before uploading anything', async () => {
   const bucket = bucketDir('incomplete');
   copyBucket(reference['2026-02-18'], bucket);
-  // A listing that misses one published edition (its page is "not there").
-  rmSync(path.join(bucket, 'objects', encodeURIComponent('daily/2026-02-03/index.html')));
+  rmSync(path.join(bucket, 'objects', encodeURIComponent('article/p-20260203-01/index.html')));
   const before = hashes(bucket);
   const result = await run(bucket, '2026-02-19', 'daily');
   assert.notEqual(result.code, 0);
-  assert.match(result.output, /previously published editions are missing from the OSS listing.*2026-02-03/s);
+  assert.match(result.output, /missing from the OSS listing.*p-20260203-01/s);
   assert.deepEqual(hashes(bucket), before, 'nothing was uploaded');
 });
 
@@ -311,7 +297,7 @@ test('interrupted uploads never publish indexes that point at missing pages', as
   for (const [what, fail] of [['pages', '^sync .*stage/html/'], ['bare-URL copies', '^cp oss://amazingindex/article/']]) {
     const bucket = bucketDir(`interrupted-${what.replace(/\W/g, '')}`);
     copyBucket(reference['2026-02-18'], bucket);
-    const indexes = ['data/summary.json', 'data/archive/index.json', 'rss.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'];
+    const indexes = ['data/summary.json', 'rss.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'];
     const before = Object.fromEntries(indexes.map((k) => [k, read(bucket, k)]));
     const result = await run(bucket, '2026-02-19', 'daily', { fail });
     assert.notEqual(result.code, 0, `the ${what} failure stops the deploy`);

@@ -15,21 +15,6 @@ const dateStr = today.getFullYear() + '.' +
 ---
 
 <footer class="footer">
-  {showArchiveBanner && (
-    <div style="max-width: 1088px; margin: 0 auto; padding: 32px 32px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border);">
-      <div style="text-align: left;">
-        <div style="font-family: var(--fs); font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">
-          翻翻往期 · Archive
-        </div>
-        <div style="font-size: 11px; color: var(--ink2); line-height: 1.4;">
-          {DAILY_NAME} 的每一期每周情报都留在这里，随时回看。
-        </div>
-      </div>
-      <a href="/daily" data-astro-reload style="flex-shrink: 0; display: inline-block; padding: 8px 16px; background: var(--ink); color: var(--paper); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; transition: opacity 0.2s;">
-        查看往期
-      </a>
-    </div>
-  )}
   <div class="footer-links">
     <a href="/about" class="footer-link" data-astro-reload>关于本站</a>
     <a href="/contact" class="footer-link" data-astro-reload>联系方式</a>

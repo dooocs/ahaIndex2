@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EDITION_KEY = /^daily\/(\d{4}-\d{2}-\d{2})\/index\.html$/;
+const ARTICLE_SITEMAP_KEY = /^sitemap-articles-(\d{4})\.xml$/;
 
 export function isDailyBuild(): boolean {
   return process.env.BUILD_MODE === 'daily' || isFeedBuild() || isBlogBuild();
@@ -44,4 +45,11 @@ export function deployedEditionDates(): Set<string> | null {
   const { objects } = JSON.parse(readFileSync(file, 'utf8'));
   deployed = new Set(Object.keys(objects).map((key) => key.match(EDITION_KEY)?.[1]).filter((d): d is string => Boolean(d)));
   return deployed;
+}
+
+export function deployedArticleSitemapYears(): Set<string> | null {
+  const file = process.env.DEPLOY_INVENTORY;
+  if (!file) return null;
+  const { objects } = JSON.parse(readFileSync(file, 'utf8'));
+  return new Set(Object.keys(objects).map((key) => key.match(ARTICLE_SITEMAP_KEY)?.[1]).filter((y): y is string => Boolean(y)));
 }

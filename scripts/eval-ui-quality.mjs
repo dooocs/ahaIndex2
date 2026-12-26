@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import zlib from 'node:zlib';
-import { buildFixture, buildMockTopicReports, startMockSupabase } from './dev/mock-supabase.mjs';
+import { buildFixture, startMockSupabase } from './dev/mock-supabase.mjs';
 import { findChromeBinary, launchCdpBrowser } from './lib/cdp-lite.mjs';
 import { auditCdpPage, auditPlaywrightPage, evaluateAgainstBaseline } from './lib/ui-quality-inspector.mjs';
 
@@ -110,7 +110,6 @@ export function discoverDefaultRoutes(repoRoot = process.cwd()) {
   return [
     // Strict zero-defect shelves, detail templates, and utility routes
     { path: '/', narrowMobile: true },
-    { path: '/daily/2026-02-19' },
     { path: '/blog', narrowMobile: true },
     ...editorialSlugs.map(slug => ({ path: `/blog/${slug}`, cover: true })),
     { path: '/people', narrowMobile: true },
@@ -383,11 +382,7 @@ async function main() {
       writeFileSync(invFile, JSON.stringify({ objects: {} }));
 
       const baseFixture = buildFixture();
-      const staticFixture = {
-        ...baseFixture,
-        published_daily_topic_reports: buildMockTopicReports('2026-02-20'),
-      };
-      mockDb = await startMockSupabase({ port: 0, fixture: staticFixture });
+      mockDb = await startMockSupabase({ port: 0, fixture: baseFixture });
       const buildEnv = {
         ...process.env,
         SUPABASE_URL: `http://127.0.0.1:${mockDb.address().port}`,
@@ -477,8 +472,6 @@ async function main() {
       await session.setViewport({ width: 1280, height: 800 });
       const shelfInteractions = [
         { path: '/', selector: '[data-briefing-toggle]', label: 'expand-more' },
-        { path: '/', selector: '.bp-details > summary', label: 'expand-blueprint' },
-        { path: '/', selector: '.watchlist-fold > summary', label: 'expand-watchlist' },
         { path: '/deals', selector: '[role="tab"]:nth-of-type(2)', label: 'tab-switch' },
         { path: '/people', selector: '.practice-filters button:nth-of-type(2)', label: 'filter' },
         { path: '/blog', selector: '#blog-tags button:nth-of-type(2)', label: 'tag-filter' },

@@ -74,10 +74,6 @@ test('only article details have comments, scoped by article ID across navigation
   await page.locator('[data-briefing-toggle]').click();
   assert.ok(await page.locator('article.article:visible').count() > 5);
   await assertNoThread();
-  await page.goto(origin + '/daily/2026-02-20');
-  await page.locator('article.article').first().waitFor();
-  assert.equal(await page.locator('a.article').count(), 0);
-  await assertNoThread();
   assert.equal(widgets.length, 0);
   // Briefing lists do not link to article detail pages; visit the article route directly to test comments.
   await page.goto(origin + '/article/' + first);

@@ -56,16 +56,8 @@ if (values.mode === 'full') {
     if (backfill.some(d => !visible.has(d))) throw new Error("Cannot backfill an unpublished edition");
     after = (await Promise.all(backfill.map((d) => getNeighborDates(db, d)))).map((n) => n.next).filter((d): d is string => Boolean(d));
   }
-  // The edition after a restored one is rebuilt too, so its 上一期 links to it.
+  // Single-page Weekly Intelligence builds no per-day /daily/<date> pages; plan tracks latest dates for sitemap/RSS reconciliation.
   plan = planDaily(latest, prev, [...backfill, ...after]);
-
-  // A gap behind the newest two: 上一期 skips it, the archive leaves it out; say so.
-  if (inventory && prev && !request) {
-    const { prev: before } = await getNeighborDates(db, prev);
-    if (before && !keys.has(editionKey(before))) {
-      warn(`edition ${before} is not on OSS; run the daily workflow with backfill "missing" to restore it`);
-    }
-  }
 }
 
 console.log(`[plan] ${JSON.stringify(plan)}`);

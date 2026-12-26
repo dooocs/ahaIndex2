@@ -56,7 +56,7 @@ export function uploadClass(rel) {
  * Built files a deploy may upload. Shell templates are only published through
  * their per-URL copies. Retired sections are excluded in every mode.
  */
-const RETIRED_SECTIONS = ['projects', 'ai-timeline'];
+const RETIRED_SECTIONS = ['projects', 'ai-timeline', 'daily', 'history'];
 const inSection = (key, section) => key === section || key.startsWith(`${section}/`);
 
 export const FEED_PAGE = 'feed/index.html';
@@ -113,7 +113,7 @@ export async function planDeploy({ dist, exportDir, blogMediaDir = '', mode, dat
   if (mode === 'daily' && dates.length === 0) throw new Error('A daily deploy needs its edition dates');
   const pages = selectPages(await listFiles(dist), mode);
   if (mode === 'daily') {
-    const missing = ['index.html', ...dates.map((d) => `daily/${d}/index.html`)].filter((rel) => !pages.includes(rel));
+    const missing = ['index.html'].filter((rel) => !pages.includes(rel));
     if (missing.length > 0) throw new Error(`Daily deploy is missing built pages: ${missing.join(', ')}`);
   }
   if (mode === 'feed' && !pages.includes(FEED_PAGE)) throw new Error(`Feed deploy is missing ${FEED_PAGE}`);

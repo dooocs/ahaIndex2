@@ -126,7 +126,7 @@ done < "$WORK/retired-sitemaps.txt"
 
 # Only the exact bare object and the slash-delimited prefix belong to each section.
 RETIRED_PAGES=0
-for section in projects ai-timeline; do
+for section in projects ai-timeline daily history; do
   count=$(cat "$WORK/retired-${section}-count.txt")
   if [[ "$MODE" == feed || "$MODE" == blog || "$count" == 0 ]]; then continue; fi
   if [[ "$TARGET" == oss ]]; then

@@ -45,7 +45,7 @@ export interface Shelf {
 export const SHELVES: Shelf[] = [
   {
     id: 'daily', href: '/', name: '每周情报', desc: '每周筛出值得独立个体与独立开发者行动的 AI 进展、产品信号与方法动态',
-    tab: '每周情报', tabHref: '/', paths: ['/', '/daily', '/article', '/history'],
+    tab: '每周情报', tabHref: '/', paths: ['/', '/article'],
   },
   {
     id: 'startups', href: '/startups', name: '项目', desc: '核对一手财务披露（Stripe / TrustMRR / 公开财报），拆解独立项目的定价模型与价值交付路径',

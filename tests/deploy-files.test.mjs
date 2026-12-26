@@ -8,7 +8,7 @@ import { localInventory, md5, parseOssutilLs } from '../scripts/lib/inventory.mj
 
 const DIST = [
   '_astro/a.css', 'index.html', '404.html', 'robots.txt', 'about/index.html', 'daily/index.html',
-  'daily/2026-10-12/index.html', 'daily/2026-10-13/index.html', 'article/p1/index.html',
+  'daily/2026-10-12/index.html', 'daily/2026-10-13/index.html', 'history/index.html', 'article/p1/index.html',
   'projects/index.html', 'projects/x/index.html', 'ai-timeline', 'ai-timeline/events.json', 'shell/subject/index.html',
 ];
 
@@ -17,13 +17,14 @@ test('a full deploy takes every built file except retired sections and shell tem
   assert.ok(!pages.some((p) => p.startsWith('projects/')) && pages.includes('_astro/a.css'));
   assert.ok(!pages.some((p) => p.startsWith('shell/')));
   assert.ok(!pages.some((p) => p.startsWith('ai-timeline')));
+  assert.ok(!pages.some((p) => p.startsWith('daily/')));
+  assert.ok(!pages.some((p) => p.startsWith('history/')));
   assert.deepEqual(selectPages(['ai-timeline-other/index.html'], 'full'), ['ai-timeline-other/index.html']);
 });
 
 test('a daily deploy takes everything it built except retired sections', () => {
   assert.deepEqual(selectPages(DIST, 'daily').sort(), [
-    '404.html', '_astro/a.css', 'about/index.html', 'article/p1/index.html', 'daily/2026-10-12/index.html',
-    'daily/2026-10-13/index.html', 'daily/index.html', 'index.html', 'robots.txt',
+    '404.html', '_astro/a.css', 'about/index.html', 'article/p1/index.html', 'index.html', 'robots.txt',
   ]);
 });
 
@@ -87,17 +88,17 @@ test('a local inventory hashes like OSS', async (t) => {
   assert.deepEqual([...await localInventory(root)], [['a/index.html', md5('x')]]);
 });
 
-test('a daily deploy refuses to go out without its built editions', async (t) => {
-  const dist = await tree(t, { 'index.html': 'h', 'daily/2026-10-13/index.html': 'd' });
+test('a daily deploy refuses to go out without index.html and updates single-page Weekly Intelligence', async (t) => {
   const exportDir = await tree(t, { 'rss.xml': 'r' });
-  await assert.rejects(planDeploy({ dist, exportDir, mode: 'daily', dates: ['2026-10-13', '2026-10-12'], remote: new Map() }), /2026-10-12/);
+  await assert.rejects(planDeploy({ dist: await tree(t, { 'about/index.html': 'a' }), exportDir, mode: 'daily', dates: ['2026-10-13'], remote: new Map() }), /index\.html/);
+  const dist = await tree(t, { 'index.html': 'h' });
   const plan = await planDeploy({ dist, exportDir, mode: 'daily', dates: ['2026-10-13'], remote: new Map([['rss.xml', md5('r')]]) });
-  assert.deepEqual(plan.upload, ['daily/2026-10-13/index.html', 'index.html']);
+  assert.deepEqual(plan.upload, ['index.html']);
 });
 
 test('built pages and exported files may not overlap', async (t) => {
-  const dist = await tree(t, { 'index.html': 'h', 'daily/2026-01/index.html': 'm' });
-  const exportDir = await tree(t, { 'daily/2026-01/index.html': 'm' });
+  const dist = await tree(t, { 'index.html': 'h', 'about/index.html': 'm' });
+  const exportDir = await tree(t, { 'about/index.html': 'm' });
   await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote: new Map() }), /overlap/);
 });
 

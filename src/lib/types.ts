@@ -89,14 +89,3 @@ export interface TrackInfo {
   cover_color: string;
   display_order: number;
 }
-
-export type {
-  DailyTopicReport,
-  LicenseTier,
-  PlaybookId,
-  TopicBlueprintCard,
-  TopicClusterSignal,
-  TopicGrade,
-  TopicStatsSummary,
-  TopicWatchlistItem,
-} from './topic-reports';

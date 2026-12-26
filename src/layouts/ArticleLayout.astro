@@ -96,13 +96,8 @@ const dateText = formatDate(item.snapshot_date || date);
 const rankText = String(item.rank || 0).padStart(3, '0');
 const ahaScore = ((Number(item.aha_index) || 0) * 100).toFixed(1);
 const articleUrl = `https://www.amazingindex.com/article/${item.processed_item_id}`;
-const dailyUrl = `https://www.amazingindex.com/daily/${date}`;
-const backUrl = seoRoutes.retire_daily_archives
-  ? '/blog'
-  : (Astro.props.hasEdition === false ? '/daily' : `/daily/${date}`);
-const backLabel = seoRoutes.retire_daily_archives
-  ? '返回博客'
-  : (Astro.props.hasEdition === false ? '返回情报归档' : `返回 ${dateText} 情报`);
+const backUrl = seoRoutes.retire_daily_archives ? '/blog' : '/';
+const backLabel = seoRoutes.retire_daily_archives ? '返回博客' : '返回每周情报';
 const sourceName = item.source_name || 'Unknown Source';
 const originalUrl = item.original_url || item.url || '';
 const hideOriginalJump = isV2exItem(item);
@@ -190,8 +185,8 @@ const maturityClass: Record<string, string> = { production: 'production', beta: 
         }
       : {
           "@type": "CreativeWork",
-          "name": `${dateText} 每周情报`,
-          "url": dailyUrl,
+          "name": `${SITE_NAME} 每周情报`,
+          "url": "https://www.amazingindex.com/",
         },
     "publisher": { "@type": "Organization", "name": SITE_NAME, "alternateName": "AmazingIndex" }
   }}
