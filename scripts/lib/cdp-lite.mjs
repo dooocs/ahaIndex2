@@ -30,31 +30,49 @@ export async function launchCdpBrowser(chromeBin = findChromeBinary()) {
       '--no-sandbox',
       '--disable-gpu',
       '--disable-dev-shm-usage',
+      '--disable-dbus',
+      '--disable-crash-reporter',
+      '--disable-breakpad',
       '--no-first-run',
       '--no-default-browser-check',
       '--remote-debugging-port=0',
       `--user-data-dir=${profileDir}`,
       'about:blank',
     ],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
+    {
+      stdio: ['ignore', 'ignore', 'pipe'],
+      env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: '/dev/null' },
+    },
   );
 
-  const wsUrl = await new Promise((resolve, reject) => {
-    let stderr = '';
-    const timer = setTimeout(() => reject(new Error(`Timed out launching Chrome:\n${stderr}`)), 10000);
-    proc.stderr.on('data', chunk => {
-      stderr += chunk.toString();
-      const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-      if (m) {
+  const forceKillProc = () => {
+    try { proc.stderr?.destroy(); } catch {}
+    try { proc.kill('SIGKILL'); } catch {}
+    try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
+  };
+
+  let wsUrl;
+  try {
+    wsUrl = await new Promise((resolve, reject) => {
+      let stderr = '';
+      const timer = setTimeout(() => reject(new Error(`Timed out launching Chrome:\n${stderr}`)), 25000);
+      proc.stderr.on('data', chunk => {
+        stderr += chunk.toString();
+        const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+        if (m) {
+          clearTimeout(timer);
+          resolve(m[1]);
+        }
+      });
+      proc.once('exit', code => {
         clearTimeout(timer);
-        resolve(m[1]);
-      }
+        reject(new Error(`Chrome exited prematurely (${code}):\n${stderr}`));
+      });
     });
-    proc.once('exit', code => {
-      clearTimeout(timer);
-      reject(new Error(`Chrome exited prematurely (${code}):\n${stderr}`));
-    });
-  });
+  } catch (err) {
+    forceKillProc();
+    throw err;
+  }
 
   const httpBase = wsUrl.replace(/^ws:/, 'http:').replace(/\/devtools\/browser\/.*$/, '');
   const targets = await (await fetch(`${httpBase}/json/list`)).json();
@@ -233,9 +251,15 @@ export async function launchCdpBrowser(chromeBin = findChromeBinary()) {
     },
     async close() {
       try { ws.close(); } catch {}
-      proc.kill('SIGKILL');
-      await new Promise(resolve => proc.once('close', resolve));
-      rmSync(profileDir, { recursive: true, force: true });
+      try { proc.stderr?.destroy(); } catch {}
+      if (proc.exitCode === null) {
+        try { proc.kill('SIGKILL'); } catch {}
+        await Promise.race([
+          new Promise(resolve => proc.once('exit', resolve)),
+          new Promise(resolve => setTimeout(resolve, 1500)),
+        ]);
+      }
+      try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
     },
   };
 }
