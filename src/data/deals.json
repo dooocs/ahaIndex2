@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-26T08:28:41.873467+08:00",
+  "checkedAt": "2026-12-26T19:28:26.879025+08:00",
   "collectedAt": "2026-12-26T07:18:39.744335+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-26T08:28:41.873467+08:00",
-      "validUntil": "2027-01-02T08:28:41.873467+08:00",
+      "reviewedAt": "2026-12-26T19:28:26.879025+08:00",
+      "validUntil": "2027-01-02T19:28:26.879025+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -48,8 +48,8 @@
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
         "score": 75
       },
-      "reviewedAt": "2026-12-26T08:28:41.873467+08:00",
-      "validUntil": "2027-01-02T08:28:41.873467+08:00",
+      "reviewedAt": "2026-12-26T19:28:26.879025+08:00",
+      "validUntil": "2027-01-02T19:28:26.879025+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     }
   ],
@@ -1595,12 +1595,12 @@
       "until": 1798327119744
     },
     {
-      "id": "30efb9b8d23c2fa331222656",
+      "id": "2b2d40ad7d340b2ceb577a8e",
       "group": "deal",
       "name": "再降价：伊利 金典 纯牛奶 250mL×16盒 3.6g乳蛋白",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614236672.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_614237803.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
