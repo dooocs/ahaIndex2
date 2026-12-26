@@ -52,7 +52,7 @@ function formatStars(count: number): string {
                 const licMeta = LICENSE_TIER_LABELS[bp.license_tier];
                 const facts = bp.external_facts_verified;
                 return (
-                  <article class:list={['article', 'topic-blueprint', { featured: idx === 0 }]}>
+                  <article class:list={['topic-blueprint', { 'is-lead': idx === 0 }]}>
                     <div class="bp-top-bar">
                       <div class="bp-badges">
                         <span class:list={['bp-grade', bp.grade === 'S' ? 'is-s' : 'is-a']}>
@@ -140,7 +140,7 @@ function formatStars(count: number): string {
               })}
             </div>
           ) : (
-            <article class="article topic-empty-card">
+            <article class="topic-empty-card">
               <p class="topic-empty-title">本期无满足高确定性立项门槛的 S / A 级标的</p>
               <p class="topic-empty-copy">
                 今日共扫描 {stats.total_scanned} 个热门仓库（近 60 天去重 {stats.dedup_skipped} 个，硬规则与快筛剔除{' '}
@@ -162,6 +162,13 @@ function formatStars(count: number): string {
                 <caption id={tableCaptionId} class="sr-only">
                   {report.report_date} B 级商业灵感观察池仓库对照表
                 </caption>
+                <colgroup>
+                  <col style="width: 22%" />
+                  <col style="width: 10%" />
+                  <col style="width: 19%" />
+                  <col style="width: 26%" />
+                  <col style="width: 23%" />
+                </colgroup>
                 <thead>
                   <tr>
                     <th scope="col">开源仓库</th>
@@ -230,12 +237,21 @@ function formatStars(count: number): string {
 <style>
   .topic-report-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .topic-report-stack :where(div, dl, ol, ul, p, dd, dt, li, h2, h3, h4, span, a) {
+    min-width: 0;
   }
 
   .topic-block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+    min-width: 0;
   }
 
   .topic-header {
@@ -282,7 +298,9 @@ function formatStars(count: number): string {
 
   .topic-subsection {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+    min-width: 0;
   }
 
   .topic-subhead {
@@ -307,12 +325,16 @@ function formatStars(count: number): string {
 
   .blueprint-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+    min-width: 0;
   }
 
   .topic-blueprint {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+    min-width: 0;
     padding: 20px;
     border: 1px solid var(--border-strong);
     border-radius: 3px;
@@ -320,7 +342,7 @@ function formatStars(count: number): string {
     color: var(--ink);
   }
 
-  .topic-blueprint.featured {
+  .topic-blueprint.is-lead {
     border-left: 3px solid #8a2117;
   }
 
@@ -526,11 +548,13 @@ function formatStars(count: number): string {
   /* Responsive Watchlist Table with Container Queries */
   .watchlist-container {
     container-type: inline-size;
+    min-width: 0;
     max-inline-size: 100%;
   }
 
   .watchlist-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     border: 1px solid var(--border-strong);
     background: #f8f5ee;
@@ -545,6 +569,7 @@ function formatStars(count: number): string {
     border-bottom: 1px solid var(--border-strong);
     font: 600 12px/1.4 var(--fd);
     color: var(--ink);
+    overflow-wrap: anywhere;
   }
 
   .watchlist-table tbody th,
@@ -553,6 +578,8 @@ function formatStars(count: number): string {
     vertical-align: top;
     border-bottom: 1px solid var(--border);
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .watchlist-table tbody tr:last-child th,
@@ -599,13 +626,18 @@ function formatStars(count: number): string {
     color: #4a4138;
   }
 
-  @container (width < 580px) {
+  @container (width < 640px) {
+    .watchlist-table colgroup {
+      display: none;
+    }
+
     .watchlist-table,
     .watchlist-table tbody,
     .watchlist-table tr,
     .watchlist-table th,
     .watchlist-table td {
       display: block;
+      width: auto;
     }
 
     .watchlist-table {

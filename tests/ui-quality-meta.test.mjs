@@ -135,6 +135,10 @@ const FAULT_INJECTION_HTML = `<!doctype html>
     /* Fault 12: Unhidden faint slash + aria-hidden real words must still be caught */
     .f12-unhidden-sep { color: #bfb8ad; }
     .f12-hidden-words { color: #bfb8ad; }
+    /* Fault 13: Global CSS grid collision (48px crushed narrow column + .layout child track blowout) */
+    .f13-bad-grid { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; width: 420px; }
+    .layout.f13-layout-blowout { display: grid; grid-template-columns: 1fr 220px; max-width: 640px; }
+    .f13-wide-table { min-width: 560px; }
   </style>
 </head>
 <body>
@@ -156,6 +160,14 @@ const FAULT_INJECTION_HTML = `<!doctype html>
   </div>
   <span class="f12-unhidden-sep">/</span>
   <span class="f12-hidden-words" aria-hidden="true">F12 真实文字不能借aria-hidden逃避对比度</span>
+  <div class="f13-bad-grid">
+    <p class="f13-crushed-prose">F13 被全局 48px Grid 窄列挤成一字一列竖排乱码的长段落文案测试</p>
+    <div>右侧正常宽度列</div>
+  </div>
+  <div class="layout f13-layout-blowout">
+    <div class="main-col"><div class="f13-wide-table">过宽无收缩约束的主栏表格</div></div>
+    <aside class="side-col">被顶出 .layout 版心右边界的侧边栏</aside>
+  </div>
   <img src="/missing-404.png" alt="破图" width="120" height="80" />
   <img src="/warm-hero.png" width="160" height="90" />
   <img class="f10-stretched" src="/warm-hero.png" alt="拉伸变形图" width="1280" height="720" />
@@ -295,4 +307,6 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
   expectMatch(/svg text overlap between "重叠标签第一行内容" and "重叠标签第二行压字"/, 'F11c overlapping sibling SVG text');
   expectMatch(/contrast .*span\.f12-unhidden-sep "\/"/, 'F12a faint divider missing aria-hidden="true"');
   expectMatch(/contrast .*span\.f12-hidden-words "F12 真实文字/, 'F12b real words inside aria-hidden="true" cannot bypass contrast');
+  expectMatch(/crushed narrow text column .*p\.f13-crushed-prose/, 'F13a 48px global grid cascade crushing prose into vertical tower');
+  expectMatch(/container track overflow .*aside\.side-col/, 'F13b missing min-width:0 pushing .side-col outside .layout container');
 });

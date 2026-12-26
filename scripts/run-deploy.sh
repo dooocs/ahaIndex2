@@ -94,6 +94,14 @@ DEPLOY_INVENTORY="$WORK/remote.json" npm run build
 "${NODE_TS[@]}" scripts/export-site-data.ts --dist dist --out export --mode "$BUILD_MODE" --inventory "$WORK/remote.json" --previous "$WORK/previous"
 "${NODE_TS[@]}" scripts/sync-blog-media.ts --inventory "$WORK/remote.json" --out "$WORK/blog-media"
 node scripts/verify-site.mjs --dist dist --export export --inventory "$WORK/remote.json" --previous "$WORK/previous"
+if [[ "${PREDEPLOY_UI_GATE:-0}" == "1" ]]; then
+  "${NODE_TS[@]}" scripts/eval-ui-quality.mjs \
+    --prebuilt-dist dist \
+    --prebuilt-export export \
+    --prebuilt-media "$WORK/blog-media" \
+    --routes /,/startups,/deals,/people,/blog \
+    --out "$WORK/ui-quality"
+fi
 
 # A reviewed batch uses the narrow uploader and rollback journal in daily_release.py.
 if [[ -n "${DAILY_BATCH:-}" ]]; then

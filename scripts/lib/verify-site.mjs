@@ -78,7 +78,9 @@ async function homepage(dist) {
   const nodes = [...elements(parse(await readFile(path.join(dist, 'index.html'), 'utf8')))];
   const links = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'article'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
-  const cards = nodes.filter((node) => hasClass(node, 'article'));
+  const cards = nodes.filter(
+    (node) => hasClass(node, 'article') || hasClass(node, 'topic-blueprint') || hasClass(node, 'topic-empty-card'),
+  );
   const caseLinks = nodes.filter((node) => node.tagName === 'a' && hasClass(node, 'home-case-link'))
     .map((node) => new URL(attr(node, 'href'), SITE).toString());
   const allHrefs = nodes.filter((node) => node.tagName === 'a').map((node) => attr(node, 'href'));
