@@ -57,9 +57,6 @@ const visibleLimit = typeof initialLimit === 'number' && initialLimit > 0 ? init
 const capped = !hasTopicReports && displayItems.length > visibleLimit;
 const remainingCount = capped ? displayItems.length - visibleLimit : 0;
 const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
-const topicLeadNote = hasTopicReports
-  ? `${formattedDate ? `更新于 ${formattedDate} · ` : ''}${topicReports.length} 个商业命题`
-  : '';
 ---
 
 <TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={showArchiveBanner}>
@@ -69,13 +66,11 @@ const topicLeadNote = hasTopicReports
       <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"> · {SITE_SLOGAN}</span>
     </a>
   )}
-  {(eyebrow || leadTitle || leadSubcopy) && (
+  {!hasTopicReports && (eyebrow || leadTitle || leadSubcopy) && (
     <header class="briefing-lead">
       <div class="briefing-lead-top">
         {eyebrow && <span class="briefing-kicker">{eyebrow}</span>}
-        {hasTopicReports ? (
-          <span class="briefing-ledger-note">{topicLeadNote}</span>
-        ) : displayItems.length > 0 ? (
+        {displayItems.length > 0 ? (
           <span class="briefing-ledger-note">
             {formattedDate ? `更新于 ${formattedDate} · ` : ''}共 {displayItems.length} 条
           </span>
@@ -86,7 +81,7 @@ const topicLeadNote = hasTopicReports
     </header>
   )}
   {hasTopicReports ? (
-    <TopicDailyView reports={topicReports} />
+    <TopicDailyView reports={topicReports} editionDate={formattedDate} />
   ) : (
     <div class="article-list" id="article-list">
       {displayItems.length > 0 ? (

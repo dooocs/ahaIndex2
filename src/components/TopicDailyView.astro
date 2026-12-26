@@ -3,12 +3,13 @@ import { LICENSE_TIER_LABELS, type DailyTopicReport } from '../lib/topic-reports
 
 interface Props {
   reports: DailyTopicReport[];
+  editionDate?: string;
 }
 
-const { reports } = Astro.props;
+const { reports, editionDate = '' } = Astro.props;
 
 function formatStars(count: number): string {
-  if (count >= 1000) return `${(count / 1000).toFixed(count >= 10000 ? 1 : 1)}k`;
+  if (count >= 1000) return `${(count / 1000).toFixed(1)}k`;
   return String(count);
 }
 ---
@@ -20,142 +21,168 @@ function formatStars(count: number): string {
     const watchlist = report.watchlist_items;
     const clusters = report.cluster_signals;
     const tableCaptionId = `watchlist-caption-${report.topic_id}-${reportIdx}`;
+    const displayDate = editionDate || report.report_date.replaceAll('-', '.');
+    const isSaasTopic = report.topic_id === 'saas_opportunity';
 
     return (
       <section class="topic-block" aria-labelledby={`topic-heading-${report.topic_id}`}>
-        <header class="topic-header">
-          <div class="topic-kicker-row">
-            <span class="topic-kicker">PROPOSITION {String(report.topic_order).padStart(2, '0')}</span>
+        <header class="topic-masthead">
+          <div class="topic-masthead-top">
+            <span class="topic-kicker">
+              PROPOSITION {String(report.topic_order).padStart(2, '0')}
+              {displayDate ? ` · ${displayDate}` : ''}
+            </span>
             <span class="topic-funnel-pill">
               扫描 {stats.total_scanned} 仓
               <span aria-hidden="true"> → </span>
-              过滤 {stats.dedup_skipped + stats.rule_filtered + stats.triage_filtered}
-              <span aria-hidden="true"> → </span>
               深研 {stats.deep_evaluated}
               <span aria-hidden="true"> → </span>
-              立项 {blueprints.length}
+              入选 {blueprints.length}
             </span>
           </div>
-          <h2 id={`topic-heading-${report.topic_id}`} class="topic-title">{report.topic_title}</h2>
-          {report.topic_subtitle && <p class="topic-subtitle">{report.topic_subtitle}</p>}
+          <div class="topic-masthead-main">
+            <h2 id={`topic-heading-${report.topic_id}`} class="topic-title">
+              {isSaasTopic ? '今日高潜 SaaS 立项卡' : report.topic_title}
+            </h2>
+            <span class="topic-subnote">仅录 S / A 级轻交付标的 · 核心结论速览，按需展开方案</span>
+          </div>
         </header>
 
-        <div class="topic-subsection">
-          <div class="topic-subhead">
-            <h3>今日高潜 SaaS 立项卡</h3>
-            <span class="topic-subnote">仅收录综合研判达 S / A 级且支持轻交付的标的（宁缺毋滥）</span>
-          </div>
+        {blueprints.length > 0 ? (
+          <div class="blueprint-list">
+            {blueprints.map((bp, idx) => {
+              const licMeta = LICENSE_TIER_LABELS[bp.license_tier];
+              const facts = bp.external_facts_verified;
+              const marketWindow =
+                facts.china_market_status || '国内暂无同形态免费巨头垄断，具备本土化切入窗口';
 
-          {blueprints.length > 0 ? (
-            <div class="blueprint-list">
-              {blueprints.map((bp, idx) => {
-                const licMeta = LICENSE_TIER_LABELS[bp.license_tier];
-                const facts = bp.external_facts_verified;
-                return (
-                  <article class:list={['topic-blueprint', { 'is-lead': idx === 0 }]}>
-                    <div class="bp-top-bar">
-                      <div class="bp-badges">
-                        <span class:list={['bp-grade', bp.grade === 'S' ? 'is-s' : 'is-a']}>
-                          {bp.grade} 级 · {bp.final_score} 分
-                        </span>
-                        <span class="bp-playbook">{bp.primary_playbook_label}</span>
-                        {bp.secondary_playbook_labels.map((sec) => (
-                          <span class="bp-playbook is-secondary">+ {sec}</span>
-                        ))}
-                      </div>
-                      <div class="bp-repo-meta">
-                        <span class:list={['bp-license', `is-${licMeta.tone}`]}>
-                          {bp.license_spdx} · {licMeta.badge}
-                        </span>
-                        <span class="bp-stars">
-                          ★ {formatStars(bp.stars_count)}
-                          {bp.stars_delta_24h > 0 ? ` (+${bp.stars_delta_24h})` : ''}
-                        </span>
-                      </div>
-                    </div>
-
-                    <h4 class="bp-pitch">{bp.one_line_commercial_pitch}</h4>
-
-                    <div class="bp-repo-links">
-                      <a href={bp.html_url} target="_blank" rel="noopener noreferrer" class="bp-repo-link">
-                        GitHub: {bp.repo_full_name} ↗
+              return (
+                <article class:list={['topic-blueprint', { 'is-lead': idx === 0 }]}>
+                  <div class="bp-top-bar">
+                    <div class="bp-badges">
+                      <span class:list={['bp-grade', bp.grade === 'S' ? 'is-s' : 'is-a']}>
+                        {bp.grade} · {bp.final_score}
+                      </span>
+                      <span class="bp-playbook">{bp.primary_playbook_label}</span>
+                      <a href={bp.html_url} target="_blank" rel="noopener noreferrer" class="bp-repo-inline">
+                        {bp.repo_full_name} ↗
                       </a>
                       {bp.homepage_url && (
-                        <a href={bp.homepage_url} target="_blank" rel="noopener noreferrer" class="bp-site-link">
-                          查看原项目官网 ({bp.repo_full_name}) ↗
+                        <a href={bp.homepage_url} target="_blank" rel="noopener noreferrer" class="bp-site-inline">
+                          官网 ↗
                         </a>
                       )}
-                      {bp.domain_tags.map((tag) => (
-                        <span class="bp-domain-tag">{tag}</span>
-                      ))}
                     </div>
-
-                    <dl class="bp-grid">
-                      <div class="bp-cell">
-                        <dt>目标买单人群</dt>
-                        <dd>{bp.target_buyer_persona}</dd>
-                      </div>
-                      <div class="bp-cell">
-                        <dt>为什么愿意付费（核心溢价）</dt>
-                        <dd>{bp.why_they_pay}</dd>
-                      </div>
-                      <div class="bp-cell">
-                        <dt>海外验证与定价锚点</dt>
-                        <dd>
-                          {facts.has_official_saas ? '官方已商业化：' : '官方未商业化：'}
-                          {facts.official_pricing_anchor}
-                        </dd>
-                      </div>
-                      <div class="bp-cell">
-                        <dt>中国大陆市场断层现状</dt>
-                        <dd>{facts.china_market_status || '国内暂无同形态免费巨头垄断，具备本土化切入窗口'}</dd>
-                      </div>
-                    </dl>
-
-                    <div class="bp-mvp-box">
-                      <p class="bp-box-label">最小可行 SaaS 改造清单（MVP 必建模块）</p>
-                      <ol class="bp-feature-list">
-                        {bp.must_build_cloud_features.map((feat) => (
-                          <li>{feat}</li>
-                        ))}
-                      </ol>
+                    <div class="bp-repo-meta">
+                      <span class:list={['bp-license', `is-${licMeta.tone}`]}>
+                        {bp.license_spdx} · {licMeta.shortBadge}
+                      </span>
+                      <span class="bp-stars">
+                        ★ {formatStars(bp.stars_count)}
+                        {bp.stars_delta_24h > 0 ? ` (+${bp.stars_delta_24h})` : ''}
+                      </span>
                     </div>
+                  </div>
 
-                    <div class="bp-footer-grid">
-                      <div>
-                        <span class="bp-foot-label">定价与毛利防薅</span>
-                        <p>{bp.pricing_strategy}</p>
+                  <h3 class="bp-pitch">{bp.one_line_commercial_pitch}</h3>
+
+                  <dl class="bp-takeaways">
+                    <div class="bp-takeaway-row">
+                      <dt>卖给谁</dt>
+                      <dd>{bp.target_buyer_persona}</dd>
+                    </div>
+                    <div class="bp-takeaway-row">
+                      <dt>凭啥付</dt>
+                      <dd>{bp.why_they_pay}</dd>
+                    </div>
+                    <div class="bp-takeaway-row">
+                      <dt>窗口期</dt>
+                      <dd>
+                        <span class:list={['bp-status-chip', facts.has_official_saas ? 'is-verified' : 'is-open']}>
+                          {facts.has_official_saas ? '海外已验证' : '暂无官方云'}
+                        </span>
+                        <span>{marketWindow}</span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <details class="bp-details">
+                    <summary class="bp-summary">
+                      <span class="bp-summary-closed">
+                        展开立项方案（MVP {bp.must_build_cloud_features.length} 项 · 定价 · 获客 · 避坑）
+                      </span>
+                      <span class="bp-summary-open">收起立项方案</span>
+                    </summary>
+
+                    <div class="bp-drawer">
+                      {(facts.official_pricing_anchor ||
+                        bp.secondary_playbook_labels.length > 0 ||
+                        bp.domain_tags.length > 0) && (
+                        <div class="bp-drawer-meta">
+                          {facts.official_pricing_anchor && (
+                            <span class="bp-anchor-note">
+                              <strong>海外定价锚点：</strong>
+                              {facts.official_pricing_anchor}
+                            </span>
+                          )}
+                          {(bp.secondary_playbook_labels.length > 0 || bp.domain_tags.length > 0) && (
+                            <div class="bp-extra-tags">
+                              {bp.secondary_playbook_labels.map((sec) => (
+                                <span class="bp-playbook is-secondary">+ {sec}</span>
+                              ))}
+                              {bp.domain_tags.map((tag) => (
+                                <span class="bp-domain-tag">{tag}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div class="bp-mvp-box">
+                        <p class="bp-box-label">MVP 必建模块</p>
+                        <ol class="bp-feature-list">
+                          {bp.must_build_cloud_features.map((feat) => (
+                            <li>{feat}</li>
+                          ))}
+                        </ol>
                       </div>
-                      <div>
-                        <span class="bp-foot-label">冷启动获客切口</span>
-                        <p>{bp.gtm_cold_start}</p>
-                      </div>
-                      <div class="bp-risk-col">
-                        <span class="bp-foot-label is-risk">合规与二开避坑</span>
-                        <p>{bp.fatal_risks_and_pitfalls}</p>
+
+                      <div class="bp-footer-grid">
+                        <div>
+                          <span class="bp-foot-label">定价与毛利防薅</span>
+                          <p>{bp.pricing_strategy}</p>
+                        </div>
+                        <div>
+                          <span class="bp-foot-label">冷启动获客切口</span>
+                          <p>{bp.gtm_cold_start}</p>
+                        </div>
+                        <div class="bp-risk-col">
+                          <span class="bp-foot-label is-risk">合规与二开避坑</span>
+                          <p>{bp.fatal_risks_and_pitfalls}</p>
+                        </div>
                       </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <article class="topic-empty-card">
-              <p class="topic-empty-title">本期无满足高确定性立项门槛的 S / A 级标的</p>
-              <p class="topic-empty-copy">
-                今日共扫描 {stats.total_scanned} 个热门仓库（近 60 天去重 {stats.dedup_skipped} 个，硬规则与快筛剔除{' '}
-                {stats.rule_filtered + stats.triage_filtered} 个，深度研判 {stats.deep_evaluated} 个）。为保证情报含金量不做凑数推荐，可查阅下方 B 级商业灵感观察池。
-              </p>
-            </article>
-          )}
-        </div>
+                  </details>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <article class="topic-empty-card">
+            <p class="topic-empty-title">本期无满足高确定性立项门槛的 S / A 级标的</p>
+            <p class="topic-empty-copy">
+              今日扫描 {stats.total_scanned} 仓（去重 {stats.dedup_skipped} · 规则与快筛剔除{' '}
+              {stats.rule_filtered + stats.triage_filtered} · 深研 {stats.deep_evaluated}）。不做凑数推荐，可查阅下方 B 级观察池。
+            </p>
+          </article>
+        )}
 
         {watchlist.length > 0 && (
-          <div class="topic-subsection">
-            <div class="topic-subhead">
-              <h3>B 级商业灵感观察池</h3>
-              <span class="topic-subnote">具备局部亮点，或受限于商用协议 / 二开成本需独立重写的需求线索</span>
-            </div>
+          <details class="watchlist-fold" open={blueprints.length === 0}>
+            <summary class="watchlist-summary">
+              <span class="watchlist-summary-title">B 级商业灵感观察池（{watchlist.length} 项）</span>
+              <span class="watchlist-summary-note">局部亮点或受协议 / 二开成本约束的备选线索</span>
+            </summary>
 
             <div class="watchlist-container">
               <table class="watchlist-table" aria-labelledby={tableCaptionId}>
@@ -198,15 +225,15 @@ function formatStars(count: number): string {
                 </tbody>
               </table>
             </div>
-          </div>
+          </details>
         )}
 
         {clusters.length > 0 && (
-          <div class="topic-subsection">
-            <div class="topic-subhead">
-              <h3>近 7 日跨项目赛道聚簇信号</h3>
-              <span class="topic-subnote">同一细分方向连续涌现 ≥ 3 个达标开源项目时触发赛道窗口提示</span>
-            </div>
+          <details class="watchlist-fold">
+            <summary class="watchlist-summary">
+              <span class="watchlist-summary-title">近 7 日赛道聚簇信号（{clusters.length} 组）</span>
+              <span class="watchlist-summary-note">同一细分方向连续涌现 ≥ 3 个达标开源项目</span>
+            </summary>
             <div class="cluster-grid">
               {clusters.map((cl) => (
                 <div class="cluster-card">
@@ -227,7 +254,7 @@ function formatStars(count: number): string {
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         )}
       </section>
     );
@@ -238,35 +265,37 @@ function formatStars(count: number): string {
   .topic-report-stack {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 28px;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  .topic-report-stack :where(div, dl, ol, ul, p, dd, dt, li, h2, h3, h4, span, a) {
+  .topic-report-stack :where(div, dl, ol, ul, p, dd, dt, li, h2, h3, span, a, details, summary) {
     min-width: 0;
   }
 
   .topic-block {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 16px;
     min-width: 0;
   }
 
-  .topic-header {
-    padding: 16px 18px;
-    border: 1px solid var(--border-strong);
-    border-radius: 3px;
-    background: #f6f2e9;
+  /* Compact single-layer masthead replacing the old 3-tier nested headers */
+  .topic-masthead {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-strong);
   }
 
-  .topic-kicker-row {
+  .topic-masthead-top,
+  .topic-masthead-main {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 8px 12px;
+    gap: 6px 12px;
   }
 
   .topic-kicker {
@@ -281,40 +310,12 @@ function formatStars(count: number): string {
     background: #ebe4d5;
     border: 1px solid rgba(26, 22, 18, 0.18);
     border-radius: 2px;
-    padding: 2px 8px;
+    padding: 1px 7px;
   }
 
   .topic-title {
-    margin-top: 6px;
-    font: 700 20px/1.35 var(--fs);
-    color: var(--ink);
-  }
-
-  .topic-subtitle {
-    margin-top: 4px;
-    font: 13px/1.6 var(--fd);
-    color: #453d35;
-  }
-
-  .topic-subsection {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    min-width: 0;
-  }
-
-  .topic-subhead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  .topic-subhead h3 {
-    font: 700 15.5px/1.4 var(--fs);
+    font: 700 22px/1.3 var(--fs);
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
 
@@ -323,19 +324,20 @@ function formatStars(count: number): string {
     color: #4d443c;
   }
 
+  /* Blueprint summary cards */
   .blueprint-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 14px;
     min-width: 0;
   }
 
   .topic-blueprint {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 10px;
     min-width: 0;
-    padding: 20px;
+    padding: 15px 18px;
     border: 1px solid var(--border-strong);
     border-radius: 3px;
     background: #f8f5ee;
@@ -351,12 +353,11 @@ function formatStars(count: number): string {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
+    gap: 6px 10px;
   }
 
   .bp-badges,
-  .bp-repo-meta,
-  .bp-repo-links {
+  .bp-repo-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -366,9 +367,9 @@ function formatStars(count: number): string {
   .bp-grade {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 2px;
-    font: 600 11.5px/1.4 var(--fm);
+    font: 600 11.5px/1.35 var(--fm);
   }
 
   .bp-grade.is-s {
@@ -384,24 +385,47 @@ function formatStars(count: number): string {
   .bp-playbook {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 2px;
-    border: 1px solid rgba(138, 33, 23, 0.35);
+    border: 1px solid rgba(138, 33, 23, 0.32);
     background: #f4e8e5;
     color: #7c1d13;
-    font: 600 12px/1.4 var(--fd);
+    font: 600 11.5px/1.35 var(--fd);
   }
 
   .bp-playbook.is-secondary {
     border-color: rgba(26, 22, 18, 0.24);
     background: #eee9dd;
     color: #3b342d;
+    font-weight: 500;
+  }
+
+  .bp-repo-inline,
+  .bp-site-inline {
+    display: inline-flex;
+    align-items: center;
+    font: 600 12px/1.4 var(--fm);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(26, 22, 18, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .bp-site-inline {
+    font: 500 11.5px/1.4 var(--fd);
+    color: #4d443c;
+  }
+
+  .bp-repo-inline:hover,
+  .bp-site-inline:hover {
+    color: #8a2117;
+    text-decoration-color: #8a2117;
   }
 
   .bp-license {
     display: inline-flex;
     align-items: center;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 2px;
     font: 500 11px/1.4 var(--fd);
   }
@@ -430,30 +454,146 @@ function formatStars(count: number): string {
   }
 
   .bp-pitch {
-    font: 700 19px/1.42 var(--fs);
+    font: 700 18px/1.38 var(--fs);
     color: var(--ink);
   }
 
-  .bp-repo-link,
-  .bp-site-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 26px;
-    padding: 2px 8px;
-    border: 1px solid rgba(26, 22, 18, 0.28);
+  /* 3-row scannable core conclusions */
+  .bp-takeaways {
+    display: grid;
+    gap: 5px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
     border-radius: 2px;
-    background: #f0ebe0;
-    color: var(--ink);
-    font: 500 12px/1.4 var(--fm);
-    text-decoration: none;
-    overflow-wrap: anywhere;
+    background: #f3eee3;
   }
 
-  .bp-repo-link:hover,
-  .bp-site-link:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #f8f5ee;
+  .bp-takeaway-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .bp-takeaway-row dt {
+    font: 700 11.5px/1.5 var(--fd);
+    color: #52483f;
+    white-space: nowrap;
+  }
+
+  .bp-takeaway-row dd {
+    font: 13px/1.55 var(--fd);
+    color: var(--ink);
+  }
+
+  .bp-status-chip {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 5px;
+    border-radius: 2px;
+    font: 600 11px/1.45 var(--fd);
+    vertical-align: baseline;
+  }
+
+  .bp-status-chip.is-verified {
+    background: #e6f0e8;
+    color: #185230;
+  }
+
+  .bp-status-chip.is-open {
+    background: #ebe4d5;
+    color: #3f3831;
+  }
+
+  /* Native progressive disclosure (<details> + <summary>) */
+  .bp-details {
+    border-top: 1px dashed rgba(26, 22, 18, 0.22);
+    padding-top: 8px;
+  }
+
+  .bp-summary,
+  .watchlist-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .bp-summary::-webkit-details-marker,
+  .watchlist-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bp-summary {
+    display: inline-flex;
+    min-height: 28px;
+    padding: 2px 8px 2px 6px;
+    border-radius: 2px;
+    font: 600 12px/1.4 var(--fd);
+    color: #7c1d13;
+  }
+
+  .bp-summary:hover {
+    background: #efe8da;
+    color: var(--ink);
+  }
+
+  .bp-summary::before,
+  .watchlist-summary::before {
+    content: "";
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    rotate: -90deg;
+  }
+
+  .bp-details[open] > .bp-summary::before,
+  .watchlist-fold[open] > .watchlist-summary::before {
+    rotate: 0deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bp-summary::before,
+    .watchlist-summary::before {
+      transition: rotate 0.18s ease;
+    }
+  }
+
+  .bp-details[open] > .bp-summary .bp-summary-closed,
+  .bp-details:not([open]) > .bp-summary .bp-summary-open {
+    display: none;
+  }
+
+  .bp-drawer {
+    display: grid;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .bp-drawer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font: 12px/1.5 var(--fd);
+    color: #3d352e;
+  }
+
+  .bp-anchor-note strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .bp-extra-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
   }
 
   .bp-domain-tag {
@@ -461,47 +601,26 @@ function formatStars(count: number): string {
     border-radius: 2px;
     background: #eae4d6;
     color: #3f3831;
-    font: 500 11.5px/1.4 var(--fd);
-  }
-
-  .bp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    background: #f2ede2;
-  }
-
-  .bp-cell dt {
-    font: 600 11.5px/1.4 var(--fd);
-    color: #52483f;
-    margin-bottom: 3px;
-  }
-
-  .bp-cell dd {
-    font: 13px/1.6 var(--fd);
-    color: var(--ink);
+    font: 500 11px/1.4 var(--fd);
   }
 
   .bp-mvp-box {
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-left: 2px solid var(--ink);
     background: #efe9dc;
   }
 
   .bp-box-label {
-    font: 700 12.5px/1.4 var(--fd);
+    font: 700 12px/1.4 var(--fd);
     color: var(--ink);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .bp-feature-list {
     padding-left: 18px;
     display: grid;
     gap: 4px;
-    font: 13px/1.6 var(--fd);
+    font: 12.5px/1.58 var(--fd);
     color: var(--ink);
   }
 
@@ -509,9 +628,9 @@ function formatStars(count: number): string {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--border-strong);
-    font: 12.5px/1.6 var(--fd);
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font: 12.5px/1.58 var(--fd);
     color: #38312a;
   }
 
@@ -529,7 +648,7 @@ function formatStars(count: number): string {
   .topic-empty-card {
     display: grid;
     gap: 6px;
-    padding: 18px 20px;
+    padding: 16px 18px;
     border: 1px solid var(--border-strong);
     border-radius: 3px;
     background: #f6f2e9;
@@ -541,29 +660,57 @@ function formatStars(count: number): string {
   }
 
   .topic-empty-copy {
-    font: 13px/1.65 var(--fd);
+    font: 13px/1.6 var(--fd);
     color: #453d35;
   }
 
-  /* Responsive Watchlist Table with Container Queries */
+  /* Collapsible Watchlist & Cluster Folds */
+  .watchlist-fold {
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    background: #f6f2e9;
+  }
+
+  .watchlist-summary {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 4px 10px;
+    color: var(--ink);
+  }
+
+  .watchlist-summary:hover {
+    background: #efe9dc;
+  }
+
+  .watchlist-summary-title {
+    font: 700 14px/1.4 var(--fs);
+    color: var(--ink);
+  }
+
+  .watchlist-summary-note {
+    margin-left: auto;
+    font: 12px/1.4 var(--fd);
+    color: #4d443c;
+  }
+
   .watchlist-container {
     container-type: inline-size;
     min-width: 0;
     max-inline-size: 100%;
+    border-top: 1px solid var(--border-strong);
   }
 
   .watchlist-table {
     width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
-    border: 1px solid var(--border-strong);
     background: #f8f5ee;
     font: 12.5px/1.55 var(--fd);
     color: var(--ink);
   }
 
   .watchlist-table thead th {
-    padding: 9px 10px;
+    padding: 8px 10px;
     text-align: left;
     background: #ece6d8;
     border-bottom: 1px solid var(--border-strong);
@@ -574,7 +721,7 @@ function formatStars(count: number): string {
 
   .watchlist-table tbody th,
   .watchlist-table tbody td {
-    padding: 10px;
+    padding: 9px 10px;
     vertical-align: top;
     border-bottom: 1px solid var(--border);
     text-align: left;
@@ -589,7 +736,7 @@ function formatStars(count: number): string {
 
   .wl-repo-link {
     display: inline-block;
-    font: 600 12.5px/1.4 var(--fm);
+    font: 600 12px/1.4 var(--fm);
     color: #8a2117;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -612,7 +759,7 @@ function formatStars(count: number): string {
     padding: 1px 6px;
     border-radius: 2px;
     background: #ebe4d5;
-    font: 600 11.5px/1.4 var(--fm);
+    font: 600 11px/1.4 var(--fm);
     color: var(--ink);
     white-space: nowrap;
   }
@@ -641,7 +788,6 @@ function formatStars(count: number): string {
     }
 
     .watchlist-table {
-      border: none;
       background: transparent;
     }
 
@@ -650,20 +796,18 @@ function formatStars(count: number): string {
     }
 
     .watchlist-table tbody tr {
-      margin-bottom: 10px;
-      padding: 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 3px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
       background: #f8f5ee;
     }
 
     .watchlist-table tbody tr:last-child {
-      margin-bottom: 0;
+      border-bottom: none;
     }
 
     .watchlist-table tbody th,
     .watchlist-table tbody td {
-      padding: 4px 0;
+      padding: 3px 0;
       border-bottom: none;
     }
 
@@ -677,16 +821,19 @@ function formatStars(count: number): string {
   /* Rolling 7-Day Track Cluster Signals */
   .cluster-grid {
     display: grid;
-    gap: 12px;
+    gap: 10px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-strong);
+    background: #f8f5ee;
   }
 
   .cluster-card {
-    padding: 14px 16px;
-    border: 1px solid var(--border-strong);
-    border-radius: 3px;
-    background: #f5f0e5;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: #f3eee3;
     display: grid;
-    gap: 8px;
+    gap: 6px;
   }
 
   .cluster-top {
@@ -698,12 +845,12 @@ function formatStars(count: number): string {
   }
 
   .cluster-track {
-    font: 700 14.5px/1.4 var(--fs);
+    font: 700 14px/1.4 var(--fs);
     color: var(--ink);
   }
 
   .cluster-badge {
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 2px;
     background: #e6dfd0;
     color: #3d352e;
@@ -711,7 +858,7 @@ function formatStars(count: number): string {
   }
 
   .cluster-summary {
-    font: 13px/1.6 var(--fd);
+    font: 12.5px/1.58 var(--fd);
     color: #38312a;
   }
 
@@ -740,19 +887,24 @@ function formatStars(count: number): string {
     color: #8a2117;
   }
 
-  :where(.bp-repo-link, .bp-site-link, .wl-repo-link, .cluster-repo-chip):focus-visible {
+  :where(.bp-repo-inline, .bp-site-inline, .bp-summary, .watchlist-summary, .wl-repo-link, .cluster-repo-chip):focus-visible {
     outline: 2px solid #8a2117;
     outline-offset: 2px;
   }
 
   @media (max-width: 720px) {
-    .bp-grid,
     .bp-footer-grid {
       grid-template-columns: 1fr;
     }
 
     .topic-blueprint {
-      padding: 15px;
+      padding: 13px 14px;
+    }
+
+    .watchlist-summary-note {
+      margin-left: 0;
+      width: 100%;
+      padding-left: 16px;
     }
   }
 </style>

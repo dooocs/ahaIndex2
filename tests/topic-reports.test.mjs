@@ -26,6 +26,12 @@ test('normalizeTopicReport sanitizes blueprints, watchlist, and cluster signals'
   assert.equal(report.cluster_signals.length, 1);
   assert.equal(normalizeTopicReport(null), null);
   assert.equal(normalizeTopicReport({ report_date: 'bad-date', topic_id: 'x', topic_title: 'y' }), null);
+
+  // Meta search/probe prefixes are stripped automatically
+  const noisy = buildMockTopicReports('2026-12-25')[0];
+  noisy.featured_blueprints[0].external_facts_verified.china_market_status = '搜索结果显示：国内尚无免费大厂垄断';
+  const cleanedReport = normalizeTopicReport(noisy);
+  assert.equal(cleanedReport?.featured_blueprints[0].external_facts_verified.china_market_status, '国内尚无免费大厂垄断');
 });
 
 test('topicReportsToScoreRows synthesizes score rows only for dates absent from legacy editions and supports empty S/A days', () => {

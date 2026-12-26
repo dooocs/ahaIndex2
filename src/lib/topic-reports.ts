@@ -109,10 +109,13 @@ export const PLAYBOOK_LABELS: Record<PlaybookId, string> = {
   CLASSIC_CLOUD: '经典平替 · 一键托管云',
 };
 
-export const LICENSE_TIER_LABELS: Record<LicenseTier, { badge: string; tone: 'safe' | 'caution' | 'restricted' }> = {
-  GREEN: { badge: '可商用托管', tone: 'safe' },
-  YELLOW_STRICT: { badge: '开源传染约束', tone: 'caution' },
-  RED_RESTRICTED: { badge: '限直接托管 · 仅借鉴重写', tone: 'restricted' },
+export const LICENSE_TIER_LABELS: Record<
+  LicenseTier,
+  { badge: string; shortBadge: string; tone: 'safe' | 'caution' | 'restricted' }
+> = {
+  GREEN: { badge: '可商用托管', shortBadge: '可商用', tone: 'safe' },
+  YELLOW_STRICT: { badge: '开源传染约束', shortBadge: '传染约束', tone: 'caution' },
+  RED_RESTRICTED: { badge: '限直接托管 · 仅借鉴重写', shortBadge: '仅借鉴重写', tone: 'restricted' },
 };
 
 const VALID_PLAYBOOKS = new Set<string>(Object.keys(PLAYBOOK_LABELS));
@@ -128,8 +131,16 @@ function asLicenseTier(val: unknown): LicenseTier {
   return (VALID_LICENSES.has(s) ? s : 'RED_RESTRICTED') as LicenseTier;
 }
 
+const META_PREFIX_RE =
+  /^(?:基于\s*(?:tavily\s*)?搜索结果(?:与现行公开生态)?|搜索结果显示|据搜索结果|检索结果显示|官网探测(?:结果)?(?:显示|仅见)?|探测页面显示)[，,：:\s]*/i;
+
 function asStr(val: unknown, fallback = ''): string {
   return typeof val === 'string' ? val.trim() : fallback;
+}
+
+function asCleanCopy(val: unknown, fallback = ''): string {
+  const raw = asStr(val, fallback);
+  return raw ? raw.replace(META_PREFIX_RE, '').trim() : fallback;
 }
 
 function asNum(val: unknown, fallback = 0): number {
@@ -197,21 +208,21 @@ export function normalizeTopicReport(raw: unknown): DailyTopicReport | null {
       secondary_playbooks: secPbs,
       secondary_playbook_labels: secPbs.map((p) => PLAYBOOK_LABELS[p]),
       domain_tags: asStrArray(b.domain_tags).slice(0, 3),
-      one_line_commercial_pitch: pitch,
+      one_line_commercial_pitch: asCleanCopy(pitch),
       external_facts_verified: {
         has_official_saas: Boolean(facts.has_official_saas),
-        official_pricing_anchor: asStr(facts.official_pricing_anchor, '未发现官方云服务'),
+        official_pricing_anchor: asCleanCopy(facts.official_pricing_anchor, '暂无官方付费云'),
         pricing_probe_url: safeHttpsGithubOrWebUrl(facts.pricing_probe_url),
         china_giant_free_monopoly: Boolean(facts.china_giant_free_monopoly),
-        china_market_status: asStr(facts.china_market_status),
-        compliance_risk_notes: asStr(facts.compliance_risk_notes),
+        china_market_status: asCleanCopy(facts.china_market_status),
+        compliance_risk_notes: asCleanCopy(facts.compliance_risk_notes),
       },
-      target_buyer_persona: asStr(b.target_buyer_persona, '业务团队与独立企业'),
-      why_they_pay: asStr(b.why_they_pay),
-      must_build_cloud_features: features.length > 0 ? features : ['多租户账号体系与高可用云端托管服务'],
-      pricing_strategy: asStr(b.pricing_strategy),
-      gtm_cold_start: asStr(b.gtm_cold_start),
-      fatal_risks_and_pitfalls: asStr(b.fatal_risks_and_pitfalls),
+      target_buyer_persona: asCleanCopy(b.target_buyer_persona, '业务团队与独立企业'),
+      why_they_pay: asCleanCopy(b.why_they_pay),
+      must_build_cloud_features: features.length > 0 ? features.map((f) => asCleanCopy(f)) : ['多租户账号体系与高可用云端托管服务'],
+      pricing_strategy: asCleanCopy(b.pricing_strategy),
+      gtm_cold_start: asCleanCopy(b.gtm_cold_start),
+      fatal_risks_and_pitfalls: asCleanCopy(b.fatal_risks_and_pitfalls),
     });
   }
 

@@ -477,6 +477,8 @@ async function main() {
       await session.setViewport({ width: 1280, height: 800 });
       const shelfInteractions = [
         { path: '/', selector: '[data-briefing-toggle]', label: 'expand-more' },
+        { path: '/', selector: '.bp-details > summary', label: 'expand-blueprint' },
+        { path: '/', selector: '.watchlist-fold > summary', label: 'expand-watchlist' },
         { path: '/deals', selector: '[role="tab"]:nth-of-type(2)', label: 'tab-switch' },
         { path: '/people', selector: '.practice-filters button:nth-of-type(2)', label: 'filter' },
         { path: '/blog', selector: '#blog-tags button:nth-of-type(2)', label: 'tag-filter' },
