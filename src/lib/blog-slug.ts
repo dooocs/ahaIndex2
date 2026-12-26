@@ -274,6 +274,23 @@ export function extractBlogPlainText(doc: BlogNode | null | undefined, maxChars 
       push(node.attrs?.tip);
       return;
     }
+    if (node.type === 'blogCopyTable') {
+      try {
+        const rows = JSON.parse(String(node.attrs?.rows ?? '[]'));
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            push(row?.label);
+            push(row?.sub);
+            push(row?.value);
+            push(row?.tip);
+          }
+        }
+      } catch {
+        // Ignore malformed rows in plain-text fallback
+      }
+      push(node.attrs?.note);
+      return;
+    }
     if (Array.isArray(node.content)) {
       for (const child of node.content) {
         visit(child);

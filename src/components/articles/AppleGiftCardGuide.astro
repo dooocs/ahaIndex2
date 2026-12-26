@@ -13,12 +13,12 @@ const { embedded = false } = Astro.props;
   <aside class="channel-board" aria-label="美区苹果礼品卡渠道近况">
     <div class="channel-board-head">
       <strong>美区苹果礼品卡渠道近况</strong>
-      <time datetime="2026-12-23">2026.12.23 核对</time>
+      <time datetime="2026-12-26">2026.12.26 实测更新</time>
     </div>
     <dl>
       <div>
-        <dt>淘宝 <span>部分卖家已下架</span></dt>
-        <dd>部分原本在售的店铺已撤下美区苹果礼品卡。</dd>
+        <dt>苹果美国官网 <span class="listed">亲测首选 · 0 溢价</span></dt>
+        <dd>站长亲测国内银行 Visa 卡 + 游客结账可原价买 $50 电子卡，买卡免登录美区账号，邮件收码。</dd>
       </div>
       <div>
         <dt>支付宝 · 万里汇 <span>美区苹果卡已下线</span></dt>
@@ -26,14 +26,13 @@ const { embedded = false } = Astro.props;
       </div>
       <div>
         <dt>Pockyt Shop <span>8 档面额均缺货</span></dt>
-        <dd>10、20、30、40、50、100、200 美元及自选金额均显示缺货，受 Apple B2B 审核影响暂无补货日期。</dd>
+        <dd>10–200 美元及自选金额均显示缺货，受 Apple B2B 合规审核影响暂无补货日期。</dd>
       </div>
       <div>
-        <dt>苹果美国官网 / App <span class="listed">仍在售电子卡</span></dt>
-        <dd>列有 25、50、100 美元及自定义面额，支持邮件交付；风控较严，建议 $20–$50 小额试单。</dd>
+        <dt>淘宝 / 闲鱼 <span>下架或易封号</span></dt>
+        <dd>淘宝部分店铺已下架；闲鱼可买但溢价较高，并且容易被苹果封号，我被触发过两次。</dd>
       </div>
     </dl>
-    <p class="channel-board-note">以上为 2026 年 12 月下旬公开页面与社区实测汇总；渠道库存与风控随时变动。</p>
   </aside>
 ) : (
 <div class="snapshot-shell guide">
@@ -148,14 +147,19 @@ const { embedded = false } = Astro.props;
     color: #615a52;
     font-size: 13px;
   }
-  .channel-board-note {
-    margin: 10px 0 0;
-    color: #6c6054;
-    font-size: 12px;
+  @media (min-width: 641px) {
+    .channel-board dl > div:nth-last-child(-n + 2) {
+      padding-bottom: 2px;
+      border-bottom: 0;
+    }
   }
   @media (max-width: 640px) {
     .channel-board dl {
       grid-template-columns: 1fr;
+    }
+    .channel-board dl > div:last-child {
+      padding-bottom: 2px;
+      border-bottom: 0;
     }
   }
   .guide {

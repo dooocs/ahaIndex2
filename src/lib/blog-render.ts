@@ -5,6 +5,7 @@ import {
   normalizeBookmarkTags,
   normalizeBookmarkUrl,
   type BlogBookmarkAttrs,
+  type BlogCopyTableRow,
   type BlogNode,
 } from './blog-content.ts';
 import { SITE_NAME, SITE_URL } from './site.ts';
@@ -400,6 +401,7 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
 
   const editions = [...editionCounts.keys()].sort((a, b) => b.localeCompare(a, 'en'));
   const latestEdition = editions.length >= 2 ? editions[0] : undefined;
+  let copyTableIndex = 0;
 
   // Pass 2: render clean semantic HTML.
   function renderChildren(node: BlogNode): string {
@@ -412,6 +414,9 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
       switch (mark.type) {
         case 'bold':
           html = `<strong>${html}</strong>`;
+          break;
+        case 'accent':
+          html = `<span class="text-accent">${html}</span>`;
           break;
         case 'italic':
           html = `<em>${html}</em>`;
@@ -504,6 +509,58 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
       case 'blogBookmark': {
         const attrs = bookmarkAttrsFromNode(node);
         return attrs ? renderBookmarkCard(attrs, latestEdition) : '';
+      }
+      case 'blogCopyTable': {
+        const raw = node.attrs ?? {};
+        const colLabel = String(raw.colLabel ?? '表单字段').trim() || '表单字段';
+        const colValue = String(raw.colValue ?? '填写值（点击复制 · 悬停看说明）').trim() || '填写值';
+        const note = String(raw.note ?? '').trim();
+        let rows: BlogCopyTableRow[] = [];
+        try {
+          const parsed = JSON.parse(String(raw.rows ?? '[]'));
+          if (Array.isArray(parsed)) rows = parsed;
+        } catch {
+          rows = [];
+        }
+        if (!rows.length) return '';
+        copyTableIndex++;
+        const tablePrefix = `copy-tbl-${copyTableIndex}`;
+        const copyIconSvg = '<svg class="copy-icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M10.75 5.25V3.5A1.25 1.25 0 0 0 9.5 2.25h-6A1.25 1.25 0 0 0 2.25 3.5v6A1.25 1.25 0 0 0 3.5 10.75h1.75"/></svg>';
+        const checkIconSvg = '<svg class="copy-icon-check" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        const rowsHtml = rows.map((row, idx) => {
+          const tipId = `${tablePrefix}-tip-${idx + 1}`;
+          const hasTip = Boolean(row.tip);
+          const subHtml = row.sub ? `<span class="copy-table-sub">${escapeHtml(row.sub)}</span>` : '';
+          const descAttr = hasTip ? ` aria-describedby="${escapeHtml(tipId)}"` : '';
+          const tipHtml = hasTip
+            ? `<span id="${escapeHtml(tipId)}" role="tooltip" class="copy-table-tip">${escapeHtml(row.tip)}</span>`
+            : '';
+          return [
+            '<tr>',
+            `<th scope="row"><span class="copy-table-field">${escapeHtml(row.label)}</span>${subHtml}</th>`,
+            `<td class="copy-table-cell" data-col-label="${escapeHtml(colValue)}">`,
+            `<button type="button" class="copy-table-btn" data-copy-value="${escapeHtml(row.value)}" data-copy-label="${escapeHtml(row.label)}"${descAttr}>`,
+            `<code class="copy-table-val">${escapeHtml(row.value)}</code>`,
+            `<span class="copy-table-action" aria-hidden="true">${copyIconSvg}${checkIconSvg}<span class="copy-table-action-text">复制</span></span>`,
+            '</button>',
+            '<span class="visually-hidden" role="status"></span>',
+            tipHtml,
+            '</td>',
+            '</tr>',
+          ].join('');
+        }).join('');
+
+        const noteHtml = note ? `<p class="copy-table-note">${escapeHtml(note)}</p>` : '';
+        return [
+          `<div class="copy-table-shell" role="region" aria-label="${escapeHtml(colLabel)}速查表">`,
+          '<table class="copy-table">',
+          `<thead><tr><th scope="col">${escapeHtml(colLabel)}</th><th scope="col">${escapeHtml(colValue)}</th></tr></thead>`,
+          `<tbody>${rowsHtml}</tbody>`,
+          '</table>',
+          noteHtml,
+          '</div>',
+        ].join('');
       }
       default:
         return '';

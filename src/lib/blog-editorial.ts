@@ -103,6 +103,9 @@ export function buildEditorialBlogPosts(inputs: readonly EditorialBlogInput[]): 
 let cachedEditorialPosts: StaticBlogPost[] | null = null;
 
 export function getEditorialBlogPosts(): StaticBlogPost[] {
+  if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
+    return buildEditorialBlogPosts(WAVE1_EDITORIAL_POSTS);
+  }
   if (!cachedEditorialPosts) {
     cachedEditorialPosts = buildEditorialBlogPosts(WAVE1_EDITORIAL_POSTS);
   }

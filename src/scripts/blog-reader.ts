@@ -121,6 +121,152 @@ function mountBlogReader(): void {
     select?.addEventListener('change', () => filterBy(select.value), { signal });
   }
 
+  function setupCodeCopyButtons(): void {
+    if (!app) return;
+    const statusToast = document.getElementById('blog-status');
+    let toastTimer = 0;
+
+    const showToast = (msg: string) => {
+      if (!statusToast) return;
+      statusToast.textContent = msg;
+      statusToast.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        statusToast.hidden = true;
+      }, 2200);
+    };
+
+    for (const pre of app.querySelectorAll<HTMLPreElement>('.article-body pre')) {
+      if (pre.parentElement?.classList.contains('code-block-shell')) continue;
+      const codeEl = pre.querySelector('code');
+      const langClass = Array.from(codeEl?.classList ?? []).find((cls) => cls.startsWith('language-'));
+      const lang = (langClass ? langClass.slice('language-'.length) : 'code').toUpperCase();
+
+      const shell = document.createElement('div');
+      shell.className = 'code-block-shell';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block-bar';
+
+      const label = document.createElement('span');
+      label.className = 'code-block-lang';
+      label.textContent = lang === 'JSON' ? 'JSON · 一键复制给 AI' : lang;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = '一键复制';
+
+      let resetTimer = 0;
+      btn.addEventListener('click', async () => {
+        const raw = (codeEl ?? pre).textContent ?? '';
+        let copied = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(raw);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = raw;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.append(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          ta.remove();
+        }
+        if (copied) {
+          btn.textContent = '已复制 ✓';
+          btn.dataset.copied = 'true';
+          showToast(lang === 'JSON' ? '已复制！发给 AI 时附上你的姓名拼音和邮箱即可' : '代码已复制到剪贴板');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            btn.textContent = '一键复制';
+            delete btn.dataset.copied;
+          }, 2200);
+        }
+      }, { signal });
+
+      bar.append(label, btn);
+      pre.replaceWith(shell);
+      shell.append(bar, pre);
+    }
+
+    let lastLiveMsg = '';
+    const cellTimers = new WeakMap<HTMLButtonElement, number>();
+
+    const copyTextWithFallback = async (raw: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(raw);
+          return true;
+        }
+      } catch {
+        // Fall through to legacy textarea copy
+      }
+      const prevFocus = document.activeElement as HTMLElement | null;
+      const ta = Object.assign(document.createElement('textarea'), { value: raw });
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        ta.remove();
+        prevFocus?.focus?.({ preventScroll: true });
+      }
+    };
+
+    for (const btn of app.querySelectorAll<HTMLButtonElement>('.article-body .copy-table-btn')) {
+      const cell = btn.closest<HTMLElement>('.copy-table-cell');
+      const live = cell?.querySelector<HTMLElement>('[role="status"]');
+      const actionText = btn.querySelector<HTMLElement>('.copy-table-action-text');
+
+      cell?.addEventListener('pointerleave', () => {
+        delete cell.dataset.tipDismissed;
+      }, { signal });
+      cell?.addEventListener('focusout', () => {
+        delete cell.dataset.tipDismissed;
+      }, { signal });
+
+      btn.addEventListener('click', async () => {
+        const val = btn.dataset.copyValue ?? '';
+        const field = btn.dataset.copyLabel ?? '';
+        if (!val) return;
+        const ok = await copyTextWithFallback(val);
+        window.clearTimeout(cellTimers.get(btn));
+        delete btn.dataset.copied;
+        if (ok) {
+          btn.dataset.copied = 'true';
+          if (actionText) actionText.textContent = '已复制';
+          let msg = `已复制 ${field ? field + '：' : ''}${val}`;
+          if (msg === lastLiveMsg) msg += '\u00A0';
+          lastLiveMsg = msg;
+          if (live) live.textContent = msg;
+          showToast(`已复制：${val}`);
+          cellTimers.set(btn, window.setTimeout(() => {
+            delete btn.dataset.copied;
+            if (actionText) actionText.textContent = '复制';
+            if (live) live.textContent = '';
+          }, 2000));
+        }
+      }, { signal });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        for (const cell of app.querySelectorAll<HTMLElement>('.copy-table-cell:hover, .copy-table-cell:focus-within')) {
+          cell.dataset.tipDismissed = 'true';
+        }
+      }
+    }, { signal });
+  }
+
   function setupStaticMediaFallbacks(): void {
     if (!app) return;
     for (const media of app.querySelectorAll<HTMLImageElement | HTMLVideoElement>('.article-body figure :is(img, video)')) {
@@ -263,6 +409,7 @@ function mountBlogReader(): void {
     setupListInteractions();
   } else {
     setupStaticMediaFallbacks();
+    setupCodeCopyButtons();
     hydrateBookmarks(app);
     setupTocInteractions();
     const postId = app.dataset.postId || '';

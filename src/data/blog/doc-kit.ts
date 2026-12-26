@@ -1,5 +1,5 @@
 // Typed Tiptap BlogNode builders for editorial SSG blog posts.
-import type { BlogNode } from '../../lib/blog-content.ts';
+import type { BlogCopyTableRow, BlogNode } from '../../lib/blog-content.ts';
 
 export type InlinePart = string | BlogNode;
 
@@ -11,6 +11,10 @@ function toInlineNodes(parts: InlinePart[]): BlogNode[] {
 
 export function bold(text: string): BlogNode {
   return { type: 'text', text, marks: [{ type: 'bold' }] };
+}
+
+export function redBold(text: string): BlogNode {
+  return { type: 'text', text, marks: [{ type: 'bold' }, { type: 'accent' }] };
 }
 
 export function code(text: string): BlogNode {
@@ -103,6 +107,23 @@ export function bookmark(opts: {
       tags: opts.tags,
       addedAt: opts.addedAt ?? '2026.12',
       status: opts.status ?? 'active',
+    },
+  };
+}
+
+export function copyTable(opts: {
+  colLabel?: string;
+  colValue?: string;
+  note?: string;
+  rows: BlogCopyTableRow[];
+}): BlogNode {
+  return {
+    type: 'blogCopyTable',
+    attrs: {
+      colLabel: opts.colLabel ?? '结账表单字段',
+      colValue: opts.colValue ?? '填写值（点击默认复制 · 悬停看说明）',
+      note: opts.note ?? '',
+      rows: JSON.stringify(opts.rows),
     },
   };
 }

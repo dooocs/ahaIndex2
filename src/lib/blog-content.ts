@@ -36,6 +36,12 @@ export type BlogBookmarkAttrs = {
   addedAt: string;
   status: 'active' | 'archived';
 };
+export type BlogCopyTableRow = {
+  label: string;
+  sub?: string;
+  value: string;
+  tip?: string;
+};
 export type BlogNode = {
   type: string;
   attrs?: Record<string, string | number>;
@@ -46,8 +52,8 @@ export type BlogNode = {
 export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode; slug?: string };
 const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
   'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text',
-  'blogMedia', 'blogDiagram', 'blogBookmark']);
-const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline']);
+  'blogMedia', 'blogDiagram', 'blogBookmark', 'blogCopyTable']);
+const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline', 'accent']);
 const diagramEngines = new Set(['excalidraw']);
 const bookmarkStatuses = new Set(['active', 'archived']);
 const unsafeSvgPattern =
@@ -273,6 +279,38 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
         tags: bookmarkTags,
         addedAt,
         status,
+      };
+      return node;
+    }
+    if (type === 'blogCopyTable') {
+      const attrs = object(input.attrs);
+      const colLabel = string(attrs.colLabel ?? '表单字段', 60).trim() || '表单字段';
+      const colValue = string(attrs.colValue ?? '填写值（点击复制 · 悬停看说明）', 80).trim() || '填写值';
+      const note = string(attrs.note ?? '', 300).trim();
+      const rawRows = string(attrs.rows ?? '[]', 16384);
+      let parsedRows: unknown;
+      try {
+        parsedRows = JSON.parse(rawRows);
+      } catch {
+        throw new Error('invalid_request');
+      }
+      if (!Array.isArray(parsedRows) || parsedRows.length < 1 || parsedRows.length > 30) {
+        throw new Error('invalid_request');
+      }
+      const cleanRows: BlogCopyTableRow[] = parsedRows.map((item) => {
+        const row = object(item);
+        const label = string(row.label ?? '', 80).trim();
+        const sub = string(row.sub ?? '', 80).trim();
+        const value = string(row.value ?? '', 200).trim();
+        const tip = string(row.tip ?? '', 240).trim();
+        if (!label || !value) throw new Error('invalid_request');
+        return { label, ...(sub ? { sub } : {}), value, ...(tip ? { tip } : {}) };
+      });
+      node.attrs = {
+        colLabel,
+        colValue,
+        note,
+        rows: JSON.stringify(cleanRows),
       };
       return node;
     }
