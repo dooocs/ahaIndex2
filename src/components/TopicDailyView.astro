@@ -547,7 +547,7 @@ function formatStars(count: number): string {
     block-size: 0.85em;
     flex-shrink: 0;
     background-color: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%2012'%3E%3Cpath%20d='M2.5%204.25L6%207.75L9.5%204.25'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
     rotate: -90deg;
   }
 
@@ -617,6 +617,7 @@ function formatStars(count: number): string {
   }
 
   .bp-feature-list {
+    list-style: decimal;
     padding-left: 18px;
     display: grid;
     gap: 4px;
