@@ -134,7 +134,7 @@ export function discoverDefaultRoutes(repoRoot = process.cwd()) {
   ];
 }
 
-function startStaticMergedServer(roots) {
+export function startStaticMergedServer(roots, { inventoryKeys = null, mockImgBuf = null } = {}) {
   const findFile = urlPath => {
     const rel = path.normalize(decodeURIComponent(urlPath)).replace(/^[/\\]+/, '');
     if (rel.startsWith('..') || rel.startsWith('shell')) return null;
@@ -148,17 +148,42 @@ function startStaticMergedServer(roots) {
     }
     return null;
   };
+  const IMAGE_MEDIA_EXTS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif']);
+  const VIDEO_MEDIA_EXTS = new Set(['.mp4', '.webm', '.mov']);
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
       const { pathname } = new URL(req.url || '/', 'http://127.0.0.1');
       const file = findFile(pathname);
-      const target = file ?? findFile('/404.html');
-      const ext = path.extname(target ?? '');
-      res.writeHead(file ? 200 : 404, {
+      if (file) {
+        const ext = path.extname(file);
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
+          'Cache-Control': 'no-cache',
+        });
+        res.end(readFileSync(file));
+        return;
+      }
+      const relPosix = path.posix.normalize(decodeURIComponent(pathname)).replace(/^\/+/, '');
+      if (inventoryKeys?.has(relPosix) && relPosix.startsWith('blog/media/')) {
+        const mediaExt = path.posix.extname(relPosix).toLowerCase();
+        if (IMAGE_MEDIA_EXTS.has(mediaExt) && mockImgBuf) {
+          res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
+          res.end(mockImgBuf);
+          return;
+        }
+        if (VIDEO_MEDIA_EXTS.has(mediaExt)) {
+          res.writeHead(204, { 'Cache-Control': 'no-cache' });
+          res.end();
+          return;
+        }
+      }
+      const fallback404 = findFile('/404.html');
+      const ext = path.extname(fallback404 ?? '');
+      res.writeHead(404, {
         'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
         'Cache-Control': 'no-cache',
       });
-      res.end(target ? readFileSync(target) : 'Not found');
+      res.end(fallback404 ? readFileSync(fallback404) : 'Not found');
     });
     srv.listen(0, '127.0.0.1', () => resolve(srv));
   });
@@ -302,6 +327,7 @@ async function main() {
       'prebuilt-dist': { type: 'string', default: '' },
       'prebuilt-export': { type: 'string', default: '' },
       'prebuilt-media': { type: 'string', default: '' },
+      'prebuilt-inventory': { type: 'string', default: '' },
       routes: { type: 'string', default: '' },
       offline: { type: 'boolean', default: false },
       baseline: { type: 'string', default: 'tests/e2e/ui-quality-baseline.json' },
@@ -326,6 +352,8 @@ async function main() {
   let targetOrigin = values.origin.replace(/\/+$/, '');
   const useOfflineStubs = Boolean(values['build-static'] || values['prebuilt-dist'] || values.offline);
 
+  const mockImgBuf = makeMockFixturePng();
+
   try {
     if (values['prebuilt-dist']) {
       const roots = [
@@ -333,7 +361,17 @@ async function main() {
         values['prebuilt-media'] ? path.resolve(repoRoot, values['prebuilt-media']) : '',
         path.resolve(repoRoot, values['prebuilt-dist']),
       ].filter(dir => dir && existsSync(dir));
-      staticServer = await startStaticMergedServer(roots);
+      let inventoryKeys = null;
+      if (values['prebuilt-inventory']) {
+        const invPath = path.resolve(repoRoot, values['prebuilt-inventory']);
+        if (existsSync(invPath)) {
+          const parsed = JSON.parse(readFileSync(invPath, 'utf8'));
+          if (parsed && typeof parsed.objects === 'object' && parsed.objects !== null) {
+            inventoryKeys = new Set(Object.keys(parsed.objects));
+          }
+        }
+      }
+      staticServer = await startStaticMergedServer(roots, { inventoryKeys, mockImgBuf });
       targetOrigin = `http://127.0.0.1:${staticServer.address().port}`;
       console.log(`[eval-ui-quality] Serving prebuilt production bundle at ${targetOrigin}`);
     } else if (values['build-static']) {
@@ -386,7 +424,6 @@ async function main() {
       ? explicitRoutes.map(p => ({ path: p, narrowMobile: true }))
       : discoverDefaultRoutes(repoRoot);
     const viewports = [{ width: 1280, height: 800 }, { width: 390, height: 844 }];
-    const mockImgBuf = makeMockFixturePng();
 
     const session = await createBrowserSession({ targetOrigin, useOfflineStubs, mockImgBuf });
     try {

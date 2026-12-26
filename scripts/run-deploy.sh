@@ -99,6 +99,7 @@ if [[ "${PREDEPLOY_UI_GATE:-0}" == "1" ]]; then
     --prebuilt-dist dist \
     --prebuilt-export export \
     --prebuilt-media "$WORK/blog-media" \
+    --prebuilt-inventory "$WORK/remote.json" \
     --routes /,/startups,/deals,/people,/blog \
     --out "$WORK/ui-quality"
 fi

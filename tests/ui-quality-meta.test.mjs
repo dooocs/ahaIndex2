@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
 import zlib from 'node:zlib';
+import { makeMockFixturePng, startStaticMergedServer } from '../scripts/eval-ui-quality.mjs';
 import { findChromeBinary, launchCdpBrowser } from '../scripts/lib/cdp-lite.mjs';
 import {
   evaluateAgainstBaseline,
@@ -309,4 +310,25 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
   expectMatch(/contrast .*span\.f12-hidden-words "F12 真实文字/, 'F12b real words inside aria-hidden="true" cannot bypass contrast');
   expectMatch(/crushed narrow text column .*p\.f13-crushed-prose/, 'F13a 48px global grid cascade crushing prose into vertical tower');
   expectMatch(/container track overflow .*aside\.side-col/, 'F13b missing min-width:0 pushing .side-col outside .layout container');
+});
+
+test('startStaticMergedServer stubs OSS-verified incremental blog media while preserving 404 for unverified missing media', async t => {
+  const inventoryKeys = new Set([
+    'blog/media/bda576cb-16a5-4f77-b14c-6b85867a10c6/f793e4b1-8449-4777-bccf-df94df7096bf.jpg',
+  ]);
+  const srv = await startStaticMergedServer([], {
+    inventoryKeys,
+    mockImgBuf: makeMockFixturePng(64, 48),
+  });
+  t.after(() => new Promise(resolve => srv.close(resolve)));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+
+  const okRes = await fetch(`${base}/blog/media/bda576cb-16a5-4f77-b14c-6b85867a10c6/f793e4b1-8449-4777-bccf-df94df7096bf.jpg`);
+  assert.equal(okRes.status, 200);
+  assert.equal(okRes.headers.get('content-type'), 'image/png');
+  const buf = new Uint8Array(await okRes.arrayBuffer());
+  assert.ok(buf.byteLength > 64);
+
+  const missingRes = await fetch(`${base}/blog/media/bda576cb-16a5-4f77-b14c-6b85867a10c6/00000000-0000-4000-8000-000000000000.jpg`);
+  assert.equal(missingRes.status, 404);
 });
