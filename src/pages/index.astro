@@ -1,19 +1,38 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
 import { isFeedBuild } from '../lib/build-scope';
-import { getDailyArchiveByDate, getItemsByDate, getLatestDailyArchive, getLatestDate } from '../lib/data';
+import { getDailyArchiveByDate, getFeedOverview, getFeedProfiles, getItemsByDate, getLatestDailyArchive, getLatestDate } from '../lib/data';
+import { buildHomeFeedPreview, type HomeFeedPreview } from '../lib/home-feed';
 import { HOME_TAB_TITLE, SITE_INTRO, SITE_NAME, SITE_SLOGAN, SITE_URL } from '../lib/site';
 import type { DailyArchive, ProcessedItem } from '../lib/types';
 
 let latestDate: string | null = null;
 let items: ProcessedItem[] = [];
 let dailyArchive: DailyArchive | null = null;
+let feedPreview: HomeFeedPreview | null = null;
 
 if (!isFeedBuild()) {
   try {
-    latestDate = await getLatestDate();
-    items = latestDate ? await getItemsByDate(latestDate) : [];
-    dailyArchive = latestDate ? await getDailyArchiveByDate(latestDate) : await getLatestDailyArchive();
+    const [resolvedDate, feedData] = await Promise.all([
+      getLatestDate(),
+      Promise.all([getFeedOverview(), getFeedProfiles()]).catch((err) => {
+        if (!import.meta.env.DEV) throw err;
+        return null;
+      }),
+    ]);
+    latestDate = resolvedDate;
+    [items, dailyArchive] = await Promise.all([
+      latestDate ? getItemsByDate(latestDate) : Promise.resolve([]),
+      latestDate ? getDailyArchiveByDate(latestDate) : getLatestDailyArchive(),
+    ]);
+    if (feedData) {
+      const [overview, profiles] = feedData;
+      feedPreview = buildHomeFeedPreview({
+        recent: overview.recent,
+        earlier: overview.earlier,
+        profiles,
+      });
+    }
   } catch (error) {
     if (!import.meta.env.DEV) throw error;
   }
@@ -40,6 +59,7 @@ const homeItems = items.map(item => {
   heading={SITE_NAME}
   initialLimit={5}
   sidebarMode="intro"
+  feedPreview={feedPreview}
   title={HOME_TAB_TITLE}
   description={SITE_INTRO}
   canonicalUrl={`${SITE_URL}/`}

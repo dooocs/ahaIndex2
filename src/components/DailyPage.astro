@@ -3,6 +3,7 @@ import TabLayout from '../layouts/TabLayout.astro';
 import BriefingCard from './BriefingCard.astro';
 import type { ProcessedItem, DailyArchive } from '../lib/types';
 import HomeSidebar from './HomeSidebar.astro';
+import type { HomeFeedPreview } from '../lib/home-feed';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
 
@@ -19,6 +20,7 @@ interface Props extends LayoutProps {
   /** When set, shows only the first N items initially with a "查看更多" button for the rest. */
   initialLimit?: number;
   sidebarMode?: 'score' | 'intro';
+  feedPreview?: HomeFeedPreview | null;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   heading,
   initialLimit,
   sidebarMode = 'intro',
+  feedPreview = null,
   ...layout
 } = Astro.props;
 
@@ -84,7 +87,7 @@ const remainingCount = capped ? displayItems.length - visibleLimit : 0;
     </>
   )}
   <Fragment slot="side">
-    <HomeSidebar />
+    <HomeSidebar feedPreview={feedPreview} />
   </Fragment>
 </TabLayout>
 

@@ -60,12 +60,13 @@ const RETIRED_SECTIONS = ['projects', 'ai-timeline', 'daily', 'history'];
 const inSection = (key, section) => key === section || key.startsWith(`${section}/`);
 
 export const FEED_PAGE = 'feed/index.html';
+export const FEED_PREVIEW_JSON = 'feed/preview.json';
 export const BLOG_PAGE = 'blog/index.html';
 export const LLMS_TXT = 'llms.txt';
 
 export function selectPages(distFiles, mode) {
   const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !RETIRED_SECTIONS.some((section) => inSection(rel, section)));
-  if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel.startsWith('feed/history/') || rel.startsWith('people/') || rel.startsWith('_astro/'));
+  if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel === FEED_PREVIEW_JSON || rel.startsWith('feed/history/') || rel.startsWith('people/') || rel.startsWith('_astro/'));
   if (mode === 'blog') return pages.filter((rel) => rel === BLOG_PAGE || rel.startsWith('blog/') || rel === LLMS_TXT || rel.startsWith('_astro/'));
   return pages;
 }
