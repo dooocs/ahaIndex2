@@ -257,7 +257,7 @@
 <button type="button" class="overview-btn" id="overview-btn" aria-pressed="false" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>俯瞰</span></button>
 <div class="veil on" id="veil">正在生成星球…</div>
 
-<p class="hint">拖动转动星球 · WASD / 方向键或点击地面行走 · 点标签前往</p>
+<p class="hint">拖动或 Q / E 转视角 · WASD / 方向键或点击地面行走 · 点标签前往</p>
 
 <script>
 (() => {
@@ -3476,13 +3476,14 @@ flushBatches();
 await slice();
 
 // ---------- 小院烟火气 & 星球生机: 凉亭躺椅上的对象、露营地八位忙碌 NPC、袅袅炊烟、阿黄、大橘、游动锦鲤、白鹭与夜晚萤火虫 ----------
-const homeLife = { smoke: null, puffs: [], dog: null, cat: null, partner: null, lounger: null, pondKoi: null, koiList: [], birds: [], tmp: new THREE.Matrix4() };
+const homeLife = { smoke: null, puffs: [], dog: null, cat: null, partner: null, lounger: null, pondKoi: null, koiList: [], birds: [], asleep: null, tmp: new THREE.Matrix4() };
 const campLife = { npcs: [], chopLog: null };
 const partnerLookFor = look => (look && look.g === 'f'
   ? { g: 'm', h: 3, hc: 0, t: 3, b: 1, s: 2 }
   : { g: 'f', h: 2, hc: 1, t: 2, b: 1, s: 2 });
 
 function buildHomeLife() {
+  Object.assign(homeLife, { smoke: null, puffs: [], dog: null, cat: null, partner: null, lounger: null, pondKoi: null, koiList: [], birds: [], asleep: null });
   // 0) 凉亭下的竹木躺椅与躺在上面的「对象」 (Bamboo-and-cedar recliner lounger under the pavilion + reclining partner)
   {
     const grp = new THREE.Group();
@@ -3537,11 +3538,18 @@ function buildHomeLife() {
       const rim = mesh(new THREE.TorusGeometry(0.115, 0.012, 5, 16), 0xc97b58, AV_O);
       rim.position.y = 0.2; fan.add(rim);
       a.armR.add(fan);
+      a.root.visible = !homeLife.asleep;
       grp.add(a.root);
       homeLife.partner = { a, fan };
     };
     mountPartner(myLook);
-    onMyLookChange = look => { if (W && W.key === 'hangzhou') { mountPartner(look); updateHomeLife(elapsed); } };
+    onMyLookChange = look => {
+      if (W && W.key === 'hangzhou') {
+        mountPartner(look);
+        updateHomeLife(elapsed);
+        renderer.shadowMap.needsUpdate = true;
+      }
+    };
     placeFrame(grp, L(HOME, HOME_LOUNGER.x, HOME_LOUNGER.z), LT(HOME, HOME_LOUNGER.fx, HOME_LOUNGER.fz));
     addObj(grp);
     homeLife.lounger = grp;
@@ -3897,9 +3905,18 @@ function buildCampLife() {
 }
 
 function updateHomeLife(t) {
+  // At night everyone at home (partner in the pavilion, courtyard dog 阿黄 & porch cat 大橘) goes inside to sleep
+  const asleep = !!(MOODS[moodIdx] && MOODS[moodIdx].key === 'night');
+  if (asleep !== homeLife.asleep) {
+    homeLife.asleep = asleep;
+    if (homeLife.partner) homeLife.partner.a.root.visible = !asleep;
+    if (homeLife.dog) homeLife.dog.root.visible = !asleep;
+    if (homeLife.cat) homeLife.cat.root.visible = !asleep;
+    renderer.shadowMap.needsUpdate = true;
+  }
   // reclining partner (对象) on the bamboo lounger under the courtyard pavilion
   const pt = homeLife.partner;
-  if (pt) {
+  if (pt && !asleep) {
     const { a } = pt;
     const pDir = L(HOME, HOME_LOUNGER.x, HOME_LOUNGER.z);
     const nearMe = avatarDir && avatarDir.lengthSq() > 0.5 && pDir.angleTo(avatarDir) * R < 4.8;
@@ -3928,7 +3945,7 @@ function updateHomeLife(t) {
   }
   // yellow dog 阿黄
   const d = homeLife.dog;
-  if (d) {
+  if (d && !asleep) {
     // smooth cycle: walk smoothly along courtyard loop, brief playful pause every 1/2 loop
     const raw = (t * 1.15) % d.len;
     const { p, dir } = polyAtS(d.pts, d.cum, raw);
@@ -3954,7 +3971,7 @@ function updateHomeLife(t) {
   }
   // veranda orange cat 大橘
   const ct = homeLife.cat;
-  if (ct) {
+  if (ct && !asleep) {
     const breath = 1 + 0.025 * Math.sin(t * 2.2);
     ct.body.scale.set(breath, 1 / breath, breath);
     ct.tail.rotation.y = 0.45 * Math.sin(t * 1.85);
@@ -4782,9 +4799,10 @@ function avatarLocalDir() { return new THREE.Vector3(0, 1, 0).applyQuaternion(pl
 // that way and turns to face it, and the view is carried along the same step so it doesn't drift.
 const NEG_Z = new THREE.Vector3(0, 0, -1), poseQ = new THREE.Quaternion(), poseM = new THREE.Matrix4();
 const poseV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-const BODY_TURN = 10, FOLLOW_AFTER = 2, FOLLOW_RATE = 1.6;   // rad/s body turn; s before the view follows; rad/s it follows at
+const BODY_TURN = 10, FOLLOW_AFTER = 2, FOLLOW_RATE = 1.6, QE_TURN_RATE = 1.65;   // rad/s body turn; s before route view follows; rad/s follow & Q/E orbit
 let heading = null;          // f, planet space; null = facing the way the view looks
 let lastLook = -Infinity;    // elapsed time of the last manual view change
+let keyTurnVel = 0, qETurnVel = 0;   // smoothed yaw rates (rad/s) for lateral walk follow and Q/E manual look
 function readView() {
   poseQ.copy(planet.quaternion).invert();
   return { p: Y.clone().applyQuaternion(poseQ), c: NEG_Z.clone().applyQuaternion(poseQ) };
@@ -4912,12 +4930,14 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
 
 const keys = new Set();
 addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input, button, summary')) return;
   const k = e.key.toLowerCase();
-  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); stopTravel(); e.preventDefault(); }
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); stopTravel(); hintSeen(); e.preventDefault(); }
+  else if (k === 'q' || k === 'e') { keys.add(k); hintSeen(); e.preventDefault(); }
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); keyTurnVel = 0; qETurnVel = 0; });
 
 // ---------- the camera keeps the avatar in sight ----------
 // Walk back from the avatar along the ground under the camera; if a footprint with a height (a tower,
@@ -5236,7 +5256,7 @@ async function loadWorld(key) {
   buildHud();
   // start at the planet's spawn point if it has one; otherwise on the ring road a little before the
   // first stop, facing it (and the autopilot then walks there)
-  travel = null; legs = []; curStop = null; arriving = null; setActive(null); heading = null;
+  travel = null; legs = []; curStop = null; arriving = null; setActive(null); heading = null; keyTurnVel = 0; qETurnVel = 0;
   post.uniforms.uSkyYaw.value = 0; post.uniforms.uSkyDrift.value = 0;
   if (W.spawn) {
     const { s, at, look } = W.spawn, p = P(s, at), q = P(s, look);
@@ -5602,13 +5622,35 @@ function frame() {
   // walking: keys or the stick, relative to the view; else a clicked route
   const fw = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
   const sd = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+  const lookKey = (keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0);
   let walking = 0, routeTarget = null;
   leanTarget = 0;
   applyLook(dt);
+  qETurnVel += (lookKey * QE_TURN_RATE - qETurnVel) * Math.min(1, dt * 12);
+  if (!lookKey && Math.abs(qETurnVel) < 0.005) qETurnVel = 0;
+  if (qETurnVel && !travel) {
+    orbit(qETurnVel * dt);
+    if (lookKey) lastLook = elapsed;
+  }
   if (overviewOn && (fw || sd || (stickNow && stickNow.amount > 0) || autoWalk || travel)) setOverview(false);
   if (fw || sd) { walking = moveBody(viewDir(sd, fw), 1, dt); setActive(null); }
   else if (stickNow && stickNow.amount > 0) walking = moveBody(viewDir(stickNow.x, stickNow.y), stickNow.amount, dt);
   else if (autoWalk && !travel) { routeTarget = autoWalk.route[autoWalk.i]; walking = followRoute(dt); }
+  // Lateral keyboard follow (Option 1): A/D or ←/→ smoothly swings the view toward the lateral walk direction,
+  // driven directly by input `sd` (never by transitional body turnaround `f`), while pure W/S or ↑/↓ keeps
+  // camera yaw strictly 0 so forward/backward reversals never jerk the planet.
+  if (travel || lookKey || (sd === 0 && fw !== 0)) {
+    keyTurnVel = 0;
+  } else if (sd !== 0 && !gestures.active && Math.abs(lookPending) < 1e-3 && elapsed - lastLook > 0.25) {
+    const baseRate = fw < 0 ? 0.42 : fw > 0 ? 0.65 : 0.85;
+    const wantTurn = sd * baseRate * (walking > 0.05 ? 1 : 0.75);
+    keyTurnVel += (wantTurn - keyTurnVel) * Math.min(1, dt * 4.5);
+    orbit(keyTurnVel * dt);
+  } else if (keyTurnVel) {
+    keyTurnVel += (0 - keyTurnVel) * Math.min(1, dt * 12);
+    if (Math.abs(keyTurnVel) < 0.005) keyTurnVel = 0;
+    else orbit(keyTurnVel * dt);
+  }
   // the view drifts back behind the avatar on a clicked route (or gentle forward touch-stick steering),
   // unless it was turned by hand just now. Never chase the body's transitional turnaround heading `f`
   // during discrete keyboard movement, which otherwise jerks the planet sideways when reversing direction.

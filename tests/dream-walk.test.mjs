@@ -242,3 +242,19 @@ test('app.html: replaces Xixi with Sunset Lighthouse Coast and auto-matches day/
   assert.equal(clockMoodKey(new Date('2026-12-27T19:00:00')), 'night');
   assert.equal(clockMoodKey(new Date('2026-12-27T20:35:00')), 'night');
 });
+
+test('app.html: hides home partner and pets indoors at night and supports lateral camera follow + Q/E orbit without forward/back yaw jitter', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/dream/app.html', import.meta.url), 'utf8');
+
+  const homeIdx = html.indexOf('function updateHomeLife(t) {');
+  assert.ok(homeIdx > 0, 'defines updateHomeLife(t)');
+  const homeBody = html.slice(homeIdx, html.indexOf('function updateCampLife(t) {', homeIdx));
+  assert.ok(homeBody.includes("MOODS[moodIdx].key === 'night'"), 'detects night mood in updateHomeLife');
+  assert.ok(homeBody.includes('homeLife.partner.a.root.visible = !asleep'), 'hides pavilion partner indoors at night');
+  assert.ok(homeBody.includes('homeLife.dog.root.visible = !asleep'), 'hides courtyard dog indoors at night');
+  assert.ok(homeBody.includes('homeLife.cat.root.visible = !asleep'), 'hides porch cat indoors at night');
+
+  assert.ok(html.includes("k === 'q' || k === 'e'"), 'registers Q/E manual camera orbit keys');
+  assert.ok(html.includes('if (travel || lookKey || (sd === 0 && fw !== 0))'), 'pure forward/backward walking immediately zeroes lateral camera yaw');
+});
