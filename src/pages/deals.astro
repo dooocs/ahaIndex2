@@ -4,45 +4,87 @@ import Icon from '../components/DealIcon.astro';
 import { SITE_URL, siteTitle } from '../lib/site';
 import { checked, until, publicDeals } from '../lib/public-deals';
 import { currentResources } from '../lib/free-resources';
-import { brevoLimit, categories, clock, dealRow, freeRow, pageSize, type Group } from '../lib/deal-board';
+import {
+  brevoLimit, candidateMarket, categories, classifyCandidateDemand, clock,
+  dealRow, defaultMarket, domainGuidance, freeRow, initialGroupedPreview,
+  isBuilderCandidate, markets, sortVerifiedRows, subPreviewSize,
+  type Group, type Market,
+} from '../lib/deal-board';
 import { candidateItems } from '../lib/deal-candidates';
 import snapshot from '../data/free-resources.json';
 import '../styles/deal-board.css';
 
 const now = Date.now();
 const files = import.meta.glob('../data/deals.json', { eager: true, import: 'default' });
-const pending = [
+const rawPending = [
   ...candidateItems(snapshot, 'free', now),
   ...candidateItems(files['../data/deals.json'], 'deals', now),
-];
+].filter(isBuilderCandidate);
+const pendingWithMeta = rawPending.map(c => ({
+  ...c,
+  market: candidateMarket(c),
+  demand: classifyCandidateDemand(c),
+}));
 const url = SITE_URL + '/deals';
-const description = '对比免费 API、服务器托管、SaaS、学生福利和折扣。查看中国大陆开通条件、免费额度、使用限制和超额费用。';
-const rows = [
+const description = '面向独立开发者的免费算力与基建核验表：按 AI 模型、抓取与搜索、前端托管与 ECS 服务器、Supabase 与存储、短信邮件与登录、监控构建六大需求维度，标定木桶四因子承载水平与原厂档位对比。';
+const rows = sortVerifiedRows([
   ...currentResources(snapshot, now).map(freeRow),
-  ...publicDeals(now).map((o,i) => dealRow(o,i,until,checked)),
-];
+  ...publicDeals(now).flatMap((o, i) => {
+    const r = dealRow(o, i, until, checked);
+    return r ? [r] : [];
+  }),
+]);
 const groups = Object.keys(categories) as Group[];
-const active = groups.find(g => rows.some(r => r.group === g)) || 'api';
-const first = rows.filter(r => r.group === active).slice(0,pageSize);
+const marketKeys = Object.keys(markets) as Market[];
+const initialMarket = defaultMarket;
+const inInitialMarket = rows.filter(r => r.market === initialMarket);
+const pendingInInitialMarket = pendingWithMeta.filter(c => c.market === initialMarket);
+const active = groups.find(g =>
+  inInitialMarket.some(r => r.group === g) || pendingInInitialMarket.some(c => c.demand.group === g)
+) || 'ai';
+const first = initialGroupedPreview(
+  inInitialMarket.filter(r => r.group === active),
+  active,
+  subPreviewSize
+);
+const groupCount = (g: Group, m: Market) =>
+  rows.filter(r => r.market === m && r.group === g).length +
+  pendingWithMeta.filter(c => c.market === m && c.demand.group === g).length;
+const marketCount = (m: Market) =>
+  rows.filter(r => r.market === m).length + pendingWithMeta.filter(c => c.market === m).length;
+const initialVerified = inInitialMarket.filter(r => r.group === active).length;
+const initialPending = pendingInInitialMarket.filter(c => c.demand.group === active).length;
+const initialCountLabel = initialPending
+  ? (initialVerified ? `${initialVerified} 已核 · ${initialPending} 待核` : `${initialPending} 待核验`)
+  : `${initialVerified} 项已核验`;
 const labels = categories[active];
 const official = (href: string) => /^https?:\/\//i.test(href);
 ---
 <TabLayout tab="deals" wrap={{ class:'deals-page' }} title={siteTitle('福利')} description={description} canonicalUrl={url} ogUrl={url} showScore={false} showArchiveBanner={false}>
-  <deal-board data-initial={active}>
-    <h1 class="sr-only">福利资源对照表</h1>
-    <div class="tabs" role="tablist" aria-label="福利分类">
-      {groups.map(g => (
-        <button class="tab" id={'tab-'+g} role="tab" data-tab={g} aria-selected={g===active ? 'true' : 'false'} aria-controls="deal-panel" tabindex={g===active ? 0 : -1}>
-          <Icon name={g} />{categories[g][0]}<span class="num">{rows.filter(r=>r.group===g).length}</span>
-        </button>
-      ))}
+  <deal-board data-initial={active} data-market={initialMarket}>
+    <h1 class="sr-only">独立开发者免费资源与承载水平对照表</h1>
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist" aria-label="开发者需求维度">
+        {groups.map(g => (
+          <button type="button" class="tab" id={'tab-'+g} role="tab" data-tab={g} title={categories[g][1]} aria-selected={g===active ? 'true' : 'false'} aria-controls="deal-panel" tabindex={g===active ? 0 : -1}>
+            <Icon name={g} />{categories[g][0]}<span class="num">{groupCount(g, initialMarket)}</span>
+          </button>
+        ))}
+      </div>
+      <div class="markets" role="group" aria-label="地区切换">
+        {marketKeys.map(m => (
+          <button type="button" class="market" data-market={m} aria-pressed={m===initialMarket ? 'true' : 'false'}>
+            <span>{markets[m]}</span><span class="num">{marketCount(m)}</span>
+          </button>
+        ))}
+      </div>
     </div>
     <section role="tabpanel" id="deal-panel" aria-labelledby={'tab-'+active}>
       <div class="tools">
-        <label class="search"><Icon name="search" /><input type="search" aria-label="搜索所有分类的服务或用途" placeholder="搜索服务或用途" maxlength="80" autocomplete="off" /><kbd>/</kbd></label>
+        <label class="search"><Icon name="search" /><input type="search" aria-label="搜索需求维度、服务或免费额度" placeholder="搜索需求、服务或额度" maxlength="80" autocomplete="off" /><kbd>/</kbd></label>
         <div class="selects">
-          <label class="select"><span>全部用途</span><Icon name="down" /><select aria-label="筛选用途"></select></label>
-          <label class="select"><span>额度周期</span><Icon name="down" /><select aria-label="筛选条件"></select></label>
+          <label class="select"><span>全部细分需求</span><Icon name="down" /><select aria-label="筛选细分需求" data-sub></select></label>
+          <label class="select"><span>全部承载水平</span><Icon name="down" /><select aria-label="筛选承载水平" data-level></select></label>
           <label class="select status-picker"><span>全部状态</span><Icon name="down" />
             <select aria-label="核验状态" data-status>
               <option value="">全部状态</option><option value="verified">已核验</option>
@@ -52,42 +94,66 @@ const official = (href: string) => /^https?:\/\//i.test(href);
           </label>
         </div>
         <div class="scope">
-          <button data-guide aria-haspopup="dialog"><span class="count">{first.length} 项收录</span><Icon name="info" /></button>
+          <button type="button" data-guide aria-haspopup="dialog"><span class="count">{initialCountLabel}</span><Icon name="info" /></button>
           <span class="pipe"></span>
           <label class="switch"><input type="checkbox" role="switch" /><span class="rail"></span>仅看今日核验</label>
         </div>
       </div>
-      <div class="notice" hidden><span></span><button data-reset>清空筛选</button></div>
+      <div class="notice" hidden><span></span><button type="button" data-reset>清空筛选</button></div>
       <span class="sr-only" aria-live="polite" data-live></span>
-      <table aria-label={labels[0]+'对照表'} hidden={!first.length}>
-        <colgroup>{[18,9,15,18,18,12.5,9.5].map(w => <col style={'width:'+w+'%'} />)}</colgroup>
+      <table class="board-table" aria-label={markets[initialMarket] + labels[0] + '对照表'} hidden={!(first.length || initialPending)}>
+        <colgroup>{[14, 18.5, 16.5, 13.5, 19.5, 11, 7].map(w => <col style={'width:'+w+'%'} />)}</colgroup>
         <thead><tr>
-          <th scope="col" aria-sort="none"><button class="sort" title="按名称排序">服务名称<Icon name="sort" /></button></th>
-          <th scope="col" class="usage">{labels[1]}</th><th scope="col">{labels[2]}</th><th scope="col">限制</th>
-          <th scope="col">{labels[3]}</th><th scope="col">{labels[4]}</th><th scope="col">操作</th>
+          <th scope="col" class="sub-head">细分需求</th>
+          <th scope="col" class="svc-head" aria-sort="none"><button type="button" class="sort" title="按服务名称排序">服务名称<Icon name="sort" /></button></th>
+          <th scope="col">免费额度</th>
+          <th scope="col">承载水平</th>
+          <th scope="col">短板与门槛</th>
+          <th scope="col">{initialPending === 0 ? '超额后' : initialVerified === 0 ? '来源 / 标记' : '超额后 / 来源'}</th>
+          <th scope="col">操作</th>
         </tr></thead>
         {rows.map(o => (
-          <tbody data-key={o.key} data-group={o.group} data-cycle={o.cycle} data-until={o.expires} data-checked={o.reviewedAt} hidden={!first.includes(o)}>
+          <tbody data-key={o.key} data-group={o.group} data-sub={o.sub} data-level={o.levelLabel} data-level-code={o.level} data-scope={o.market} data-cycle={o.cycle} data-until={o.expires} data-checked={o.reviewedAt} hidden={!first.includes(o)}>
             <tr class="entry" id={o.anchor}>
-              <th scope="row" title={o.name}><div class="name">
+              <td class="sub" title={o.sub}>{o.sub}</td>
+              <th scope="row" class="svc" title={o.name}><div class="name">
                 {o.logo && <img src={'/deal-logos/'+o.logo+'.svg'} alt="" width="18" height="18" />}
                 <div>{o.name}</div>
               </div></th>
-              <td class="use" title={o.use}>{o.use}</td>
-              <td class="qty" title={o.amount+' '+o.unit}><b>{o.amount}</b>{o.unit}</td>
-              <td class="limit" title={o.limit}>{o.limit}</td>
-              <td class="need" title={o.need}>{o.need}</td>
-              <td class="main"><span class:list={['badge',o.risk]}>{o.risk !== 'plain' && <Icon name={o.risk} />}{o.main}</span></td>
+              <td class="qty" title={o.amount + (o.unit ? ' ' + o.unit : '') + ' · ' + o.barrel.equivalent}><b>{o.amount}</b>{o.unit}</td>
+              <td class="tier" title={o.levelLabel + ' · ' + o.barrel.plank}><span class:list={['level-pill', 'lv-' + o.level.toLowerCase()]}>{o.levelLabel}</span></td>
+              <td class="plank" title={o.plankCell}>{o.plankCell}</td>
+              <td class="main"><span class:list={['badge', o.risk]}>{o.risk !== 'plain' && <Icon name={o.risk} />}{o.main}</span></td>
               <td><div class="action">
-                <button class="more" aria-controls={'detail-'+o.anchor} aria-expanded="false" aria-label={o.name+' 详情'}><span>详情</span><Icon name="down" /></button>
-                <button class="save" title="收藏" aria-label={'收藏 '+o.name} aria-pressed="false"><Icon name="saved" /></button>
+                <button type="button" class="more" aria-controls={'detail-'+o.anchor} aria-expanded="false" aria-label={o.name+' 详情'}><span>详情</span><Icon name="down" /></button>
               </div></td>
             </tr>
             <tr class="detail" id={'detail-'+o.anchor} hidden><td colspan="7">
-              <div class="expanded">
-                <div><h3>{o.free ? '适用范围' : '适用人群与权益'}</h3>{o.info.map(s => s && <p>{s}</p>)}</div>
-                <div><h3>{o.free ? '如何开通' : '领取步骤'}</h3><ol>{o.steps.map(step => <li>{step}</li>)}</ol></div>
-                <div><h3>注意事项</h3><p>{o.warning}</p>{o.extra && <p>{o.extra}</p>}</div>
+              <div class="expanded expanded-compare">
+                <div class="compare-box">
+                  <h3>{o.compare.title}</h3>
+                  <div class="compare-wrap">
+                    <table class="compare-table">
+                      <thead><tr>{o.compare.columns.map(col => <th scope="col">{col}</th>)}</tr></thead>
+                      <tbody>
+                        {o.compare.rows.map(cells => (
+                          <tr>{cells.map((cell, ci) => ci === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {o.compare.footnote && <p class="compare-note">{o.compare.footnote}</p>}
+                </div>
+                <div class="barrel-box">
+                  <h3>木桶四因子评估 · {o.levelLabel}</h3>
+                  <ul class="barrel-list">
+                    <li><b>体感折算：</b>{o.barrel.equivalent}</li>
+                    <li><b>最短木板：</b>{o.barrel.plank}</li>
+                    <li><b>升级拐点：</b>{o.barrel.upgrade}</li>
+                  </ul>
+                  <h3 class="steps-head">{o.free ? '开通与防坑步骤' : '领取步骤'}</h3>
+                  <ol>{o.steps.map(step => <li>{step}</li>)}</ol>
+                </div>
               </div>
               <div class="detailFoot">
                 <span>{o.source}{o.reviewedAt && <time datetime={o.reviewedAt}> · {clock.format(new Date(o.reviewedAt))} 核验</time>}</span>
@@ -101,24 +167,26 @@ const official = (href: string) => /^https?:\/\//i.test(href);
           </tbody>
         ))}
       </table>
-      <script type="application/json" is:inline data-candidates set:html={JSON.stringify(pending).replaceAll('<','\\u003c')} />
+      <script type="application/json" is:inline data-candidates set:html={JSON.stringify(rawPending).replaceAll('<','\\u003c')} />
       <template data-candidate>
         <table><tbody data-pending data-pagefind-ignore>
           <tr class="entry">
-            <th scope="row"><div class="name"><small>待核验</small><div></div></div></th>
-            <td class="use"></td><td class="qty"></td><td class="limit"></td><td class="need"></td>
+            <td class="sub"></td>
+            <th scope="row" class="svc"><div class="name"><small>待核验</small><div></div></div></th>
+            <td class="qty"></td>
+            <td class="tier"><span class="level-pill lv-pending"></span></td>
+            <td class="plank"></td>
             <td class="main"><span class="badge pending"></span></td>
             <td><div class="action">
-              <button class="more" aria-expanded="false"><span>详情</span><Icon name="down" /></button>
-              <button class="save" title="收藏" aria-pressed="false"><Icon name="saved" /></button>
+              <button type="button" class="more" aria-expanded="false"><span>详情</span><Icon name="down" /></button>
             </div></td>
           </tr>
           <tr class="detail" hidden><td colspan="7">
             <div class="expanded">
               <div><h3 data-product></h3><p data-summary-text></p><p data-host></p></div>
-              <div><h3>待核验</h3><p data-check></p><p>尚未确认中国大陆可用。请核对适用范围、有效期和超额费用。</p></div>
+              <div><h3>待核验项 · 需对照官方原表确认</h3><p data-check></p><p>尚未确认国内直连资格、并发休眠短板与超额计费方式。</p></div>
               <div><h3>我的核验记录</h3>
-                <div class="marks"><button data-mark="yes">可用</button><button data-mark="no">不可用</button><button data-mark="">清除标记</button></div>
+                <div class="marks"><button type="button" data-mark="yes">可用</button><button type="button" data-mark="no">不可用</button><button type="button" data-mark="">清除标记</button></div>
                 <p>仅保存在当前浏览器，不改变本站核验结果。</p>
               </div>
             </div>
@@ -128,26 +196,28 @@ const official = (href: string) => /^https?:\/\//i.test(href);
           </td></tr>
         </tbody></table>
       </template>
-      <div class="empty" hidden={!!first.length}>
-        <Icon name="search" /><h2>本分类暂无有效福利</h2><p>可以切换到其他分类查看。</p>
-        <p data-brevo hidden>Brevo 暂无足够的大陆个人开户依据。使用限制为{brevoLimit}。</p>
-        <button data-reset>查看全部分类</button>
+      <div class="empty" hidden={!!(first.length || initialPending)}>
+        <Icon name="search" /><h2>本维度暂无有效免费资源</h2><p>可以切换到其他需求维度或地区查看。</p>
+        <p data-brevo hidden>Brevo 属于海外邮件服务（免绑卡可注册，300 封/天），请切换到「海外」查看；注意共享发信 IP 发往国内邮箱时，{brevoLimit}。</p>
+        <div class="empty-actions">
+          <button type="button" data-switch-market hidden></button>
+          <button type="button" data-reset>查看其他维度</button>
+        </div>
       </div>
-      <div class="pages" aria-label="表格分页" hidden><button data-turn="-1">上一页</button><span></span><button data-turn="1">下一页</button></div>
+      <div class="pages" aria-label="表格分页" hidden><button type="button" data-turn="-1">上一页</button><span></span><button type="button" data-turn="1">下一页</button></div>
     </section>
-    <div class="under"><span data-summary>免费资源每天核验一次</span><button data-guide aria-haspopup="dialog"><Icon name="book" />收录说明</button><button data-export hidden>导出我的核验记录</button></div>
+    <div class="under"><span data-summary>{domainGuidance[active]}</span><button type="button" data-guide aria-haspopup="dialog"><Icon name="book" />评级与收录说明</button><button type="button" data-export hidden>导出我的核验记录</button></div>
     <dialog aria-labelledby="deal-guide">
-      <div class="dia-head"><h2 id="deal-guide">收录说明</h2><button aria-label="关闭"><Icon name="x" /></button></div>
-      <h3>已核验与待核验</h3>
-      <p>每个分类优先展示已核验条目。「待核验」来自开发者目录、服务商页面或活动线索，额度和资格尚未确认，采集时间仅表示发现时间。可以按状态筛选，在详情中标注自己实测的结果，并在表格下方导出 CSV。记录保存在当前浏览器，条目下架后仍可导出。</p>
-      <h3>每天核验一次</h3>
-      <p>系统从服务商目录和价格表发现新项目，每天对照官方文档核验免费 API、免费服务器和免费 SaaS 的额度、限制与大陆申请条件。详情中标明上次通过时间，均为北京时间。</p>
-      <p>条款不再符合时撤下。若官网暂时无法访问，沿用上次结果，核验超过 30 小时自动隐藏。学生福利和折扣按各自的核验期限和活动截止时间下架。</p>
-      <h3>国内用户能否开通</h3>
-      <p>免费资源须有大陆个人开户和服务范围依据才列为已核验。聚合网站仅提供线索。实名、备案、年龄及其他门槛请看「开通条件」。核验针对官方条款，未逐一实测各地网络、注册与支付。</p>
-      <h3>免费范围和使用限制</h3>
-      <p>免费服务器栏区分云主机、函数和应用托管。托管服务不提供独立虚拟机。开通前请确认超额是否扣费。邮件服务还要考虑投递风险，例如 Brevo 的{brevoLimit}，发送成功不代表进入收件箱。</p>
-      <p class="fine">点击行可查看步骤和官方依据。收藏仅保存在当前浏览器，失效的福利会从列表隐藏。</p>
+      <div class="dia-head"><h2 id="deal-guide">需求维度与「木桶四因子」评级说明</h2><button type="button" aria-label="关闭"><Icon name="x" /></button></div>
+      <h3>按独立开发者真实需求分类</h3>
+      <p>顶栏按做产品遇到的真实问题分为六大一级需求域（AI 模型、抓取与搜索、托管与服务器、Supabase 与存储、短信·邮件·登录、监控与构建），列表第一列标注具体二级细分需求；右上角可切换「国内」与「海外」目录。</p>
+      <h3>「木桶四因子」承载水平（L0 ~ L3）</h3>
+      <p>承载水平取「折算日均业务量、并发与休眠硬墙、超额断服与 SLA、商用与合规门槛」四块木板中的最短板：<b>L0 联调/自用</b>（配额极小或条款禁商用）、<b>L1 个人站/博客</b>（无 SLA、闲置休眠或用尽直接停服）、<b>L2 小产品 MVP</b>（够百至千级 DAU 冷启动）、<b>L3 商业化生产</b>（高配额、不休眠、超额平滑兜底）。</p>
+      <h3>原厂对比表与每天核验一次</h3>
+      <p>点击任意已核验行直接展示官方文档的档位与计费差异对比表，不做 AI 改写加工。系统每天对照官方文档核验一次，条款变化或超过 30 小时未通过自动下架。</p>
+      <h3>国内与海外开通注意</h3>
+      <p>国内托管节点通常需已备案域名；个人开发者几乎无持续免费的手机验证码短信（切勿将云监控报警短信当作用户验证码）。邮件服务还需考虑投递风险，例如 Brevo 的{brevoLimit}，发送成功不代表进入收件箱。</p>
+      <p class="fine">「待核验」来自开发者目录或服务商资料，可在详情中标注个人实测结果并在表格下方导出 CSV。</p>
     </dialog>
     <div class="toast" role="status"></div>
   </deal-board>
