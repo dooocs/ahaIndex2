@@ -382,7 +382,12 @@ class DealBoard extends HTMLElement {
       const visible = new Set(shown);
       for (const r of activeRows) if (!visible.has(r)) r.body.remove();
       activeRows.clear();
-      for (const r of all) if (!r.candidate) r.body.hidden = !visible.has(r);
+      for (const r of all) {
+        if (!r.candidate) {
+          const hide = !visible.has(r);
+          if (r.body.hidden !== hide) r.body.hidden = hide;
+        }
+      }
       const pendingShown = shown.filter(r => r.candidate).length;
       titles[5].textContent = pendingShown === 0 ? '超额后' : pendingShown === shown.length ? '来源 / 标记' : '超额后 / 来源';
       exportBtn.hidden = !marks.size;

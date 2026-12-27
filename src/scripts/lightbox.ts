@@ -119,10 +119,12 @@ function build(): Viewer {
     }
   });
   stage.addEventListener('pointercancel', () => { start = null; });
-  // Clicking anywhere but the image or a button closes.
+  // Clicking outside buttons closes; in single-image mode clicking the image itself also closes.
   dialog.addEventListener('click', (event) => {
     if (swiped) { swiped = false; return; }
-    if (event.target === dialog || event.target === stage) dialog.close();
+    if (event.target === dialog || event.target === stage || (event.target === image && items.length <= 1)) {
+      dialog.close();
+    }
   });
 
   document.body.append(dialog);
@@ -151,6 +153,7 @@ function show(value: number) {
   if (item.width && item.height) { image.width = item.width; image.height = item.height; }
   else { image.removeAttribute('width'); image.removeAttribute('height'); }
   const many = items.length > 1;
+  image.style.cursor = many ? '' : 'zoom-out';
   counter.textContent = many ? `${index + 1} / ${items.length}` : '';
   counter.hidden = previous.hidden = next.hidden = !many;
   if (many) { preload(items[(index + 1) % items.length]); preload(items[(index - 1 + items.length) % items.length]); }

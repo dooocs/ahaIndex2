@@ -277,7 +277,15 @@ export function linkLabel(url: string): string {
 
 // URLs are ASCII only, so a Chinese full stop or bracket right after a link
 // ends it. Trailing punctuation that is almost never part of a URL is cut off.
-const TOKEN = /(https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)|((?<![A-Za-z0-9_])@[A-Za-z0-9_]{1,15})/g;
+// Bare domains with common web TLDs (e.g. mole.fit, podcharts.fm) are also linked,
+// while email addresses, file names (.js/.ts/.py/.md) and X domains are excluded.
+const BARE_WEB_TLDS = 'com|org|net|edu|gov|io|ai|app|dev|co|me|fm|fit|fun|gg|xyz|tech|tools|cloud|run|page|site|online|store|design|studio|so|tv|cc|cn|hk|jp|uk|de|fr';
+const TOKEN = new RegExp(
+  '(https?:\\/\\/[A-Za-z0-9\\-._~:/?#[\\]@!$&\'()*+,;=%]+)' +
+  '|((?<![A-Za-z0-9_])@[A-Za-z0-9_]{1,15})' +
+  `|((?<![A-Za-z0-9_@./:-])(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+(?:${BARE_WEB_TLDS})(?:\\/[A-Za-z0-9\\-._~:/?#[\\]!$&'()*+,;=%]*)?(?![A-Za-z0-9_@-]|\\.[A-Za-z0-9]))`,
+  'g',
+);
 const TRAILING = /[.,;:!?'"\]]$/;
 const count = (s: string, ch: string) => s.split(ch).length - 1;
 
@@ -299,12 +307,13 @@ function linkifyLine(line: string): string {
   for (const match of line.matchAll(TOKEN)) {
     let token = match[0];
     let tail = '';
-    if (match[1]) [token, tail] = trimUrl(token);
+    if (match[1] || match[3]) [token, tail] = trimUrl(token);
+    const fullUrl = match[3] ? `https://${token}` : token;
     out += esc(line.slice(last, match.index));
-    if (match[1] && isXUrl(token)) {
-      out += `<span class="feed-xlink">${esc(linkLabel(token))}</span>${esc(tail)}`;
-    } else if (match[1]) {
-      out += `<a href="${esc(token)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(token))}</a>${esc(tail)}`;
+    if ((match[1] || match[3]) && isXUrl(fullUrl)) {
+      out += `<span class="feed-xlink">${esc(linkLabel(fullUrl))}</span>${esc(tail)}`;
+    } else if (match[1] || match[3]) {
+      out += `<a href="${esc(fullUrl)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(fullUrl))}</a>${esc(tail)}`;
     } else {
       out += `<span class="feed-mention">${esc(token)}</span>`;
     }

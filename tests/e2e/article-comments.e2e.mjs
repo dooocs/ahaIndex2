@@ -88,13 +88,14 @@ test('only article details have comments, scoped by article ID across navigation
     assert.ok(editor.width > 240 && editor.x + editor.width <= width, 'editor fits at ' + width);
     assert.ok((await jump.boundingBox()).width > 0);
   }
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.locator('.snapshot-day-link').filter({ hasText: '下一篇' }).click();
   await page.waitForURL('**/article/' + second);
   await jump.click();
   await checkThread(second);
   await page.locator('.snapshot-back').click();
-  await page.waitForURL('**/daily/2026-02-20');
+  await page.waitForURL(origin + '/');
   await assertNoThread();
   await page.goto(origin + '/article/' + first + '/?from=mail&giscus=example-session');
   await page.waitForURL('**/?from=mail#comments');

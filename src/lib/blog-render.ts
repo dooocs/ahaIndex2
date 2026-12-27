@@ -465,7 +465,9 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
           ? node.attrs.language
           : '';
         const classAttr = lang ? ` class="language-${escapeHtml(lang)}"` : '';
-        return `<pre><code${classAttr}>${renderChildren(node)}</code></pre>`;
+        const upper = (lang || 'code').toUpperCase();
+        const barLabel = upper === 'JSON' ? 'JSON · 一键复制给 AI' : upper;
+        return `<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">${escapeHtml(barLabel)}</span><button type="button" class="code-copy-btn">一键复制</button></div><pre><code${classAttr}>${renderChildren(node)}</code></pre></div>`;
       }
       case 'bulletList':
         return `<ul>${renderChildren(node)}</ul>`;

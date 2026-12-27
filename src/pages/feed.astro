@@ -169,16 +169,24 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
         const count = active.get(handle)?.count ?? 0;
         if (!type || creator.dataset.feedAuthorTypes?.split(' ').includes(type)) eligible.add(handle);
         const matches = count > 0 && eligible.has(handle);
-        creator.closest('li')!.hidden = !matches;
-        creator.querySelector('.feed-author-count')!.textContent = String(count);
+        const item = creator.closest('li')!;
+        if (item.hidden !== !matches) item.hidden = !matches;
+        const countEl = creator.querySelector('.feed-author-count')!;
+        const countText = String(count);
+        if (countEl.textContent !== countText) countEl.textContent = countText;
         const tag = creator.querySelector('.feed-author-tag')!.textContent;
-        creator.setAttribute('aria-label', `${creator.dataset.feedName}，${tag}，${count} 条动态`);
-        creator.setAttribute('aria-pressed', String(creator === selected));
+        const nextLabel = `${creator.dataset.feedName}，${tag}，${count} 条动态`;
+        if (creator.getAttribute('aria-label') !== nextLabel) creator.setAttribute('aria-label', nextLabel);
+        const pressed = String(creator === selected);
+        if (creator.getAttribute('aria-pressed') !== pressed) creator.setAttribute('aria-pressed', pressed);
         if (matches) hasAuthors = true;
       }
       const handle = selected?.dataset.feedAuthor;
       const matches = (author: string) => handle ? author === handle : eligible.has(author);
-      posts.forEach((post, i) => { post.hidden = i >= end || !matches(post.dataset.author!); });
+      posts.forEach((post, i) => {
+        const nextHidden = i >= end || !matches(post.dataset.author!);
+        if (post.hidden !== nextHidden) post.hidden = nextHidden;
+      });
       next = timeline.nextEnd(end, matches);
       const hasMore = next > end;
       pagination.hidden = !expandedTo && !hasMore;

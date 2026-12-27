@@ -12,6 +12,7 @@ import {
 import { BlogDiagram, DEFAULT_DIAGRAM_ENGINE, hydrateDiagrams } from './blog-diagram/index.ts';
 import { assets, BlogMedia, clearAssets, hydrateMedia, registerFiles, transferFiles } from './blog-media.js';
 import { blogAuth, blogRequest, uploadBlogMedia } from '../lib/blog-api.ts';
+import { anySignal, randomUuid } from '../lib/browser-compat.ts';
 import {
   BLOG_BOOKMARK_LIMIT, BLOG_DIAGRAM_LIMIT, BLOG_MEDIA_LIMIT, BLOG_REQUEST_LIMIT,
   blogBookmarkCount, blogDiagramCount, blogId, blogMediaIds, normalizeBookmarkUrl,
@@ -57,7 +58,7 @@ function mountBlogEditor() {
   const lifetime = new AbortController();
   const { signal } = lifetime;
   const ownerRequests = new AbortController();
-  const ownerSignal = AbortSignal.any([signal, ownerRequests.signal]);
+  const ownerSignal = anySignal([signal, ownerRequests.signal]);
   const request = (body, owner = false) => blogRequest(body, owner ? ownerSignal : signal, owner);
   const working = new Map();
   const records = new Map();
@@ -662,7 +663,7 @@ function mountBlogEditor() {
       if (id && !blogId.test(id)) return unavailable('文章地址无效。');
       const post = id ? await request({ action: 'edit', id }, true) : null;
       if (signal.aborted || checkedOwner !== ownerId) return;
-      const editorId = id || crypto.randomUUID();
+      const editorId = id || randomUuid();
       if (post) {
         records.set(editorId, {
           ...post,

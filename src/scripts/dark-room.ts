@@ -1,4 +1,4 @@
-import { timeoutSignal } from '../lib/browser-compat';
+import { randomUuid, timeoutSignal } from '../lib/browser-compat';
 import { communityClient } from '../lib/community-client';
 import { community } from '../lib/community-config';
 import { communityFunctionFetch } from '../lib/community-transport';
@@ -55,7 +55,7 @@ function reloadGame() {
   notice.hidden = false;
   notice.textContent = '正在载入进度…';
   const url = new URL(frame.src);
-  url.searchParams.set('reload', crypto.randomUUID());
+  url.searchParams.set('reload', randomUuid());
   frame.src = url.href;
 }
 function snapshot() {
@@ -224,7 +224,7 @@ async function bootstrap(epoch: number) {
     return;
   }
   let device = localStorage.getItem('amazingindex.dark-room.device');
-  if (!device) { device = crypto.randomUUID(); localStorage.setItem('amazingindex.dark-room.device', device); }
+  if (!device) { device = randomUuid(); localStorage.setItem('amazingindex.dark-room.device', device); }
   const active = sync = new DarkRoomSync(owner, localStorage, device);
   const local = parseState(localStorage.getItem(accountKey(owner)));
   let latest: CloudSave | null;
@@ -358,7 +358,7 @@ async function readSaves() {
         restoring = true;
         controls();
         try {
-          const restored = await api('restore', { revision: slot.revision, expected_revision: active.record.revision, request_id: crypto.randomUUID(), device_id: active.device }, active.owner);
+          const restored = await api('restore', { revision: slot.revision, expected_revision: active.record.revision, request_id: randomUuid(), device_id: active.device }, active.owner);
           if (epoch !== generation) return;
           if (restored.error === 'conflict') { showConflict(restored.latest); return; }
           if (!restored.latest) throw new Error('invalid_response');
