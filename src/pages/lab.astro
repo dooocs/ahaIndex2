@@ -1,14 +1,16 @@
 ---
 import type { ImageMetadata } from 'astro';
 import TabLayout from '../layouts/TabLayout.astro';
-import { SHELVES, labGroups, SITE_URL, siteTitle, type SectionId } from '../lib/site';
+import { community } from '../lib/community-config';
+import { labGroups, visibleShelves, SITE_URL, siteTitle, type SectionId } from '../lib/site';
 import dream from '../assets/lab/dream.webp';
 import race from '../assets/lab/race.webp';
 import darkRoom from '../assets/lab/dark-room.webp';
+import meet from '../assets/lab/meet.webp';
 import { tracks } from '../lib/white-noise';
 
-const groups = labGroups(SHELVES);
-const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster };
+const groups = labGroups(visibleShelves(Boolean(community)));
+const covers: Partial<Record<SectionId, ImageMetadata>> = { dream, race, 'dark-room': darkRoom, 'white-noise': tracks[0].poster, meet };
 
 const submitMailto = `mailto:hi@amazingindex.com?subject=${encodeURIComponent('实验室 Demo 提交')}&body=${encodeURIComponent(
   'Demo 名称：\n在线体验地址 / 源码仓库：\n一句话说明解决的问题或交付价值：\n作者署名与个人主页（可选）：\n',
@@ -17,15 +19,20 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
   '### Demo 名称\n\n### 在线体验地址 / 源码仓库\n\n### 一句话说明解决的问题或交付价值\n\n### 作者署名与个人主页（可选）\n',
 )}`;
 ---
-<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动实验、独立开发者 Demo 与白噪音，欢迎提交你的 Demo 一起展示。"
+<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动实验、独立开发者 Demo、白噪音与社区广场，欢迎提交你的 Demo 一起展示。"
   canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
   <div class="lab-directory">
     <header class="lab-head">
       <div class="lab-head-copy">
         <h1>实验室 <span>LAB</span></h1>
-        <p class="lab-lead">独立个体与开发者的互动实验、小工具 Demo 与白噪音空间。把想法做成一个能直接点开的 Demo，就是最实在的价值交付起点。</p>
+        <p class="lab-lead">独立个体与开发者的互动实验、小工具 Demo、白噪音空间与社区广场。把想法做成一个能直接点开的 Demo，就是最实在的价值交付起点。</p>
       </div>
-      <a href="#submit-demo" class="lab-head-cta">提交你的 Demo ↓</a>
+      <button
+        type="button"
+        class="lab-head-cta"
+        data-submit-demo-open
+        {...({ command: 'show-modal', commandfor: 'submit-demo-dialog' } as any)}
+      >提交你的 Demo</button>
     </header>
 
     {groups.map(group => (
@@ -59,7 +66,15 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
       </section>
     ))}
 
-    <section id="submit-demo" class="lab-submit" aria-labelledby="lab-submit-heading">
+    <dialog
+      id="submit-demo-dialog"
+      class="lab-submit-dialog"
+      aria-labelledby="lab-submit-heading"
+      {...({ closedby: 'any' } as any)}
+    >
+      <form method="dialog" class="lab-submit-close-form">
+        <button type="submit" value="cancel" class="lab-submit-close" aria-label="关闭" autofocus>×</button>
+      </form>
       <div class="lab-submit-eyebrow">SUBMIT DEMO · 共建实验室</div>
       <h2 id="lab-submit-heading" class="lab-submit-title">欢迎提交你的 Demo</h2>
       <p class="lab-submit-copy">
@@ -75,9 +90,47 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
         <a href={submitIssueUrl} target="_blank" rel="noopener noreferrer" class="lab-submit-secondary">通过 GitHub Issue 提交 ↗</a>
         <a href="/contact" class="lab-submit-alt" data-astro-reload>其他联系方式</a>
       </div>
-    </section>
+    </dialog>
   </div>
 </TabLayout>
+
+<script>
+  function initLabSubmitDialog() {
+    const dialog = document.querySelector<HTMLDialogElement>('#submit-demo-dialog');
+    if (!dialog || dialog.dataset.bound === 'true') return;
+    dialog.dataset.bound = 'true';
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll<HTMLButtonElement>('[data-submit-demo-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!dialog.open) dialog.showModal();
+        });
+      });
+    }
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = e.target === dialog && outside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && e.target === dialog && outside(e)) dialog.close();
+        pressedOutside = false;
+      });
+    }
+
+    if (location.hash === '#submit-demo' && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+  initLabSubmitDialog();
+  document.addEventListener('astro:page-load', initLabSubmitDialog);
+</script>
 
 <style>
   .lab-directory { color: var(--ink); }
@@ -108,6 +161,7 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
     font: 600 13px/1.4 var(--fd);
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color .18s ease, color .18s ease, border-color .18s ease;
   }
   .lab-head-cta:hover {
@@ -151,20 +205,66 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
   }
   .lab-group li:only-child .sound img { aspect-ratio: 16 / 9; }
 
-  .lab-submit {
-    margin-top: 40px;
-    padding: 24px 26px;
+  .lab-submit-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(540px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 26px 28px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: 8px;
     background: #f7f3ea;
+    color: var(--ink);
+    box-shadow: 0 20px 48px rgba(26, 22, 18, 0.22);
+    overflow-y: auto;
+  }
+  .lab-submit-dialog:modal {
+    overscroll-behavior: contain;
+  }
+  .lab-submit-dialog::backdrop {
+    background: rgba(26, 22, 18, 0.46);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .lab-submit-close-form {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+  }
+  .lab-submit-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #4f463d;
+    font: 400 24px/1 var(--fd);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .lab-submit-close:hover {
+    background: rgba(26, 22, 18, 0.08);
+    color: var(--ink);
+  }
+  .lab-submit-close:focus-visible {
+    outline: 2px solid #9e2a1e;
+    outline-offset: -2px;
   }
   .lab-submit-eyebrow {
+    padding-right: 44px;
     font: 600 11px/1.4 var(--fm);
     letter-spacing: 0.14em;
     color: #9e2a1e;
     margin-bottom: 6px;
   }
   .lab-submit-title {
+    padding-right: 44px;
     margin: 0 0 10px;
     font: 700 22px/1.35 var(--fs);
     color: var(--ink);
@@ -286,15 +386,18 @@ const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${e
     .lab-group .sound img { max-height: none; }
     .lab-group .sound .details { order: -1; padding: 8px 6px 8px 14px; }
     .lab-group .sound svg { margin-left: 8px; }
-    .lab-submit { margin-top: 28px; padding: 18px 16px; }
+    .lab-submit-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 20px 18px; }
+    .lab-submit-close-form { top: 6px; right: 6px; }
     .lab-submit-title { font-size: 20px; }
+  }
+  @media (max-width: 480px) {
+    .lab-submit-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+    .lab-submit-alt { justify-content: center; }
   }
   @media (max-width: 369px) {
     .lab-group li:only-child a.sound { padding: 6px 10px 6px 0; grid-template-columns: 1fr 40%; }
     .lab-group li:only-child .sound .cover { border-radius: 5px; mask-image: none; }
-    .lab-head-cta,
-    .lab-submit-primary,
-    .lab-submit-secondary { width: 100%; }
+    .lab-head-cta { width: 100%; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .lab-group img { transition: transform .25s ease-out; }

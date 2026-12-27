@@ -119,7 +119,23 @@ try {
  published.pop();
  await page.getByRole('link',{name:'返回社区',exact:true}).click();
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
+ assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'),'/lab');
  assert.equal(await page.locator('script[src*="googletagmanager"]').count(),1);
+ await page.goto(origin+'/lab');
+ assert.equal(await page.locator('#submit-demo').count(),0);
+ assert.equal(await page.locator('#submit-demo-dialog[open]').count(),0);
+ await page.getByRole('button',{name:'提交你的 Demo',exact:true}).click();
+ const submitDialog = page.getByRole('dialog',{name:'欢迎提交你的 Demo'});
+ await submitDialog.waitFor({state:'visible'});
+ assert.match(await submitDialog.locator('.lab-submit-primary').getAttribute('href'), /^mailto:hi@amazingindex\.com\?subject=/);
+ await submitDialog.getByRole('button',{name:'关闭',exact:true}).click();
+ assert.equal(await page.locator('#submit-demo-dialog[open]').count(),0);
+ assert.deepEqual(await page.locator('.lab-group a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
+   ['/dream','/race','/dark-room','/white-noise','/meet']);
+ await page.getByRole('link',{name:/社区广场/}).click();
+ await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
+ await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
+ assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'),'/lab');
  if (checkHomepage) {
    for (const link of [page.getByRole('link',{name:'每周情报',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});
@@ -177,10 +193,15 @@ try {
    }
    await page.goto(origin+'/lab');
    assert.deepEqual(await page.locator('.lab-group a').evaluateAll(links => links.map(a=>a.getAttribute('href'))),
-     ['/dream','/race','/dark-room','/white-noise']);
+     ['/dream','/race','/dark-room','/white-noise','/meet']);
+   await page.getByRole('button',{name:'提交你的 Demo',exact:true}).click();
+   await page.getByRole('dialog',{name:'欢迎提交你的 Demo'}).waitFor({state:'visible'});
    assert.match(await page.locator('.lab-submit-primary').getAttribute('href'), /^mailto:hi@amazingindex\.com\?subject=/);
-   await page.goto(origin+'/meet');
-   assert.equal(await nav.locator('[aria-current="page"]').count(),0);
+   await page.locator('#submit-demo-dialog').getByRole('button',{name:'关闭',exact:true}).click();
+   assert.equal(await page.locator('#submit-demo-dialog[open]').count(),0);
+   await page.locator('.lab-group a[href="/meet"]').click();
+   await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
+   assert.equal(await nav.locator('[aria-current="page"]').getAttribute('href'),'/lab');
    await page.setViewportSize({width:1365,height:900});
    await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  }

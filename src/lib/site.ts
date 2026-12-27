@@ -32,7 +32,7 @@ export interface Shelf {
   tabHref: string;
   /** Small "beta" mark after the tab label. */
   beta?: boolean;
-  labGroup?: '游戏' | '放松';
+  labGroup?: '游戏' | '放松' | '社区';
   /** Shown only when the community (login) service is enabled. */
   needsCommunity?: boolean;
   /** Taken out of navigation and shelf lists; its pages still work by direct URL. */
@@ -64,16 +64,12 @@ export const SHELVES: Shelf[] = [
     tab: '博客', tabHref: '/blog', paths: ['/blog'],
   },
   {
-    id: 'lab', href: '/lab', name: '实验室', desc: '互动实验、独立开发者小工具 Demo 与白噪音，欢迎提交你的 Demo 一起展示',
+    id: 'lab', href: '/lab', name: '实验室', desc: '互动实验、独立开发者小工具 Demo、白噪音与社区广场，欢迎提交你的 Demo 一起展示',
     tab: '实验室', tabHref: '/lab', paths: ['/lab'],
   },
   {
     id: 'feed', href: '/feed', name: '动态', desc: '创作者最近 24 小时的学习心得、产品进展与运动日常',
     tab: '动态', tabHref: '/feed', hidden: true, paths: ['/feed'],
-  },
-  {
-    id: 'meet', href: '/meet', name: '社区', desc: '认真介绍自己，认识同频的人',
-    tab: '社区', tabHref: '/meet', needsCommunity: true, hidden: true, paths: ['/meet'],
   },
   {
     id: 'dream', labGroup: '游戏', href: '/dream', name: '梦想人生', desc: '在西湖边散步，换颗星球去北海道滑雪',
@@ -91,6 +87,10 @@ export const SHELVES: Shelf[] = [
     id: 'white-noise', labGroup: '放松', href: '/white-noise', name: '白噪音', desc: '听帐篷外的雨声，或壁炉里柴火的噼啪声',
     tab: '白噪音', tabHref: '/white-noise', paths: ['/white-noise'],
   },
+  {
+    id: 'meet', labGroup: '社区', href: '/meet', name: '社区广场', desc: '认真介绍自己，认识同频的人',
+    tab: '社区广场', tabHref: '/meet', needsCommunity: true, paths: ['/meet'],
+  },
 ];
 
 /** The sections a visitor can see: hidden ones never, community-only ones need the community service. */
@@ -99,7 +99,7 @@ export function visibleShelves(communityEnabled: boolean): Shelf[] {
 }
 
 export function labGroups(shelves: Shelf[]) {
-  return (['游戏', '放松'] as const)
+  return (['游戏', '放松', '社区'] as const)
     .map(label => ({ label, items: shelves.filter(s => s.labGroup === label) }))
     .filter(group => group.items.length > 0);
 }

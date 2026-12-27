@@ -44,23 +44,25 @@ test('navigation shows 每周情报, startups, deals, people, blog, and lab tabs
   assert.equal(topTabs(true)[0].tabHref, '/');
 });
 
-test('hidden sections stay out of navigation even with community enabled while retaining routes', () => {
+test('hidden sections stay out of navigation while community广场 lives under Lab when enabled', () => {
   assert.ok(visibleShelves(true).every((s) => !s.hidden));
-  for (const id of ['feed', 'meet']) {
-    assert.ok(!visibleShelves(true).some((s) => s.id === id), id);
-  }
-  const meet = SHELVES.find((s) => s.id === 'meet');
-  assert.equal(meet?.name, '社区');
+  assert.ok(!visibleShelves(true).some((s) => s.id === 'feed'));
+  assert.ok(!visibleShelves(false).some((s) => s.id === 'meet'));
+  const meet = visibleShelves(true).find((s) => s.id === 'meet');
+  assert.equal(meet?.name, '社区广场');
+  assert.equal(meet?.tab, '社区广场');
+  assert.equal(meet?.labGroup, '社区');
   assert.equal(meet?.tabHref, '/meet');
-  assert.equal(meet?.hidden, true);
 });
 
 test('section ids are unique', () => {
   assert.equal(new Set(SHELVES.map((s) => s.id)).size, SHELVES.length);
 });
 
-test('Lab directory groups games and white noise from visibleShelves and SHELVES', () => {
-  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
-  assert.deepEqual(labGroups(SHELVES).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
-  assert.deepEqual(labGroups(SHELVES).map(g => g.label), ['游戏', '放松']);
+test('Lab directory groups games, white noise, and community广场 when community is enabled', () => {
+  assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise']]);
+  assert.deepEqual(labGroups(visibleShelves(false)).map(g => g.label), ['游戏', '放松']);
+  assert.deepEqual(labGroups(visibleShelves(true)).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise'], ['meet']]);
+  assert.deepEqual(labGroups(SHELVES).map(g => g.items.map(s => s.id)), [['dream', 'race', 'dark-room'], ['white-noise'], ['meet']]);
+  assert.deepEqual(labGroups(SHELVES).map(g => g.label), ['游戏', '放松', '社区']);
 });
