@@ -189,3 +189,18 @@ test('occluderHeight: the tallest footprint with a height that covers a point', 
   assert.equal(f.occluderHeight(at(3, 3)), 0);
   assert.equal(f.inFootprint(at(5.5, 0.5)), true, 'still a footprint for walking and scatter');
 });
+
+test('app.html: deferred resize before render and no keyboard turnaround camera-yaw jerk', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/dream/app.html', import.meta.url), 'utf8');
+
+  // resize() must run at the start of frame() via resizePending, never after renderer.render(postScene, postCam)
+  const frameIdx = html.indexOf('function frame() {');
+  assert.ok(frameIdx > 0, 'frame() exists');
+  const frameBody = html.slice(frameIdx, html.indexOf('// boot: build the first planet', frameIdx));
+  const resizeCheckIdx = frameBody.indexOf('if (resizePending) resize();');
+  const finalRenderIdx = frameBody.indexOf('renderer.render(postScene, postCam);');
+  assert.ok(resizeCheckIdx > 0 && resizeCheckIdx < finalRenderIdx, 'resizePending runs before final render pass');
+  assert.ok(!frameBody.slice(finalRenderIdx).includes('resize();'), 'no direct resize() after final render pass');
+  assert.ok(frameBody.includes('!(fw || sd)'), 'keyboard movement never triggers transitional-heading orbit');
+});

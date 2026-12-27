@@ -1548,10 +1548,16 @@ postScene.add(quad);
 // ---------- sizing & adaptive resolution ----------
 let pr = Math.min(window.devicePixelRatio || 1, 2);
 const prMax = pr;
+let resizePending = false;
+const requestResize = () => { resizePending = true; };
 function resize() {
+  resizePending = false;
   const w = window.innerWidth, h = window.innerHeight, seen = h - insetTop;
-  renderer.setPixelRatio(pr);
-  renderer.setSize(w, h, false);
+  const W = Math.max(1, Math.round(w * pr)), H = Math.max(1, Math.round(h * pr));
+  if (canvas.width !== W || canvas.height !== H || renderer.getPixelRatio() !== pr) {
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+  }
   const fov = w / Math.max(1, seen) < 1 ? 62 : 50;
   if (insetTop > 0 && seen > 120) {
     const full = h + insetTop;       // a virtual frame whose centre is the centre of the visible area
@@ -1564,13 +1570,12 @@ function resize() {
     camera.fov = fov;
   }
   camera.updateProjectionMatrix();
-  const W = Math.round(w * pr), H = Math.round(h * pr);
-  rtColor.setSize(W, H); rtNormal.setSize(W, H);
+  if (rtColor.width !== W || rtColor.height !== H) { rtColor.setSize(W, H); rtNormal.setSize(W, H); }
   post.uniforms.uRes.value.set(W, H);
   post.uniforms.uLineW.value = Math.max(1, 1.15 * pr);
 }
-resizeForInset = resize;
-window.addEventListener('resize', resize);
+resizeForInset = requestResize;
+window.addEventListener('resize', requestResize);
 resize();
 
 // ---------- local builder at any unit sphere direction d and tangent heading fwd ----------
@@ -4211,7 +4216,10 @@ function viewDir(x, y) {
 let leanTarget = 0;
 function moveBody(dir, amount, dt) {
   const { p, f, c } = bodyPose();
-  const want = Math.max(-BODY_TURN * dt, Math.min(BODY_TURN * dt, angleRight(f, dir, p)));
+  let turnErr = angleRight(f, dir, p);
+  // Exact 180° reversal has f × p · dir ≈ ±0 float noise; pick a deterministic turn direction so it never chatters.
+  if (f.dot(dir) < -0.9999 && Math.abs(turnErr) > 3.1) turnErr = Math.PI;
+  const want = Math.max(-BODY_TURN * dt, Math.min(BODY_TURN * dt, turnErr));
   const dist = W.walkSpeed * amount * dt / R;
   const r = walker.move({ p, f }, { forward: dist * dir.dot(f), strafe: dist * dir.dot(sideTmp.crossVectors(f, p)) });
   const step = stepTo(p, r.p);
@@ -4311,13 +4319,23 @@ addEventListener('blur', () => keys.clear());
 // inside the wall). Eased: in quickly, out slowly. Pure geometry on the WalkField, no mesh raycasts.
 function cameraReach(dt) {
   const { p, c } = readView(), D = Math.hypot(camBase.y, camBase.z) * camZoom;
-  const run = D * Math.cos(camPitch), rise = D * Math.sin(camPitch), head = 1.0, h0 = walk.surfaceH(p);
+  const run = D * Math.cos(camPitch), rise = D * Math.sin(camPitch), head = 1.25, h0 = walk.surfaceH(p);
   let want = 1;
-  if (ov < 0.05) for (let s = 0.3; s < run; s += 0.3) {
-    const d = geodesicTmp(p, c, -s / R), top = walk.occluderHeight(d);
-    if (top && walk.surfaceH(d) - h0 + top > head + (rise - head) * s / run) { want = Math.max(0.3, s - 0.5) / run; break; }
+  if (ov < 0.05) {
+    const blockedAt = s => {
+      const d = geodesicTmp(p, c, -s / R), top = walk.occluderHeight(d);
+      return top >= 2.4 && walk.surfaceH(d) - h0 + top > head + (rise - head) * s / run;
+    };
+    for (let s = 0.25; s < run; s += 0.15) {
+      if (blockedAt(s)) {
+        let lo = Math.max(0.25, s - 0.15), hi = s;
+        for (let k = 0; k < 5; k++) { const mid = (lo + hi) * 0.5; if (blockedAt(mid)) hi = mid; else lo = mid; }
+        want = Math.max(0.22, (hi - 0.45) / run);
+        break;
+      }
+    }
   }
-  camReach += (want - camReach) * Math.min(1, dt * (want < camReach ? 10 : 2));
+  camReach += (want - camReach) * Math.min(1, dt * (want < camReach ? 5.5 : 2.2));
 }
 const gTmp = new THREE.Vector3();
 /** the point at angle `a` along the ground from p in tangent direction t */
@@ -4607,12 +4625,49 @@ async function loadWorld(key) {
   }
   planetButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.planet === key ? 'true' : 'false'));
   company.setPlanet(key);
+  invQ.copy(planet.quaternion).invert();
+  avatarDir.set(0, 1, 0).applyQuaternion(invQ);
+  camLift = walk.surfaceH(avatarDir);
+  camReach = 1;
+  me.root.position.set(0, R + camLift, 0);
+  me.root.rotation.y = Math.PI;
+  poseAvatar(me, 0, 0, 0, W.ski);
+  placeCamera();
+  planet.updateMatrixWorld();
+  camera.updateMatrixWorld();
+  G.uPlanetInv.value.copy(planet.matrixWorld).invert();
   // Where the browser can link shaders in the background (KHR_parallel_shader_compile), link every
   // shader the new planet needs before its first frame, so that frame doesn't stall the page. Without
   // it, compiling ahead only moves the wait, so the first frame compiles as it always has, still
   // behind the veil.
   await slice();
   if (parallelCompile) await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(postScene, postCam), renderer.compileAsync(normalProbe, camera, scene)]);
+  // Warm up one complete 3-pass render behind the veil so WebGLShadowMap's internal depth materials,
+  // normal-pass cut shaders and the main canvas buffer are all ready before the veil starts fading.
+  if (resizePending) resize();
+  post.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
+  post.uniforms.uCamWorld.value.copy(camera.matrixWorld);
+  camera.layers.set(0);
+  renderer.setRenderTarget(rtNormal); renderer.setClearColor(0x000000, 0); renderer.clear();
+  updateCut();
+  if (post.uniforms.uLine.value > 0.5) {
+    scene.overrideMaterial = normalMat; renderer.render(scene, camera);
+    camera.layers.set(TREE_LAYER); scene.overrideMaterial = normalCutMat;
+    renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = true;
+    scene.overrideMaterial = null; camera.layers.set(0);
+  }
+  camera.layers.enable(TREE_LAYER);
+  camera.layers.enable(FX_LAYER);
+  if (lowTier < 1) camera.layers.enable(1);
+  renderer.shadowMap.needsUpdate = true;
+  shadowQ.copy(planet.quaternion);
+  renderer.setRenderTarget(rtColor); renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+  await slice();
+  frames = 0; fpsT = 0; slowSecs = 0; fpsGrace = 1.5;
+  clock.getDelta();
   building = false;
 }
 // fly out, swap planets behind the veil, fly back in
@@ -4682,9 +4737,11 @@ const company = (() => {
     lastInput = performance.now();
     if (interacted) return;
     interacted = true;
-    lookupProvince().then(p => { province = p; if (presence) presence.setProfile({ prov: p }); });
-    ensure();
-    if (presence) presence.start();
+    setTimeout(() => {
+      lookupProvince().then(p => { province = p; if (presence) presence.setProfile({ prov: p }); });
+      ensure();
+      if (presence) presence.start();
+    }, 0);
   }
   // a real interaction: anything that moves, travels or chooses
   addEventListener('keydown', begin, true);
@@ -4888,7 +4945,7 @@ addEventListener('message', e => {
 const clock = new THREE.Clock();
 const avatarDir = new THREE.Vector3(), invQ = new THREE.Quaternion();
 const tagPos = new THREE.Vector3();
-let frames = 0, fpsT = 0, fps = 0, slowSecs = 0, runPhase = 0, elapsed = 0;
+let frames = 0, fpsT = 0, fps = 0, slowSecs = 0, fpsGrace = 0, runPhase = 0, elapsed = 0;
 const statsEl = sw('stats');
 // fallback tiers for weak GPUs: 1 = no grass/reeds/flowers/snowfall and a smaller shadow map, 2 = also no ink lines
 let lowTier = 0;
@@ -4915,25 +4972,34 @@ function updateCut() {
 function frame() {
   requestAnimationFrame(frame);
   if (building) { clock.getDelta(); return; }
+  if (resizePending) resize();
   const dt = Math.min(0.05, clock.getDelta());
   elapsed += dt;
 
   // walking: keys or the stick, relative to the view; else a clicked route
   const fw = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
   const sd = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
-  let walking = 0;
+  let walking = 0, routeTarget = null;
   leanTarget = 0;
   applyLook(dt);
   if (overviewOn && (fw || sd || (stickNow && stickNow.amount > 0) || autoWalk || travel)) setOverview(false);
   if (fw || sd) { walking = moveBody(viewDir(sd, fw), 1, dt); setActive(null); }
   else if (stickNow && stickNow.amount > 0) walking = moveBody(viewDir(stickNow.x, stickNow.y), stickNow.amount, dt);
-  else if (autoWalk && !travel) walking = followRoute(dt);
-  // the view drifts back behind the avatar while it walks, unless it was turned by hand just now.
-  // Steering yourself, only when walking roughly away from the camera (following a sideways walk
-  // would bend it into a circle); on a clicked route, unless the route heads back at the camera.
-  if (walking > 0.05 && !travel && elapsed - lastLook > FOLLOW_AFTER) {
-    const { p, f, c } = bodyPose(), a = angleRight(c, f, p);
-    if (Math.abs(a) < (autoWalk && !(fw || sd || stickNow) ? 1.75 : 0.8)) orbit(Math.max(-FOLLOW_RATE * dt, Math.min(FOLLOW_RATE * dt, a * Math.min(1, dt * 2))));
+  else if (autoWalk && !travel) { routeTarget = autoWalk.route[autoWalk.i]; walking = followRoute(dt); }
+  // the view drifts back behind the avatar on a clicked route (or gentle forward touch-stick steering),
+  // unless it was turned by hand just now. Never chase the body's transitional turnaround heading `f`
+  // during discrete keyboard movement, which otherwise jerks the planet sideways when reversing direction.
+  if (walking > 0.05 && !travel && !(fw || sd) && elapsed - lastLook > FOLLOW_AFTER) {
+    if (stickNow && stickNow.amount > 0) {
+      if (stickNow.y > 0.78) {
+        const a = Math.atan2(stickNow.x, stickNow.y), ramp = (stickNow.y - 0.78) / 0.22;
+        orbit(Math.max(-FOLLOW_RATE * dt, Math.min(FOLLOW_RATE * dt, a * ramp * Math.min(1, dt * 2))));
+      }
+    } else if (routeTarget) {
+      const { p, c } = readView(), toward = routeTarget.clone().addScaledVector(p, -routeTarget.dot(p)).normalize();
+      const a = angleRight(c, toward, p);
+      if (Math.abs(a) < 1.75) orbit(Math.max(-FOLLOW_RATE * dt, Math.min(FOLLOW_RATE * dt, a * Math.min(1, dt * 2))));
+    }
   }
   turnLean += (leanTarget - turnLean) * Math.min(1, dt * 6);
   overlay.quaternion.copy(planet.quaternion);
@@ -5064,15 +5130,20 @@ function frame() {
 
   company.placeTags();
 
-  // fps + adaptive resolution (drops pixel ratio on slow GPUs, never below 1)
-  frames++; fpsT += dt;
-  if (fpsT >= 1) {
-    fps = Math.round(frames / fpsT); frames = 0; fpsT = 0;
-    slowSecs = fps < 45 ? slowSecs + 1 : 0;
-    if (slowSecs >= 2 && pr > 1) { pr = Math.max(1, pr - 0.25); slowSecs = 0; resize(); }
-    else if (slowSecs >= 3 && pr <= 1 && lowTier < 2) { slowSecs = 0; setLowTier(lowTier + 1); }
-    const info = renderer.info.render;
-    statsEl.innerHTML = `${fps} fps · 像素比 ${pr.toFixed(2)}${pr < prMax ? '（已自动降档）' : ''}<br>${info.calls} draw calls · ${(info.triangles / 1000).toFixed(0)}k 三角形<br>${gpuName || 'GPU 未公开'}`;
+  // fps + adaptive resolution (drops pixel ratio on slow GPUs, never below 1).
+  // Any resolution change is scheduled for the start of the next frame so it never wipes the canvas after rendering.
+  if (fpsGrace > 0) {
+    fpsGrace -= dt;
+  } else {
+    frames++; fpsT += dt;
+    if (fpsT >= 1) {
+      fps = Math.round(frames / fpsT); frames = 0; fpsT = 0;
+      slowSecs = fps < 45 ? slowSecs + 1 : 0;
+      if (slowSecs >= 2 && pr > 1) { pr = Math.max(1, pr - 0.25); slowSecs = 0; requestResize(); }
+      else if (slowSecs >= 3 && pr <= 1 && lowTier < 2) { slowSecs = 0; setLowTier(lowTier + 1); }
+      const info = renderer.info.render;
+      statsEl.innerHTML = `${fps} fps · 像素比 ${pr.toFixed(2)}${pr < prMax ? '（已自动降档）' : ''}<br>${info.calls} draw calls · ${(info.triangles / 1000).toFixed(0)}k 三角形<br>${gpuName || 'GPU 未公开'}`;
+    }
   }
 }
 // boot: build the first planet behind the veil, then walk to its first stop
