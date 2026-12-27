@@ -222,3 +222,23 @@ test('app.html: courtyard pavilion lounger with reclining partner and 3-tent cam
     assert.ok(html.includes(`kind: '${role}'`), `builds and animates camp NPC role ${role}`);
   }
 });
+
+test('app.html: replaces Xixi with Sunset Lighthouse Coast and auto-matches day/dusk/night to visitor local time', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/dream/app.html', import.meta.url), 'utf8');
+
+  assert.ok(!html.includes('西溪湿地'), 'removes awkward Xixi rural-row scene');
+  assert.ok(html.includes("name: '日落海岸'") && html.includes("name: '海角灯塔'") && html.includes("name: '海风咖啡车'"), 'adds Sunset Coast stop, lighthouse and beach coffee van landmarks');
+
+  const fnMatch = html.match(/function clockMoodKey\(date = new Date\(\)\) \{[\s\S]*?\n\}/);
+  assert.ok(fnMatch, 'defines clockMoodKey(date)');
+  const clockMoodKey = new Function(`return (${fnMatch[0]});`)();
+  assert.equal(clockMoodKey(new Date('2026-12-27T05:59:00')), 'night');
+  assert.equal(clockMoodKey(new Date('2026-12-27T06:00:00')), 'day');
+  assert.equal(clockMoodKey(new Date('2026-12-27T14:30:00')), 'day');
+  assert.equal(clockMoodKey(new Date('2026-12-27T17:29:00')), 'day');
+  assert.equal(clockMoodKey(new Date('2026-12-27T17:30:00')), 'dusk');
+  assert.equal(clockMoodKey(new Date('2026-12-27T18:59:00')), 'dusk');
+  assert.equal(clockMoodKey(new Date('2026-12-27T19:00:00')), 'night');
+  assert.equal(clockMoodKey(new Date('2026-12-27T20:35:00')), 'night');
+});
