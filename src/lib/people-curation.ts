@@ -1,18 +1,115 @@
-// 人物首页清洗规则与 5 大新分类映射：
-// - RETIRED_FROM_DIRECTORY：不符合“人物标杆”门槛的生活小窍门、纯体力流水账或单条打卡随感，
-//   仅从 /people 列表移出，不删除已有详情页路由（避免 SEO 404）。
-// - directoryCategoryOf：将存量人物与新版深度档案统一归入 5 大核心分类。
+// 人物首页清洗规则、6D 受控原子标签与 3 大分类动态派生（独立开发者 / 内容社区 / 其他）：
+// - 顶栏 3 分类由 6D 原子标签中的 `deliverable`（核心交付物）单向确定性派生；
+//   未来新增顶栏分类时仅需修改 DELIVERABLE_TO_CATEGORY 映射，无需重抓历史人物。
+// - RETIRED_FROM_DIRECTORY 与 people-weekly.json 中的 evictedSlugs 仅从 /people 首页 100 席移出，
+//   不删除详情页路由（避免 SEO 404）。
+import peopleWeeklyRaw from '../data/people-weekly.json' with { type: 'json' };
+import type { PersonDossier } from './dossiers/types.ts';
 import type { PracticeGroup } from './people.ts';
 
 export const DOSSIER_CATEGORIES = [
-  '独立创造 / 创业',
-  '专业深耕 / 内容复利',
-  '转型与破局',
-  '身体与精力重塑',
-  '校园起步',
+  '独立开发者',
+  '内容社区',
+  '其他',
 ] as const;
 
 export type DossierCategory = (typeof DOSSIER_CATEGORIES)[number];
+
+export type DeliverableType =
+  | 'software_saas_app'
+  | 'open_source_tool'
+  | 'newsletter_media'
+  | 'podcast_video'
+  | 'community_network'
+  | 'digital_asset'
+  | 'consulting_design'
+  | 'offline_shop_craft'
+  | 'career_transition'
+  | 'body_personal_os';
+
+export type OrgScale = 'opc_solo' | 'micro_team_2_5' | 'in_job_builder' | 'career_role';
+export type ProofLevel = 'tier1_platform_verified' | 'tier2_cross_interview' | 'tier3_self_ledger';
+export type PersonStageTag =
+  | 'S3_compounding_exit'
+  | 'S2_fulltime_closed_loop'
+  | 'S1_first_revenue_loop'
+  | 'S0_zero_to_one_or_postmortem';
+export type OriginContextTag =
+  | 'student_campus'
+  | 'non_cs_self_taught'
+  | 'ai_assisted_coder'
+  | 'parenting_high_load'
+  | 'reboot_after_loss'
+  | 'low_cost_geo';
+export type PersonFreshness =
+  | 'active_growing'
+  | 'steady_running'
+  | 'pivoted_new'
+  | 'honest_postmortem'
+  | 'stale_inactive'
+  | 'disqualified';
+
+export interface PersonAtomicTags {
+  deliverable: DeliverableType;
+  category?: DossierCategory;
+  org_scale: OrgScale;
+  proof_level: ProofLevel;
+  stage: PersonStageTag;
+  origins: OriginContextTag[];
+  market: 'cn' | 'overseas';
+  freshness: PersonFreshness;
+  updatedAt?: string;
+}
+
+export interface PeopleWeeklyWatchlistItem {
+  slug: string;
+  name: string;
+  workUrl: string;
+  sourceUrl: string;
+  firstSeen: string;
+  reason: string;
+}
+
+export interface PeopleWeeklyCatalog {
+  version: number;
+  checkedAt: string;
+  featuredLimit: number;
+  dossiers: PersonDossier[];
+  tagsBySlug: Record<string, PersonAtomicTags>;
+  evictedSlugs: string[];
+  watchlist: PeopleWeeklyWatchlistItem[];
+}
+
+export const DELIVERABLE_TO_CATEGORY: Readonly<Record<DeliverableType, DossierCategory>> = {
+  software_saas_app: '独立开发者',
+  open_source_tool: '独立开发者',
+  newsletter_media: '内容社区',
+  podcast_video: '内容社区',
+  community_network: '内容社区',
+  digital_asset: '内容社区',
+  consulting_design: '其他',
+  offline_shop_craft: '其他',
+  career_transition: '其他',
+  body_personal_os: '其他',
+};
+
+export function deriveCategoryFromDeliverable(deliverable: DeliverableType): DossierCategory {
+  return DELIVERABLE_TO_CATEGORY[deliverable] ?? '其他';
+}
+
+export const PEOPLE_WEEKLY_CATALOG = peopleWeeklyRaw as unknown as PeopleWeeklyCatalog;
+export const PEOPLE_FEATURED_LIMIT =
+  typeof PEOPLE_WEEKLY_CATALOG.featuredLimit === 'number' && PEOPLE_WEEKLY_CATALOG.featuredLimit > 0
+    ? PEOPLE_WEEKLY_CATALOG.featuredLimit
+    : 100;
+
+export const WEEKLY_EVICTED_SLUGS: ReadonlySet<string> = new Set(
+  Array.isArray(PEOPLE_WEEKLY_CATALOG.evictedSlugs) ? PEOPLE_WEEKLY_CATALOG.evictedSlugs : [],
+);
+
+export function personTagsOf(slug: string): PersonAtomicTags | undefined {
+  return PEOPLE_WEEKLY_CATALOG.tagsBySlug?.[slug];
+}
 
 /** 经第一批全量审阅，不符合标杆门槛、从 /people 首页移出的 18 位存量条目（原 URL 保留不 404）。 */
 export const RETIRED_FROM_DIRECTORY: ReadonlySet<string> = new Set([
@@ -36,52 +133,122 @@ export const RETIRED_FROM_DIRECTORY: ReadonlySet<string> = new Set([
   'james-tu',        // 每日一张照片 365 天打卡（轻打卡习惯）
 ]);
 
-/** 按人物真实路径精确修正的 5 大类归属（覆盖旧 6 分类默认映射）。 */
+/** 存量 85 位在架人物的兜底三分类归属（当 tagsBySlug 尚未收录新条目时作为回退）。 */
 const SLUG_CATEGORY_OVERRIDE: Readonly<Record<string, DossierCategory>> = {
-  // 校园起步
-  'dai-canglong': '校园起步',
-  'zach-yadegari': '校园起步',
-  'alex-hu-weplate': '校园起步',
-  'yani-campus': '校园起步',
-  'rourou-bakery': '校园起步',
+  // ─── 1. 独立开发者（41 位）───
+  'bhanu-teja-pachipulusu': '独立开发者',
+  'dai-canglong': '独立开发者',
+  'fangzheng-xunji': '独立开发者',
+  'jason-zigelbaum': '独立开发者',
+  'kookybread': '独立开发者',
+  'zhong-ying': '独立开发者',
+  'zach-yadegari': '独立开发者',
+  'wilson-wilson': '独立开发者',
+  'zhao-chunxiang': '独立开发者',
+  'jinzhou-antdv': '独立开发者',
+  'philip-baretto': '独立开发者',
+  'alex-hu-weplate': '独立开发者',
+  'tao-xinle': '独立开发者',
+  'keith-perhac': '独立开发者',
+  'kai-qwerty': '独立开发者',
+  'sanqiao-sankyu': '独立开发者',
+  'yali-resumex': '独立开发者',
+  'qin-shaowei': '独立开发者',
+  'andrew-young-truss': '独立开发者',
+  'miaomiao-nenrin': '独立开发者',
+  'lola-ojabowale': '独立开发者',
+  'su-lisheng': '独立开发者',
+  'megatron-reqable': '独立开发者',
+  'amos-moze': '独立开发者',
+  'sharath-kuruganty': '独立开发者',
+  'ivone-flashgo': '独立开发者',
+  'celianjun': '独立开发者',
+  'natagon-profitabilly': '独立开发者',
+  'chen-suiyi': '独立开发者',
+  'han-zhongzan': '独立开发者',
+  'zhiqiang-haye': '独立开发者',
+  'saga-su': '独立开发者',
+  'bluesky-shuangpin': '独立开发者',
+  'ivan-nedelkovski': '独立开发者',
+  'daoge-clock': '独立开发者',
+  'jackie-worlds': '独立开发者',
+  'kyle-connors': '独立开发者',
+  'daniel-abebe': '独立开发者',
+  'omer-taban': '独立开发者',
+  'lav-crnobrnja': '独立开发者',
+  'francois-mommens': '独立开发者',
 
-  // 身体与精力重塑
-  'huanxi-run': '身体与精力重塑',
-  'fangzheng-xunji': '身体与精力重塑',
-  'xiaobao-sports': '身体与精力重塑',
-  'ivan-first-marathon': '身体与精力重塑',
+  // ─── 2. 内容社区（18 位）───
+  'milly-tamati': '内容社区',
+  'brock-mcgoff': '内容社区',
+  'ali-abouelatta': '内容社区',
+  'brian-casel': '内容社区',
+  'yunying-xiaowanzi': '内容社区',
+  'silou-teleread': '内容社区',
+  'qiuqiu-openbuild': '内容社区',
+  'cui-qiwen': '内容社区',
+  'nina-jervis': '内容社区',
+  'wang-fanqiao': '内容社区',
+  'xingmei-morningrocks': '内容社区',
+  'tiancai-nini': '内容社区',
+  'yan-lu-photo': '内容社区',
+  'jojo-chulong': '内容社区',
+  'weixin-shenzhen': '内容社区',
+  'simon-awen': '内容社区',
+  'dabaodan-yiwu': '内容社区',
+  'emma-kershaw': '内容社区',
 
-  // 专业深耕 / 内容复利（含设计模板、咨询、播客、游学与垂直社群复利）
-  'milly-tamati': '专业深耕 / 内容复利',
-  'brock-mcgoff': '专业深耕 / 内容复利',
-  'tiancai-nini': '专业深耕 / 内容复利',
-  'simon-awen': '专业深耕 / 内容复利',
-  'weixin-shenzhen': '专业深耕 / 内容复利',
-  'li-jie-consulting': '专业深耕 / 内容复利',
-  'dabaodan-yiwu': '专业深耕 / 内容复利',
-  'jessica-freeman': '专业深耕 / 内容复利',
-
-  // 转型与破局（含跨界改行与打破单一职业轨道）
-  'cai-xiaomi': '转型与破局',
-  'zailushang-chengdu': '转型与破局',
-  'wu-yinglan': '转型与破局',
+  // ─── 3. 其他（26 位）───
+  'huanxi-run': '其他',
+  'ivan-first-marathon': '其他',
+  'xiaobao-sports': '其他',
+  'kaleb-garner': '其他',
+  'phoebe-voong-fadel': '其他',
+  'panpan-curtains': '其他',
+  'wu-yinglan': '其他',
+  'yani-campus': '其他',
+  'dan-hendriksen': '其他',
+  'virginia-balseiro': '其他',
+  'cai-xiaomi': '其他',
+  'vlad-priadko': '其他',
+  'jessica-freeman': '其他',
+  'ke-li-ang-art': '其他',
+  'joshua-silver': '其他',
+  'li-jie-consulting': '其他',
+  'rourou-bakery': '其他',
+  'dahuang-surf': '其他',
+  'anuo-shanghai': '其他',
+  'lain-ux': '其他',
+  'komal-pandya-rao': '其他',
+  'dan-brown-ux': '其他',
+  'lauren-martin': '其他',
+  'zailushang-chengdu': '其他',
+  'preeti-nigam': '其他',
+  'ashley-dreyfus': '其他',
 };
 
 const LEGACY_GROUP_MAP: Readonly<Record<PracticeGroup, DossierCategory>> = {
-  '独立开发': '独立创造 / 创业',
-  '一人经营': '独立创造 / 创业',
-  '副业实践': '独立创造 / 创业',
-  '内容创作': '专业深耕 / 内容复利',
-  '职业转型': '转型与破局',
-  '日常习惯': '身体与精力重塑',
+  '独立开发': '独立开发者',
+  '内容创作': '内容社区',
+  '一人经营': '其他',
+  '副业实践': '其他',
+  '职业转型': '其他',
+  '日常习惯': '其他',
 };
 
-export function isCuratedOut(slug: string): boolean {
-  return RETIRED_FROM_DIRECTORY.has(slug);
+export function isCuratedOut(
+  slug: string,
+  weeklyEvicted: ReadonlySet<string> = WEEKLY_EVICTED_SLUGS,
+): boolean {
+  return RETIRED_FROM_DIRECTORY.has(slug) || weeklyEvicted.has(slug);
 }
 
 export function directoryCategoryOf(slug: string, legacyGroup?: PracticeGroup): DossierCategory {
+  const atomic = personTagsOf(slug);
+  if (atomic && atomic.deliverable in DELIVERABLE_TO_CATEGORY) {
+    return deriveCategoryFromDeliverable(atomic.deliverable);
+  }
   if (slug in SLUG_CATEGORY_OVERRIDE) return SLUG_CATEGORY_OVERRIDE[slug];
   if (legacyGroup && legacyGroup in LEGACY_GROUP_MAP) return LEGACY_GROUP_MAP[legacyGroup];
-  return '独立创造 / 创业';
+  return '其他';
 }

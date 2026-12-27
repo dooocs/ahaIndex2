@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DELIVERABLE_TO_CATEGORY,
   DOSSIER_CATEGORIES,
+  PEOPLE_FEATURED_LIMIT,
+  PEOPLE_WEEKLY_CATALOG,
   RETIRED_FROM_DIRECTORY,
+  deriveCategoryFromDeliverable,
   directoryCategoryOf,
   isCuratedOut,
+  personTagsOf,
 } from '../src/lib/people-curation.ts';
-import { PERSON_DOSSIERS, getPersonDossier } from '../src/lib/people-dossiers.ts';
+import {
+  ALL_PERSON_DOSSIERS,
+  PERSON_DOSSIERS,
+  getPersonDossier,
+  mergePersonDossiers,
+} from '../src/lib/people-dossiers.ts';
 
 test('every person dossier leads with verified works, transparent ledger, cross-web sources, and pitfalls', () => {
   assert.ok(PERSON_DOSSIERS.length >= 24);
@@ -37,14 +47,84 @@ test('every person dossier leads with verified works, transparent ledger, cross-
   }
 });
 
-test('curation cleanly retires low-signal tips and maps legacy groups into the 5 categories', () => {
+test('curation cleanly retires low-signal tips and maps all active profiles into the 3 categories', () => {
+  assert.deepEqual(DOSSIER_CATEGORIES, ['独立开发者', '内容社区', '其他']);
   assert.ok(RETIRED_FROM_DIRECTORY.size >= 15);
   assert.equal(isCuratedOut('elijah-lee'), true);
   assert.equal(isCuratedOut('yuesite-putong'), true);
   assert.equal(isCuratedOut('bhanu-teja-pachipulusu'), false);
-  assert.equal(directoryCategoryOf('alex-hu-weplate', '独立开发'), '校园起步');
-  assert.equal(directoryCategoryOf('huanxi-run', '日常习惯'), '身体与精力重塑');
-  assert.equal(directoryCategoryOf('kookybread', '职业转型'), '转型与破局');
-  assert.equal(directoryCategoryOf('qin-shaowei', '一人经营'), '独立创造 / 创业');
-  assert.equal(directoryCategoryOf('silou-teleread', '内容创作'), '专业深耕 / 内容复利');
+  for (const d of PERSON_DOSSIERS) {
+    assert.equal(directoryCategoryOf(d.slug), d.category, `${d.slug} dossier category must match directoryCategoryOf`);
+  }
+  assert.equal(directoryCategoryOf('alex-hu-weplate', '独立开发'), '独立开发者');
+  assert.equal(directoryCategoryOf('fangzheng-xunji', '日常习惯'), '独立开发者');
+  assert.equal(directoryCategoryOf('kookybread', '职业转型'), '独立开发者');
+  assert.equal(directoryCategoryOf('qin-shaowei', '一人经营'), '独立开发者');
+  assert.equal(directoryCategoryOf('silou-teleread', '内容创作'), '内容社区');
+  assert.equal(directoryCategoryOf('qiuqiu-openbuild', '职业转型'), '内容社区');
+  assert.equal(directoryCategoryOf('huanxi-run', '日常习惯'), '其他');
+  assert.equal(directoryCategoryOf('panpan-curtains', '一人经营'), '其他');
+  assert.equal(directoryCategoryOf('yani-campus', '副业实践'), '其他');
+});
+
+test('people-weekly.json seeds 6D atomic tags for all 85 active profiles and derives 41/18/26 categories', () => {
+  assert.equal(PEOPLE_WEEKLY_CATALOG.version, 1);
+  assert.equal(PEOPLE_FEATURED_LIMIT, 100);
+  const tagEntries = Object.entries(PEOPLE_WEEKLY_CATALOG.tagsBySlug);
+  assert.equal(tagEntries.length, 85);
+
+  const counts = { 独立开发者: 0, 内容社区: 0, 其他: 0 };
+  for (const [slug, tags] of tagEntries) {
+    assert.ok(tags.deliverable in DELIVERABLE_TO_CATEGORY, `unknown deliverable for ${slug}`);
+    const derived = deriveCategoryFromDeliverable(tags.deliverable);
+    assert.equal(tags.category, derived, `${slug} category must match 6D deliverable mapping`);
+    assert.equal(directoryCategoryOf(slug), derived);
+    counts[derived] += 1;
+    assert.ok(tags.origins.length <= 2, `${slug} origins must be <= 2`);
+  }
+  assert.deepEqual(counts, { 独立开发者: 41, 内容社区: 18, 其他: 26 });
+  assert.equal(personTagsOf('fangzheng-xunji')?.org_scale, 'opc_solo');
+  assert.equal(personTagsOf('alex-hu-weplate')?.freshness, 'honest_postmortem');
+  assert.equal(personTagsOf('rourou-bakery')?.freshness, 'honest_postmortem');
+});
+
+test('weekly dossier merger promotes newcomers, applies ledger deltas, and preserves evicted detail routes', () => {
+  const sampleBase = PERSON_DOSSIERS.slice(0, 2);
+  const newcomer = {
+    ...sampleBase[0],
+    slug: 'lena-pulselog',
+    name: 'Lena Chen',
+    verifiedAt: '2026-12-27',
+    category: '独立开发者',
+  };
+  const deltaUpdated = {
+    ...sampleBase[1],
+    headline: '周度增量更新后的最新里程碑标题',
+    verifiedAt: '2026-12-27',
+  };
+  const rotatedOut = {
+    ...sampleBase[0],
+    slug: 'archived-weekly-maker',
+    name: 'Archived Maker',
+    verifiedAt: '2026-06-01',
+  };
+
+  const evicted = new Set(['archived-weekly-maker']);
+  const merged = mergePersonDossiers(
+    sampleBase,
+    [newcomer, deltaUpdated, rotatedOut],
+    sampleBase.map((d) => d.slug),
+    (slug) => isCuratedOut(slug, evicted),
+    (_slug, fallback) => fallback,
+  );
+
+  // Newcomer surfaces first on /people directory; delta overrides baseline in-place
+  assert.equal(merged.activeDossiers[0].slug, 'lena-pulselog');
+  assert.equal(merged.allBySlug.get(sampleBase[1].slug)?.headline, '周度增量更新后的最新里程碑标题');
+
+  // Evicted weekly profile is hidden from active homepage list, yet still resolvable in allDossiers/allBySlug (0 SEO 404)
+  assert.ok(!merged.activeDossiers.some((d) => d.slug === 'archived-weekly-maker'));
+  assert.ok(merged.allDossiers.some((d) => d.slug === 'archived-weekly-maker'));
+  assert.equal(merged.allBySlug.get('archived-weekly-maker')?.name, 'Archived Maker');
+  assert.ok(ALL_PERSON_DOSSIERS.length >= PERSON_DOSSIERS.length);
 });

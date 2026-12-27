@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第一批 · 独立创造 / 创业（4 位全网交叉核验标杆） */
+/** 第一批 · 独立开发者（4 位全网交叉核验标杆） */
 export const BATCH_1_BUILDERS: readonly PersonDossier[] = [
   {
     slug: 'bhanu-teja-pachipulusu',
     name: 'Bhanu Teja Pachipulusu',
     alias: '@pbteja1998',
     role: '印度一人独立开发者，SiteGPT 创始人、Feather 原作者',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['一人公司', '零融资', '低生活成本起步', '全网核验'],
     headline: '从失控的云账单里重写 Feather 卖出 25 万美元，再把 SiteGPT 做到月营收 2 万美元以上',
@@ -111,7 +111,7 @@ export const BATCH_1_BUILDERS: readonly PersonDossier[] = [
     name: 'Wilson Wilson',
     alias: '@euboid · wilsonowilson',
     role: '21 岁独立开发者，Senja 联合创始人、Ferndesk 创始人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['17 岁起步', '零融资', '产品自带裂变', '二次创业'],
     headline: '17 岁联手把 Senja 做到 100 万美元 ARR 并出售持股，21 岁再起炉灶做 AI 客服文档工具 Ferndesk',
@@ -209,7 +209,7 @@ export const BATCH_1_BUILDERS: readonly PersonDossier[] = [
     name: '陶新乐',
     alias: 'Tolecen',
     role: '全职独立开发者，《白描》《白描证件照》《西江诗词》等应用作者',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['国企研发出身', '2017 辞职独立', '千万级口碑产品', '小团队自给自足'],
     headline: '从替女友写一个小 OCR 工具起步，用精简小团队把《白描》做成两千万级口碑工具矩阵',
@@ -304,7 +304,7 @@ export const BATCH_1_BUILDERS: readonly PersonDossier[] = [
     name: 'Kai',
     alias: 'KK · RealKai42',
     role: 'Qwerty Learner 作者，月之暗面 Kimi Code 团队负责人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['24k+ Stars 开源', '在职业余起步', '开源杠杆撬动职业跃迁', '播客主播'],
     headline: '靠业余开源出 2.4 万 Star 的 Qwerty Learner，把“造工具”的个人招牌一路做到 Kimi Code 负责人',

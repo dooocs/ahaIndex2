@@ -15,6 +15,7 @@ import { getEditorialBlogPosts } from '../src/lib/blog-editorial.ts';
 import { indexScoreRows } from '../src/lib/archive.ts';
 import { editionRecord, type EditionRecord } from '../src/lib/edition-ledger.ts';
 import { isWritten, peopleFromRows, retiredSubjectTarget } from '../src/lib/people.ts';
+import { ALL_PERSON_DOSSIERS } from '../src/lib/people-dossiers.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { splitPeopleSnapshots } from '../src/lib/life-grid.ts';
 import { catalog, founderPath, groupFounders, pathOf, shanghaiDate, type Startup } from '../src/lib/startups/model.ts';
@@ -148,10 +149,16 @@ if (mode === 'blog') {
   const { grids: gridSnapshots, legacy: legacySnapshots } = splitPeopleSnapshots(peopleSnapshots);
   const peopleTables = rowsFromSnapshots(legacySnapshots);
   const people = peopleFromRows(peopleTables.people, peopleTables.profiles);
+  const seenPeopleSlugs = new Set<string>();
   const indexedPeople = [
+    ...ALL_PERSON_DOSSIERS.map((d) => ({ slug: d.slug, updated_at: d.verifiedAt.slice(0, 10) })),
     ...gridSnapshots.map((s) => ({ slug: s.slug, updated_at: String(s.payload.person?.updated_at ?? s.synced_at).slice(0, 10) })),
     ...people.filter(isWritten),
-  ].filter((person) => inventory.has(`people/${person.slug}/index.html`));
+  ].filter((person) => {
+    if (seenPeopleSlugs.has(person.slug)) return false;
+    seenPeopleSlugs.add(person.slug);
+    return inventory.has(`people/${person.slug}/index.html`);
+  });
   const pageEntries = await filterDeployedEntries(getPagesSitemapEntries([], indexedPeople, { includeDailyIndex: false }));
   const startupEntries = await loadDeployedStartupEntries();
   const seoRoutes = loadSeoArticleRoutes();
@@ -240,11 +247,15 @@ const { grids: gridSnapshots, legacy: legacySnapshots } = splitPeopleSnapshots(p
 const peopleTables = rowsFromSnapshots(legacySnapshots);
 const people = peopleFromRows(peopleTables.people, peopleTables.profiles);
 const indexedPeople: { slug: string; updated_at: string }[] = [];
+const seenPeopleSlugs = new Set<string>();
 const indexable = [
+  ...ALL_PERSON_DOSSIERS.map((d) => ({ slug: d.slug, updated_at: d.verifiedAt.slice(0, 10) })),
   ...gridSnapshots.map((s) => ({ slug: s.slug, updated_at: String(s.payload.person?.updated_at ?? s.synced_at).slice(0, 10) })),
   ...people.filter(isWritten),
 ];
 for (const person of indexable) {
+  if (seenPeopleSlugs.has(person.slug)) continue;
+  seenPeopleSlugs.add(person.slug);
   const key = `people/${person.slug}/index.html`;
   if (inventory.has(key) || await isFile(path.join(dist, key))) indexedPeople.push(person);
 }

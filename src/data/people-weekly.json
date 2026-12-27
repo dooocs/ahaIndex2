@@ -1,0 +1,1003 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-27T20:25:00+08:00",
+  "featuredLimit": 100,
+  "dossiers": [],
+  "tagsBySlug": {
+    "alex-hu-weplate": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S0_zero_to_one_or_postmortem",
+      "origins": [
+        "student_campus",
+        "reboot_after_loss"
+      ],
+      "market": "overseas",
+      "freshness": "honest_postmortem",
+      "updatedAt": "2026-12-27"
+    },
+    "ali-abouelatta": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "student_campus"
+      ],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "amos-moze": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "andrew-young-truss": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "anuo-shanghai": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "ashley-dreyfus": {
+      "deliverable": "consulting_design",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "bhanu-teja-pachipulusu": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "bluesky-shuangpin": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "brian-casel": {
+      "deliverable": "community_network",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S3_compounding_exit",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "brock-mcgoff": {
+      "deliverable": "podcast_video",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "cai-xiaomi": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "celianjun": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "chen-suiyi": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "cui-qiwen": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "dabaodan-yiwu": {
+      "deliverable": "podcast_video",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "dahuang-surf": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "dai-canglong": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "student_campus",
+        "non_cs_self_taught"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "dan-brown-ux": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "dan-hendriksen": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "daniel-abebe": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "daoge-clock": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "emma-kershaw": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "fangzheng-xunji": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "francois-mommens": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "han-zhongzan": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "huanxi-run": {
+      "deliverable": "body_personal_os",
+      "category": "其他",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "parenting_high_load"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "ivan-first-marathon": {
+      "deliverable": "body_personal_os",
+      "category": "其他",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "ivan-nedelkovski": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "ivone-flashgo": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "jackie-worlds": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "jason-zigelbaum": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "jessica-freeman": {
+      "deliverable": "consulting_design",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "jinzhou-antdv": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "jojo-chulong": {
+      "deliverable": "community_network",
+      "category": "内容社区",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "joshua-silver": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "kai-qwerty": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "kaleb-garner": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "non_cs_self_taught",
+        "reboot_after_loss"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "ke-li-ang-art": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "keith-perhac": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "komal-pandya-rao": {
+      "deliverable": "consulting_design",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "kookybread": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "non_cs_self_taught",
+        "ai_assisted_coder"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "kyle-connors": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "lain-ux": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "lauren-martin": {
+      "deliverable": "consulting_design",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "lav-crnobrnja": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "li-jie-consulting": {
+      "deliverable": "consulting_design",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "lola-ojabowale": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "megatron-reqable": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "miaomiao-nenrin": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "milly-tamati": {
+      "deliverable": "community_network",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S3_compounding_exit",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "natagon-profitabilly": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "nina-jervis": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "omer-taban": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "panpan-curtains": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "philip-baretto": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "phoebe-voong-fadel": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "non_cs_self_taught",
+        "parenting_high_load"
+      ],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "preeti-nigam": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "qin-shaowei": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "qiuqiu-openbuild": {
+      "deliverable": "community_network",
+      "category": "内容社区",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "rourou-bakery": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S0_zero_to_one_or_postmortem",
+      "origins": [
+        "student_campus",
+        "reboot_after_loss"
+      ],
+      "market": "cn",
+      "freshness": "honest_postmortem",
+      "updatedAt": "2026-12-27"
+    },
+    "saga-su": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "sanqiao-sankyu": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "sharath-kuruganty": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "silou-teleread": {
+      "deliverable": "podcast_video",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "simon-awen": {
+      "deliverable": "digital_asset",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "su-lisheng": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "tao-xinle": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "tiancai-nini": {
+      "deliverable": "digital_asset",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "virginia-balseiro": {
+      "deliverable": "career_transition",
+      "category": "其他",
+      "org_scale": "career_role",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "vlad-priadko": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "wang-fanqiao": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "weixin-shenzhen": {
+      "deliverable": "podcast_video",
+      "category": "内容社区",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "wilson-wilson": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "wu-yinglan": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "xiaobao-sports": {
+      "deliverable": "body_personal_os",
+      "category": "其他",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "xingmei-morningrocks": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "in_job_builder",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "yali-resumex": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "yan-lu-photo": {
+      "deliverable": "newsletter_media",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "yani-campus": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "student_campus"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "yunying-xiaowanzi": {
+      "deliverable": "community_network",
+      "category": "内容社区",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "zach-yadegari": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier1_platform_verified",
+      "stage": "S3_compounding_exit",
+      "origins": [
+        "student_campus"
+      ],
+      "market": "overseas",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "zailushang-chengdu": {
+      "deliverable": "offline_shop_craft",
+      "category": "其他",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "low_cost_geo"
+      ],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "zhao-chunxiang": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S2_fulltime_closed_loop",
+      "origins": [
+        "non_cs_self_taught"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "zhiqiang-haye": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "cn",
+      "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "zhong-ying": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S3_compounding_exit",
+      "origins": [],
+      "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    }
+  },
+  "evictedSlugs": [],
+  "watchlist": []
+}
