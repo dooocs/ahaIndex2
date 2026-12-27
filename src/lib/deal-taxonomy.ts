@@ -62,17 +62,39 @@ export interface BarrelBreakdown {
   upgrade: string;
 }
 
+export interface VerdictTag {
+  label: string;
+  tone: 'strict' | 'good' | 'warn';
+}
+
+export interface VerdictMetric {
+  label: string;
+  value: string;
+  sub: string;
+  muted?: boolean;
+}
+
+export interface DealVerdictCard {
+  badge: string;
+  tone: 'good' | 'warn' | 'muted';
+  headline: string;
+  metrics: readonly VerdictMetric[];
+  tags: readonly VerdictTag[];
+  overage: string;
+}
+
 export interface VerifiedTaxonomyProfile {
   group: Group;
   sub: SubDimension;
   level: Exclude<CapacityLevel, 'pending'>;
   plankCell: string;
+  verdict?: DealVerdictCard;
   barrel: BarrelBreakdown;
   compare: CompareTable;
 }
 
 export const domainGuidance: Record<Group, string> = {
-  ai: 'LLM API 统一按 DeepSeek-V4.1-Flash-1214 与 DeepSeek-V4-Pro 免费调用次数折算，严格区分自动刷新、每日网页登录领券与一次性赠金',
+  ai: 'LLM API 统一折算为 Flash 档（主力轻量）与 Pro 档（旗舰推理）免费调用次数，直接标明有无优惠、对应模型与硬性领取条件',
   data: '网页抓取与联网搜索免费配额偏紧，建议加服务端缓存放大可用量级',
   compute: '严格区分静态边缘 Pages、Serverless 函数、常驻容器（留意闲置休眠）与独立 ECS 云主机',
   storage: '单独列出 Supabase 一体化 BaaS；国内对象存储免图片处理费通常不免外网下行流量费',
@@ -470,69 +492,118 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
     group: 'ai',
     sub: 'LLM API',
     level: 'L0',
-    plankCell: '必须实名认证阿里云 · 必须每天登录网站领券',
+    plankCell: '必须阿里云实名 · 必须每天登录领券',
+    verdict: {
+      badge: '有优惠 · 需每日领券',
+      tone: 'good',
+      headline: '每天免费调用 125 次原生 DeepSeek-V4.1-Flash（按次固定扣 2 魔粒，不计单次 Token），但必须每天打开网页领券',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '125 次 / 天', sub: '原生 DeepSeek-V4.1-Flash-1214' },
+        { label: 'Pro 档免费额度', value: '0 次', sub: 'DeepSeek-V4-Pro 仅支持自带付费 Key', muted: true },
+      ],
+      tags: [
+        { label: '必须阿里云实名', tone: 'strict' },
+        { label: '必须验证个人邮箱', tone: 'strict' },
+        { label: '必须每天登录网站领券', tone: 'strict' },
+        { label: '24h 过期不累计', tone: 'warn' },
+        { label: '限 1 并发 · 禁线上高并发商用', tone: 'warn' },
+        { label: '超额 429 停用不扣钱', tone: 'good' },
+      ],
+      overage: '魔粒用尽或超过 1 并发直接返回 HTTP 429，0 自动扣费风险；注意收到 429 后切勿死循环高频重试，否则会被限制领券或封号。',
+    },
     barrel: {
-      equivalent: 'DeepSeek-V4.1-Flash-1214 免费 125 次/天（按次固定扣 2 魔粒，不限单次 Token，32K 编程场景约合 400 万 Tokens/天）；Pro 免费 0 次',
-      plank: '必须每天打开魔搭网页才发放 250 短期魔粒（24h 清零，纯后台调 API 不续期）；仅保单并发且官方禁高并发线上商用；老模型滚动下架',
-      overageRule: '魔粒耗尽或并发超频直接返回 HTTP 429 拦截，0 自动扣费风险（但收到 429 后持续高频重试会限制魔粒甚至封号）',
-      upgrade: '极适合个人接 Cursor / Claude Code / Cherry Studio 每天写代码顺手白嫖；无人值守后端服务请改用智谱免费款或商业百炼/DeepSeek 官方付费 API',
+      equivalent: '原生 DeepSeek-V4.1-Flash-1214 免费 125 次/天（按次扣 2 魔粒，不限单次 Token）；Pro 档 0 次',
+      plank: '必须阿里云实名 + 验证邮箱 + 每天登录网页领 250 短期魔粒（24h 清零）；限单并发且禁高并发线上商用',
+      overageRule: '魔粒耗尽返回 HTTP 429 拦截，0 自动扣费风险',
+      upgrade: '适合个人接 Cursor / Claude Code / Cherry Studio 写代码自用；常驻后台服务建议用智谱免费款或付费 API',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（以 4K 输入 + 1K 输出 / 次为折算基准）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '125 次 / 天（+新号一次性 75~100 次 90 天缓冲）', '每日保底 250 短期魔粒 ÷ 2 魔粒/次（ultra 档），按次一口价不计单次 Token 数'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次（无魔搭免费通道）', '列表虽标 API-Inference，但实测仅支持 BYOK 绑定自备的百炼或 DeepSeek 付费 Key'],
-        ['同平台其他真免费模型（共 35 款）', '250 次 / 天（1 魔粒/次） · 轻量 500 次 / 天', '含 Qwen4-35B-A3B、Qwen3.8-27B、Ring-2.6-1T（万亿参数）、GLM-5.3-Flash、Hy4-FP8 等'],
-        ['必须满足的开通与领取条件', '必须阿里云实名 + 验证邮箱 + 每天登录网页', '未绑实名阿里云报 401；未验邮箱不可消费魔粒；短期魔粒 24h 过期清零不跨日累计'],
-        ['并发上限、商用条款与超额规则', '仅保 1 并发 · 禁线上高并发商用 · 429 不扣费', '官方声明非商业体验服务、无 SLA；列表混有 22 款 BYOK 模型且无免费 Embedding/ASR'],
+        ['Flash 档（主力轻量）', '125 次 / 天', '原生 DeepSeek-V4.1-Flash-1214（250 魔粒/天 ÷ 2 魔粒/次；另 Qwen4-35B 等 1 魔粒款可调 250 次/天）'],
+        ['Pro 档（旗舰推理）', '0 次', 'DeepSeek-V4-Pro、GLM-5.4 等 22 款模型无魔搭免费通道，仅支持绑定自备付费 Key'],
+        ['必须满足的领取条件', '阿里云实名 + 验邮箱 + 每日网页登录', '登录送 200 + 绑阿里云实名送 50 = 250 短期魔粒/天（24h 过期，纯后台调 API 不自动续领）'],
+        ['并发与超额扣费', '限 1 并发 · 429 不扣钱', '官方声明非商业体验服务、无 SLA；新号完善资料另送一次性 150~200 长期魔粒（90 天有效）'],
       ],
-      footnote: '口径基准：魔搭按请求次数固定扣魔粒（底层由阿里云百炼等托管）；新号完善邮箱/简介/主页另一次性赠 150~200 长期魔粒（90 天有效）。',
     },
   },
   'bigmodel-llm': {
     group: 'ai',
     sub: 'LLM API',
     level: 'L1',
-    plankCell: '无 DeepSeek · 自研 GLM-4.7-Flash 免实名限并发',
+    plankCell: '免实名 · 免每日签到 · V0 限并发',
+    verdict: {
+      badge: '有优惠 · 长期免费',
+      tone: 'good',
+      headline: '长期 0 元不限次调用同档自研 GLM-4.7-Flash（200K 上下文）与视觉 GLM-4.6V-Flash，手机号注册即用、免每日签到',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '不限次 / 天', sub: '同档自研 GLM-4.7-Flash · GLM-4.6V-Flash' },
+        { label: 'Pro 档免费额度', value: '0 次', sub: '旗舰 GLM-5.4 收费（入 8 / 出 28 元/M）', muted: true },
+      ],
+      tags: [
+        { label: '大陆手机号注册', tone: 'warn' },
+        { label: '调用免强制实名', tone: 'good' },
+        { label: '免每日签到', tone: 'good' },
+        { label: '免绑卡 · 0 元不扣费', tone: 'good' },
+        { label: 'V0 免费号限并发数', tone: 'warn' },
+      ],
+      overage: '只要请求指定免费模型 ID（如 GLM-4.7-Flash）账单恒为 0 元，并发超限仅返错误码 1302 不扣钱；切勿误传 GLM-5.4 等付费模型 ID。',
+    },
     barrel: {
-      equivalent: 'DeepSeek Flash/Pro 均为 0 次（未上架）；同档自研 GLM-4.7-Flash（200K 上下文）与 GLM-4.6V-Flash（视觉）长期 0 元不限日调用次数',
-      plank: '自研专属平台无 DeepSeek 模型，且旗舰 GLM-5.4 / GLM-5.3 / GLM-5.3-Flash 均无免费额度；免费款在 V0 等级受严格并发数限制（错误码 1302）',
-      overageRule: '免费模型输入/输出/缓存均为 0 元（异步 Batch API 同样免费）；若误传付费模型 ID 则按量扣余额或报余额不足',
-      upgrade: '无需每日签到即可挂常驻个人机器人或轻量后台服务；高并发商业生产需充值消费攒积分升 V1~V3 等级或改调 GLM-5.3-Flash（0.8/2.8 元/M）',
+      equivalent: 'Flash 档（同档自研 GLM-4.7-Flash 200K / GLM-4.6V-Flash）长期 0 元不限次/天；Pro 档 0 次',
+      plank: '旗舰 GLM-5.4 / GLM-5.3 无免费额度；免费模型在 V0 等级受并发数上限限制（超并发返 1302）',
+      overageRule: '免费模型输入、输出、异步 Batch 均为 0 元，不会产生超额账单',
+      upgrade: '免签到可挂常驻个人机器人与轻量后台；高并发生产可改用 Batch API 或付费模型升级并发等级',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（同档能力等价折算）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '0 次（自研平台未上架 DeepSeek）', '智谱开放平台仅提供自家 GLM / CogView / CogVideoX 系列模型'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次（同档自研旗舰 GLM-5.4 亦无免费额度）', '旗舰 GLM-5.4 / GLM-5.3 定价为输入 8 元、输出 28 元 / 百万 Tokens'],
-        ['同平台长期免费替代模型', '不限次 / 天（0 元 / 百万 Tokens）', 'GLM-4.7-Flash（200K 上下文）、GLM-4.6V-Flash（视觉）、GLM-Z1-Flash、CogView-3-Flash'],
-        ['必须满足的开通与领取条件', '大陆手机号注册即可（调用免强制实名，免每日签到）', '官方 FAQ 明确目前调用 API 不强制要求实名认证；企业商用授权与对公充值需企业认证'],
-        ['并发上限与超额计费规则', '受 V0 默认并发上限约束 · 超并发返 1302', '无每日总次数硬顶，大批量离线任务可改走免费 Batch API 规避实时并发墙'],
+        ['Flash 档（主力轻量）', '不限次 / 天（0 元）', '对应自研 GLM-4.7-Flash（200K 长上下文）、GLM-4.6V-Flash（视觉）、GLM-Z1-Flash'],
+        ['Pro 档（旗舰推理）', '0 次', '自研旗舰 GLM-5.4 / GLM-5.3 按量付费（输入 8 元、输出 28 元 / 百万 Tokens），无上架 DeepSeek'],
+        ['必须满足的领取条件', '大陆手机号注册（免实名 · 免签到）', '官方 FAQ 明确目前调用 API 不强制实名认证，无需每天登录领券；企业对公发票需企业认证'],
+        ['并发与超额扣费', 'V0 并发上限 · 超限返 1302 不扣钱', '无每日总调用次数上限；离线大批量处理可走同样免费的 Batch API 绕开实时并发限制'],
       ],
     },
   },
   'siliconflow-llm': {
     group: 'ai',
     sub: 'LLM API',
-    level: 'L1',
-    plankCell: '必须个人实名认证 · 仅 9B 级与向量模型免费',
+    level: 'L0',
+    plankCell: '必须支付宝实名 · DeepSeek 均收费',
+    verdict: {
+      badge: '无主力优惠 · 仅小模型免费',
+      tone: 'warn',
+      headline: 'DeepSeek-V4.1-Flash 与 V4-Pro 均按量收费（无日常免费额度）；支付宝实名后仅 9B 小模型与 bge-m3 向量长期 0 元',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '0 次 / 天', sub: 'DeepSeek-V4.1-Flash 按量收费 (2/8 元/M)', muted: true },
+        { label: 'Pro 档免费额度', value: '0 次 / 天', sub: 'DeepSeek-V4-Pro 按量收费 (12/24 元/M)', muted: true },
+        { label: '小模型 / 向量免费池', value: '不限次 / 天', sub: 'GLM-Z1-9B · bge-m3 · PaddleOCR-VL' },
+      ],
+      tags: [
+        { label: '必须大陆手机号', tone: 'warn' },
+        { label: '必须支付宝个人实名', tone: 'strict' },
+        { label: '主力大模型均无日常免费', tone: 'strict' },
+        { label: '免每日签到', tone: 'good' },
+        { label: '免费小模型 429 不扣钱', tone: 'good' },
+      ],
+      overage: '调用标有「免费」且不带 Pro/ 前缀的小模型恒为 0 元；调用 DeepSeek 等主力模型会直接扣减新客一次性体验金或账户充值余额。',
+    },
     barrel: {
-      equivalent: 'DeepSeek Flash/Pro 常驻免费均为 0 次/天；9B 级对话（GLM-Z1-9B）及 RAG 必备向量重排（bge-m3 / reranker）长期 0 元不限日总次数',
-      plank: '主流中大模型（DeepSeek V4.1 Flash、V4 Pro、Qwen3.8-27B、GLM-5.3）全部按量收费，新用户一次性注册赠金用完即止，不可当作长期免费主力 LLM',
-      overageRule: '调用标有「免费」的模型账单恒为 0 元，超频返回 HTTP 429；调用非免费或 Pro/ 前缀模型会直接扣减赠金或充值余额',
-      upgrade: '最适合作为长期 0 元的 RAG 向量化（bge-m3）+ 重排 + PaddleOCR-VL-1.5 基础设施，主力对话再搭配其他平台或按需充值（凌晨 2~8 点享五折谷电价）',
+      equivalent: '主力 Flash / Pro 档日常免费均为 0 次；仅 9B 小模型（GLM-Z1-9B）与 bge-m3 向量长期 0 元不限次',
+      plank: '必须支付宝个人实名认证（未实名报 403）；DeepSeek V4.1 / Qwen3.8 / GLM-5.3 等主力模型全部收费',
+      overageRule: '免费小模型超频返 429 不扣费；误调非免费或 Pro/ 前缀模型直接扣余额',
+      upgrade: '适合白嫖 RAG 向量化（bge-m3）+ 重排 + OCR；主力对话建议用智谱或魔搭免费额度',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（以 4K 输入 + 1K 输出 / 次为折算基准）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '0 次 / 天（常驻无免费；仅新客一次性赠金可抵）', '常规时段输入 2 元、输出 8 元/M（4K入+1K出约 0.016 元/次；若按 14 元新客赠金约折合一次性 875 次）'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次 / 天（常驻无免费；Pro/ 前缀仅限充值余额）', '定价输入 12 元、输出 24 元/M（4K入+1K出约 0.072 元/次；14 元一次性赠金约折合 194 次）'],
-        ['同平台长期 0 元免费模型池', '不限日总次数（限 1,000 RPM / 50,000 TPM）', '含 GLM-Z1-9B-0414、Xing4.0-29B、Hunyuan-MT-7B、PaddleOCR-VL-1.5、bge-m3、bge-reranker-v2-m3、Kolors、SenseVoiceSmall'],
-        ['必须满足的开通与领取条件', '必须常规运营商手机号 + 支付宝个人实名认证', '官方文档明确「实名认证后使用全部的免费模型」（未实名报 403），已下线 Google/GitHub 第三方关联登录'],
-        ['并发上限与超额计费规则', '免费款约 10 次标准调用/分钟（50K TPM）· 429 不扣费', '严格核对模型 ID 不带 Pro/ 前缀；一旦签约支付宝自动充值请务必留意触发阈值'],
+        ['Flash 档（主力轻量）', '0 次 / 天（无日常免费）', 'DeepSeek-V4.1-Flash 收费 2/8 元/M（单次约 0.016 元；若用 14 元新客一次性赠金约抵 875 次，用完即止）'],
+        ['Pro 档（旗舰推理）', '0 次 / 天（无日常免费）', 'DeepSeek-V4-Pro 收费 12/24 元/M（单次约 0.072 元；14 元新客赠金约抵 194 次）'],
+        ['长期 0 元小模型范围', '不限日总次数（限 50K TPM）', '仅限 GLM-Z1-9B-0414、Xing4.0-29B、Hunyuan-MT-7B、PaddleOCR-VL-1.5、bge-m3 向量与重排'],
+        ['必须满足的领取条件', '大陆手机号 + 支付宝个人实名', '官方明确实名认证后才可调用免费模型，不支持仅邮箱或 GitHub/Google 免手机注册'],
       ],
     },
   },
@@ -540,22 +611,37 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
     group: 'ai',
     sub: 'LLM API',
     level: 'L1',
-    plankCell: 'DeepSeek V4 必须绑外币卡 · 免绑卡限 1 万 Neurons/天',
+    plankCell: '免绑卡跑开源 32B · 原生 V4 必须绑外币卡',
+    verdict: {
+      badge: '有优惠 · 原生 V4 需绑卡',
+      tone: 'warn',
+      headline: '每天自动送 10,000 Neurons：免绑卡可免费调开源 32B/70B 约 16~32 次/天；绑外币卡后可调原生 DeepSeek-V4.1 约 45 次/天',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '16~32 次 / 天', sub: '免绑卡 R1-32B/70B（绑卡享原生 V4.1 45 次/天）' },
+        { label: 'Pro 档免费额度', value: '0 次（免绑卡）', sub: '绑外币卡后免费算力折合 V4-Pro 11 次/天', muted: true },
+      ],
+      tags: [
+        { label: '原生 DeepSeek V4 必须绑外币卡', tone: 'strict' },
+        { label: '免绑卡可跑开源 32B / 70B', tone: 'good' },
+        { label: '免每日签到 · UTC 0 点刷新', tone: 'good' },
+        { label: '不绑卡用完即停 0 扣费', tone: 'good' },
+      ],
+      overage: '不绑卡停留在 Workers Free 版时，每日 10,000 Neurons 用完直接停服，绝不欠费；一旦绑卡升级 Workers Paid，超额按 $0.011/千 Neurons 自动计费。',
+    },
     barrel: {
-      equivalent: '免绑卡下 DeepSeek V4.1 Flash / V4 Pro 均为 0 次（被绑卡门槛锁死）；免绑卡可用 R1-Distill-Qwen-32B 约 16 次/天 或 Llama-3.1-8B 约 194 次/天',
-      plank: '2026-12 最新条款将 @cf/deepseek-ai/deepseek-v4.1-flash-1214、v4-pro-0813、glm-5.3、kimi-k2.7 全部设为必须绑定付费方式才可调用',
-      overageRule: 'Workers Free 计划每日 00:00 UTC 重置 10,000 Neurons，耗尽后直接报错停止（0 扣费风险）；升级 Workers Paid 后超额按 0.011 美元/千 Neurons 计费',
-      upgrade: '与 Cloudflare Workers 同网零配置绑定极方便；若绑卡升 Workers Paid（5 美元/月起），每日 1 万免费 Neurons 约可跑 Flash 45 次/天 或 Pro 11 次/天',
+      equivalent: '免绑卡折算 Flash 档开源 R1-32B/70B 16~32 次/天（绑外币卡后可跑原生 DeepSeek-V4.1 45 次/天 或 V4-Pro 11 次/天）',
+      plank: '@cf/deepseek-ai/deepseek-v4.1-flash-1214 与 v4-pro-0813 必须绑定付费账单方式才可调用',
+      overageRule: 'Workers Free 满 10,000 Neurons/天硬停服不扣费；Paid 版超额按量扣费',
+      upgrade: '与 Cloudflare Workers 同网直调极省事；仅跑免绑卡模型零账单风险',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径 · 4K入+1K出基准）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（10,000 免费 Neurons/天 · 4K入+1K出折算）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '免绑卡 0 次 / 天（绑卡 Paid 版内免 45 次/天）', '官方锁死 require a paid billing method；单次标准调用耗 218.2 Neurons（入 27,273/M · 出 109,091/M）'],
-        ['DeepSeek-V4-Pro-0813（Pro 标尺）', '免绑卡 0 次 / 天（绑卡 Paid 版内免 11 次/天）', '同样强制要求付费账单方式或预付 AI Gateway 额度；单次标准调用耗 840 Neurons'],
-        ['免绑卡真免费开源替代模型', 'R1-Qwen-32B 16 次/天 · Llama-3.1-8B 194 次/天', '10,000 Neurons/天池内免绑卡可调 deepseek-r1-distill-qwen-32b（624 Neurons/次）与 Llama-3.3-70B（32 次/天）'],
-        ['必须满足的开通与领取条件', '邮箱注册默认开 Workers Free（无需每日签到）', '每日 00:00 UTC 自动刷新 10,000 Neurons；注意本地 wrangler dev 联调同样扣减该额度'],
-        ['超额与账单风险', 'Workers Free 硬封顶报错停服（0 欠费风险）', '一旦升级 Workers Paid 计划，超出每日 10,000 Neurons 后会自动按量扣费'],
+        ['Flash 档（免绑卡开源）', '16 ~ 32 次 / 天', '免绑卡可调 deepseek-r1-distill-qwen-32b（16 次/天）、Llama-3.3-70B（32 次/天）或 Llama-3.1-8B（194 次/天）'],
+        ['原生 DeepSeek V4.1 / V4-Pro', '免绑卡 0 次（绑卡 45 / 11 次/天）', '官方锁死 require a paid billing method；绑外币卡后同样共享每日 1 万免费 Neurons'],
+        ['必须满足的领取条件', '邮箱注册免签到（原生 V4 需外币卡）', '每日 00:00 UTC 自动刷新额度；注意本地 wrangler dev 调试也会消耗同一份 Neurons'],
+        ['超额与扣费边界', '免费版硬封顶停服（0 欠费）', '升级 Workers Paid（$5/月起）后若不设限流，超出 1 万 Neurons/天会按量扣款'],
       ],
     },
   },
@@ -563,22 +649,37 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
     group: 'ai',
     sub: 'LLM API',
     level: 'L0',
-    plankCell: '无免费 DeepSeek · 未充值限 50 次/天 · 需开训练隐私开关',
+    plankCell: '零充值限 50 次/天 · 需开训练隐私开关',
+    verdict: {
+      badge: '小额优惠 · 共享免费池',
+      tone: 'warn',
+      headline: '零充值账号每天可免费调 50 次 :free 池同档模型（含 GLM-5.3:free 等 18 款）；历史充满 $10 可解锁至 1,000 次/天',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '50 次 / 天', sub: '同档 GLM-5.3:free 等（充 $10 升 1,000 次）' },
+        { label: 'Pro 档免费额度', value: '0 次', sub: '无稳定免费旗舰 Pro 通道', muted: true },
+      ],
+      tags: [
+        { label: '零充值全站限 50 次/天', tone: 'warn' },
+        { label: '模型名必须带 :free 后缀', tone: 'strict' },
+        { label: '需开启允许数据训练开关', tone: 'strict' },
+        { label: '免绑卡 · 零余额不欠费', tone: 'good' },
+      ],
+      overage: '账户零余额且只传 :free 模型时，超限仅返 HTTP 429/402 绝不欠费；若账户充过钱，切勿配付费 Fallback 或开启 Web Search 插件。',
+    },
     barrel: {
-      equivalent: 'DeepSeek Flash/Pro 免费均为 0 次（当前 :free 池无 DeepSeek）；其余 18 款 :free 模型（含 GLM-5.3:free 等）未充值共享 50 次/天',
-      plank: '未购 Credits 账号全站 :free 每日仅 50 次请求，且免费上游普遍要求开启允许模型训练隐私开关、高峰期极易 429 排队或中途断流',
-      overageRule: '零余额账号只要严格指定 :free 模型且不挂付费插件，超限仅返 429/402 绝不欠费；若已充值且配置付费 Fallback 会在免费节点拥堵时自动扣费',
-      upgrade: '仅适合多模型横向尝鲜联调；若曾一次性购满 10 Credits（10 美元），每日 :free 请求上限可从 50 次解锁至 1,000 次/天',
+      equivalent: '同档 :free 免费池（GLM-5.3:free、Nemotron-3-Ultra:free 等 18 款）零充值共享 50 次/天；Pro 档 0 次',
+      plank: '未购 Credits 每日仅 50 次且限 20 RPM，需开启允许训练隐私开关，高峰期易排队 429',
+      overageRule: '零余额只调 :free 模型绝不欠费；混配付费 Fallback 会自动扣余额',
+      upgrade: '适合多模型横向对比联调；一次性购满 10 Credits 可将 :free 上限升至 1,000 次/天',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（同档能力等价折算）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '0 次（当前 :free 目录无 DeepSeek 免费变体）', '实测 /api/v1/models 全量 496 款模型中无任何 deepseek*:free 免费条目'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次（按量付费模型）', '不带 :free 后缀调用且账户零余额时直接返回 HTTP 402 Insufficient credits'],
-        ['同平台 :free 免费模型池（18 款）', '未充值 50 次 / 天 · 购满 10 Credits 享 1,000 次 / 天', '含 z-ai/glm-5.3:free、nvidia/nemotron-3-ultra-550b-a55b:free、google/gemma-4-31b-it:free 及 openrouter/free 路由'],
-        ['必须满足的开通与领取条件', '邮箱注册免绑卡 · 必须显式传 :free 后缀', '部分免费供应商要求在 Settings → Privacy 开启允许数据记录/模型训练开关才可路由'],
-        ['隐藏扣费陷阱与超额规则', '严禁混配付费 Fallback 或 Web Search 插件', '若账户有余额且 models 数组含非 :free 兜底模型，免费节点限流时会自动切至付费模型扣款'],
+        ['Flash 档（:free 免费池）', '50 次 / 天（充 $10 享 1,000 次/天）', '当前开放 18 款 :free 模型（z-ai/glm-5.3:free、nemotron-3-ultra:free、gemma-4-31b:free 等，无免费 DeepSeek）'],
+        ['Pro 档（旗舰推理）', '0 次', '旗舰付费模型不带 :free 后缀，零余额调用直接返 402 Insufficient credits'],
+        ['必须满足的领取条件', '邮箱注册免绑卡 + 开启隐私训练开关', '需在 Settings → Privacy 允许免费供应商记录请求/用于训练，否则部分 :free 路由报错'],
+        ['并发与防扣费红线', '限 20 RPM · 禁混配付费兜底', '有余额账号严禁在 models 数组附带非 :free 模型或挂 Web Search 插件'],
       ],
     },
   },
@@ -586,22 +687,38 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
     group: 'ai',
     sub: 'LLM API',
     level: 'L1',
-    plankCell: '无 DeepSeek · 需海外网络 · 限 10 RPM / 200K TPD',
+    plankCell: '必须海外网络 · 免绑卡 · 限 10 RPM',
+    verdict: {
+      badge: '有优惠 · 每日自动刷新',
+      tone: 'good',
+      headline: '每天自动免费调用 40~100 次同档开源 Qwen3.8-27B / GPT-OSS-120B 极速推理，免绑卡、免每日签到',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '40~100 次 / 天', sub: '同档开源 Qwen3.8-27B · GPT-OSS-120B' },
+        { label: 'Pro 档免费额度', value: '0 次', sub: '未托管 Pro 级超大旗舰模型', muted: true },
+      ],
+      tags: [
+        { label: '必须海外网络', tone: 'strict' },
+        { label: '免绑卡 · 邮箱注册', tone: 'good' },
+        { label: '免每日签到', tone: 'good' },
+        { label: '单模型限 10 RPM / 8K TPM', tone: 'warn' },
+        { label: '超额 429 停用不扣钱', tone: 'good' },
+      ],
+      overage: 'Free Plan 全程无需绑定信用卡，触发 RPM 或每日 Token 上限直接返回 HTTP 429，0 自动扣费风险。',
+    },
     barrel: {
-      equivalent: 'DeepSeek Flash/Pro 均为 0 次（未上架）；Free Plan 下 Qwen3.8-27B 与 GPT-OSS-120B 各享 40~100 次/天极速 LPU 推理',
-      plank: '单模型每分钟限 8K TPM / 10 RPM（单次请求上下文稍大就撞 8K TPM 分钟墙），且国内服务器直连受阻需海外网络或 Cloudflare AI Gateway 转发',
-      overageRule: 'Free Plan 无需绑卡，触发 RPM/RPD/TPM/TPD 任一阈值直接返回 HTTP 429 Too Many Requests，零扣费风险',
-      upgrade: '极低延迟非常适合海外部署的轻量实时语音/短对话小工具；长上下文 Coding 或高吞吐业务需升级 Developer 按量计划',
+      equivalent: '同档开源 Qwen3.8-27B 与 GPT-OSS-120B 每日免费 40~100 次极速推理；Pro 档 0 次',
+      plank: '必须海外网络环境；单模型每分钟限 10 RPM 与 8,000 TPM（长上下文单次易撞分钟墙）',
+      overageRule: '免绑卡 Free Plan 超限返 HTTP 429，零扣费风险',
+      upgrade: '延迟极低，非常适合海外部署的实时短对话与语音助手小工具',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径 · 4K入+1K出基准）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（以 4K 输入 + 1K 输出 / 次为折算基准）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '0 次（当前未托管 DeepSeek V4 系列）', 'Groq LPU 目录当前主力开源模型为 Qwen3.8-27B 与 OpenAI GPT-OSS 系列'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次（未上架）', '无超大规模 DeepSeek V4 Pro 托管'],
-        ['同平台 Free Plan 免费开源模型', '40 ~ 100 次 / 天 / 模型（按模型独立计）', 'qwen/qwen3.8-27b、openai/gpt-oss-120b、gpt-oss-20b 各享 100 RPD 与 200K TPD（按 5K/次满载约 40 次/天，缓存命中不计限流）'],
-        ['必须满足的开通与领取条件', '邮箱注册免绑卡 · 必须海外可用网络环境', '无需每日登录签到，配额按组织维度每日自动滚动刷新'],
-        ['并发速率硬墙与超额规则', '单模型限 10 RPM / 8,000 TPM · 超限返 429', '8K TPM 意味着单次输入加输出不宜超过 8,000 Tokens，否则单次请求即打穿分钟限额'],
+        ['Flash 档（主力开源）', '40 ~ 100 次 / 天 / 模型', 'qwen/qwen3.8-27b、openai/gpt-oss-120b 各享 100 RPD 与 200K TPD（满载 5K/次约 40 次，短请求最高 100 次）'],
+        ['Pro 档（旗舰推理）', '0 次', '当前未托管 DeepSeek V4 Pro 级超大旗舰模型'],
+        ['必须满足的领取条件', '邮箱注册免绑卡 + 海外网络环境', '无需每日签到，每日自动滚动刷新；国内服务器直连受阻需海外部署或网关转发'],
+        ['分钟限速与超额规则', '限 10 RPM / 8,000 TPM · 429 不扣钱', '单次输入+输出勿超 8,000 Tokens（缓存命中 Tokens 不计入速率限制）'],
       ],
     },
   },
@@ -609,22 +726,37 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
     group: 'ai',
     sub: 'LLM API',
     level: 'L0',
-    plankCell: '必须海外网络环境 · 免费档输入内容用于训练',
+    plankCell: '必须海外网络 · 免费档输入用于训练',
+    verdict: {
+      badge: '有优惠 · 地区与隐私受限',
+      tone: 'warn',
+      headline: '按天免费限频调用同档自研 Gemini 3.8 Flash / Hydrogen，但禁中国大陆与香港 IP，且免费档输入内容会被 Google 用于训练',
+      metrics: [
+        { label: 'Flash 档免费额度', value: '免费限频 / 天', sub: '同档自研 Gemini 3.8 Flash · Gemma 4' },
+        { label: 'Pro 档免费额度', value: '0 次', sub: '旗舰 Gemini Carbon / Neon 免费档禁用', muted: true },
+      ],
+      tags: [
+        { label: '必须海外网络（禁大陆/香港 IP）', tone: 'strict' },
+        { label: '免费档输入内容用于 Google 训练', tone: 'strict' },
+        { label: '免绑卡 · 免每日签到', tone: 'good' },
+        { label: '不绑结算号永不扣钱', tone: 'good' },
+      ],
+      overage: '只要项目未关联 Google Cloud Billing 计费账户就绝不产生费用，超频返回 429（太平洋时间午夜重置）；切勿传入真实用户隐私数据。',
+    },
     barrel: {
-      equivalent: '无 DeepSeek 且自家旗舰 Carbon/Neon 免费档不可用（Pro 标尺 0 次）；Gemini Helium / Hydrogen / 3.8 Flash / Gemma 4 免费限频调用',
-      plank: '两大硬红线锁死 L0：① 官方不支持中国大陆与港澳 IP 访问；② Free Tier 条款明确所有请求与输出内容会被 Google 用于改进产品（禁传用户隐私数据）',
-      overageRule: '不绑定 Cloud Billing 计费账户时永不扣费，超出 RPM/TPM/RPD 返回 429 RESOURCE_EXHAUSTED（太平洋时间午夜重置）',
-      upgrade: '仅限海外网络环境下的非敏感数据原型开发；面向真实用户的商业应用必须绑定计费升级至 Paid Tier 1 才能关闭数据训练并解锁旗舰模型',
+      equivalent: 'Flash 档（自研 Gemini 3.8 Flash / Hydrogen / Gemma 4）按天免费限频；Pro 档（Carbon / Neon）0 次',
+      plank: '不支持中国大陆与香港 IP；Free Tier 条款明确输入与输出内容会被 Google 用于改进产品与训练',
+      overageRule: '不绑 Cloud Billing 永不扣费，超限返 429 RESOURCE_EXHAUSTED',
+      upgrade: '仅限海外非敏感数据自用/原型验证；正式面向用户的产品必须升级 Paid Tier 1 关闭数据训练',
     },
     compare: {
-      title: 'LLM API 统一标尺核验表（DeepSeek Flash / Pro 次数口径）',
-      columns: ['标尺模型 / 约束维度', '本平台免费额度（折算次数）', '计费逻辑与硬性条件约束'],
+      title: '优惠额度与条件明细（同档能力等价折算）',
+      columns: ['核验维度', '免费额度 / 要求', '具体规则说明'],
       rows: [
-        ['DeepSeek-V4.1-Flash-1214（Flash 标尺）', '0 次（自研平台；同档 Gemini Flash/Hydrogen 免费限频）', 'Free Tier 免费开放 gemini-helium、gemini-4-hydrogen、gemini-3.8-flash、gemini-3.6-flash 与 Gemma 4'],
-        ['DeepSeek-V4-Pro（Pro 标尺）', '0 次（同档自家旗舰 Carbon / Neon 免费档亦不可用）', '官方文档明确 Gemini Carbon 与 Gemini Neon is not available on the Free tier'],
-        ['工具与联网限制', 'Free Tier 禁用 Google Search 联网插件', 'Grounding with Google Search 仅限 Paid Tier（每月前 5,000 次免费）'],
-        ['必须满足的开通与隐私红线', '必须支持地区海外 IP · 请求内容默认用于产品改进', '中国大陆及香港 IP 均不在支持列表；Free Tier 明确 Content used to improve our products'],
-        ['速率重置与超额规则', '按项目限 RPM / TPM / RPD · 429 不扣费', '未关联结算账户时零欠费风险，每日配额于太平洋时间午夜（北京时间下午 15:00/16:00）重置'],
+        ['Flash 档（主力轻量）', '按天免费限频（太平洋午夜重置）', '开放自研 gemini-3.8-flash、gemini-4-hydrogen、gemini-helium 与开源 Gemma 4'],
+        ['Pro 档（旗舰推理）', '0 次', '官方文档明确旗舰 Gemini Carbon 与 Gemini Neon 不在 Free Tier 开放（且禁用 Google Search 联网插件）'],
+        ['必须满足的地区与隐私条件', '支持地区海外 IP + 接受数据用于训练', '中国大陆与香港 IP 均不可用；Free Tier 明确 Content used to improve our products'],
+        ['超额与扣费边界', '不绑 Cloud Billing 恒为 0 元', '超出 RPM / TPM / RPD 返回 HTTP 429，无意外账单风险'],
       ],
     },
   },
