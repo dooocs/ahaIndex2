@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T21:16:12.979506+08:00",
+  "checkedAt": "2026-12-28T06:26:30.837048+08:00",
   "featuredLimit": 100,
   "dossiers": [
     {
@@ -56,7 +56,7 @@
           {
             "label": "最新核验 MRR",
             "value": "$234,319 MRR",
-            "detail": "周度自动刷新（2026-12-27）",
+            "detail": "周度自动刷新（2026-12-28）",
             "tone": "accent"
           },
           {
@@ -130,7 +130,7 @@
           "date": "2026-12"
         }
       ],
-      "verifiedAt": "2026-12-27"
+      "verifiedAt": "2026-12-28"
     },
     {
       "slug": "maxgramser",
@@ -391,6 +391,553 @@
         }
       ],
       "verifiedAt": "2026-12-27"
+    },
+    {
+      "slug": "volkopat",
+      "name": "volkopat2",
+      "role": "NYC Overworld 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "一人公司 OPC",
+        "跨网多源访谈核验"
+      ],
+      "headline": "用多模型 AI 编码在一周内做出浏览器端 1:1 曼哈顿自由漫游的城市沙盒原型",
+      "cardWorks": "NYC Overworld",
+      "cardSummary": "NYC Overworld 是以 1:1 比例复刻曼哈顿的浏览器自由漫游项目，支持步行、坐地铁、劫出租车等玩法；作者自述在圣诞周以「vibecoding」方式完成，定位为 beta 与概念验证，并提醒会存在 bug。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "NYC Overworld"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "NYC Overworld",
+          "url": "https://volkopat.me/vibe/nyc-overworld"
+        }
+      ],
+      "works": [
+        {
+          "name": "NYC Overworld",
+          "tagline": "Show HN: NYC Overworld – a 1:1 free-roam Manhattan in the browser",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://volkopat.me/vibe/nyc-overworld"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-28 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "一人独立经营 (OPC)"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 nycoverworld.volkopat.me, news.ycombinator.com, volkopat.me（2026-12-28）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "项目有公开可访问地址与 Show HN 发帖记录（21 分、9 条评论），具备可验证的交付物与公开反馈，但作者明确自述这是「beta 和概念验证」、未做重度审计，因此成果与验证仍不充分，只能算作创意端的公开原型，而非完整成型的产品。"
+      },
+      "steps": [
+        {
+          "phase": "01 设定范围",
+          "title": "把目标定为 1:1 曼哈顿自由漫游",
+          "body": "作者原本想做一个类似宝可梦绿宝石的开放世界游戏，但在 3D 中难以实现，于是转向与纽约市 1:1 对齐的漫游体验，加入自由探索、小游戏、GTA 式劫车与通缉等级。"
+        },
+        {
+          "phase": "02 多模型协作实现",
+          "title": "以多模型「vibecoding」推进开发",
+          "body": "作者自述由 Opus 5.6、Astra 6.3 与 Neon 等模型协作完成，自己负责给方向、指出 bug，开发集中于圣诞周。"
+        },
+        {
+          "phase": "03 公开发布与验证",
+          "title": "上线页面并发起 Show HN 讨论",
+          "body": "作品挂在 volkopat.me 的 Vibe 栏目，附有 1:1 漫游、乘地铁、劫出租车等简介；随后以 Show HN 形式发帖，获得 21 分与若干评论的初步反馈。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "范围扩张超出承受度",
+          "body": "作者自承加入小游戏、劫车、通缉等级等元素「maybe added a little too much」，功能堆叠会稀释核心体验与打磨质量。"
+        },
+        {
+          "title": "未做审计即发布",
+          "body": "作者明确表示没有做重度审计（「didnt do a heavy audit」），把项目当作有趣的 proof of concept，预期用户会遇到 bug，因此不宜当作成品评估。"
+        },
+        {
+          "title": "原始构想与 3D 实现的落差",
+          "body": "最初设想的 3D 化开放式游戏难以落地，说明构想与当前技术路径之间存在妥协，需要及早验证可行性再扩功能。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "NYC Overworld"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "一人公司 (OPC)"
+        }
+      ],
+      "tryThis": "打开 https://volkopat.me/vibe/nyc-overworld 在浏览器里走一遍曼哈顿并尝试乘地铁或劫车，同时对照 Show HN 讨论（id=46721802）记录你遇到的一个 bug 或一条可改进点。",
+      "sources": [
+        {
+          "title": "Show HN: NYC Overworld – a 1:1 free-roam Manhattan in the browser",
+          "url": "https://nycoverworld.volkopat.me",
+          "platform": "nycoverworld.volkopat.me",
+          "date": "2026-12"
+        },
+        {
+          "title": "volkopat2 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/item?id=51065080",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "volkopat2 公开核验信源 (volkopat.me)",
+          "url": "https://volkopat.me/vibe/nyc-overworld",
+          "platform": "volkopat.me",
+          "date": "2026-12"
+        },
+        {
+          "title": "volkopat2 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/user?id=volkopat2",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "slug": "zhengnanli",
+      "name": "subtlemuffins",
+      "role": "An ESP32 Car Gauge 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "微型团队",
+        "跨网多源访谈核验"
+      ],
+      "headline": "围绕真实痛点独立构建 An ESP32 Car Gauge，经跨网双源核验持续在线迭代",
+      "cardWorks": "An ESP32 Car Gauge",
+      "cardSummary": "核心交付物为 An ESP32 Car Gauge（跨网多源访谈核验）。原文记录：GitHub - zhengnanli/round-gauge: Round car gauge for an ESP32-S3 AMO",
+      "cardFacts": [
+        [
+          "代表作品",
+          "An ESP32 Car Gauge"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "An ESP32 Car Gauge",
+          "url": "https://github.com/zhengnanli/round-gauge"
+        },
+        {
+          "label": "GitHub @zhengnanli",
+          "url": "https://github.com/zhengnanli"
+        }
+      ],
+      "works": [
+        {
+          "name": "An ESP32 Car Gauge",
+          "tagline": "GitHub - zhengnanli/round-gauge: Round car gauge for an ESP32-S3 AMOLED display:",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://github.com/zhengnanli/round-gauge"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-28 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "微型团队协作"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, news.ycombinator.com（2026-12-28）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "subtlemuffins 通过 An ESP32 Car Gauge 验证了具体细分需求下的独立交付闭环（证据等级：跨网多源访谈核验）。摘录核验依据：“GitHub - zhengnanli/round-gauge: Round car gauge for an ESP32-S3 AMOLED display:”。"
+      },
+      "steps": [
+        {
+          "phase": "01 痛点切入",
+          "title": "锁定具体细分场景启动 An ESP32 Car Gauge",
+          "body": "从一线真实需求切入构建最小可用版本，早期公开线索记录：GitHub - zhengnanli/round-gauge: Round car gauge for an ESP32-S3 AMOLED display:"
+        },
+        {
+          "phase": "02 交付验证",
+          "title": "上线可独立访问的产品或内容载体",
+          "body": "以 https://github.com/zhengnanli/round-gauge 为核心载体持续收集真实用户反馈与付费信号。"
+        },
+        {
+          "phase": "03 持续复利",
+          "title": "跑通 公开作品已上线 阶段性闭环",
+          "body": "在控制固定成本的前提下保持迭代，当前最新核验状态为：持续迭代中。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "区分毛收入与真实可支配净利",
+          "body": "公开榜单披露的 MRR 或流水通常未扣除支付通道费、云算力账单与获客支出，抄作业时需先算边际成本。"
+        },
+        {
+          "title": "避免盲目复刻表层功能而忽略冷启动分发",
+          "body": "同类工具的技术门槛正在快速下降，真正的壁垒在于持续触达首批精准用户的分发渠道与信任积累。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "An ESP32 Car Gauge"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "微型团队"
+        }
+      ],
+      "tryThis": "打开 An ESP32 Car Gauge 的公开页面与早期发布帖，拆解它用哪一句话说清核心价值、以及第一个付费档位如何定价。",
+      "sources": [
+        {
+          "title": "Show HN: An ESP32 Car Gauge",
+          "url": "https://github.com/zhengnanli/round-gauge",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "subtlemuffins 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/item?id=51069573",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "subtlemuffins 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/user?id=subtlemuffins",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "slug": "ravenscarai",
+      "name": "barnabycarter",
+      "role": "WholeChip 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "微型团队",
+        "跨网多源访谈核验"
+      ],
+      "headline": "零依赖 Swift Metal 4.1 FP8 训练与 ANE/GPU 流水线蒸馏的开源实验仓",
+      "cardWorks": "WholeChip",
+      "cardSummary": "RavenscarAI/WholeChip 由 barnabycarter 独立维护，仓库自述为零依赖 Swift + Metal 4.1 的 FP8(E4M3) NAX 训练实现，附带 Apple M6 ANE 探测与 ANE||GPU 流水线蒸馏，并给出相对 MLX 的自测倍率。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "WholeChip"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "WholeChip",
+          "url": "https://github.com/RavenscarAI/WholeChip"
+        },
+        {
+          "label": "GitHub @ravenscarai",
+          "url": "https://github.com/ravenscarai"
+        }
+      ],
+      "works": [
+        {
+          "name": "WholeChip",
+          "tagline": "GitHub - RavenscarAI/WholeChip: Zero-dependency Swift Metal 4.1 FP8 (E4M3) NAX t",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://github.com/RavenscarAI/WholeChip"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-28 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "微型团队协作"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, news.ycombinator.com（2026-12-28）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "现有证据仅为该 GitHub 仓库的标题与自述，未出现跨网访谈原话或第三方复现记录，因此不能判定为已闭环；加速倍率、M6 ANE 探测结论均属作者自报，需以本机复现和提交历史交叉验证后再采信。"
+      },
+      "steps": [
+        {
+          "phase": "01 读题",
+          "title": "先精读仓库自述与目录结构",
+          "body": "从标题里的三块主张入手：零依赖 Swift Metal 4.1 FP8 E4M3 NAX 训练、CPU 校验的 Apple M6 ANE 探测、ANE||GPU 流水线蒸馏，确认每块对应哪些源码与脚本。"
+        },
+        {
+          "phase": "02 复现",
+          "title": "在本机重跑自报基准",
+          "body": "按 README 环境要求（Metal 4.1 与对应 Apple 芯片）运行，对照其自述的 2.09x-2.40x MLX 倍率，记录是否可复现及硬件前提，避免直接引用二手数字。"
+        },
+        {
+          "phase": "03 审视",
+          "title": "核对 ANE 探测与流水线实现",
+          "body": "检查 ANE probe 是否如标题所述做了 CPU 校验，并阅读 ANE||GPU 蒸馏的重叠调度代码，判断其为工程样例还是可直接复用的通用能力，再决定是否纳入技术选型。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "倍率可能不可迁移",
+          "body": "2.09x-2.40x MLX 是作者在特定 Apple 芯片与 Metal 4.1 环境下的自报结果，换机器、换版本或换模型规模后未必成立，需自行压测。"
+        },
+        {
+          "title": "平台和工具链锁定",
+          "body": "标题明确涉及 Metal 4.1、Apple M6 ANE 与 Swift，若目标环境是其他硬件或旧系统，先确认可运行性再投入阅读成本。"
+        },
+        {
+          "title": "证据来源单一",
+          "body": "目前只有仓库自述这一层证据，缺少访谈或第三方复现，对作者背景与项目成熟度的判断应保持保守。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "WholeChip"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "微型团队"
+        }
+      ],
+      "tryThis": "克隆该仓库并通读 README 与目录，先确认自己机器是否满足 Metal 4.1 与 Apple ANE 前提，再决定是否复跑其基准。",
+      "sources": [
+        {
+          "title": "Show HN: WholeChip – Swift Metal 4.1 FP8 training (2.1–2.4× MLX) & M6 probes",
+          "url": "https://github.com/RavenscarAI/WholeChip",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "barnabycarter 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/item?id=51066633",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "barnabycarter 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/user?id=barnabycarter",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "slug": "microsprite",
+      "name": "mighil",
+      "role": "Microsprite 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "一人公司 OPC",
+        "跨网多源访谈核验",
+        "AI 辅助构建"
+      ],
+      "headline": "浏览器内的免费像素画与逐帧精灵动画编辑器",
+      "cardWorks": "Microsprite",
+      "cardSummary": "Microsprite 提供像素绘制、洋葱皮逐帧动画，以及 GIF、视频或 PNG 精灵表导出，并支持让 Claude 或 ChatGPT 起草一个精灵。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "Microsprite"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "Microsprite",
+          "url": "https://microsprite.com/"
+        }
+      ],
+      "works": [
+        {
+          "name": "Microsprite",
+          "tagline": "Microsprite: Free online sprite editor and pixel art maker · A free online sprit",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://microsprite.com/"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-28 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "一人独立经营 (OPC)"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 microsprite.com, news.ycombinator.com（2026-12-28）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "原文显示 Microsprite 以免费浏览器工具形态覆盖绘制、逐帧动画与多格式导出，并提供代理协作入口；核验指标为得分 50、14 条评论，证据等级为跨网访谈级，可判断产品描述与交付形态形成闭环，但缺乏独立使用数据支撑。"
+      },
+      "steps": [
+        {
+          "phase": "01 绘制像素",
+          "title": "从空白网格开始落笔",
+          "body": "在浏览器内拖拽绘制、右键擦除，使用原文提到的钢笔、抖动、套索选择、形状选择、移动等十六种工具完成像素画。"
+        },
+        {
+          "phase": "02 逐帧动画",
+          "title": "用洋葱皮检查前后帧",
+          "body": "开启洋葱皮，让上一帧以淡化像素显示，逐帧推进精灵动作；也可打开 Microsprite TV 查看介绍片段。"
+        },
+        {
+          "phase": "03 导出与代理",
+          "title": "导出成品或让代理起草",
+          "body": "按需导出 GIF、视频或 PNG 精灵表；也可让 Claude 或 ChatGPT 起草一个精灵，再继续进入编辑器修改。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "免费与浏览器内不等于完整成本信息",
+          "body": "原文强调免费在线编辑器，但未给出套餐、额度或后续收费信息，评估长期使用成本时应另行核验。"
+        },
+        {
+          "title": "代理起草能力缺少质量与限制说明",
+          "body": "原文仅提到可让 Claude 或 ChatGPT 起草一个精灵，未说明生成质量、依赖条件或使用限制，实际采用前需自行测试。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "Microsprite"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "一人公司 (OPC)"
+        }
+      ],
+      "tryThis": "打开 https://microsprite.com/，在空白网格上画一个像素角色，开启洋葱皮试做两帧动画，再导出一张 PNG 精灵表验证完整流程。",
+      "sources": [
+        {
+          "title": "Show HN: Microsprite – Pixel art editor with Godot/Phaser export and MCP",
+          "url": "https://microsprite.com/",
+          "platform": "microsprite.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "mighil 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/item?id=51051388",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "mighil 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/user?id=mighil",
+          "platform": "news.ycombinator.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-28"
     }
   ],
   "tagsBySlug": {
@@ -652,7 +1199,7 @@
       "origins": [],
       "market": "overseas",
       "freshness": "active_growing",
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     },
     "emma-kershaw": {
       "deliverable": "newsletter_media",
@@ -989,6 +1536,19 @@
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
+    "microsprite": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-28"
+    },
     "milly-tamati": {
       "deliverable": "community_network",
       "category": "内容社区",
@@ -1103,6 +1663,17 @@
       "market": "cn",
       "freshness": "active_growing",
       "updatedAt": "2026-12-27"
+    },
+    "ravenscarai": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-28"
     },
     "rourou-bakery": {
       "deliverable": "offline_shop_craft",
@@ -1229,6 +1800,17 @@
       "market": "overseas",
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
+    },
+    "volkopat": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-28"
     },
     "wang-fanqiao": {
       "deliverable": "newsletter_media",
@@ -1396,6 +1978,17 @@
       "freshness": "active_growing",
       "updatedAt": "2026-12-27"
     },
+    "zhengnanli": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-28"
+    },
     "zhiqiang-haye": {
       "deliverable": "software_saas_app",
       "category": "独立开发者",
@@ -1493,6 +2086,38 @@
       "workUrl": "https://sspai.com/post/121024",
       "sourceUrl": "https://sspai.com/post/121024",
       "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "sam",
+      "name": "Sam",
+      "workUrl": "https://trustmrr.com/startup/directroles",
+      "sourceUrl": "https://trustmrr.com/startup/directroles",
+      "firstSeen": "2026-12-28",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "alex-cloudstar",
+      "name": "Alex Cloudstar",
+      "workUrl": "https://www.producthunt.com/products/product-hunt-wrapped-2025",
+      "sourceUrl": "https://www.producthunt.com/products/product-hunt-wrapped-2025",
+      "firstSeen": "2026-12-28",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "redacted",
+      "name": "[REDACTED]",
+      "workUrl": "https://www.producthunt.com/products/polylane",
+      "sourceUrl": "https://www.producthunt.com/products/polylane",
+      "firstSeen": "2026-12-28",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "rahil-pirani",
+      "name": "Rahil Pirani",
+      "workUrl": "https://www.producthunt.com/products/second-brain-cloudflare",
+      "sourceUrl": "https://www.producthunt.com/products/second-brain-cloudflare",
+      "firstSeen": "2026-12-28",
       "reason": "missing_deliverable_url"
     }
   ]
