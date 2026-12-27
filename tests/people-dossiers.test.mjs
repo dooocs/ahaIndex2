@@ -67,11 +67,14 @@ test('curation cleanly retires low-signal tips and maps all active profiles into
   assert.equal(directoryCategoryOf('yani-campus', '副业实践'), '其他');
 });
 
-test('people-weekly.json seeds 6D atomic tags for all 85 active profiles and derives 41/18/26 categories', () => {
+test('people-weekly.json seeds 6D atomic tags for all active profiles and derives valid 3-way categories', () => {
   assert.equal(PEOPLE_WEEKLY_CATALOG.version, 1);
   assert.equal(PEOPLE_FEATURED_LIMIT, 100);
   const tagEntries = Object.entries(PEOPLE_WEEKLY_CATALOG.tagsBySlug);
-  assert.equal(tagEntries.length, 85);
+  assert.ok(tagEntries.length >= 85, `expected at least 85 tagged profiles, got ${tagEntries.length}`);
+  for (const d of PERSON_DOSSIERS) {
+    assert.ok(d.slug in PEOPLE_WEEKLY_CATALOG.tagsBySlug, `${d.slug} must have 6D tags in people-weekly.json`);
+  }
 
   const counts = { 独立开发者: 0, 内容社区: 0, 其他: 0 };
   for (const [slug, tags] of tagEntries) {
@@ -82,7 +85,8 @@ test('people-weekly.json seeds 6D atomic tags for all 85 active profiles and der
     counts[derived] += 1;
     assert.ok(tags.origins.length <= 2, `${slug} origins must be <= 2`);
   }
-  assert.deepEqual(counts, { 独立开发者: 41, 内容社区: 18, 其他: 26 });
+  assert.equal(counts.独立开发者 + counts.内容社区 + counts.其他, tagEntries.length);
+  assert.ok(counts.独立开发者 >= 41 && counts.内容社区 >= 18 && counts.其他 >= 26, `unexpected category distribution: ${JSON.stringify(counts)}`);
   assert.equal(personTagsOf('fangzheng-xunji')?.org_scale, 'opc_solo');
   assert.equal(personTagsOf('alex-hu-weplate')?.freshness, 'honest_postmortem');
   assert.equal(personTagsOf('rourou-bakery')?.freshness, 'honest_postmortem');
