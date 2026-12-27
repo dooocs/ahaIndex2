@@ -71,12 +71,26 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
   assert.equal(msLlm.sub, 'LLM API');
   assert.equal(msLlm.level, 'L0');
   assert.equal(msLlm.amount, 'Flash 125 次/天');
-  assert.match(msLlm.plankCell, /必须实名认证阿里云/);
-  assert.match(msLlm.plankCell, /必须每天登录网站/);
+  assert.match(msLlm.plankCell, /必须阿里云实名/);
+  assert.match(msLlm.plankCell, /必须每天登录/);
+  assert.ok(msLlm.verdict && msLlm.verdict.metrics.length >= 2 && msLlm.verdict.tags.length >= 3);
+
+  const bmLlm = rows.find(r => r.key === 'free-bigmodel-llm');
+  assert.ok(bmLlm);
+  assert.equal(bmLlm.amount, 'Flash 不限次/天');
+  assert.equal(bmLlm.source, '官方条款 · 可注册申请');
+
+  const sfLlm = rows.find(r => r.key === 'free-siliconflow-llm');
+  assert.ok(sfLlm);
+  assert.equal(sfLlm.amount, '仅小模型免费');
+  assert.equal(sfLlm.level, 'L0');
 
   const llmRows = rows.filter(r => r.group === 'ai' && r.sub === 'LLM API');
   assert.equal(llmRows.filter(r => r.market === 'cn').length, 3);
   assert.equal(llmRows.filter(r => r.market === 'overseas').length, 4);
+  for (const r of llmRows) {
+    assert.ok(r.verdict?.badge && r.verdict?.headline && r.verdict?.overage, `${r.name} missing direct verdict card`);
+  }
 
   const preview = initialGroupedPreview(aiRows, 'ai');
   assert.equal(subPreviewSize, 3);
