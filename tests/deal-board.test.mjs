@@ -62,8 +62,21 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
   assert.deepEqual(brevo.compare.columns, ['官方对比项', 'Free（永久免费版）', 'Starter（首个付费拐点）']);
 
   const aiRows = rows.filter(r => r.group === 'ai');
-  assert.equal(aiRows[0].sub, '语音识别与合成');
+  assert.equal(aiRows[0].sub, 'LLM API');
   assert.equal(aiRows.at(-1)?.level, 'L0');
+
+  const msLlm = rows.find(r => r.key === 'free-ms-llm');
+  assert.ok(msLlm, 'ModelScope LLM API should be promoted to verified cn offer');
+  assert.equal(msLlm.market, 'cn');
+  assert.equal(msLlm.sub, 'LLM API');
+  assert.equal(msLlm.level, 'L0');
+  assert.equal(msLlm.amount, 'Flash 125 次/天');
+  assert.match(msLlm.plankCell, /必须实名认证阿里云/);
+  assert.match(msLlm.plankCell, /必须每天登录网站/);
+
+  const llmRows = rows.filter(r => r.group === 'ai' && r.sub === 'LLM API');
+  assert.equal(llmRows.filter(r => r.market === 'cn').length, 3);
+  assert.equal(llmRows.filter(r => r.market === 'overseas').length, 4);
 
   const preview = initialGroupedPreview(aiRows, 'ai');
   assert.equal(subPreviewSize, 3);

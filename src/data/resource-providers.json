@@ -12,5 +12,9 @@
   "volcengine": ["www.volcengine.com"],
   "iflytek": ["www.xfyun.cn"],
   "siliconflow": ["docs.siliconflow.cn", "www.siliconflow.cn"],
-  "brevo": ["www.brevo.com", "developers.brevo.com"]
+  "brevo": ["www.brevo.com", "developers.brevo.com"],
+  "cloudflare": ["developers.cloudflare.com", "www.cloudflare.com"],
+  "openrouter": ["openrouter.ai"],
+  "groq": ["console.groq.com", "groq.com"],
+  "google": ["aistudio.google.com", "ai.google.dev"]
 }
