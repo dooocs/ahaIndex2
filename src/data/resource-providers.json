@@ -11,5 +11,6 @@
   "gitee": ["gitee.com", "help.gitee.com"],
   "volcengine": ["www.volcengine.com"],
   "iflytek": ["www.xfyun.cn"],
-  "siliconflow": ["docs.siliconflow.cn", "www.siliconflow.cn"]
+  "siliconflow": ["docs.siliconflow.cn", "www.siliconflow.cn"],
+  "brevo": ["www.brevo.com", "developers.brevo.com"]
 }

@@ -72,6 +72,7 @@ const OVERSEAS_HOSTS = [
   'github.com', 'jetbrains.com', 'jetbrains.com.cn', 'microsoft.com',
   'amazon.com', 'amazonaws.com', 'google.com', 'cloudflare.com', 'oracle.com', 'ibm.com',
   'vercel.com', 'netlify.com', 'render.com', 'supabase.com', 'linear.app', 'stripe.com',
+  'brevo.com', 'resend.com', 'tavily.com', 'firecrawl.dev',
   'openrouter.ai', 'groq.com', 'huggingface.co', 'postman.com', 'figma.com', 'notion.com', 'notion.so',
   'epicgames.com', 'steampowered.com', 'gog.com', 'indiegala.com', 'gamerpower.com',
   '55haitao.com', 'unionpayintl.com',

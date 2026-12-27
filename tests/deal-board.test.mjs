@@ -52,6 +52,15 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
   assert.equal(esa.level, 'L1');
   assert.deepEqual(esa.compare.columns, ['官方对比项', '免费版', '高级版（商业化拐点）', '企业版']);
 
+  const brevo = rows.find(r => r.key === 'free-brevo-email');
+  assert.ok(brevo, 'Brevo should be promoted to a verified overseas offer');
+  assert.equal(brevo.market, 'overseas');
+  assert.equal(brevo.group, 'reach');
+  assert.equal(brevo.sub, '邮件发送');
+  assert.equal(brevo.level, 'L2');
+  assert.match(brevo.plankCell, /垃圾邮件/);
+  assert.deepEqual(brevo.compare.columns, ['官方对比项', 'Free（永久免费版）', 'Starter（首个付费拐点）']);
+
   const aiRows = rows.filter(r => r.group === 'ai');
   assert.equal(aiRows[0].sub, '语音识别与合成');
   assert.equal(aiRows.at(-1)?.level, 'L0');

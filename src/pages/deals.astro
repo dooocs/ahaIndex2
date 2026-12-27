@@ -158,8 +158,8 @@ const official = (href: string) => /^https?:\/\//i.test(href);
               <div class="detailFoot">
                 <span>{o.source}{o.reviewedAt && <time datetime={o.reviewedAt}> · {clock.format(new Date(o.reviewedAt))} 核验</time>}</span>
                 <div class="links">
-                  {official(o.identity) && <a href={o.identity} target="_blank" rel="noopener noreferrer">开户资格</a>}
-                  {o.evidence !== o.url && official(o.evidence) && <a href={o.evidence} target="_blank" rel="noopener noreferrer">{o.free ? '大陆服务依据' : '核验依据'}</a>}
+                  {official(o.identity) && <a href={o.identity} target="_blank" rel="noopener noreferrer">{o.market === 'overseas' ? '开户条款' : '开户资格'}</a>}
+                  {o.evidence !== o.url && official(o.evidence) && <a href={o.evidence} target="_blank" rel="noopener noreferrer">{o.free ? (o.market === 'overseas' ? '接口与接入依据' : '大陆服务依据') : '核验依据'}</a>}
                   {official(o.url) && <a href={o.url} target="_blank" rel="noopener noreferrer">{o.free ? '查看官方说明' : '查看活动说明'} ↗</a>}
                 </div>
               </div>

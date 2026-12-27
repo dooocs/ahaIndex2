@@ -443,6 +443,29 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
       ],
     },
   },
+  'brevo-email': {
+    group: 'reach',
+    sub: '邮件发送',
+    level: 'L2',
+    plankCell: '免绑卡 · 部分邮件可能被判为垃圾邮件',
+    barrel: {
+      equivalent: '300 封/天（约 9,000 封/月，是 Resend 免费日限额的 3 倍）+ 10 万联系人容量',
+      plank: '共用海外免费发信 IP 池，发往 QQ/163 邮箱部分邮件可能被判为垃圾邮件；底部带 Sent with Brevo 水印；新号事务 SMTP 可能需联系客服激活',
+      overageRule: '达到每日 300 封上限后当日停止发送（未用完不结转），不自动产生欠费账单',
+      upgrade: '务必绑定自有域名并配齐 SPF、DKIM 与 DMARC 记录且只发高打开率事务邮件；需取消每日上限可升 Starter（9 美元/月起）',
+    },
+    compare: {
+      title: 'Brevo 官方免费版与 Starter 付费拐点差异对比',
+      columns: ['官方对比项', 'Free（永久免费版）', 'Starter（首个付费拐点）'],
+      rows: [
+        ['订阅价格与绑卡门槛', '0 美元 / 月（无需绑定信用卡）', '9 美元 / 月起（或 97 美元 / 年）'],
+        ['发送配额规则', '300 封 / 天（营销与事务共用，当日不结转）', '取消每日 300 封硬上限（5,000 封 / 月起）'],
+        ['接入方式与联系人上限', 'REST API + SMTP Relay · 10 万联系人', 'REST API + SMTP Relay · 最高 50 万联系人'],
+        ['品牌尾标与发信 IP', '强制带 Sent with Brevo 水印 · 共享发信 IP', '基础含水印（支持付费加购去水印与独立 IP）'],
+        ['国内收件箱与激活提示', '新号首次发 SMTP 可能需联系支持激活；发国内邮箱须配 SPF/DKIM 防进垃圾箱', '同需域名认证；大批量商业发信建议配独立 IP'],
+      ],
+    },
+  },
 };
 
 export function profileForResource(r: Resource): VerifiedTaxonomyProfile {
