@@ -16,7 +16,6 @@ import {
   type BarrelBreakdown,
   type CapacityLevel,
   type CompareTable,
-  type DealVerdictCard,
   type Group,
   type SubDimension,
 } from './deal-taxonomy.ts';
@@ -34,7 +33,6 @@ export {
   type BarrelBreakdown,
   type CapacityLevel,
   type CompareTable,
-  type DealVerdictCard,
   type Group,
   type SubDimension,
 };
@@ -173,7 +171,7 @@ export interface BoardRow {
   plankCell: string;
   main: string;
   risk: 'pay' | 'wait' | 'plain';
-  verdict?: DealVerdictCard;
+  conditions?: readonly string[];
   barrel: BarrelBreakdown;
   compare: CompareTable;
   steps: string[];
@@ -207,7 +205,7 @@ export function freeRow(r: Resource): BoardRow {
     plankCell,
     main: r.main,
     risk: r.risk,
-    verdict: profile.verdict,
+    conditions: profile.conditions,
     barrel: profile.barrel,
     compare: profile.compare,
     steps: r.steps,
@@ -249,7 +247,7 @@ export function dealRow(
     plankCell,
     main: o.endsAt ? date.format(new Date(o.endsAt)) : '按年核验',
     risk: 'plain',
-    verdict: profile.verdict,
+    conditions: profile.conditions,
     barrel: profile.barrel,
     compare: profile.compare,
     steps: o.research?.steps || ['查看活动说明，按服务方要求申请。'],
