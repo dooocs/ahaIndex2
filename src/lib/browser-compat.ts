@@ -22,6 +22,37 @@ export function randomUuid(): string {
 }
 
 /**
+ * Combines multiple AbortSignals into one that aborts as soon as any input aborts.
+ * Falls back cleanly when AbortSignal.any is unavailable (e.g. Safari < 17.4).
+ */
+export function anySignal(signals: readonly AbortSignal[]): AbortSignal {
+  const AS = globalThis.AbortSignal as (typeof AbortSignal & {
+    any?: (signals: AbortSignal[]) => AbortSignal;
+  }) | undefined;
+  if (typeof AS?.any === 'function') return AS.any([...signals]);
+  const controller = new AbortController();
+  const already = signals.find((s) => s.aborted);
+  if (already) {
+    controller.abort(already.reason);
+    return controller.signal;
+  }
+  const listeners: Array<[AbortSignal, () => void]> = [];
+  const cleanup = () => {
+    for (const [sig, fn] of listeners) sig.removeEventListener('abort', fn);
+    listeners.length = 0;
+  };
+  for (const sig of signals) {
+    const onAbort = () => {
+      cleanup();
+      controller.abort(sig.reason);
+    };
+    listeners.push([sig, onAbort]);
+    sig.addEventListener('abort', onAbort, { once: true });
+  }
+  return controller.signal;
+}
+
+/**
  * Timeout signal optionally combined with a parent AbortSignal.
  * Falls back cleanly when AbortSignal.timeout / AbortSignal.any are unavailable (e.g. Safari < 17.4).
  */

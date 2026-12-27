@@ -83,7 +83,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
         {cards.map((c, index) => (
           <li data-category={c.category ?? ''} data-later={practices && index >= PEOPLE_PAGE_SIZE ? '' : undefined}>
             {c.category ? (
-              <a class:list={["practice-card", { "is-dossier": c.isDossier }]} href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason}>
+              <a class:list={["practice-card", { "is-dossier": c.isDossier }]} href={`${PEOPLE_PATH}/${c.slug}`} data-headline={c.reason} data-astro-reload>
                 <span class="practice-signature">
                   <PracticeAvatar slug={c.slug} name={c.name} src={c.cover} loading={index < 3 ? 'eager' : 'lazy'} />
                   <span class="practice-identity">
@@ -107,7 +107,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
                 )}
               </a>
             ) : (
-              <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`}>
+              <a class="pd-card" href={`${PEOPLE_PATH}/${c.slug}`} aria-label={`${c.name}。${c.reason}`} data-astro-reload>
                 <span class="pd-photo" data-person-photo={c.slug} aria-hidden="true">
                   <img src={c.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
                 </span>
@@ -157,7 +157,7 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
       <strong>一起擦亮这面镜子</strong>
       <p>如果你心里有值得被更多人看见的人物，或本人希望勘误、补充近况，欢迎来信。</p>
     </div>
-    <a class="people-contribute-btn" href="/contact">提名人物 / 勘误补充 →</a>
+    <a class="people-contribute-btn" href="/contact" data-astro-reload>提名人物 / 勘误补充 →</a>
   </aside>
 
   {/* Keep live photo refresh here. Editing is available only on the profile. */}

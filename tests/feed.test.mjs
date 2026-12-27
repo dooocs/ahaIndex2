@@ -86,6 +86,24 @@ test('javascript: and other schemes are never linked', () => {
   assert.equal(renderPostText('javascript:alert(1)'), '<p>javascript:alert(1)</p>');
 });
 
+test('bare product domains are linked safely while emails, filenames, versions and bare X domains stay text', () => {
+  const html = renderPostText(
+    '试试 mole.fit 和（截图自 podcharts.fm）还有 github.com/astral-sh/uv. '
+    + '邮箱 hi.com@gmail.com 代码 app.js main.py Grok 4.2 以及 x.com/sama/status/1 t.co/abc'
+  );
+  assert.ok(html.includes('<a href="https://mole.fit" target="_blank" rel="noopener nofollow ugc">mole.fit</a>'), html);
+  assert.ok(html.includes('（截图自 <a href="https://podcharts.fm" target="_blank" rel="noopener nofollow ugc">podcharts.fm</a>）'), html);
+  assert.ok(html.includes('<a href="https://github.com/astral-sh/uv" target="_blank" rel="noopener nofollow ugc">github.com/astral-sh/uv</a>.'), html);
+  assert.ok(html.includes('hi.com@gmail.com'), html);
+  assert.ok(!html.includes('href="https://gmail.com"'), html);
+  assert.ok(!html.includes('href="https://hi.com"'), html);
+  assert.ok(!html.includes('href="https://app.js"'), html);
+  assert.ok(!html.includes('href="https://main.py"'), html);
+  assert.ok(!html.includes('href="https://x.com'), html);
+  assert.ok(!html.includes('href="https://t.co'), html);
+  assert.ok(html.includes('<span class="feed-xlink">x.com/sama/status/1</span>'), html);
+});
+
 test('long URLs get a short label', () => {
   assert.equal(linkLabel('https://www.anthropic.com/research/designing-efficient-quantum-circuits'), 'anthropic.com/research/designing-ef…');
   assert.equal(linkLabel('https://github.com/nvlabs/aspire/'), 'github.com/nvlabs/aspire');

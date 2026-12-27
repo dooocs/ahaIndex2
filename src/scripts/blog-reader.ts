@@ -137,26 +137,41 @@ function mountBlogReader(): void {
     };
 
     for (const pre of app.querySelectorAll<HTMLPreElement>('.article-body pre')) {
-      if (pre.parentElement?.classList.contains('code-block-shell')) continue;
       const codeEl = pre.querySelector('code');
       const langClass = Array.from(codeEl?.classList ?? []).find((cls) => cls.startsWith('language-'));
       const lang = (langClass ? langClass.slice('language-'.length) : 'code').toUpperCase();
 
-      const shell = document.createElement('div');
-      shell.className = 'code-block-shell';
+      let btn: HTMLButtonElement;
+      const existingShell = pre.parentElement?.classList.contains('code-block-shell')
+        ? pre.parentElement
+        : null;
+      const existingBtn = existingShell?.querySelector<HTMLButtonElement>('.code-copy-btn');
 
-      const bar = document.createElement('div');
-      bar.className = 'code-block-bar';
+      if (existingShell && existingBtn) {
+        if (existingBtn.dataset.copyBound === 'true') continue;
+        btn = existingBtn;
+      } else {
+        const shell = document.createElement('div');
+        shell.className = 'code-block-shell';
 
-      const label = document.createElement('span');
-      label.className = 'code-block-lang';
-      label.textContent = lang === 'JSON' ? 'JSON · 一键复制给 AI' : lang;
+        const bar = document.createElement('div');
+        bar.className = 'code-block-bar';
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'code-copy-btn';
-      btn.textContent = '一键复制';
+        const label = document.createElement('span');
+        label.className = 'code-block-lang';
+        label.textContent = lang === 'JSON' ? 'JSON · 一键复制给 AI' : lang;
 
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = '一键复制';
+
+        bar.append(label, btn);
+        pre.replaceWith(shell);
+        shell.append(bar, pre);
+      }
+
+      btn.dataset.copyBound = 'true';
       let resetTimer = 0;
       btn.addEventListener('click', async () => {
         const raw = (codeEl ?? pre).textContent ?? '';
@@ -190,10 +205,6 @@ function mountBlogReader(): void {
           }, 2200);
         }
       }, { signal });
-
-      bar.append(label, btn);
-      pre.replaceWith(shell);
-      shell.append(bar, pre);
     }
 
     let lastLiveMsg = '';

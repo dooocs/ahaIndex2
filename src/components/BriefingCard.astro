@@ -31,6 +31,8 @@ const description = item.summary || '无摘要';
 const category = item.tags && item.tags.length > 0 ? item.tags[0] : '综合';
 const tags = item.tags ? item.tags.slice(1) : [];
 const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来源') ?? [];
+const rawOriginalUrl = (item.original_url ?? item.url ?? '').trim();
+const externalUrl = /^https?:\/\//i.test(rawOriginalUrl) ? rawOriginalUrl : '';
 ---
 
 {isFeatured ? (
@@ -45,7 +47,21 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
   >
     <span class="article-num">NO. {numStr}</span>
     <div class="featured-accent" aria-hidden="true"></div>
-    <h2 class="article-title">{title}{memberOnly && <small class="member-tag">会员</small>}</h2>
+    <h2 class="article-title">
+      {externalUrl ? (
+        <a
+          href={externalUrl}
+          target="_blank"
+          rel="noopener nofollow noreferrer"
+          class="briefing-title-link"
+          data-event="click_original"
+          data-item-id={item.processed_item_id}
+          data-snapshot-date={item.snapshot_date}
+        >{title}<span class="briefing-ext-icon" aria-hidden="true">↗</span></a>
+      ) : (
+        title
+      )}{memberOnly && <small class="member-tag">会员</small>}
+    </h2>
     <p class="article-desc">{description}</p>
     <div class="article-meta">
       <div class="flex items-center gap-2 flex-wrap">
@@ -64,6 +80,17 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
             <span class="metric-value">{metric.value}</span>
           </span>
         ))}
+        {externalUrl && (
+          <a
+            href={externalUrl}
+            target="_blank"
+            rel="noopener nofollow noreferrer"
+            class="briefing-origin-link"
+            data-event="click_original"
+            data-item-id={item.processed_item_id}
+            data-snapshot-date={item.snapshot_date}
+          >原文<span aria-hidden="true"> ↗</span></a>
+        )}
       </div>
     </div>
   </article>
@@ -79,7 +106,21 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
   >
     <div class="article-num">{displayLeft}</div>
     <div class="article-body">
-      <h2 class="article-title">{title}{memberOnly && <small class="member-tag">会员</small>}</h2>
+      <h2 class="article-title">
+        {externalUrl ? (
+          <a
+            href={externalUrl}
+            target="_blank"
+            rel="noopener nofollow noreferrer"
+            class="briefing-title-link"
+            data-event="click_original"
+            data-item-id={item.processed_item_id}
+            data-snapshot-date={item.snapshot_date}
+          >{title}<span class="briefing-ext-icon" aria-hidden="true">↗</span></a>
+        ) : (
+          title
+        )}{memberOnly && <small class="member-tag">会员</small>}
+      </h2>
       <p class="article-desc">{description}</p>
       <div class="article-meta">
         <div class="flex items-center gap-2 flex-wrap">
@@ -98,6 +139,17 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
               <span class="metric-value">{metric.value}</span>
             </span>
           ))}
+          {externalUrl && (
+            <a
+              href={externalUrl}
+              target="_blank"
+              rel="noopener nofollow noreferrer"
+              class="briefing-origin-link"
+              data-event="click_original"
+              data-item-id={item.processed_item_id}
+              data-snapshot-date={item.snapshot_date}
+            >原文<span aria-hidden="true"> ↗</span></a>
+          )}
         </div>
       </div>
     </div>

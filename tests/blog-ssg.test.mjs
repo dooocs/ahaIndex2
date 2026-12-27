@@ -195,6 +195,16 @@ test('static renderer produces clean HTML, TOC, sanitized inline SVG, bookmark c
   });
   assert.equal(jsonLd['@type'], 'BlogPosting');
   assert.deepEqual(jsonLd.image, ['https://www.amazingindex.com/blog/media/x/y.webp']);
+
+  const codeRendered = renderBlogDoc(POST_ID, {
+    type: 'doc',
+    content: [
+      { type: 'codeBlock', attrs: { language: 'json' }, content: [{ type: 'text', text: '{"ok":true}' }] },
+      { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: 'const x = 1;' }] },
+    ],
+  });
+  assert.match(codeRendered.bodyHtml, /<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">JSON · 一键复制给 AI<\/span><button type="button" class="code-copy-btn">一键复制<\/button><\/div><pre><code class="language-json">/);
+  assert.match(codeRendered.bodyHtml, /<span class="code-block-lang">TS<\/span>/);
 });
 
 test('SVG sanitizer strips unsafe tags, event handlers, and external links', () => {

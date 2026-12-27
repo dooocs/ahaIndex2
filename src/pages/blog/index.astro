@@ -52,7 +52,7 @@ const canonicalUrl = `${SITE_URL}/blog`;
     <div id="blog-stories">
       {posts.length ? (
         <ul class="story-list" aria-label="文章列表">
-          {posts.map((post) => (
+          {posts.map((post, index) => (
             <li class={post.cover ? 'has-cover' : undefined} data-tags={JSON.stringify(post.tags)}>
               <div class="story-meta">
                 <time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
@@ -66,12 +66,12 @@ const canonicalUrl = `${SITE_URL}/blog`;
                 ))}
               </div>
               <div class="story-copy">
-                <h2><a href={post.path}>{post.title}</a></h2>
+                <h2><a href={post.path} data-astro-reload>{post.title}</a></h2>
                 {post.summary && <p>{post.summary}</p>}
               </div>
               {post.cover && (
                 <div class="story-thumb" aria-hidden="true">
-                  <img src={post.cover.url} alt="" loading="lazy" decoding="async" />
+                  <img src={post.cover.url} alt="" width="1280" height="720" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
                 </div>
               )}
             </li>

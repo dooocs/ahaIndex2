@@ -260,6 +260,7 @@ test('reference: full builds into empty buckets', async () => {
   assert.match(home, /每周情报/);
   assert.match(home, /<article class="article featured"/);
   assert.doesNotMatch(home, /<a [^>]*class="article\b/);
+  assert.match(home, /class="briefing-title-link"/);
   assert.match(home, /data-briefing-toggle/);
   assert.match(home, /data-briefing-extra/);
   const totalHomeCards = (home.match(/<article class="article\b/g) ?? []).length;
