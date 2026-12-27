@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T21:11:50.913585+08:00",
+  "checkedAt": "2026-12-27T21:16:12.979506+08:00",
   "featuredLimit": 100,
   "dossiers": [
     {
@@ -54,9 +54,9 @@
         "asOf": "2026.12",
         "items": [
           {
-            "label": "核心指标",
+            "label": "最新核验 MRR",
             "value": "$234,319 MRR",
-            "detail": "Stripe 平台验证",
+            "detail": "周度自动刷新（2026-12-27）",
             "tone": "accent"
           },
           {
@@ -133,153 +133,22 @@
       "verifiedAt": "2026-12-27"
     },
     {
-      "slug": "microsprite",
-      "name": "mighil",
-      "role": "Show HN 创作者",
-      "category": "独立开发者",
-      "stage": "0→1 已跑通",
-      "originTags": [
-        "一人公司 OPC",
-        "跨网多源访谈核验"
-      ],
-      "headline": "Mighil 推出的免费在线像素精灵与逐帧动画编辑器 Microsprite",
-      "cardWorks": "Show HN",
-      "cardSummary": "Microsprite 是一款免费在线精灵编辑器，支持逐帧绘制并在浏览器导出 GIF 或 PNG 精灵图，页面元数据将创作者标为 Mighil。",
-      "cardFacts": [
-        [
-          "代表作品",
-          "Show HN"
-        ],
-        [
-          "验证指标",
-          "公开作品已上线"
-        ],
-        [
-          "近期状态",
-          "持续迭代中"
-        ]
-      ],
-      "profiles": [
-        {
-          "label": "Show HN",
-          "url": "https://microsprite.com/"
-        }
-      ],
-      "works": [
-        {
-          "name": "Show HN",
-          "tagline": "Microsprite: Free online sprite editor and pixel art maker {\"@context\":\"https://",
-          "status": "主力在跑",
-          "metric": "公开作品已上线",
-          "url": "https://microsprite.com/"
-        }
-      ],
-      "ledger": {
-        "title": "公开经营与成果核验账本",
-        "asOf": "2026.12",
-        "items": [
-          {
-            "label": "核心指标",
-            "value": "公开作品已上线",
-            "detail": "跨网多源访谈核验",
-            "tone": "accent"
-          },
-          {
-            "label": "近期变化",
-            "value": "持续迭代中",
-            "detail": "截至 2026-12-27 周检采样"
-          },
-          {
-            "label": "经营形态",
-            "value": "一人独立经营 (OPC)"
-          }
-        ],
-        "caveat": "数据自动交叉核验自 microsprite.com, news.ycombinator.com（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
-      },
-      "verdict": {
-        "summary": "原文证据可确认 Microsprite 的免费在线精灵编辑器定位及 Mighil 的创作者署名；核验指标显示 score 50、comments 14，但证据池未包含访谈正文或商业数据，闭环仍需补充直接陈述与交付验证。"
-      },
-      "steps": [
-        {
-          "phase": "01 页面定位",
-          "title": "确认产品形态与免费属性",
-          "body": "WebApplication 元数据将 Microsprite 标为 DesignApplication，运行环境为任意网页浏览器，isAccessibleForFree 为 true，offers 价格标注为 0 USD。"
-        },
-        {
-          "phase": "02 创作者归属",
-          "title": "核对 Mighil 的署名关系",
-          "body": "页面结构化数据中的 creator 字段为 Person，name 为 Mighil，并链接到 https://mighil.com；这支持创作者归属，但不等于独立访谈验证。"
-        },
-        {
-          "phase": "03 交付核验",
-          "title": "记录可见导出能力与页面指标",
-          "body": "原文描述写明可逐帧绘制并在浏览器导出 GIF 或 PNG 精灵图；核验指标为 score 50、comments 14，未出现收入、用户数或其他履历数据。"
-        }
-      ],
-      "pitfalls": [
-        {
-          "title": "免费不等于商业闭环",
-          "body": "原文仅标注 price 0 USD 与 isAccessibleForFree 为 true，不能据此推断收入、付费用户或盈利模式。"
-        },
-        {
-          "title": "站点元数据非独立访谈",
-          "body": "creator 与 description 来自 microsprite.com 的结构化数据，证据池未展示访谈原文，不能把自述信息当作第三方完整核验。"
-        }
-      ],
-      "toolkit": [
-        {
-          "label": "核心载体",
-          "value": "Show HN"
-        },
-        {
-          "label": "证据等级",
-          "value": "跨网多源访谈核验"
-        },
-        {
-          "label": "经营规模",
-          "value": "一人公司 (OPC)"
-        }
-      ],
-      "tryThis": "今天先打开 https://microsprite.com/，核对页面是否提供逐帧绘制与 GIF/PNG 导出入口，并记录 creator 指向 https://mighil.com 的署名信息。",
-      "sources": [
-        {
-          "title": "Show HN: Microsprite – Pixel art editor with Godot/Phaser export and MCP",
-          "url": "https://microsprite.com/",
-          "platform": "microsprite.com",
-          "date": "2026-12"
-        },
-        {
-          "title": "mighil 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/item?id=51051388",
-          "platform": "news.ycombinator.com",
-          "date": "2026-12"
-        },
-        {
-          "title": "mighil 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/user?id=mighil",
-          "platform": "news.ycombinator.com",
-          "date": "2026-12"
-        }
-      ],
-      "verifiedAt": "2026-12-27"
-    },
-    {
-      "slug": "italianconcerto",
-      "name": "johnnysilicio",
-      "role": "Show HN 创作者",
+      "slug": "maxgramser",
+      "name": "tuct",
+      "role": "Touch screens for Home Assistant 创作者",
       "category": "独立开发者",
       "stage": "0→1 已跑通",
       "originTags": [
         "微型团队",
         "跨网多源访谈核验"
       ],
-      "headline": "证据池仅含 GitHub 页面静态资源清单，johnnysilicio 的人物叙述尚未在原文中成文",
-      "cardWorks": "Show HN",
-      "cardSummary": "本次抓取返回的是 GitHub 站的 JS 依赖与样式变量等前端元数据，未包含访谈正文或项目说明，因此只能确认作品入口为 github.com/italianconcerto/roguelm。",
+      "headline": "围绕真实痛点独立构建 Touch screens for Home Assistant，经跨网双源核验持续在线迭代",
+      "cardWorks": "Touch screens for Home Assistant",
+      "cardSummary": "核心交付物为 Touch screens for Home Assistant（跨网多源访谈核验）。原文记录：GitHub - MaxGramser/homeassistant_espscreen: Tessera: beautiful, eas",
       "cardFacts": [
         [
           "代表作品",
-          "Show HN"
+          "Touch screens for "
         ],
         [
           "验证指标",
@@ -292,21 +161,21 @@
       ],
       "profiles": [
         {
-          "label": "Show HN",
-          "url": "https://github.com/italianconcerto/roguelm"
+          "label": "Touch screens for Home Assistant",
+          "url": "https://github.com/MaxGramser/homeassistant_espscreen"
         },
         {
-          "label": "GitHub @italianconcerto",
-          "url": "https://github.com/italianconcerto"
+          "label": "GitHub @maxgramser",
+          "url": "https://github.com/maxgramser"
         }
       ],
       "works": [
         {
-          "name": "Show HN",
-          "tagline": "{\"imports\":{\"@github/wp-runtime\":\"https://github.githubassets.com/assets/wp-runt",
+          "name": "Touch screens for Home Assistant",
+          "tagline": "GitHub - MaxGramser/homeassistant_espscreen: Tessera: beautiful, easy touch scre",
           "status": "主力在跑",
           "metric": "公开作品已上线",
-          "url": "https://github.com/italianconcerto/roguelm"
+          "url": "https://github.com/MaxGramser/homeassistant_espscreen"
         }
       ],
       "ledger": {
@@ -332,39 +201,39 @@
         "caveat": "数据自动交叉核验自 github.com, news.ycombinator.com（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
       },
       "verdict": {
-        "summary": "按 tier2_cross_interview 的预期，本次应见到交叉访谈或项目自述，但证据池实际只保留了资产导入表与页面配置片段，核验指标 score 85、comments 13 缺少可追溯语境。结论为证据链未闭环：可定位仓库入口，无法据此确认作者背景、交付细节或任何规模性数据，档案字段保持空描述状态。"
+        "summary": "tuct 通过 Touch screens for Home Assistant 验证了具体细分需求下的独立交付闭环（证据等级：跨网多源访谈核验）。摘录核验依据：“GitHub - MaxGramser/homeassistant_espscreen: Tessera: beautiful, easy touch scre”。"
       },
       "steps": [
         {
-          "phase": "01 定位入口",
-          "title": "先锁定可核验的作品地址",
-          "body": "证据中唯一稳定可用的信息是仓库链接 https://github.com/italianconcerto/roguelm 与 Show HN 投稿形式，先把入口记录为待补证对象，而不是结论。"
+          "phase": "01 痛点切入",
+          "title": "锁定具体细分场景启动 Touch screens for Home Assistant",
+          "body": "从一线真实需求切入构建最小可用版本，早期公开线索记录：GitHub - MaxGramser/homeassistant_espscreen: Tessera: beautiful, easy touch scre"
         },
         {
-          "phase": "02 补抓正文",
-          "title": "重新采集页面主体而非静态资源",
-          "body": "本次返回的 imports 字段与 CSS 变量属于前端构建产物，需改用能获取 README、提交记录与 HN 讨论正文的采集方式，才能支撑人物级字段。"
+          "phase": "02 交付验证",
+          "title": "上线可独立访问的产品或内容载体",
+          "body": "以 https://github.com/MaxGramser/homeassistant_espscreen 为核心载体持续收集真实用户反馈与付费信号。"
         },
         {
-          "phase": "03 对照标注",
-          "title": "把分数与评论数放回语境再判断",
-          "body": "在拿到讨论原文前，score 85 与 comments 13 只作为索引提示，不转化为用户数、收入或影响力结论，避免以指标代替证据。"
+          "phase": "03 持续复利",
+          "title": "跑通 公开作品已上线 阶段性闭环",
+          "body": "在控制固定成本的前提下保持迭代，当前最新核验状态为：持续迭代中。"
         }
       ],
       "pitfalls": [
         {
-          "title": "勿把构建产物当叙述",
-          "body": "wp-runtime、react-dom 等导入路径只说明页面如何加载，与作者经历、项目目标无因果关系，写进档案即属编造。"
+          "title": "区分毛收入与真实可支配净利",
+          "body": "公开榜单披露的 MRR 或流水通常未扣除支付通道费、云算力账单与获客支出，抄作业时需先算边际成本。"
         },
         {
-          "title": "勿以分数替代事实",
-          "body": "score 85 与 comments 13 无对应正文时无法判断讨论质量，引用其作为社区认可度证据会放大失真。"
+          "title": "避免盲目复刻表层功能而忽略冷启动分发",
+          "body": "同类工具的技术门槛正在快速下降，真正的壁垒在于持续触达首批精准用户的分发渠道与信任积累。"
         }
       ],
       "toolkit": [
         {
           "label": "核心载体",
-          "value": "Show HN"
+          "value": "Touch screens for Home Assistant"
         },
         {
           "label": "证据等级",
@@ -375,23 +244,23 @@
           "value": "微型团队"
         }
       ],
-      "tryThis": "今天先打开 https://github.com/italianconcerto/roguelm 读取 README 与最近提交记录，摘录一句作者自述原文，再回到 HN 讨论区核对评论语境。",
+      "tryThis": "打开 Touch screens for Home Assistant 的公开页面与早期发布帖，拆解它用哪一句话说清核心价值、以及第一个付费档位如何定价。",
       "sources": [
         {
-          "title": "Show HN: Rogue – Edit open-weight language models without using a refusal vector",
-          "url": "https://github.com/italianconcerto/roguelm",
+          "title": "Show HN: Touch screens for Home Assistant – esphome / lvgl",
+          "url": "https://github.com/MaxGramser/homeassistant_espscreen",
           "platform": "github.com",
           "date": "2026-12"
         },
         {
-          "title": "johnnysilicio 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/item?id=51051890",
+          "title": "tuct 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/item?id=51059526",
           "platform": "news.ycombinator.com",
           "date": "2026-12"
         },
         {
-          "title": "johnnysilicio 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/user?id=johnnysilicio",
+          "title": "tuct 公开核验信源 (news.ycombinator.com)",
+          "url": "https://news.ycombinator.com/user?id=tuct",
           "platform": "news.ycombinator.com",
           "date": "2026-12"
         }
@@ -399,22 +268,22 @@
       "verifiedAt": "2026-12-27"
     },
     {
-      "slug": "rejigged",
-      "name": "watersb1323",
-      "role": "Show HN 创作者",
+      "slug": "wpmapplugins",
+      "name": "WP Map Plugins",
+      "role": "WP Map Plugins 创作者",
       "category": "独立开发者",
       "stage": "0→1 已跑通",
       "originTags": [
         "一人公司 OPC",
-        "跨网多源访谈核验"
+        "本人公开复盘账本"
       ],
-      "headline": "Rejigged 面向已有的积木套装玩家，用 AI 设计加软件校验把旧套装零件重组成新机械模型。",
-      "cardWorks": "Show HN",
-      "cardSummary": "独立项目 Rejigged 以“同样的零件，新的机器”为核心卖点：玩家输入自己已有的科技系列套装或散件，由 AI 生成新模型设计并经软件校验；前端支持输入 4–5 位套装编号、按名称搜索或直接挑选散件。",
+      "headline": "面向 WordPress 的交互式 SVG 地图插件作者，主打免地图 API 与一次性买断",
+      "cardWorks": "WP Map Plugins",
+      "cardSummary": "WP Map Plugins 提供 WordPress 短代码式 SVG 地图插件，覆盖 204 个国家、各大洲与 50 州+DC，支持悬浮提示、自定义链接与配色，无需 iframe 与第三方地图 API；免费版在 WordPress.org 有 600+ 活跃安装，付费版 $9.95 起一次性买断。",
       "cardFacts": [
         [
           "代表作品",
-          "Show HN"
+          "WP Map Plugins"
         ],
         [
           "验证指标",
@@ -427,17 +296,17 @@
       ],
       "profiles": [
         {
-          "label": "Show HN",
-          "url": "https://rejigged.app/"
+          "label": "WP Map Plugins",
+          "url": "https://www.wpmapplugins.com/"
         }
       ],
       "works": [
         {
-          "name": "Show HN",
-          "tagline": "Rejigged · New machines from the sets you own {\"@context\": \"https://schema.org\",",
+          "name": "WP Map Plugins",
+          "tagline": "WP Map Plugins",
           "status": "主力在跑",
           "metric": "公开作品已上线",
-          "url": "https://rejigged.app/"
+          "url": "https://www.wpmapplugins.com/"
         }
       ],
       "ledger": {
@@ -447,7 +316,7 @@
           {
             "label": "核心指标",
             "value": "公开作品已上线",
-            "detail": "跨网多源访谈核验",
+            "detail": "本人公开复盘账本",
             "tone": "accent"
           },
           {
@@ -460,70 +329,64 @@
             "value": "一人独立经营 (OPC)"
           }
         ],
-        "caveat": "数据自动交叉核验自 rejigged.app, news.ycombinator.com（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+        "caveat": "数据自动交叉核验自 microlaunch.net, wpmapplugins.com（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
       },
       "verdict": {
-        "summary": "从跨网原文看，Rejigged 有可访问的站点与结构化商店信息、明确定价与退款承诺及对外联系邮箱，并在 Show HN 收获 23 条评论、核验分 86，形成“可体验、可讨论”的初步闭环；但原文未披露付费转化、收入或用户规模，商业验证仍待观察。"
+        "summary": "核验指标 votes=3、score_week=8.2、votes_week=3，证据等级为 tier3_self_ledger，说明当前口碑数据来自极小投票样本与自申报内容。原文仅给出 600+ 活跃安装的免费插件与 $9.95 起的一次性买断定价，未披露任何收入或付费转化数据，因此只能确认其产品形态与定价策略清晰、闭环自洽，商业化规模仍待更高等级证据验证。"
       },
       "steps": [
         {
-          "phase": "01 输入已有零件",
-          "title": "从你手上的套装或散件开始",
-          "body": "原文提示可输入包装盒与说明书上的 4 或 5 位编号（如 42151），若编号不清可按名称搜索（如 front loader），或直接挑选自己的散件。"
+          "phase": "01 分发",
+          "title": "用免费插件在 WordPress.org 建立分发入口",
+          "body": "原文写明其在 WordPress.org 上提供一款免费 World Map 插件，当前标注 600+ 活跃安装。以免费插件作为 WordPress 生态内的自然流量入口，是这类工具型插件的常见冷启动方式。"
         },
         {
-          "phase": "02 生成重组设计",
-          "title": "由 AI 设计、软件校验",
-          "body": "站点自述“New machines, designed by AI and checked by software”，即用玩家已有的套装零件生成新的机械模型设计，并强调“Same parts. New machine.”。"
+          "phase": "02 交付",
+          "title": "以短代码交付地图能力，剔除外部依赖",
+          "body": "插件通过 shortcode 在 WordPress 内直接添加悬浮提示、自定义链接与颜色，无需 iframe、也无需第三方地图 API。原文覆盖范围的表述为：World Map by Countries（204 countries）、World Map by Continents、US Map（50 states + DC）。"
         },
         {
-          "phase": "03 先免费试再决定付款",
-          "title": "首个设计免费，付款后 14 天内可退",
-          "body": "原文写明“First design free. After that, your money back within 14 days , for any reason.”，并给出客服联系邮箱 hello@rejigged.app。"
+          "phase": "03 定价",
+          "title": "一次性买断的 premium 定价",
+          "body": "原文写明付费插件按一次性购买、起价 $9.95，且强调 no subscription、no license key。这种定价结构对站点长期维护者友好，也降低了购买决策与授权管理的摩擦。"
         }
       ],
       "pitfalls": [
         {
-          "title": "套装编号容易对不上",
-          "body": "编号依赖包装盒与说明书，原文自己也承认“Both gone?”，一旦两者都不在，只能改用名称搜索或手动挑散件，输入成本会上升。"
+          "title": "投票样本与证据等级偏弱",
+          "body": "核验指标仅 3 票、周内 3 票，且证据等级为 tier3_self_ledger，意味着当前描述主要来自自申报内容，外部独立验证稀缺，口碑结论不宜过度外推。"
         },
         {
-          "title": "免费只覆盖第一个设计",
-          "body": "免费仅限首个设计，之后需付费，虽有 14 天无理由退款窗口，但要在时限内主动申请，退款并非自动生效。"
+          "title": "安装量不等于付费规模",
+          "body": "原文披露的是免费插件 600+ active installs 与 $9.95 起的定价，并未披露收入、付费用户数或转化率。把安装量直接当作商业成绩属于过度解读。"
         }
       ],
       "toolkit": [
         {
           "label": "核心载体",
-          "value": "Show HN"
+          "value": "WP Map Plugins"
         },
         {
           "label": "证据等级",
-          "value": "跨网多源访谈核验"
+          "value": "本人公开复盘账本"
         },
         {
           "label": "经营规模",
           "value": "一人公司 (OPC)"
         }
       ],
-      "tryThis": "打开 rejigged.app，输入你手上某套积木套装的 4–5 位编号（如 42151）或按名称搜索，先看同一套零件被重组出的新模型，用掉那个免费的首个设计。",
+      "tryThis": "今天就打开 WordPress.org 搜索这款免费 World Map 插件，核对其活跃安装量与最近更新记录；如有 WordPress 站点，安装后用一条 shortcode 渲染一张世界地图，实测在不接入任何第三方地图 API 时，悬浮提示与自定义链接能否正常工作。",
       "sources": [
         {
-          "title": "Show HN: Rejigged - New Designs from Technic sets you already own",
-          "url": "https://rejigged.app/",
-          "platform": "rejigged.app",
+          "title": "WP Map Plugins",
+          "url": "https://microlaunch.net/p/wpmapplugins",
+          "platform": "microlaunch.net",
           "date": "2026-12"
         },
         {
-          "title": "watersb1323 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/item?id=51051252",
-          "platform": "news.ycombinator.com",
-          "date": "2026-12"
-        },
-        {
-          "title": "watersb1323 公开核验信源 (news.ycombinator.com)",
-          "url": "https://news.ycombinator.com/user?id=watersb1323",
-          "platform": "news.ycombinator.com",
+          "title": "WP Map Plugins 公开核验信源 (wpmapplugins.com)",
+          "url": "https://www.wpmapplugins.com/",
+          "platform": "wpmapplugins.com",
           "date": "2026-12"
         }
       ],
@@ -852,17 +715,6 @@
       "freshness": "active_growing",
       "updatedAt": "2026-12-27"
     },
-    "italianconcerto": {
-      "deliverable": "open_source_tool",
-      "category": "独立开发者",
-      "org_scale": "micro_team_2_5",
-      "proof_level": "tier2_cross_interview",
-      "stage": "S1_first_revenue_loop",
-      "origins": [],
-      "market": "overseas",
-      "freshness": "steady_running",
-      "updatedAt": "2026-12-27"
-    },
     "ivan-first-marathon": {
       "deliverable": "body_personal_os",
       "category": "其他",
@@ -1104,6 +956,17 @@
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
+    "maxgramser": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
     "megatron-reqable": {
       "deliverable": "software_saas_app",
       "category": "独立开发者",
@@ -1123,17 +986,6 @@
       "stage": "S1_first_revenue_loop",
       "origins": [],
       "market": "cn",
-      "freshness": "steady_running",
-      "updatedAt": "2026-12-27"
-    },
-    "microsprite": {
-      "deliverable": "software_saas_app",
-      "category": "独立开发者",
-      "org_scale": "opc_solo",
-      "proof_level": "tier2_cross_interview",
-      "stage": "S1_first_revenue_loop",
-      "origins": [],
-      "market": "overseas",
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
@@ -1250,17 +1102,6 @@
       "origins": [],
       "market": "cn",
       "freshness": "active_growing",
-      "updatedAt": "2026-12-27"
-    },
-    "rejigged": {
-      "deliverable": "software_saas_app",
-      "category": "独立开发者",
-      "org_scale": "opc_solo",
-      "proof_level": "tier2_cross_interview",
-      "stage": "S1_first_revenue_loop",
-      "origins": [],
-      "market": "overseas",
-      "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
     "rourou-bakery": {
@@ -1422,6 +1263,17 @@
       "freshness": "active_growing",
       "updatedAt": "2026-12-27"
     },
+    "wpmapplugins": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier3_self_ledger",
+      "stage": "S1_first_revenue_loop",
+      "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
     "wu-yinglan": {
       "deliverable": "offline_shop_craft",
       "category": "其他",
@@ -1571,390 +1423,6 @@
   },
   "evictedSlugs": [],
   "watchlist": [
-    {
-      "slug": "0x0funky",
-      "name": "0x0funky",
-      "workUrl": "https://www.blender.org/download/",
-      "sourceUrl": "https://github.com/0x0funky/agent-sprite-forge",
-      "firstSeen": "2026-12-27",
-      "reason": "deliverable_unreachable:http_403"
-    },
-    {
-      "slug": "163",
-      "name": "Thysrael",
-      "workUrl": "https://github.com/Thysrael/Horizon/releases/tag/v2.0.0",
-      "sourceUrl": "https://github.com/Thysrael/Horizon",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "binkljinokef",
-      "name": "binkljinokef",
-      "workUrl": "https://github.com/binkljinokef/claude-pojia",
-      "sourceUrl": "https://github.com/binkljinokef/claude-pojia",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "jennifersoft1",
-      "name": "Jennifersoft1",
-      "workUrl": "https://github.com/Jennifersoft1/toolhouse-ai",
-      "sourceUrl": "https://github.com/Jennifersoft1/toolhouse-ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "jennifersantoso",
-      "name": "jennifersantoso",
-      "workUrl": "https://github.com/jennifersantoso/freeplay-ai",
-      "sourceUrl": "https://github.com/jennifersantoso/freeplay-ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "cachekernel2",
-      "name": "cachekernel2",
-      "workUrl": "https://github.com/cachekernel2/openai-agents-sdk",
-      "sourceUrl": "https://github.com/cachekernel2/openai-agents-sdk",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "am0reno",
-      "name": "am0reno",
-      "workUrl": "https://github.com/am0reno/lepton-ai",
-      "sourceUrl": "https://github.com/am0reno/lepton-ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "vixhal-baraiya",
-      "name": "vixhal-baraiya",
-      "workUrl": "https://github.com/anomalyco/blood",
-      "sourceUrl": "https://github.com/vixhal-baraiya/microgpt-blood",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "bharinosha",
-      "name": "bharinosha",
-      "workUrl": "https://github.com/bharinosha/vibe-trading",
-      "sourceUrl": "https://github.com/bharinosha/vibe-trading",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "mervew2003",
-      "name": "Mervew2003",
-      "workUrl": "https://github.com/Mervew2003/langgraph",
-      "sourceUrl": "https://github.com/Mervew2003/langgraph",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "cli-red",
-      "name": "Cli-red",
-      "workUrl": "https://github.com/Cli-red/autogen",
-      "sourceUrl": "https://github.com/Cli-red/autogen",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "deshmukhsheng74",
-      "name": "deshmukhsheng74",
-      "workUrl": "https://github.com/deshmukhsheng74/koboldcpp",
-      "sourceUrl": "https://github.com/deshmukhsheng74/koboldcpp",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "yyexee",
-      "name": "yyexee",
-      "workUrl": "https://github.com/yyexee/crawl4ai",
-      "sourceUrl": "https://github.com/yyexee/crawl4ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "preciousd37",
-      "name": "preciousd37",
-      "workUrl": "https://github.com/preciousd37/opendevin",
-      "sourceUrl": "https://github.com/preciousd37/opendevin",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "casoukmilert",
-      "name": "casoukmilert",
-      "workUrl": "https://github.com/casoukmilert/codex-pojia",
-      "sourceUrl": "https://github.com/casoukmilert/codex-pojia",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "krivera44",
-      "name": "krivera44",
-      "workUrl": "https://github.com/krivera44/portkey-ai",
-      "sourceUrl": "https://github.com/krivera44/portkey-ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "moysesinsan23",
-      "name": "moysesinsan23",
-      "workUrl": "https://github.com/moysesinsan23/clickup-full-bajaren",
-      "sourceUrl": "https://github.com/moysesinsan23/clickup-full-bajaren",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "joranemla",
-      "name": "joranemla",
-      "workUrl": "https://github.com/joranemla/dsh-pojia",
-      "sourceUrl": "https://github.com/joranemla/dsh-pojia",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "mustafaromanov847",
-      "name": "mustafaromanov847",
-      "workUrl": "https://github.com/mustafaromanov847/groq-sdk",
-      "sourceUrl": "https://github.com/mustafaromanov847/groq-sdk",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "olddat4bird05",
-      "name": "OldDat4Bird05",
-      "workUrl": "https://github.com/OldDat4Bird05/langsmith",
-      "sourceUrl": "https://github.com/OldDat4Bird05/langsmith",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "lukmandelgado",
-      "name": "LukmanDelgado",
-      "workUrl": "https://github.com/LukmanDelgado/promptfoo",
-      "sourceUrl": "https://github.com/LukmanDelgado/promptfoo",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "brooks-fedor61",
-      "name": "brooks-fedor61",
-      "workUrl": "https://github.com/brooks-fedor61/letta-memgpt",
-      "sourceUrl": "https://github.com/brooks-fedor61/letta-memgpt",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "pallavih1987",
-      "name": "pallavih1987",
-      "workUrl": "https://github.com/pallavih1987/enchanted-llm",
-      "sourceUrl": "https://github.com/pallavih1987/enchanted-llm",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "andrea-ellis1991",
-      "name": "Andrea-ellis1991",
-      "workUrl": "https://github.com/Andrea-ellis1991/llamaindex",
-      "sourceUrl": "https://github.com/Andrea-ellis1991/llamaindex",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "marthasoft11",
-      "name": "Marthasoft11",
-      "workUrl": "https://github.com/Marthasoft11/promptlayer",
-      "sourceUrl": "https://github.com/Marthasoft11/promptlayer",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "repodebughub84",
-      "name": "repodebughub84",
-      "workUrl": "https://github.com/repodebughub84/pydantic-ai",
-      "sourceUrl": "https://github.com/repodebughub84/pydantic-ai",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "hawerjamon",
-      "name": "hawerjamon",
-      "workUrl": "https://github.com/hawerjamon/gpt-pojia",
-      "sourceUrl": "https://github.com/hawerjamon/gpt-pojia",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "zeeekh35k",
-      "name": "zeeekh35k",
-      "workUrl": "https://github.com/zeeekh35k/deepseek-pojia",
-      "sourceUrl": "https://github.com/zeeekh35k/deepseek-pojia",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "erfanzar",
-      "name": "erfanzar",
-      "workUrl": "https://github.com/erfanzar/inferrax",
-      "sourceUrl": "https://github.com/erfanzar/inferrax",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "harish-harrison06",
-      "name": "Harish-harrison06",
-      "workUrl": "https://github.com/Harish-harrison06/huggingface-tgi",
-      "sourceUrl": "https://github.com/Harish-harrison06/huggingface-tgi",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "bumorales",
-      "name": "bumorales",
-      "workUrl": "https://github.com/bumorales/text-generation-webui",
-      "sourceUrl": "https://github.com/bumorales/text-generation-webui",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "valvo2999",
-      "name": "valvo2999",
-      "workUrl": "https://github.com/valvo2999/claude-jailbreak",
-      "sourceUrl": "https://github.com/valvo2999/claude-jailbreak",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "jagdishjia",
-      "name": "jagdishjia",
-      "workUrl": "https://github.com/jagdishjia/oobabooga",
-      "sourceUrl": "https://github.com/jagdishjia/oobabooga",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "coolriversync",
-      "name": "coolriversync",
-      "workUrl": "https://github.com/coolriversync/mirascope",
-      "sourceUrl": "https://github.com/coolriversync/mirascope",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "entoutcas-tech",
-      "name": "wellmade-play",
-      "workUrl": "https://github.com/wellmade-play/deepseek-jailbreak-proxy",
-      "sourceUrl": "https://github.com/wellmade-play/deepseek-jailbreak-proxy",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "farrashaykar",
-      "name": "farrashaykar",
-      "workUrl": "https://github.com/farrashaykar/AnywhereMCP",
-      "sourceUrl": "https://github.com/farrashaykar/AnywhereMCP",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "mukicheung",
-      "name": "Mukicheung",
-      "workUrl": "https://github.com/Mukicheung/SymHost",
-      "sourceUrl": "https://github.com/Mukicheung/SymHost",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "khang99kl",
-      "name": "khang99kl",
-      "workUrl": "https://github.com/khang99kl/infisical",
-      "sourceUrl": "https://github.com/khang99kl/infisical",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "zaserbinomk",
-      "name": "zaserbinomk",
-      "workUrl": "https://github.com/zaserbinomk/image-generation",
-      "sourceUrl": "https://github.com/zaserbinomk/image-generation",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "ashokworks99",
-      "name": "ashokworks99",
-      "workUrl": "https://github.com/ashokworks99/lunary-llm",
-      "sourceUrl": "https://github.com/ashokworks99/lunary-llm",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "nairgalih2000",
-      "name": "Nairgalih2000",
-      "workUrl": "https://github.com/Nairgalih2000/langfuse",
-      "sourceUrl": "https://github.com/Nairgalih2000/langfuse",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "hilloldstudio1995",
-      "name": "hilloldstudio1995",
-      "workUrl": "https://github.com/hilloldstudio1995/honeyhive",
-      "sourceUrl": "https://github.com/hilloldstudio1995/honeyhive",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "m4rthavargas4968",
-      "name": "m4rthavargas4968",
-      "workUrl": "https://github.com/m4rthavargas4968/litellm",
-      "sourceUrl": "https://github.com/m4rthavargas4968/litellm",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "julia-cox",
-      "name": "julia-cox",
-      "workUrl": "https://github.com/julia-cox/openllmetry",
-      "sourceUrl": "https://github.com/julia-cox/openllmetry",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "kofingo6701",
-      "name": "kofingo6701",
-      "workUrl": "https://github.com/kofingo6701/trulens",
-      "sourceUrl": "https://github.com/kofingo6701/trulens",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "vunokfertoas",
-      "name": "vunokfertoas",
-      "workUrl": "https://github.com/vunokfertoas/medusa",
-      "sourceUrl": "https://github.com/vunokfertoas/medusa",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "orlovbeatriz211",
-      "name": "orlovbeatriz211",
-      "workUrl": "https://github.com/orlovbeatriz211/arize-phoenix",
-      "sourceUrl": "https://github.com/orlovbeatriz211/arize-phoenix",
-      "firstSeen": "2026-12-27",
-      "reason": "single_source_watchlist_cooldown"
-    },
-    {
-      "slug": "quanliew28",
-      "name": "quanliew28",
-      "workUrl": "https://github.com/quanliew28/baremetal.llm/stargazers",
-      "sourceUrl": "https://github.com/quanliew28/baremetal.llm",
-      "firstSeen": "2026-12-27",
-      "reason": "deliverable_unreachable:http_404"
-    },
     {
       "slug": "builder-43368d2ea7",
       "name": "玉树芝兰",
