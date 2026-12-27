@@ -2,7 +2,6 @@
 // The stream, filters and author counts share one publication timeline.
 import TabLayout from '../layouts/TabLayout.astro';
 import SidePanel from '../components/panel/SidePanel.astro';
-import BackToTop from '../components/BackToTop.astro';
 import PanelHead from '../components/panel/PanelHead.astro';
 import PanelSection from '../components/panel/PanelSection.astro';
 import { getFeedPage } from '../lib/feed-page';
@@ -18,11 +17,28 @@ const historyIndex = chunks.map(({ key, cards }) => ({ key, authors: cards.map(c
 const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
 const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。默认展示最近 24 小时的原帖，点击「查看更多」可浏览更早的动态。';
 const canonical = `${SITE_URL}${FEED_PATH}`;
+const feedBreadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: '动态', item: canonical },
+  ],
+};
 const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 ---
 
-<TabLayout tab="feed" showScore={false} mainClass="feed-page" sideClass="feed-overview" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical}>
+<TabLayout tab="feed" showScore={false} mainClass="feed-page" sideClass="feed-overview" title={pageTitle} description={pageDesc} canonicalUrl={canonical} ogUrl={canonical} jsonLd={feedBreadcrumbJsonLd}>
   <h1 class="sr-only">动态 · <span data-feed-range>最近 {FEED_WINDOW_HOURS} 小时</span></h1>
+
+  <nav class="feed-breadcrumb feed-breadcrumb--desktop" aria-label="面包屑">
+    <a href="/" class="feed-back-home" data-astro-reload>
+      <span aria-hidden="true">←</span>
+      <span>回到首页</span>
+    </a>
+    <span class="feed-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="feed-breadcrumb-current" aria-current="page">动态</span>
+  </nav>
 
   <div class="feed-filter" data-feed-filter hidden>
     <span>只看 <b data-feed-filter-name></b> 的动态</span>
@@ -39,9 +55,16 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '
     <button type="button" data-feed-more aria-controls="feed-stream">查看更多</button>
     <button type="button" data-feed-reset hidden>只看最近 {FEED_WINDOW_HOURS} 小时</button>
   </div>
-  <BackToTop />
 
   <SidePanel slot="side">
+    <nav class="feed-breadcrumb feed-breadcrumb--mobile" aria-label="面包屑">
+      <a href="/" class="feed-back-home" data-astro-reload>
+        <span aria-hidden="true">←</span>
+        <span>回到首页</span>
+      </a>
+      <span class="feed-breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="feed-breadcrumb-current" aria-current="page">动态</span>
+    </nav>
     <PanelHead kicker="动态 / Feed" text={pageDesc}>
       <h2 slot="title" class="panel-title"><em data-feed-range>最近 {FEED_WINDOW_HOURS} 小时</em></h2>
     </PanelHead>

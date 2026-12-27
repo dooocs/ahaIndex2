@@ -19,6 +19,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
 import type { ProcessedItem } from '../lib/types';
 import type { SectionId } from '../lib/site';
 import '../styles/panel.css';
@@ -60,6 +61,7 @@ const {
 const Wrap = wrap ? 'div' : Fragment;
 const hasSide = Astro.slots.has('side');
 const hasMobileSummary = Astro.slots.has('mobile-summary');
+const isHomepage = Astro.url.pathname === '/';
 ---
 
 <BaseLayout {...base}>
@@ -74,6 +76,7 @@ const hasMobileSummary = Astro.slots.has('mobile-summary');
       {hasSide && <aside class={`side-col ${sideClass}`.trim()}><slot name="side" /></aside>}
     </div>
 
+    <BackToTop showHome={!isHomepage} />
     <Footer showArchiveBanner={showArchiveBanner} date={date} />
   </Wrap>
 </BaseLayout>

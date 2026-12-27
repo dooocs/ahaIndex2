@@ -2,7 +2,51 @@
    PanelHead, PanelSection) come from TabLayout and panel.css; only
    what is particular to this page lives here. */
 
-/* ─── Stream (left) ─────────────────────────────────── */
+/* ─── Breadcrumb & Stream (left) ─────────────────────── */
+
+.feed-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font: 400 12.5px/1.4 var(--fd);
+  color: #595047;
+}
+
+.feed-breadcrumb--mobile {
+  display: none;
+}
+
+.feed-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  color: #595047;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.feed-back-home:hover {
+  color: #9e2a1e;
+}
+
+.feed-back-home:focus-visible {
+  outline: 2px solid #9e2a1e;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.feed-breadcrumb-sep {
+  color: #786e63;
+}
+
+.feed-breadcrumb-current {
+  color: var(--ink);
+  font-weight: 600;
+}
 
 .feed-stream {
   list-style: none;
@@ -543,6 +587,20 @@ button.feed-nickname-btn:hover {
 
 /* The same overview sits above the stream on phones. Only the ranking scrolls sideways. */
 @media (max-width: 768px) {
+  .feed-breadcrumb--desktop {
+    display: none;
+  }
+
+  .feed-breadcrumb--mobile {
+    display: flex;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  .feed-back-home {
+    min-height: 36px;
+  }
+
   .side-col.feed-overview {
     display: block;
     grid-row: 1;

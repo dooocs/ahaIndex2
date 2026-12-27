@@ -1,66 +1,180 @@
 ---
-// "回到顶部" for long streams: appears after the reader has scrolled about
-// three screens, sits in the lower-right corner as a quiet paper button.
+// Quiet lower-right scroll return dock ("回到首页" + "回到顶部"):
+// fades in once the reader scrolls past the top fold (where the masthead
+// slides away) and tucks outside the 1088px paper column on wide screens.
+interface Props {
+  showHome?: boolean;
+}
+
+const { showHome = true } = Astro.props;
 ---
 
-<button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>
-  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-</button>
+<div class="scroll-dock" data-scroll-dock data-ui-sticky hidden>
+  {showHome && (
+    <a href="/" class="scroll-dock-btn" data-back-home aria-label="回到首页" title="回到首页" data-astro-reload>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M2.75 7.25 8 2.75l5.25 4.5M4.5 6.35v6.15a.75.75 0 0 0 .75.75h5.5a.75.75 0 0 0 .75-.75V6.35"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </a>
+  )}
+  <button type="button" class="scroll-dock-btn" data-back-to-top aria-label="回到顶部" title="回到顶部">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M8 12.75V3.5M4 7.25 8 3.25l4 4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+</div>
 
 <script>
-  const SCREENS = 3;
+  const SHOW_Y = 260;
   let frame = 0;
 
   function update() {
     frame = 0;
-    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
-    if (!button) return;
-    const show = scrollY > innerHeight * SCREENS;
-    if (show) button.hidden = false;
-    button.classList.toggle('is-on', show);
+    const dock = document.querySelector<HTMLElement>('[data-scroll-dock]');
+    if (!dock) return;
+    const show = window.scrollY > SHOW_Y;
+    if (show && dock.hidden) {
+      dock.hidden = false;
+      // Flush layout once so the fade-in transition plays cleanly on first reveal.
+      void dock.offsetHeight;
+    }
+    dock.classList.toggle('is-on', show);
   }
 
-  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
-  document.addEventListener('astro:page-load', update);
-  document.addEventListener('click', (event) => {
-    const button = (event.target as Element | null)?.closest?.('[data-back-to-top]');
-    if (!button) return;
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
-    // Hand keyboard focus back to the top of the page.
-    document.querySelector<HTMLElement>('.masthead .logo')?.focus({ preventScroll: true });
-  });
+  function bindScrollDock() {
+    if ((window as unknown as { __scrollDockBound?: boolean }).__scrollDockBound) {
+      update();
+      return;
+    }
+    (window as unknown as { __scrollDockBound?: boolean }).__scrollDockBound = true;
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    document.addEventListener('astro:page-load', update);
+    document.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest?.('[data-back-to-top]');
+      if (!button) return;
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      document.querySelector<HTMLElement>('.masthead .logo')?.focus({ preventScroll: true });
+    });
+    update();
+  }
+
+  bindScrollDock();
 </script>
 
 <style>
-  .back-to-top {
+  .scroll-dock {
     position: fixed;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
     z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(26, 22, 18, 0.16);
+    border-radius: 999px;
+    background: rgba(248, 245, 238, 0.86);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out, border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .scroll-dock[hidden] {
+    display: none;
+  }
+
+  .scroll-dock.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .scroll-dock:hover,
+  .scroll-dock:focus-within {
+    background: #f8f5ee;
+    border-color: rgba(26, 22, 18, 0.28);
+  }
+
+  .scroll-dock-btn {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    background: #f8f5ee;
-    color: #61574f;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #5c5349;
+    text-decoration: none;
     cursor: pointer;
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    transition: opacity .18s ease-out, transform .18s ease-out, color .14s, border-color .14s;
+    transition: color 0.14s ease;
   }
-  .back-to-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
-  .back-to-top:hover, .back-to-top:focus-visible { color: #a33124; border-color: #a33124; }
-  .back-to-top:focus-visible { outline: 2px solid rgba(163, 49, 36, .25); outline-offset: 2px; }
-  .back-to-top svg { width: 16px; height: 16px; }
-  @media (min-width: 1240px) {
-    /* Wide screens: tuck it beside the 1088px column instead of over the side panel. */
-    .back-to-top { right: calc((100vw - 1088px) / 2 - 60px); }
+
+  .scroll-dock-btn + .scroll-dock-btn {
+    border-top: 1px solid rgba(26, 22, 18, 0.11);
   }
+
+  .scroll-dock-btn:hover,
+  .scroll-dock-btn:focus-visible {
+    color: #9e2a1e;
+  }
+
+  .scroll-dock-btn:focus-visible {
+    outline: 2px solid #9e2a1e;
+    outline-offset: -2px;
+    border-radius: 999px;
+  }
+
+  .scroll-dock-btn svg {
+    width: 14.5px;
+    height: 14.5px;
+  }
+
+  @media (pointer: coarse) {
+    .scroll-dock-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .scroll-dock-btn svg {
+      width: 15.5px;
+      height: 15.5px;
+    }
+  }
+
+  @media (min-width: 1220px) {
+    /* Wide screens: tuck quietly outside the 1088px paper column. */
+    .scroll-dock {
+      right: calc((100vw - 1088px) / 2 - 50px);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .back-to-top { transition: none; }
+    .scroll-dock {
+      transition: none;
+    }
   }
 </style>

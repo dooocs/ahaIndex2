@@ -47,11 +47,22 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.equal(await ranking.first().locator('.feed-author-tag').innerText(), 'ChatGPT 之父');
     assert.equal(await ranking.last().locator('.feed-author-tag').innerText(), '@noavatar');
     assert.equal(await posts.count(), 6);
+    const breadcrumb = page.getByRole('navigation', { name: '面包屑' });
+    assert.equal(await breadcrumb.count(), 1);
+    assert.equal(await breadcrumb.getByRole('link', { name: '回到首页' }).getAttribute('href'), '/');
     const panelBox = await overview.boundingBox();
     const streamBox = await page.locator('.feed-stream').boundingBox();
     if (width <= 768) assert.ok(panelBox.y + panelBox.height <= streamBox.y + 1);
     else assert.ok(panelBox.x >= streamBox.x + streamBox.width - 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    const dock = page.locator('[data-scroll-dock]');
+    await page.evaluate(() => window.scrollTo(0, 360));
+    await page.waitForFunction(() => document.querySelector('[data-scroll-dock]')?.classList.contains('is-on'));
+    assert.equal(await dock.getByRole('link', { name: '回到首页' }).getAttribute('href'), '/');
+    assert.ok(await dock.getByRole('button', { name: '回到顶部' }).isVisible());
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !document.querySelector('[data-scroll-dock]')?.classList.contains('is-on'));
 
     await ranking.first().click();
     assert.equal(await ranking.first().getAttribute('aria-pressed'), 'true');
