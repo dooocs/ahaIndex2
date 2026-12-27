@@ -16,9 +16,6 @@ interface Props extends LayoutProps {
   prevDate?: string | null;
   showArchiveBanner?: boolean;
   heading?: string;
-  eyebrow?: string;
-  leadTitle?: string;
-  leadSubcopy?: string;
   /** When set, shows only the first N items initially with a "查看更多" button for the rest. */
   initialLimit?: number;
   sidebarMode?: 'score' | 'intro';
@@ -28,9 +25,6 @@ const {
   items,
   date,
   heading,
-  eyebrow,
-  leadTitle,
-  leadSubcopy,
   initialLimit,
   sidebarMode = 'intro',
   ...layout
@@ -42,7 +36,6 @@ const isHome = sidebarMode === 'intro';
 const visibleLimit = typeof initialLimit === 'number' && initialLimit > 0 ? initialLimit : displayItems.length;
 const capped = displayItems.length > visibleLimit;
 const remainingCount = capped ? displayItems.length - visibleLimit : 0;
-const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
 ---
 
 <TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={false}>
@@ -51,20 +44,6 @@ const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
       <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"> · {SITE_SLOGAN}</span>
     </a>
-  )}
-  {(eyebrow || leadTitle || leadSubcopy) && (
-    <header class="briefing-lead">
-      <div class="briefing-lead-top">
-        {eyebrow && <span class="briefing-kicker">{eyebrow}</span>}
-        {displayItems.length > 0 && (
-          <span class="briefing-ledger-note">
-            {formattedDate ? `更新于 ${formattedDate} · ` : ''}共 {displayItems.length} 条
-          </span>
-        )}
-      </div>
-      {leadTitle && <p class="briefing-heading">{leadTitle}</p>}
-      {leadSubcopy && <p class="briefing-subcopy">{leadSubcopy}</p>}
-    </header>
   )}
   <div class="article-list" id="article-list">
     {displayItems.length > 0 ? (
@@ -112,45 +91,6 @@ const formattedDate = snapshotDate ? snapshotDate.replaceAll('-', '.') : '';
 {capped && <script src="../scripts/weekly-briefing.ts"></script>}
 
 <style>
-  .briefing-lead {
-    padding-bottom: 10px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  .briefing-lead-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 16px;
-  }
-
-  .briefing-kicker {
-    font: 500 10.5px/1.4 var(--fm);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #5c5349;
-  }
-
-  .briefing-ledger-note {
-    font: 12px/1.4 var(--fd);
-    color: #5c5349;
-  }
-
-  .briefing-heading {
-    margin-top: 6px;
-    font: 700 24px/1.28 var(--fs);
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  .briefing-subcopy {
-    margin-top: 4px;
-    font: 13.5px/1.65 var(--fd);
-    color: #4a423a;
-  }
-
   .briefing-more-bar {
     display: flex;
     flex-wrap: wrap;
