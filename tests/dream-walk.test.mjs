@@ -204,3 +204,21 @@ test('app.html: deferred resize before render and no keyboard turnaround camera-
   assert.ok(!frameBody.slice(finalRenderIdx).includes('resize();'), 'no direct resize() after final render pass');
   assert.ok(frameBody.includes('!(fw || sd)'), 'keyboard movement never triggers transitional-heading orbit');
 });
+
+test('app.html: courtyard pavilion lounger with reclining partner and 3-tent campsite with 8 busy NPCs', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/dream/app.html', import.meta.url), 'utf8');
+
+  assert.ok(html.includes('const HOME_LOUNGER ='), 'defines courtyard pavilion lounger coordinates');
+  assert.ok(html.includes('homeLife.partner ='), 'mounts reclining partner on the pavilion lounger');
+
+  const tentsMatch = html.match(/const CAMP_TENTS = \[([\s\S]*?)\];/);
+  assert.ok(tentsMatch, 'defines CAMP_TENTS array');
+  const tentCount = (tentsMatch[1].match(/\{\s*x:/g) || []).length;
+  assert.equal(tentCount, 3, 'builds exactly 3 glamping tents at the campsite');
+
+  const expectedNpcRoles = ['chopVeggie', 'chopWood', 'carryWood', 'roastSkewer', 'playGuitar', 'pegTent', 'brewSoup', 'readDrink'];
+  for (const role of expectedNpcRoles) {
+    assert.ok(html.includes(`kind: '${role}'`), `builds and animates camp NPC role ${role}`);
+  }
+});

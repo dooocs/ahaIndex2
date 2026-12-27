@@ -1270,10 +1270,10 @@ function avatarBody(g) {
   const body = new THREE.Group(); body.name = 'body'; body.position.y = 0.5;
   const torso = slot(cap(0.17, 0.2, 0xe2a93b), 'top'); torso.position.y = 0.2;
   const hem = F ? slot(cyl(0.19, 0.27, 0.2, 0x34405e, 0, 0.0, 0, 16, o), 'bottom') : slot(cyl(0.19, 0.2, 0.07, 0xc98c2e, 0, 0.04, 0, 14, o), 'topDark');
-  const head = ball(0.19, SKIN, 0, 0.6, 0, o);
+  const head = ball(0.19, SKIN, 0, 0.6, 0, o); head.name = 'head';
   const hair = new THREE.Group(); hair.name = 'hair'; hair.position.set(0, 0.6, 0);      // the part of the hairstyle that sways
-  const bag = box(0.08, 0.2, 0.22, 0x8a5a34, 0.21, 0.08, 0.02, o);
-  const strap = box(0.03, 0.5, 0.04, 0x8a5a34, 0.03, 0.27, -0.15, o); strap.rotation.z = 0.62;
+  const bag = box(0.08, 0.2, 0.22, 0x8a5a34, 0.21, 0.08, 0.02, o); bag.name = 'bag';
+  const strap = box(0.03, 0.5, 0.04, 0x8a5a34, 0.03, 0.27, -0.15, o); strap.rotation.z = 0.62; strap.name = 'strap';
   body.add(torso, hem, head, hair, bag, strap);
   const armPivot = s => {
     const p = new THREE.Group(); p.name = s < 0 ? 'armL' : 'armR'; p.position.set(s * 0.22, 0.34, 0);
@@ -1395,6 +1395,14 @@ function poseAvatar(a, k, phase, t, ski) {
   }
   a.hair.rotation.x = -0.12 * k + Math.sin(phase * 2) * (a.look.g === 'f' ? 0.12 : 0.04) * k + Math.sin(t * 1.6) * 0.012 * (1 - k);
 }
+/** Planet-resident NPC: owns cloned geometries so planet disposal never touches shared avatar meshes. */
+function makeNpcAvatar(look, { bag = false } = {}) {
+  const a = makeAvatar(look);
+  if (!bag) { if (a.bag) a.bag.visible = false; if (a.strap) a.strap.visible = false; }
+  a.root.traverse(o => { if (o.isMesh) o.geometry = o.geometry.clone(); });
+  return a;
+}
+let onMyLookChange = null;
 // me: the visitor's own avatar; the choice of character is remembered in this browser
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* blocked */ } } };
 // me: the visitor's own avatar; the look is rolled on the first visit and kept in this browser
@@ -1410,6 +1418,7 @@ function setMyLook(look) {
   me = makeAvatar(look);
   me.root.position.copy(old.root.position); me.root.rotation.copy(old.root.rotation);
   scene.remove(old.root); scene.add(me.root);
+  if (onMyLookChange) onMyLookChange(look);
 }
 
 // ---------- render targets & composite ----------
@@ -1630,7 +1639,8 @@ const HOME_FLAT = { x0: HOME_FENCE.x0 - 1.2, x1: HOME_FENCE.x1 + 1.2, z0: HOME_F
 const HOME_RAIL = (({ x0, x1, z0, z1 }, gw) => [[-gw, z1], [x0, z1], [x0, z0], [x1, z0], [x1, z1], [gw, z1]])(HOME_FENCE, HOME_GATE + 0.35);
 const HOME_MAIN = { x: 0, z: -11.8, w: 9.4, d: 3.8, h1: 2.05, h2: 1.35 };
 const HOME_WING = { x: -8.8, z: -6.0, w: 5.6, d: 2.9, h: 1.95 };
-const HOME_TRELLIS = { x: 8.4, z: -7.6, w: 4.0, d: 3.6 };
+const HOME_TRELLIS = { x: 8.2, z: -7.8, w: 4.2, d: 3.8 };
+const HOME_LOUNGER = { x: 7.88, z: -7.68, fx: -0.42, fz: 0.91 };
 const HOME_WELL = [8.8, -4.1];
 const HOME_POND = { x: 4.5, z: -3.6, r: 1.75 };
 const HOME_GARDEN = { x0: -10.8, x1: -3.6, z0: -1.8, z1: 0.6 };
@@ -1655,7 +1665,12 @@ const XIXI_HOUSES = [
 // 龙井茶山 (flowing terraced tea hills & hillside tea pavilion) and 山野书屋 · 星空露营地 (bookshop & glamping meadow)
 const TEA_PEAK = [0, -2.5];
 const TEA_TRAIL = [[0, TEA.roadZ], [0.2, 10.2], [3.5, 7.8], [4.8, 3.8], [2.4, 0.5], [0, -0.1]];
-const CAMP_SHOP = [-5.0, -3.0], CAMP_FIRE = [2.0, -1.2], CAMP_TENT = [5.2, -5.0], CAMP_TARP = [7.8, 0.2];
+const CAMP_SHOP = [-5.2, -3.0], CAMP_FIRE = [2.0, -1.2], CAMP_TARP = [5.8, 2.4], CAMP_WOOD = [0.15, -3.85];
+const CAMP_TENTS = [
+  { x: 2.4, z: -6.4, fx: -0.08, fz: 0.99, canvas: 0xf4ece0, shade: 0xc4b8a0, flap: 0x5c7056, flapSh: 0x3f503c, rug: 0xb95f44 },
+  { x: 6.8, z: -4.8, fx: -0.68, fz: 0.73, canvas: 0xeee0c9, shade: 0xbfa98b, flap: 0xb85d43, flapSh: 0x873f2d, rug: 0x4e7a6b },
+  { x: 9.4, z: -0.8, fx: -0.96, fz: 0.28, canvas: 0xe6ece2, shade: 0xb1bfae, flap: 0xc9923b, flapSh: 0x946826, rug: 0x566b88 },
+];
 
 // 诗意微缩西湖 (LK_PX = 31, ~37 × 29u shimmering water): pure lake, causeways, pagodas, lakeside tea house & hills
 const LK_PX = 31;
@@ -1731,15 +1746,16 @@ const HOME_PATHS = [
 ];
 HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.02 : 0.015, STONES));
 STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.4], [HOME, -4.6, 4.6, -9.0, -4.6]);
-STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.0]);
+STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.35]);
 arcsIn(XIXI, [[0, XIXI.roadZ], [0.2, 5.8]], 0.02, STONES);
 arcsIn(XIXI, [[-7.2, -1.75], [-1.8, -1.75], [2.8, -1.85], [6.2, -1.8]], 0.014, STONES);
 arcsIn(TEA, TEA_TRAIL, 0.016, STONES);
 STONE_RECTS.push([TEA, -2.2, 2.2, 10.0, TEA.roadZ - 0.4]);
 STONE_CIRCS.push([TEA, TEA_PEAK[0], TEA_PEAK[1], 3.7]);
 arcsIn(CAMP, [[0, CAMP.roadZ], [-0.8, 4.2], [-3.0, 1.4], [-4.8, 0.4]], 0.017, STONES);
-arcsIn(CAMP, [[-0.8, 4.2], [1.2, 1.6], CAMP_FIRE], 0.014, STONES);
-STONE_RECTS.push([CAMP, -8.1, -1.9, -5.6, 1.4]);
+arcsIn(CAMP, [[-0.8, 4.2], [1.2, 1.6], CAMP_FIRE, [4.2, 0.8], [5.2, 1.5]], 0.014, STONES);
+arcsIn(CAMP, [CAMP_FIRE, [2.3, -4.0]], 0.012, STONES);
+STONE_RECTS.push([CAMP, -8.3, -2.1, -5.6, 1.4]);
 STONE_CIRCS.push([CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 2.6]);
 
 // 西湖: poetic lakeside flagstone walks, causeways & 杨公堤 (no asphalt highways!)
@@ -1839,7 +1855,7 @@ function teaShape(p, h) {
 terrainH = function (d, w = pathWeight(d)) {
   let flat = Math.min(1, w * 1.6), p;
   if ((p = local(HOME, d))) flat = Math.max(flat, rectFall(p, HOME_FLAT.x0, HOME_FLAT.x1, HOME_FLAT.z0, HOME_FLAT.z1, 2.4));
-  if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -11.8, 11.8, -9.8, CAMP.roadZ, 2.4));
+  if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -12.4, 13.0, -10.5, CAMP.roadZ, 2.4));
   const lp = local(LAKE, d), lr = lp ? lakeReach(lp) : 0;
   let h = lr < 1 ? (hillsBase(d) - 0.42) * 1.15 * (1 - flat) + 0.05 : 0.05;
   if ((p = local(XIXI, d))) h = xixiShape(p, h);
@@ -1872,7 +1888,9 @@ await slice();
   box(HOME, HOME_WING.x - HOME_WING.d / 2 - 0.3, HOME_WING.x + HOME_WING.d / 2 + 0.65, HOME_WING.z - HOME_WING.w / 2 - 0.2, HOME_WING.z + HOME_WING.w / 2 + 0.55, 3.2);
   box(HOME, HOME_GARDEN.x0 - 0.15, HOME_GARDEN.x1 + 0.15, HOME_GARDEN.z0 - 0.15, HOME_GARDEN.z1 + 0.15, 0.7);
   disc(HOME, HOME_POND.x, HOME_POND.z, HOME_POND.r + 0.25, 0.6);
-  disc(HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 1.25, 2.4);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => disc(HOME, HOME_TRELLIS.x + a * HOME_TRELLIS.w / 2, HOME_TRELLIS.z + b * HOME_TRELLIS.d / 2, 0.26, 2.6));
+  disc(HOME, HOME_LOUNGER.x, HOME_LOUNGER.z, 0.82, 1.1);
+  disc(HOME, HOME_TRELLIS.x + 0.78, HOME_TRELLIS.z - 0.58, 0.56, 0.8);
   disc(HOME, HOME_WELL[0], HOME_WELL[1], 0.85, 1.8);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
   // 江南西溪水乡
@@ -1885,9 +1903,12 @@ await slice();
   box(TEA, 2.2, 5.2, 8.8, 10.6, 1.3);
   // 山野书屋 · 星空露营地
   box(CAMP, CAMP_SHOP[0] - 3.1, CAMP_SHOP[0] + 3.1, CAMP_SHOP[1] - 2.5, CAMP_SHOP[1] + 2.4, 4.6);
-  disc(CAMP, CAMP_TENT[0], CAMP_TENT[1], 2.0, 2.8);
-  box(CAMP, CAMP_TARP[0] - 1.35, CAMP_TARP[0] + 1.35, CAMP_TARP[1] - 1.1, CAMP_TARP[1] + 1.1, 2.2);
+  CAMP_TENTS.forEach(t => disc(CAMP, t.x, t.z, 1.95, 2.8));
+  box(CAMP, CAMP_TARP[0] - 1.55, CAMP_TARP[0] + 1.55, CAMP_TARP[1] - 1.25, CAMP_TARP[1] + 1.25, 2.2);
+  box(CAMP, -1.75, -0.1, -5.75, -4.85, 1.2);
+  disc(CAMP, CAMP_WOOD[0], CAMP_WOOD[1], 0.85, 1.2);
   disc(CAMP, CAMP_FIRE[0], CAMP_FIRE[1], 1.05, 1.1);
+  [[3.08, -1.42], [0.74, 0.36], [5.22, -3.55], [7.55, -1.65]].forEach(([nx, nz]) => disc(CAMP, nx, nz, 0.44, 1.2));
   // Courtyard wall & gate piers
   walk.barrier(HOME, shapes.polyline(HOME_RAIL, 0.16));
   [-1, 1].forEach(sd => walk.barrier(HOME, shapes.box(sd * (HOME_GATE + 0.34) - 0.34, sd * (HOME_GATE + 0.34) + 0.34, HOME_FENCE.z1 - 0.34, HOME_FENCE.z1 + 0.34)));
@@ -1916,7 +1937,7 @@ LANDMARKS = [
   { name: '柳浪闻莺', s: LAKE, at: [(LWYY.x0 + LWYY.x1) / 2, LWYY.z0 + 2.0], h: 2.1 },
   { name: '望湖茶轩', s: LAKE, at: LAKE_TEAHOUSE, h: 3.8 },
   { name: '龙井问茶', s: TEA, at: [0, 10.2], h: 3.3 },
-  { name: '星空露营地', s: CAMP, at: [5.2, -2.6], h: 3.0 },
+  { name: '星空露营地', s: CAMP, at: [5.8, -3.2], h: 3.0 },
 ];
 
 // ground mesh: crisp 0.36u spacing along the ring and across every scene, with a fine window over 西湖
@@ -2173,37 +2194,56 @@ function buildHome() {
     });
   }
 
-  // 5) 东侧木葡萄架、青石圆桌石凳与老水井 (Timber Grape Trellis, Stone Tea Table & Old Stone Well)
+  // 5) 东侧四角青瓦木凉亭、竹木躺椅、小茶几与老水井 (Courtyard Timber Pavilion, Bamboo Recliner Lounger, Tea Table & Old Stone Well)
   {
     const { x, z, w, d } = HOME_TRELLIS, k = kit(HOME, x, z);
-    const ph = 2.15;
-    // 4 cedar timber posts + crossbeams + pergola slats
+    const ph = 2.22;
+    // low bluestone pavilion terrace plinth
+    k.box(w + 0.46, 0.08, d + 0.46, STONE, 0, 0.04, 0);
+    // 4 cedar timber columns on carved stone bases + perimeter lintel beams
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
-      k.box(0.22, 0.14, 0.22, STONE, a * w / 2, 0.07, b * d / 2);
-      k.cyl(0.075, 0.09, ph, WOOD, a * w / 2, ph / 2, b * d / 2, 8);
+      k.box(0.28, 0.16, 0.28, STONE, a * w / 2, 0.08, b * d / 2);
+      k.cyl(0.085, 0.1, ph, WOOD, a * w / 2, ph / 2 + 0.04, b * d / 2, 8);
     });
-    [-1, 1].forEach(b => k.box(w + 0.55, 0.11, 0.11, WOOD, 0, ph, b * d / 2));
-    for (let i = 0; i < 7; i++) k.box(0.08, 0.08, d + 0.65, WOOD_LT, -w / 2 + i * w / 6, ph + 0.09, 0);
-    // lush leafy vine canopy draped across the top slats + hanging purple grape clusters
-    [[-1.3, 0.2, -0.9, 0.78], [0, 0.26, -0.6, 0.92], [1.25, 0.2, -0.8, 0.76],
-     [-1.1, 0.22, 0.8, 0.82], [0.25, 0.24, 0.85, 0.88], [1.35, 0.18, 0.65, 0.72], [0.1, 0.3, 0.05, 0.95]]
-      .forEach(([vx, vy, vz, r], i) => {
-        const v = lump(r, 1, 0.26, 120 + i); v.scale(1.2, 0.36, 1.2); v.translate(vx, ph + vy, vz);
-        k.add(v, 0x5ca154, { kind: 'FOLIAGE', shade: 0x2f6c54, breakMul: 0.65 });
-      });
-    [[-1.1, -0.5], [0.45, -0.8], [1.1, 0.3], [-0.55, 0.7], [0.2, 0.2]].forEach(([gx, gz]) => {
-      k.cyl(0.09, 0.03, 0.26, 0x7e5499, gx, ph - 0.06, gz, 6, { shade: 0x54356e });
+    [-1, 1].forEach(b => k.box(w + 0.24, 0.12, 0.12, WOOD, 0, ph, b * d / 2));
+    [-1, 1].forEach(a => k.box(0.12, 0.12, d + 0.24, WOOD, a * w / 2, ph, 0));
+    // open wooden pavilion railing bench (美人靠) along the east back side (+x), leaving courtyard side wide open
+    k.box(0.28, 0.06, d - 0.34, WOOD_LT, w / 2 - 0.02, 0.42, 0);
+    k.box(0.07, 0.08, d - 0.34, WOOD, w / 2 + 0.09, 0.72, 0);
+    for (let i = -3; i <= 3; i++) k.box(0.05, 0.34, 0.05, WOOD, w / 2 + 0.08, 0.56, i * 0.48);
+    // classic 4-hipped upturned grey-tile pavilion roof (四角攒尖青瓦凉亭顶) + golden finial & hanging red lantern
+    const rScale = d / w;
+    const pyr = new THREE.ConeGeometry(w * 0.84, 1.02, 4);
+    pyr.rotateY(Math.PI / 4); pyr.scale(1, 1, rScale); pyr.translate(0, ph + 0.54, 0);
+    k.add(pyr, TILE, { shade: TILE_SH });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+      const ang = Math.atan2(a * w, b * d);
+      const tip = new THREE.ConeGeometry(0.065, 0.34, 5);
+      tip.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(Math.sin(ang) * 0.74, 0.67, Math.cos(ang) * 0.74).normalize()));
+      tip.translate(a * (w / 2 + 0.34), ph + 0.16, b * (d / 2 + 0.32));
+      k.add(tip, RIDGE);
     });
-    // round stone table, 4 stone stools, teapot & teacups underneath
-    k.cyl(0.18, 0.28, 0.58, STONE, 0, 0.29, 0, 12);
-    k.cyl(0.68, 0.68, 0.1, 0xd4cec2, 0, 0.62, 0, 20);
-    k.ball(0.1, 0x9b4d38, 0.06, 0.73, -0.05);                                         // 紫砂茶壶
-    [[-0.18, 0.14], [0.22, 0.16]].forEach(([cx, cz]) => k.cyl(0.045, 0.038, 0.06, 0xf2eee4, cx, 0.7, cz, 8));
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + 0.4;
-      k.cyl(0.22, 0.19, 0.36, 0xcac3b6, Math.cos(a) * 1.05, 0.18, Math.sin(a) * 1.05, 12);
-    }
-    // traditional old stone well (农家老水井) just south of the trellis
+    k.cyl(0.14, 0.19, 0.12, RIDGE, 0, ph + 1.04, 0, 8);
+    k.ball(0.085, GOLD, 0, ph + 1.16, 0);
+    lantern(k, 0, ph - 0.22, -0.15, 0.92);
+    // lush climbing grapevine & purple grape clusters draping over the north-east pavilion eaves
+    [[1.35, 0.16, -1.15, 0.72], [0.85, 0.26, -1.35, 0.68], [1.55, 0.12, -0.45, 0.64]].forEach(([vx, vy, vz, r], i) => {
+      const v = lump(r, 1, 0.26, 120 + i); v.scale(1.15, 0.38, 1.15); v.translate(vx, ph + vy, vz);
+      k.add(v, 0x5ca154, { kind: 'FOLIAGE', shade: 0x2f6c54, breakMul: 0.65 });
+    });
+    [[1.25, -0.95], [0.82, -1.25], [1.45, -0.45]].forEach(([gx, gz]) => {
+      k.cyl(0.08, 0.028, 0.24, 0x7e5499, gx, ph - 0.08, gz, 6, { shade: 0x54356e });
+    });
+
+    // small stone side tea table, purple-clay teapot, two teacups & a stone stool tucked beside the lounger
+    const tx = 0.78, tz = -0.58;
+    k.cyl(0.14, 0.22, 0.5, STONE, tx, 0.26, tz, 12);
+    k.cyl(0.46, 0.46, 0.08, 0xd4cec2, tx, 0.53, tz, 18);
+    k.ball(0.085, 0x9b4d38, tx - 0.04, 0.62, tz + 0.04);                               // 紫砂茶壶
+    [[-0.14, 0.1], [0.15, -0.08]].forEach(([cx, cz]) => k.cyl(0.04, 0.034, 0.055, 0xf2eee4, tx + cx, 0.595, tz + cz, 8));
+    k.cyl(0.19, 0.17, 0.33, 0xcac3b6, tx + 0.45, 0.17, tz + 0.48, 12);
+
+    // traditional old stone well (农家老水井) just south of the pavilion
     const wq = kit(HOME, HOME_WELL[0], HOME_WELL[1]);
     wq.cyl(0.68, 0.74, 0.56, 0xa8a296, 0, 0.28, 0, 16);
     wq.cyl(0.5, 0.5, 0.08, 0x589aa6, 0, 0.54, 0, 16, { kind: 'WATER', shade: 0x3b6e82, breakMul: 0.2 });
@@ -2943,61 +2983,86 @@ function buildCamp() {
     k.ball(0.24, 0x5ca356, -2.4, dy + 0.42, fz + 0.65, { kind: 'FOLIAGE', shade: 0x336f56 });
   }
 
-  // 2) 星空帐篷 (Cream canvas A-frame glamping tent with warm glowing interior)
-  {
-    const k = kit(CAMP, CAMP_TENT[0], CAMP_TENT[1], -0.52, 0.85);
-    const dy = 0.14, tw = 2.6, td = 2.9, wh = 0.55, peak = 2.05;
-    k.box(tw + 0.7, dy + 0.45, td + 0.7, CEDAR, 0, (dy - 0.45) / 2, 0);
-    // canvas tent body
+  // 2) 三顶星空露营帐篷 (3 A-frame glamping tents curving round the campfire clearing, each with warm interior & rug)
+  CAMP_TENTS.forEach((t, ti) => {
+    const k = kit(CAMP, t.x, t.z, t.fx, t.fz);
+    const dy = 0.14, tw = 2.55, td = 2.85, wh = 0.55, peak = 2.02;
+    k.box(tw + 0.66, dy + 0.45, td + 0.66, CEDAR, 0, (dy - 0.45) / 2, 0);
     const sh = new THREE.Shape();
     sh.moveTo(-tw / 2, 0); sh.lineTo(-tw / 2, wh); sh.lineTo(0, peak); sh.lineTo(tw / 2, wh); sh.lineTo(tw / 2, 0); sh.closePath();
     const tg = new THREE.ExtrudeGeometry(sh, { depth: td, bevelEnabled: false });
     tg.translate(0, dy, -td / 2);
-    k.add(tg, CANVAS, { shade: 0xc4b8a0 });
-    // warm glowing triangular doorway opening + rolled-back olive flaps
+    k.add(tg, t.canvas, { shade: t.shade });
     const open = new THREE.Shape();
-    open.moveTo(-0.76, 0); open.lineTo(0.76, 0); open.lineTo(0, 1.38); open.closePath();
+    open.moveTo(-0.75, 0); open.lineTo(0.75, 0); open.lineTo(0, 1.36); open.closePath();
     const og = new THREE.ExtrudeGeometry(open, { depth: 0.06, bevelEnabled: false });
     og.translate(0, dy + 0.02, td / 2 - 0.02);
     k.add(og, 0xf7dfa4, shopGlass);
     [-1, 1].forEach(sd => {
-      const flap = new THREE.CylinderGeometry(0.11, 0.11, 1.48, 7);
-      flap.rotateZ(sd * 0.46); flap.translate(sd * 0.46, dy + 0.7, td / 2 + 0.06);
-      k.add(flap, OLIVE, { shade: 0x3f503c });
+      const flap = new THREE.CylinderGeometry(0.11, 0.11, 1.46, 7);
+      flap.rotateZ(sd * 0.46); flap.translate(sd * 0.46, dy + 0.69, td / 2 + 0.06);
+      k.add(flap, t.flap, { shade: t.flapSh });
     });
-    // wooden ridge pole & hanging warm brass camp lantern
-    const ridge = new THREE.CylinderGeometry(0.055, 0.055, td + 0.65, 7);
+    const ridge = new THREE.CylinderGeometry(0.055, 0.055, td + 0.62, 7);
     ridge.rotateX(Math.PI / 2); ridge.translate(0, dy + peak + 0.02, 0);
     k.add(ridge, CEDAR_DK);
-    k.cyl(0.012, 0.012, 0.25, TRIM, 0, dy + peak - 0.14, td / 2 + 0.22, 5);
+    k.cyl(0.012, 0.012, 0.24, TRIM, 0, dy + peak - 0.14, td / 2 + 0.22, 5);
     k.cyl(0.085, 0.095, 0.2, 0xfff0b8, 0, dy + peak - 0.34, td / 2 + 0.22, 8, bulbGlow);
-    // cozy patterned outdoor rug in front of the tent
-    k.box(1.5, 0.03, 0.9, 0xb95f44, 0, dy + 0.015, td / 2 + 0.42, { shade: 0x8c4230 });
-  }
+    k.box(1.48, 0.03, 0.88, t.rug, 0, dy + 0.015, td / 2 + 0.4, { shade: tint(t.rug, -0.25) });
+    // taut guy-lines & wooden tent pegs at Tent 2 where the camper hammers a stake
+    if (ti === 1) {
+      [-1, 1].forEach(sd => {
+        const pegX = sd * (tw / 2 + 0.56), pegZ = td / 2 + 0.38;
+        const peg = new THREE.CylinderGeometry(0.028, 0.014, 0.24, 6);
+        peg.rotateZ(sd * 0.32); peg.translate(pegX, 0.1, pegZ);
+        k.add(peg, 0xd8a84e);
+        const ropeCurve = new THREE.LineCurve3(new THREE.Vector3(sd * tw / 2, dy + wh, td / 2 - 0.12), new THREE.Vector3(pegX, 0.15, pegZ));
+        k.add(new THREE.TubeGeometry(ropeCurve, 4, 0.012, 4, false), 0xd8cdb8);
+      });
+    }
+    // cozy low folding chair & olive gear crate beside Tent 3 for the reading camper
+    if (ti === 2) {
+      const ck = kit(CAMP, 7.55, -1.65, -0.88, 0.47);
+      ck.box(0.54, 0.05, 0.5, KHAKI, 0, 0.3, 0);
+      const back = new THREE.BoxGeometry(0.54, 0.46, 0.05); back.rotateX(-0.24); back.translate(0, 0.52, -0.24);
+      ck.add(back, KHAKI, { shade: 0x9e8964 });
+      [[-0.23, -0.2], [0.23, -0.2], [-0.23, 0.2], [0.23, 0.2]].forEach(([lx, lz]) => ck.cyl(0.022, 0.022, 0.3, TRIM, lx, 0.15, lz, 5));
+      ck.box(0.52, 0.28, 0.36, OLIVE, -0.58, 0.14, 0.12, { shade: 0x3f503c });
+      ck.cyl(0.055, 0.065, 0.14, 0xfff0b8, -0.58, 0.35, 0.12, 7, bulbGlow);
+    }
+  });
 
-  // 3) 天幕咖啡角 (Khaki sun-tarp canopy + pour-over coffee table & 3 camp chairs)
+  // 3) 天幕野炊料理角 (Khaki sun-tarp canopy + wide cedar prep table: cutting board, veggies, camp stove & simmering soup pot)
   {
-    const k = kit(CAMP, CAMP_TARP[0], CAMP_TARP[1], -0.45, 0.89);
-    const pw = 2.6, pd = 2.2;
-    [[-pw / 2, -pd / 2, 1.95], [pw / 2, -pd / 2, 1.95], [-pw / 2, pd / 2, 2.25], [pw / 2, pd / 2, 2.25]].forEach(([px, pz, ph]) => {
-      k.cyl(0.04, 0.045, ph, CEDAR_DK, px, ph / 2, pz, 6);
+    const k = kit(CAMP, CAMP_TARP[0], CAMP_TARP[1], -0.74, -0.67);
+    const pw = 2.95, pd = 2.35;
+    [[-pw / 2, -pd / 2, 2.0], [pw / 2, -pd / 2, 2.0], [-pw / 2, pd / 2, 2.3], [pw / 2, pd / 2, 2.3]].forEach(([px, pz, ph]) => {
+      k.cyl(0.042, 0.048, ph, CEDAR_DK, px, ph / 2, pz, 6);
     });
-    const tarp = new THREE.BoxGeometry(pw + 0.45, 0.05, pd + 0.5);
-    tarp.rotateX(-0.13); tarp.translate(0, 2.1, 0);
+    const tarp = new THREE.BoxGeometry(pw + 0.48, 0.05, pd + 0.52);
+    tarp.rotateX(-0.13); tarp.translate(0, 2.15, 0);
     k.add(tarp, KHAKI, { shade: 0x9e8964 });
-    // folding wooden table + gooseneck pour-over kettle & 3 enamel mugs
-    k.box(1.38, 0.055, 0.78, CEDAR, 0, 0.5, 0);
-    [[-0.58, -0.3], [0.58, -0.3], [-0.58, 0.3], [0.58, 0.3]].forEach(([lx, lz]) => k.cyl(0.025, 0.025, 0.5, TRIM, lx, 0.25, lz, 5));
-    k.cyl(0.08, 0.1, 0.16, 0x34383d, -0.25, 0.61, -0.05, 10);
-    k.cyl(0.06, 0.075, 0.13, 0xd8eaf0, 0.06, 0.59, 0.04, 10, G_OPTS);
-    [[-0.36, 0.22, 0xc84b3a], [0.28, -0.14, 0xe6b84c], [0.34, 0.2, 0x4c8a7a]].forEach(([mx, mz, col]) => k.cyl(0.048, 0.045, 0.085, col, mx, 0.57, mz, 8));
-    // 3 low folding canvas chairs around the table
-    [[-0.82, 0.62, -2.6], [0.58, 0.68, 2.8], [0.05, -0.78, 0.1]].forEach(([cx, cz, ry], ci) => {
-      const col = ci % 2 ? KHAKI : OLIVE;
-      k.box(0.52, 0.05, 0.48, col, cx, 0.32, cz, null, ry);
-      k.box(0.52, 0.44, 0.05, col, cx - Math.sin(ry) * 0.22, 0.54, cz - Math.cos(ry) * 0.22, null, ry);
-      k.cyl(0.022, 0.022, 0.32, TRIM, cx, 0.16, cz, 5);
-    });
+    // wide folding cedar kitchen counter (y = 0.58)
+    const tw = 2.05, td = 0.82, ty = 0.58;
+    k.box(tw, 0.06, td, CEDAR, 0, ty, 0);
+    [[-0.9, -0.32], [0.9, -0.32], [-0.9, 0.32], [0.9, 0.32]].forEach(([lx, lz]) => k.cyl(0.028, 0.028, ty, TRIM, lx, ty / 2, lz, 5));
+    // left station (-0.52): thick wooden cutting board, whole & chopped carrots, leafy cabbage & tomatoes
+    k.box(0.54, 0.038, 0.36, 0xdcb984, -0.52, ty + 0.048, 0.02);
+    const carrot = new THREE.ConeGeometry(0.036, 0.22, 6); carrot.rotateZ(Math.PI / 2); carrot.translate(-0.56, ty + 0.095, 0.04);
+    k.add(carrot, 0xe8742c);
+    [-0.42, -0.37, -0.33].forEach((cx, ci) => k.cyl(0.028, 0.028, 0.02, 0xee7b30, cx, ty + 0.076, 0.03 + (ci % 2) * 0.04, 7));
+    k.ball(0.11, 0x6cb858, -0.84, ty + 0.12, -0.1, { kind: 'FOLIAGE', shade: 0x3b784e });
+    [[-0.22, -0.14], [-0.14, -0.06]].forEach(([tx, tz]) => k.ball(0.055, 0xd94836, tx, ty + 0.08, tz));
+    // woven rattan vegetable basket on the ground beside the chef
+    k.cyl(0.24, 0.19, 0.26, 0xc79d63, -0.96, 0.13, -0.45, 10);
+    k.ball(0.11, 0x74be5c, -1.0, 0.27, -0.45, { kind: 'FOLIAGE', shade: 0x3f7c50 });
+    k.ball(0.09, 0xe88b32, -0.89, 0.26, -0.42);
+    // right station (+0.48): camp gas stove, cast-iron soup pot with golden broth, pour-over kettle & enamel mugs
+    k.box(0.42, 0.065, 0.36, 0x3a4046, 0.46, ty + 0.06, 0.0);
+    k.cyl(0.2, 0.18, 0.2, 0x2e3338, 0.46, ty + 0.19, 0.0, 12);
+    k.cyl(0.175, 0.175, 0.03, 0xe8a948, 0.46, ty + 0.28, 0.0, 12, { breakMul: 0.15 });
+    k.cyl(0.065, 0.08, 0.14, 0xd8eaf0, 0.1, ty + 0.1, 0.14, 10, G_OPTS);
+    [[0.78, 0.18, 0xc84b3a], [0.86, -0.14, 0xe6b84c], [0.16, -0.18, 0x4c8a7a]].forEach(([mx, mz, col]) => k.cyl(0.048, 0.045, 0.085, col, mx, ty + 0.072, mz, 8));
   }
 
   // 4) 篝火与原木长凳 (Stone-ringed campfire, animated flames & ember sparks, 3 log benches)
@@ -3054,7 +3119,7 @@ function buildCamp() {
 
   // 5) 星空串灯 (4 timber poles with drooping catenary string lights across the camp clearing)
   {
-    const poles = [[-1.4, 1.4], [3.6, 2.4], [6.2, -1.6], [1.8, -5.4]];
+    const poles = [[-1.4, 1.5], [3.6, 2.6], [6.6, -1.2], [1.9, -4.2]];
     const poleH = 2.65;
     poles.forEach(([px, pz]) => {
       const pk = kit(CAMP, px, pz);
@@ -3098,7 +3163,7 @@ function buildCamp() {
       hm.add(sl, i % 2 ? CANVAS : 0xc96446);
     }
     // brass stargazing telescope on wooden tripod aimed at the night sky
-    const ts = kit(CAMP, 3.8, 1.8, -0.35, -0.94);
+    const ts = kit(CAMP, 2.2, 3.4, -0.25, -0.97);
     for (let i = 0; i < 3; i++) {
       const a = i / 3 * Math.PI * 2;
       const leg = new THREE.CylinderGeometry(0.024, 0.03, 1.05, 5);
@@ -3108,8 +3173,8 @@ function buildCamp() {
     const tube = new THREE.CylinderGeometry(0.075, 0.055, 0.92, 10);
     tube.rotateX(0.95); tube.translate(0, 1.12, 0.08);
     ts.add(tube, 0xd8b25c, { shade: 0x9b7a38 });
-    // covered firewood rack stacked with split logs behind the campfire
-    const fw = kit(CAMP, 0.35, -4.5, 0.1, 0.99);
+    // covered firewood rack & tree-stump chopping block behind the campfire
+    const fw = kit(CAMP, -0.92, -5.3, 0.15, 0.99);
     [-0.65, 0.65].forEach(px => fw.box(0.08, 1.08, 0.56, TRIM, px, 0.54, 0));
     fw.box(1.5, 0.07, 0.74, SLATE, 0, 1.12, 0);
     for (let row = 0; row < 4; row++) for (let j = 0; j < 6; j++) {
@@ -3117,6 +3182,15 @@ function buildCamp() {
       lg.translate(-0.5 + j * 0.2, 0.14 + row * 0.14, 0);
       fw.add(lg, (row + j) % 2 ? 0x8f623e : 0x714b30);
     }
+    const cb = kit(CAMP, CAMP_WOOD[0], CAMP_WOOD[1]);
+    cb.cyl(0.27, 0.31, 0.44, 0x6f4b32, 0, 0.22, 0, 12);
+    cb.cyl(0.25, 0.25, 0.03, 0xdcb989, 0, 0.445, 0, 12);
+    // freshly split firewood pieces piled beside the chopping stump
+    [[0.36, -0.22, 0.4], [0.44, 0.08, -0.5], [0.28, 0.32, 1.1], [-0.14, -0.42, 0.8]].forEach(([lx, lz, ry], li) => {
+      const sl = new THREE.CylinderGeometry(0.062, 0.066, 0.44, 5);
+      sl.rotateZ(Math.PI / 2); sl.rotateY(ry); sl.translate(lx, 0.07 + (li % 2) * 0.04, lz);
+      cb.add(sl, li % 2 ? 0xd8b482 : 0x7b5336);
+    });
     // rustic hand-painted wooden trail signpost near the meadow fork
     const sg = kit(CAMP, -1.7, 4.3, 0.25, 0.96);
     sg.cyl(0.055, 0.068, 1.75, TRIM, 0, 0.87, 0, 7);
@@ -3124,7 +3198,7 @@ function buildCamp() {
     sg.box(0.78, 0.18, 0.05, CEDAR, 0.28, 1.24, -0.02, null, -0.22);
     sg.box(0.62, 0.16, 0.05, 0xb88652, 0.22, 0.98, 0.04, null, 0.06);
     // mossy meadow boulders framing the clearing
-    [[-8.6, 2.6, 0.42], [4.4, 3.2, 0.36], [9.8, -1.6, 0.46], [-2.0, -6.2, 0.4]].forEach(([rx, rz, sr], idx) => {
+    [[-8.6, 2.6, 0.42], [3.2, 4.4, 0.36], [11.6, -3.2, 0.46], [-2.4, -6.8, 0.4]].forEach(([rx, rz, sr], idx) => {
       const rk = kit(CAMP, rx, rz);
       const g = lump(sr, 1, 0.28, 210 + idx); g.scale(1.2, 0.65, 1.0); g.translate(0, sr * 0.35, 0);
       rk.add(g, idx % 2 ? STONE : 0x9c988c, { kind: 'ROCK', shade: 0x6f747d, breakMul: 0.45 });
@@ -3190,9 +3264,78 @@ await slice();
 flushBatches();
 await slice();
 
-// ---------- 小院烟火气 & 星球生机: 袅袅炊烟、阿黄、大橘、游动锦鲤、白鹭与夜晚萤火虫 ----------
-const homeLife = { smoke: null, puffs: [], dog: null, cat: null, pondKoi: null, koiList: [], birds: [], tmp: new THREE.Matrix4() };
+// ---------- 小院烟火气 & 星球生机: 凉亭躺椅上的对象、露营地八位忙碌 NPC、袅袅炊烟、阿黄、大橘、游动锦鲤、白鹭与夜晚萤火虫 ----------
+const homeLife = { smoke: null, puffs: [], dog: null, cat: null, partner: null, lounger: null, pondKoi: null, koiList: [], birds: [], tmp: new THREE.Matrix4() };
+const campLife = { npcs: [], chopLog: null };
+const partnerLookFor = look => (look && look.g === 'f'
+  ? { g: 'm', h: 3, hc: 0, t: 3, b: 1, s: 2 }
+  : { g: 'f', h: 2, hc: 1, t: 2, b: 1, s: 2 });
+
 function buildHomeLife() {
+  // 0) 凉亭下的竹木躺椅与躺在上面的「对象」 (Bamboo-and-cedar recliner lounger under the pavilion + reclining partner)
+  {
+    const grp = new THREE.Group();
+    const WOOD = 0x764b30, BAMB = 0xd2ad70, CUSH = 0xf6efe0, PIL = 0xe07a5f;
+    // crossed A-frame side legs & seat rails
+    [-0.3, 0.3].forEach(sx => {
+      grp.add(box(0.045, 0.045, 0.62, WOOD, sx, 0.26, 0.06));
+      const legF = box(0.042, 0.31, 0.045, WOOD, sx, 0.145, 0.28); legF.rotation.x = 0.24; grp.add(legF);
+      const legB = box(0.042, 0.34, 0.045, WOOD, sx, 0.15, -0.18); legB.rotation.x = -0.32; grp.add(legB);
+      const backBrace = box(0.04, 0.56, 0.042, WOOD, sx, 0.26, -0.44); backBrace.rotation.x = 0.22; grp.add(backBrace);
+      // reclined backrest side rails (0.90 rad from vertical)
+      const bRail = box(0.045, 0.78, 0.045, WOOD, sx, 0.27 + 0.39 * Math.cos(0.9), -0.08 - 0.39 * Math.sin(0.9));
+      bRail.rotation.x = -0.9; grp.add(bRail);
+      // gently sloped footrest rails
+      const fRail = box(0.042, 0.042, 0.38, WOOD, sx, 0.22, 0.45);
+      fRail.rotation.x = 0.24; grp.add(fRail);
+      const fLeg = box(0.038, 0.19, 0.04, WOOD, sx, 0.095, 0.58); grp.add(fLeg);
+      // smooth wooden armrests & front armrest posts
+      const arm = box(0.058, 0.036, 0.56, WOOD, sx, 0.45, -0.05);
+      arm.rotation.x = 0.14; grp.add(arm);
+      grp.add(box(0.04, 0.18, 0.04, WOOD, sx, 0.34, 0.2));
+    });
+    // woven bamboo slats across seat, backrest & footrest + soft cream cushion & coral headrest pillow
+    for (let i = 0; i < 6; i++) grp.add(box(0.56, 0.024, 0.052, BAMB, 0, 0.265, -0.08 + i * 0.07));
+    for (let i = 0; i < 5; i++) {
+      const s = 0.05 + i * 0.072;
+      const sl = box(0.56, 0.022, 0.05, BAMB, 0, 0.265 - s * Math.sin(0.24), 0.28 + s * Math.cos(0.24));
+      sl.rotation.x = 0.24; grp.add(sl);
+    }
+    for (let i = 0; i < 8; i++) {
+      const u = 0.06 + i * 0.092;
+      const sl = box(0.56, 0.052, 0.024, BAMB, 0, 0.27 + u * Math.cos(0.9), -0.08 - u * Math.sin(0.9));
+      sl.rotation.x = -0.9; grp.add(sl);
+    }
+    grp.add(box(0.52, 0.048, 0.36, CUSH, 0, 0.292, 0.08, { breakMul: 0.15 }));
+    const bPad = box(0.52, 0.62, 0.046, CUSH, 0, 0.27 + 0.34 * Math.cos(0.9) + 0.02, -0.08 - 0.34 * Math.sin(0.9) + 0.02, { breakMul: 0.15 });
+    bPad.rotation.x = -0.9; grp.add(bPad);
+    const pil = mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 10).rotateZ(Math.PI / 2), PIL, { breakMul: 0.15 });
+    pil.position.set(0, 0.64, -0.47); grp.add(pil);
+
+    const mountPartner = look => {
+      if (homeLife.partner) grp.remove(homeLife.partner.a.root);
+      const a = makeNpcAvatar(partnerLookFor(look));
+      a.root.position.set(0, -0.02, 0.02);
+      // woven round bamboo fan (蒲扇) held in the right hand
+      const fan = new THREE.Group();
+      fan.position.set(0, -0.32, 0);
+      fan.rotation.set(1.88, 0, 0.32);
+      fan.add(cyl(0.014, 0.014, 0.14, 0x8c5d3e, 0, 0.06, 0, 6, AV_O));
+      const leaf = cyl(0.115, 0.115, 0.018, 0xf2dfb0, 0, 0.2, 0, 14, AV_O);
+      leaf.rotation.x = Math.PI / 2; fan.add(leaf);
+      const rim = mesh(new THREE.TorusGeometry(0.115, 0.012, 5, 16), 0xc97b58, AV_O);
+      rim.position.y = 0.2; fan.add(rim);
+      a.armR.add(fan);
+      grp.add(a.root);
+      homeLife.partner = { a, fan };
+    };
+    mountPartner(myLook);
+    onMyLookChange = look => { if (W && W.key === 'hangzhou') { mountPartner(look); updateHomeLife(elapsed); } };
+    placeFrame(grp, L(HOME, HOME_LOUNGER.x, HOME_LOUNGER.z), LT(HOME, HOME_LOUNGER.fx, HOME_LOUNGER.fz));
+    addObj(grp);
+    homeLife.lounger = grp;
+  }
+
   // 1) 袅袅炊烟 rising from the main house chimney & west kitchen wing chimney
   const chimneys = [
     { x: -2.92, z: -12.58, h: 5.52, n: 12, spread: 1.0 },
@@ -3399,7 +3542,166 @@ function buildHomeLife() {
   }
 }
 
+function buildCampLife() {
+  campLife.npcs = [];
+  campLife.chopLog = null;
+  const tarpDir = L(CAMP, CAMP_TARP[0], CAMP_TARP[1]), tarpFwd = LT(CAMP, -0.74, -0.67);
+  const tarpM = frameMatrix(tarpDir, tarpFwd);
+  const placeInTarp = (obj, lx, lz, lfx, lfz, yOff = 0) => {
+    const p = new THREE.Vector3(lx, yOff, lz).applyMatrix4(tarpM);
+    const d = p.clone().normalize();
+    const f = new THREE.Vector3(lx + lfx, yOff, lz + lfz).applyMatrix4(tarpM).sub(p);
+    placeFrame(obj, d, f, -yOff);
+  };
+
+  // upright unsplit firewood log resting on top of the chopping stump (jolts when the axe strikes)
+  {
+    const lg = new THREE.Group();
+    lg.add(cyl(0.088, 0.092, 0.3, 0x7b5336, 0, 0.15, 0, 8));
+    lg.add(cyl(0.08, 0.08, 0.015, 0xe2c18e, 0, 0.302, 0, 8));
+    placeFrame(lg, L(CAMP, CAMP_WOOD[0], CAMP_WOOD[1]), LT(CAMP, 1, 0), -0.45);
+    addObj(lg);
+    campLife.chopLog = { root: lg, baseY: lg.position.clone(), up: L(CAMP, CAMP_WOOD[0], CAMP_WOOD[1]).clone() };
+  }
+
+  // NPC 1: 切菜大厨 (Chopping vegetables with a steel kitchen cleaver at the camp prep counter)
+  {
+    const a = makeNpcAvatar({ g: 'f', h: 0, hc: 0, t: 5, b: 2, s: 1 });
+    a.body.add(box(0.24, 0.28, 0.04, 0xf7f5ef, 0, 0.09, 0.165, AV_O));                 // crisp chef apron
+    const knife = new THREE.Group();
+    knife.position.set(0, -0.32, 0); knife.rotation.x = 2.06;
+    knife.add(cyl(0.018, 0.02, 0.12, 0x6b432e, 0, 0.05, 0, 6, AV_O));
+    knife.add(box(0.014, 0.19, 0.095, 0xd8dfe6, 0, 0.2, 0.02, AV_O));                  // steel cleaver blade
+    a.armR.add(knife);
+    placeInTarp(a.root, -0.52, -0.58, 0, 1);
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'chopVeggie', a });
+  }
+
+  // NPC 2: 砍柴壮汉 (Swinging a woodcutter's axe onto the chopping stump beside the firewood rack)
+  {
+    const a = makeNpcAvatar({ g: 'm', h: 1, hc: 0, t: 2, b: 0, s: 4 });
+    const axe = new THREE.Group();
+    axe.position.set(0, -0.32, 0); axe.rotation.x = 2.16;
+    axe.add(cyl(0.02, 0.024, 0.54, 0x8c5d3e, 0, 0.22, 0, 7, AV_O));                    // hickory axe shaft
+    axe.add(box(0.036, 0.12, 0.16, 0x3b4148, 0, 0.44, 0.04, AV_O));                    // forged iron head
+    axe.add(box(0.02, 0.14, 0.045, 0xdce3ea, 0, 0.44, 0.13, AV_O));                    // bright steel blade edge
+    a.armR.add(axe);
+    placeFrame(a.root, L(CAMP, CAMP_WOOD[0] - 0.68, CAMP_WOOD[1] + 0.1), LT(CAMP, 0.98, -0.15));
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'chopWood', a });
+  }
+
+  // NPC 3: 抱柴送柴的小伙伴 (Carrying split firewood back and forth between the woodpile and campfire)
+  {
+    const a = makeNpcAvatar({ g: 'm', h: 2, hc: 2, t: 0, b: 4, s: 3 });
+    const bundle = new THREE.Group();
+    bundle.position.set(0, 0.12, 0.25);
+    [[-0.04, 0], [0.04, 0.055], [0, -0.05]].forEach(([dz, dy], li) => {
+      const lg = cyl(0.048, 0.052, 0.42, li % 2 ? 0x8c5f3c : 0x6e482d, 0, dy, dz, 6, AV_O);
+      lg.rotation.z = Math.PI / 2; bundle.add(lg);
+    });
+    a.body.add(bundle);
+    const pts = [[0.55, -3.15], [0.96, -2.58], [1.32, -2.06]];
+    const cum = polyLen(pts);
+    placeFrame(a.root, L(CAMP, pts[0][0], pts[0][1]), LT(CAMP, 0.7, 0.7));
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'carryWood', a, pts, cum, len: cum.at(-1) });
+  }
+
+  // NPC 4: 篝火烤串主理人 (Roasting sizzling skewers over the stone campfire)
+  {
+    const a = makeNpcAvatar({ g: 'f', h: 2, hc: 1, t: 6, b: 4, s: 0 });
+    const sk = new THREE.Group();
+    sk.position.set(0, -0.32, 0); sk.rotation.x = 2.28;
+    sk.add(cyl(0.01, 0.012, 0.56, 0xc9a56a, 0, 0.26, 0, 5, AV_O));
+    [[0.34, 0xb84a32], [0.4, 0x6bb052], [0.46, 0xe8b442], [0.52, 0xa8432e]].forEach(([sy, col]) => {
+      sk.add(ball(0.036, col, 0, sy, 0, AV_O));
+    });
+    a.armR.add(sk);
+    placeFrame(a.root, L(CAMP, 3.08, -1.42), LT(CAMP, -0.97, 0.2));
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'roastSkewer', a, sk });
+  }
+
+  // NPC 5: 篝火弹吉他歌手 (Sitting on the southwest log bench strumming an acoustic guitar)
+  {
+    const a = makeNpcAvatar({ g: 'm', h: 0, hc: 3, t: 7, b: 2, s: 2 });
+    const gt = new THREE.Group();
+    gt.position.set(0.03, 0.13, 0.21); gt.rotation.z = 0.34;
+    const bout1 = cyl(0.13, 0.13, 0.07, 0xd89448, 0.08, 0, 0, 12, AV_O); bout1.rotation.x = Math.PI / 2; gt.add(bout1);
+    const bout2 = cyl(0.1, 0.1, 0.07, 0xd89448, -0.06, 0, 0, 12, AV_O); bout2.rotation.x = Math.PI / 2; gt.add(bout2);
+    const hole = cyl(0.042, 0.042, 0.076, 0x2c221c, 0.0, 0, 0, 10, AV_O); hole.rotation.x = Math.PI / 2; gt.add(hole);
+    const neck = box(0.32, 0.038, 0.03, 0x5c3a24, -0.26, 0, 0.01, AV_O); gt.add(neck);
+    a.body.add(gt);
+    const ang = 2.25, bx = CAMP_FIRE[0] + Math.cos(ang) * 2.0, bz = CAMP_FIRE[1] + Math.sin(ang) * 2.0;
+    placeFrame(a.root, L(CAMP, bx, bz), LT(CAMP, -Math.cos(ang), -Math.sin(ang)), 0.14);
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'playGuitar', a });
+  }
+
+  // NPC 6: 钉地钉整帐篷的露营达人 (Crouching by Tent 2's front guy-line hammering a tent peg)
+  {
+    const a = makeNpcAvatar({ g: 'm', h: 3, hc: 4, t: 1, b: 3, s: 4 });
+    const ml = new THREE.Group();
+    ml.position.set(0, -0.32, 0); ml.rotation.x = 1.95;
+    ml.add(cyl(0.016, 0.018, 0.28, 0x8c5d3e, 0, 0.12, 0, 6, AV_O));
+    const hd = cyl(0.042, 0.042, 0.13, 0xd8a848, 0, 0.25, 0, 8, AV_O); hd.rotation.x = Math.PI / 2; ml.add(hd);
+    a.armR.add(ml);
+    placeFrame(a.root, L(CAMP, 5.22, -3.55), LT(CAMP, 0.72, -0.69), 0.14);
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'pegTent', a });
+  }
+
+  // NPC 7: 煮汤手冲料理师 (Stirring the simmering camp soup pot next to the veggie chef)
+  {
+    const a = makeNpcAvatar({ g: 'f', h: 3, hc: 0, t: 4, b: 1, s: 2 });
+    const ladle = new THREE.Group();
+    ladle.position.set(0, -0.32, 0); ladle.rotation.x = 2.25;
+    ladle.add(cyl(0.013, 0.015, 0.34, 0x9c6a42, 0, 0.15, 0, 6, AV_O));
+    ladle.add(ball(0.042, 0x7b4f32, 0, 0.32, 0.02, AV_O));
+    a.armR.add(ladle);
+    placeInTarp(a.root, 0.46, -0.58, 0, 1);
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'brewSoup', a });
+  }
+
+  // NPC 8: 3号帐篷前看书喝热饮的伙伴 (Seated in the camp chair outside Tent 3 reading a book & sipping coffee)
+  {
+    const a = makeNpcAvatar({ g: 'f', h: 1, hc: 2, t: 3, b: 5, s: 2 });
+    const book = new THREE.Group();
+    book.position.set(0.06, -0.32, 0.04); book.rotation.set(0.95, 0, -0.25);
+    const pgL = box(0.11, 0.15, 0.02, 0xf8f3e6, -0.052, 0, 0, AV_O); pgL.rotation.y = 0.28; book.add(pgL);
+    const pgR = box(0.11, 0.15, 0.02, 0xf8f3e6, 0.052, 0, 0, AV_O); pgR.rotation.y = -0.28; book.add(pgR);
+    book.add(box(0.22, 0.156, 0.014, 0x4b7c6e, 0, 0, -0.014, AV_O));
+    a.armL.add(book);
+    const mug = new THREE.Group();
+    mug.position.set(0, -0.32, 0.03); mug.rotation.x = 0.9;
+    mug.add(cyl(0.044, 0.042, 0.085, 0xc84b3a, 0, 0.04, 0, 8, AV_O));
+    a.armR.add(mug);
+    placeFrame(a.root, L(CAMP, 7.55, -1.65), LT(CAMP, -0.88, 0.47), 0.16);
+    addObj(a.root);
+    campLife.npcs.push({ kind: 'readDrink', a, mug });
+  }
+}
+
 function updateHomeLife(t) {
+  // reclining partner (对象) on the bamboo lounger under the courtyard pavilion
+  const pt = homeLife.partner;
+  if (pt) {
+    const { a } = pt;
+    const pDir = L(HOME, HOME_LOUNGER.x, HOME_LOUNGER.z);
+    const nearMe = avatarDir && avatarDir.lengthSq() > 0.5 && pDir.angleTo(avatarDir) * R < 4.8;
+    const fanSpd = nearMe ? 4.2 : 2.3;
+    a.body.position.y = 0.5;
+    a.body.rotation.x = -0.9 + 0.015 * Math.sin(t * 1.8);
+    a.body.rotation.y = nearMe ? 0.14 * Math.sin(t * 1.4) : 0.03 * Math.sin(t * 0.6);
+    a.legL.rotation.set(-1.28 + 0.03 * Math.sin(t * 1.3), 0, -0.06);
+    a.legR.rotation.set(-1.23 - 0.04 * Math.sin(t * 1.3 + 0.9), 0, 0.07);
+    a.armL.rotation.set(-0.42, 0, -0.22);
+    a.armR.rotation.set(-0.54 + 0.08 * Math.sin(t * fanSpd), 0, 0.18 + 0.14 * Math.sin(t * fanSpd));
+    a.hair.rotation.x = 0.22;
+  }
   // chimney smoke
   const sm = homeLife.smoke;
   if (sm) {
@@ -3477,9 +3779,119 @@ function updateHomeLife(t) {
     b.wingL.rotation.z = -flap; b.wingR.rotation.z = flap;
   });
 }
+function updateCampLife(t) {
+  for (const n of campLife.npcs) {
+    const { a, kind } = n;
+    if (kind === 'chopVeggie') {
+      // rhythmic rapid chopping bursts with brief pause to slide vegetables across the cutting board
+      const cyc = (t * 0.85) % 1;
+      const chopping = cyc < 0.72;
+      const chop = chopping ? Math.abs(Math.sin(cyc / 0.72 * Math.PI * 5)) : 0;
+      a.body.position.y = 0.5 + 0.008 * chop;
+      a.body.rotation.set(0.16 + 0.04 * (1 - chop) * (chopping ? 1 : 0), chopping ? 0 : 0.08 * Math.sin(cyc * 22), 0);
+      a.legL.rotation.set(0, 0, -0.04); a.legR.rotation.set(0, 0, 0.04);
+      a.armL.rotation.set(-0.84, 0, chopping ? 0.18 : 0.1 + 0.12 * Math.sin(cyc * 20));
+      a.armR.rotation.set(chopping ? -0.65 - 0.42 * chop : -0.82, 0, 0.08);
+      a.hair.rotation.x = 0.05 * chop;
+    } else if (kind === 'chopWood') {
+      // full wood-splitting cycle: wind up high overhead → fast power downstroke → impact hold → lift
+      const ph = (t / 1.75) % 1;
+      let lift = 0, lean = 0.12, jolt = 0;
+      if (ph < 0.52) {
+        const u = sstep(0, 1, ph / 0.52);
+        lift = u; lean = 0.1 - 0.24 * u;
+      } else if (ph < 0.66) {
+        const u = (ph - 0.52) / 0.14;
+        lift = 1 - u * u; lean = -0.14 + 0.5 * (u * u);
+      } else if (ph < 0.8) {
+        lift = 0; lean = 0.36;
+        jolt = Math.exp(-(ph - 0.66) * 28) * Math.sin((ph - 0.66) * 90) * 0.035;
+      } else {
+        const u = sstep(0, 1, (ph - 0.8) / 0.2);
+        lift = 0; lean = 0.36 - 0.26 * u;
+      }
+      a.body.position.y = 0.49 - 0.03 * Math.max(0, lean);
+      a.body.rotation.set(lean, 0, 0);
+      a.legL.rotation.set(-0.14, 0, -0.08); a.legR.rotation.set(0.14, 0, 0.08);
+      const armX = -0.78 - 1.65 * lift;
+      a.armR.rotation.set(armX, 0, -0.08);
+      a.armL.rotation.set(armX + 0.08, 0, 0.34);
+      a.hair.rotation.x = -0.14 * lean;
+      if (campLife.chopLog) {
+        const cl = campLife.chopLog;
+        cl.root.position.copy(cl.baseY).addScaledVector(cl.up, -Math.abs(jolt));
+      }
+    } else if (kind === 'carryWood') {
+      // walk back and forth with split logs, pausing at each end to load / unload
+      const period = 8.4, ph = (t % period) / period;
+      let u = 0, moving = 0, bend = 0;
+      if (ph < 0.12) { u = 0; bend = Math.sin(ph / 0.12 * Math.PI); }
+      else if (ph < 0.5) { u = (ph - 0.12) / 0.38; moving = 1; }
+      else if (ph < 0.62) { u = 1; bend = Math.sin((ph - 0.5) / 0.12 * Math.PI); }
+      else { u = 1 - (ph - 0.62) / 0.38; moving = 1; }
+      const fwdSgn = ph < 0.56 ? 1 : -1;
+      const { p, dir } = polyAtS(n.pts, n.cum, u * n.len);
+      placeFrame(a.root, L(CAMP, p[0], p[1]), LT(CAMP, dir[0] * fwdSgn, dir[1] * fwdSgn));
+      const sw = Math.sin(t * 7.5) * 0.65 * moving;
+      a.legL.rotation.set(sw, 0, 0); a.legR.rotation.set(-sw, 0, 0);
+      a.body.position.y = 0.5 + Math.abs(Math.cos(t * 7.5)) * 0.04 * moving - 0.04 * bend;
+      a.body.rotation.set(0.12 * moving + 0.32 * bend, 0, 0);
+      a.armL.rotation.set(-1.04 - 0.12 * bend, 0, 0.12);
+      a.armR.rotation.set(-1.04 - 0.12 * bend, 0, -0.12);
+      a.hair.rotation.x = -0.08 * moving;
+    } else if (kind === 'roastSkewer') {
+      // leaning toward the campfire, turning & flipping the BBQ skewer over the flames
+      const w = Math.sin(t * 2.3);
+      a.body.position.y = 0.49 + 0.008 * Math.sin(t * 2);
+      a.body.rotation.set(0.2 + 0.04 * Math.sin(t * 1.1), 0.06 * Math.sin(t * 0.9), 0);
+      a.legL.rotation.set(-0.08, 0, -0.04); a.legR.rotation.set(0.06, 0, 0.04);
+      a.armR.rotation.set(-0.96 + 0.08 * Math.sin(t * 3.1), 0.12 * w, 0.08);
+      n.sk.rotation.y = 0.85 * Math.sin(t * 2.6);
+      a.armL.rotation.set(-0.35 + 0.12 * Math.sin(t * 1.5), 0, -0.16);
+    } else if (kind === 'playGuitar') {
+      // seated on the campfire log bench, swaying to the melody and strumming chords
+      a.body.position.y = 0.48 + 0.012 * Math.abs(Math.sin(t * 3.4));
+      a.body.rotation.set(-0.06, 0.08 * Math.sin(t * 1.7), 0.09 * Math.sin(t * 3.4));
+      a.legL.rotation.set(-1.22, 0, -0.08); a.legR.rotation.set(-1.18, 0, 0.08);
+      a.armL.rotation.set(-0.88, 0, 0.28);
+      a.armR.rotation.set(-0.76 + 0.2 * Math.sin(t * 10.5), 0, -0.3 + 0.06 * Math.cos(t * 10.5));
+      a.hair.rotation.z = -0.08 * Math.sin(t * 3.4);
+    } else if (kind === 'pegTent') {
+      // crouched by Tent 2's corner stake, hammering 4 times then pausing to inspect the guy-rope
+      const cyc = (t * 0.62) % 1;
+      const hammering = cyc < 0.65;
+      const tap = hammering ? Math.abs(Math.sin(cyc / 0.65 * Math.PI * 4)) : 0;
+      a.body.position.y = 0.42;
+      a.body.rotation.set(hammering ? 0.46 - 0.06 * tap : 0.34, hammering ? 0 : 0.12 * Math.sin(cyc * 18), 0);
+      a.legL.rotation.set(-0.98, 0, -0.06); a.legR.rotation.set(0.72, 0, 0.06);
+      a.armL.rotation.set(-0.88, 0, 0.12);
+      a.armR.rotation.set(hammering ? -0.66 - 0.48 * tap : -0.85, 0, 0.06);
+    } else if (kind === 'brewSoup') {
+      // stirring the simmering camp pot in smooth circles & checking the aroma
+      const ang = t * 2.8;
+      a.body.position.y = 0.5 + 0.006 * Math.sin(t * 2.1);
+      a.body.rotation.set(0.12 + 0.03 * Math.sin(t * 1.2), 0.07 * Math.cos(t * 0.9), 0);
+      a.legL.rotation.set(0, 0, -0.03); a.legR.rotation.set(0, 0, 0.03);
+      a.armR.rotation.set(-0.9 + 0.11 * Math.sin(ang), 0, 0.1 + 0.12 * Math.cos(ang));
+      a.armL.rotation.set(-0.32, 0, -0.15);
+    } else if (kind === 'readDrink') {
+      // seated in the camp chair outside Tent 3, reading & lifting the enamel mug for a warm sip
+      const ph = (t % 5.6) / 5.6;
+      const sip = ph > 0.68 && ph < 0.92 ? Math.sin((ph - 0.68) / 0.24 * Math.PI) : 0;
+      a.body.position.y = 0.48;
+      a.body.rotation.set(-0.14 - 0.05 * sip, 0.07 * Math.sin(t * 0.8) * (1 - sip), 0);
+      a.legL.rotation.set(-1.24, 0, -0.06); a.legR.rotation.set(-1.2, 0, 0.06);
+      a.armL.rotation.set(-0.92, 0, 0.22);
+      a.armR.rotation.set(-0.72 - 0.72 * sip, 0, -0.14 + 0.24 * sip);
+      n.mug.rotation.x = 0.9 - 0.55 * sip;
+    }
+  }
+}
 buildHomeLife();
+buildCampLife();
 updateCampfire(0);
 updateHomeLife(0);
+updateCampLife(0);
 
 await slice();
 // ---------- boats (moved every frame, each carrying a warm glowing bow lantern at night) ----------
@@ -3507,7 +3919,7 @@ siteKeepout = function (d, m = 0) {
   if ((p = local(HOME, d)) && inRect(p, HOME_FLAT.x0 - 0.6 - m, HOME_FLAT.x1 + 0.6 + m, HOME_FLAT.z0 - 0.6 - m, HOME.roadZ + 1)) return true;
   if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.6 + m) return true;
   if ((p = local(TEA, d)) && (Math.hypot(p.x, p.z + 1.8) < 14.2 + m || inRect(p, -5 - m, 5 + m, 8, TEA.roadZ + 1))) return true;
-  if ((p = local(CAMP, d)) && inRect(p, -11.8 - m, 11.8 + m, -9.8 - m, CAMP.roadZ + 1)) return true;
+  if ((p = local(CAMP, d)) && inRect(p, -12.4 - m, 13.0 + m, -10.5 - m, CAMP.roadZ + 1)) return true;
   if ((p = local(LAKE, d)) && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1)) {
     const sd = lakeSd(p);
     if (sd < 0.4 + m * 1.8 || polyD(p, YGD) < 1.1 + m) return true;
@@ -3552,8 +3964,8 @@ await slice();
   {
     // tiered cel-shaded evergreen pines framing 山野书屋露营地 & 龙井茶山 ridge
     const pineSpots = [
-      [CAMP, -10.4, -6.4, 1.18], [CAMP, -7.8, -7.8, 1.05], [CAMP, -2.2, -8.2, 1.25], [CAMP, 1.6, -8.8, 1.12],
-      [CAMP, 4.8, -8.8, 1.22], [CAMP, 10.2, -7.2, 1.15], [CAMP, 11.2, -2.0, 1.08], [CAMP, 10.6, 2.6, 0.95],
+      [CAMP, -10.4, -6.4, 1.18], [CAMP, -7.8, -7.8, 1.05], [CAMP, -2.6, -8.4, 1.25], [CAMP, 1.4, -9.6, 1.12],
+      [CAMP, 5.4, -9.6, 1.22], [CAMP, 10.6, -7.6, 1.15], [CAMP, 12.4, -2.0, 1.08], [CAMP, 11.4, 3.0, 0.95],
       [CAMP, -10.5, 2.2, 0.98], [TEA, -11.4, -6.2, 1.1], [TEA, 11.6, -5.6, 1.08],
     ];
     const pm = pineSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.06));
@@ -3566,7 +3978,7 @@ await slice();
     [pt, pc].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
 
     // warm autumn crimson-amber maples (红枫) at 山野书屋露营地 & 西湖
-    const mapleSpots = [[CAMP, -9.2, -4.6, 1.15], [CAMP, 8.6, -6.2, 1.08], [LAKE, -10.8, 12.2, 1.05]];
+    const mapleSpots = [[CAMP, -9.2, -4.6, 1.15], [CAMP, 9.8, -6.8, 1.08], [LAKE, -10.8, 12.2, 1.05]];
     const mm = mapleSpots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.04));
     const mTrunk = new THREE.CylinderGeometry(0.07, 0.11, 1.15, 7); mTrunk.translate(0, 0.57, 0);
     const mCrown = canopy([[0, 1.5, 0, 0.72], [0.46, 1.25, 0.14, 0.5], [-0.42, 1.28, -0.1, 0.52], [0.06, 1.95, -0.05, 0.45]], 97);
@@ -3624,7 +4036,7 @@ await slice();
   }
   {
     // persimmon trees: three in 西溪湿地 plus a lush old persimmon tree right beside the rural house
-    const spots = [[XIXI, 3.7, -2.9, 1.0], [XIXI, -7.6, 1.6, 1.0], [XIXI, 7.2, -1.9, 1.0], [HOME, 6.2, -10.5, 1.38]];
+    const spots = [[XIXI, 3.7, -2.9, 1.0], [XIXI, -7.6, 1.6, 1.0], [XIXI, 7.2, -1.9, 1.0], [HOME, 5.7, -11.6, 1.32]];
     const ms = spots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.03));
     const trunk = new THREE.CylinderGeometry(0.07, 0.1, 1.0, 7); trunk.translate(0, 0.5, 0);
     const crown = canopy([[0, 1.35, 0, 0.62], [0.4, 1.12, 0.1, 0.44], [-0.38, 1.16, -0.1, 0.45]], 71);
@@ -3680,7 +4092,7 @@ await slice();
     const bm = scatterDirs(Math.round(105 * AREA * TREE_SHARE), 0.035, 0.3, 0.35, 32000 * TRIES, null, treeFill).map(d => matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.6, 0.08));
     [[-12.1, -1.2], [-12.1, -11.2], [12.1, -2.5], [12.1, -9.8], [12.1, -14.2], [-8.8, -15.4], [8.8, -15.4], [3.1, 0.7], [-2.9, 0.7], [6.2, 0.8], [-4.8, 2.3], [-9.2, 2.3], [13.8, -1.0]]
       .forEach(([x, z]) => bm.push(matrixOn(L(HOME, x, z), rand() * 6.28, 0.7 + rand() * 0.25, 0.08)));
-    [[-9.5, -2.5], [-8.4, 1.4], [-2.4, -6.5], [3.4, -7.6], [8.4, -6.6], [9.6, 2.2], [5.2, 3.0]]
+    [[-9.5, -2.5], [-8.4, 1.4], [-3.0, -6.8], [4.6, -8.6], [9.6, -6.2], [10.4, 2.8], [3.0, 4.6]]
       .forEach(([x, z]) => bm.push(matrixOn(L(CAMP, x, z), rand() * 6.28, 0.72 + rand() * 0.28, 0.08)));
     const bushes = new THREE.InstancedMesh(bg, toon(0x6aae5c, { kind: 'FOLIAGE', shade: 0x336f5c, breakMul: 0.75, noiseScale: 1.6 }), bm.length);
     const bc = new THREE.Color();
@@ -3792,7 +4204,7 @@ await slice();
   addObj(flowers);
 }
 
-W.update = t => { updateBoats(t); updateXixi(t); updateHomeLife(t); updateCampfire(t); };
+W.update = t => { updateBoats(t); updateXixi(t); updateHomeLife(t); updateCampLife(t); updateCampfire(t); };
 // 西湖's overview: from anywhere round the lake, pull smoothly back over the miniature shimmering lake
 W.overview = { s: LAKE, near: d => nearLake(d), centre: [0.5, -0.5], label: '俯瞰西湖', zoom: 3.75, pitch: 1.15, ahead: 11 };
 W.lawnEx = HOME.ex.clone();
@@ -4584,6 +4996,7 @@ function aimSun(ahead = -5) {
   sun.target.updateMatrixWorld();
 }
 function disposeWorld() {
+  onMyLookChange = null;
   if (!W) return;
   scene.remove(planet);
   planet.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
