@@ -1,10 +1,17 @@
 ---
 import CommunityLayout from '../../layouts/CommunityLayout.astro';
 ---
-<CommunityLayout title="社区" analytics>
+<CommunityLayout title="社区广场" analytics>
   <section data-view="list">
     <div class="community-shell"><div class="community-main">
-    <div class="community-heading"><div><p class="community-eyebrow">社区广场 <em>COMMUNITY</em></p><div class="community-title-row"><h1>社区</h1><p class="community-tagline">认真介绍自己，认识同频的人</p></div></div><span class="community-sort">最新</span></div>
+    <nav class="community-breadcrumb" aria-label="面包屑">
+      <ol>
+        <li><a href="/" data-astro-reload>首页</a></li>
+        <li><a href="/lab" data-astro-reload>实验室</a></li>
+        <li><a href="/meet" aria-current="page" data-astro-reload>社区广场</a></li>
+      </ol>
+    </nav>
+    <div class="community-heading"><div class="community-title-row"><h1>社区广场</h1><p class="community-tagline">认真介绍自己，认识同频的人</p></div><span class="community-sort">最新</span></div>
     <p id="community-message" role="status" aria-live="polite" class="community-message">正在加载帖子…</p>
     <div id="post-list" class="post-list"></div>
     <button id="load-more" class="community-button secondary" hidden>加载更多</button>

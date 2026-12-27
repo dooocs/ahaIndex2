@@ -136,6 +136,10 @@ try {
  await page.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/meet');
  await page.getByRole('link',{name:'想找一个一起逛书店的人'}).waitFor();
  assert.equal(await page.locator('.site-nav [aria-current="page"]').getAttribute('href'),'/lab');
+ const meetBreadcrumb = page.getByRole('navigation',{name:'面包屑'});
+ assert.equal(await meetBreadcrumb.getByRole('link',{name:'首页',exact:true}).getAttribute('href'),'/');
+ assert.equal(await meetBreadcrumb.getByRole('link',{name:'实验室',exact:true}).getAttribute('href'),'/lab');
+ assert.equal(await meetBreadcrumb.locator('[aria-current="page"]').innerText(),'社区广场');
  if (checkHomepage) {
    for (const link of [page.getByRole('link',{name:'每周情报',exact:true}),page.locator('.masthead .logo')]) {
      const response = page.waitForResponse(r => r.request().isNavigationRequest() && r.url() === `${origin}/`,{timeout:180000});

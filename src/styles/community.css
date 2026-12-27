@@ -25,8 +25,17 @@
 .community-side h2::after, .section-label::after { content: ''; flex: 1; height: 1px; background: var(--c-rule); }
 .community-eyebrow, .post-number { font: 400 11px/1.6 var(--fm); color: var(--c-soft); }
 .community-eyebrow em { color: var(--c-red); font-style: normal; margin-left: 12px; }
+.community-breadcrumb { margin: 0 0 12px; font: 400 13px/24px var(--fd); color: var(--c-soft); min-width: 0; }
+.community-breadcrumb > ol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.community-breadcrumb > ol > li { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.community-breadcrumb > ol > li + li::before { content: "/"; content: "/" / ""; color: #9c9488; }
+.community-breadcrumb > ol > li > a { color: inherit; text-decoration: none; }
+.community-breadcrumb > ol > li > a:not([aria-current="page"]):hover { color: #9e2a1e; text-decoration: underline; text-decoration-color: currentColor; }
+.community-breadcrumb > ol > li > a:focus-visible { position: relative; z-index: 1; outline: 2px solid #9e2a1e; outline-offset: 3px; }
+.community-breadcrumb > ol > li > a[aria-current="page"] { color: var(--c-ink); font-weight: 500; }
+.community-breadcrumb > ol > li > a[aria-current="page"]:hover { text-decoration: none; }
 .community-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.community-heading h1 { margin-bottom: 0; }
+.community-heading h1 { margin: 0; }
 .community-title-row { display: flex; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; }
 .community-tagline { margin: 0; font: 400 16px/1.6 var(--fs); color: var(--c-body); }
 .community-sort { font: 12px var(--fm); border-bottom: 2px solid var(--c-red); padding-bottom: 4px; }
@@ -270,4 +279,10 @@
   .auth-section { padding: 32px 24px 48px; }
   .mobile-publish { display: block; position: sticky; bottom: 0; padding: 12px 16px; background: var(--c-paper); border-top: 1px solid var(--c-rule); z-index: 2; }
   .list-side .publish-link { display: none; }
+}
+@media (max-width: 370px) {
+  .community-breadcrumb > ol, .community-breadcrumb > ol > li { gap: 6px; }
+}
+@media (forced-colors: active) {
+  .community-breadcrumb > ol > li > a[aria-current="page"] { text-decoration: underline; }
 }
