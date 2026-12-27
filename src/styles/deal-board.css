@@ -196,10 +196,11 @@ deal-board {
   .tabs-bar{padding-top:0}
   .tab{height:33px}
   .market{height:23px;padding:0 8px}
-  .tools{padding-block:6px}
+  .tools{padding-block:5px}
+  .notice{padding-bottom:4px}
   .board-table > thead > tr > th{height:25px}
   .sort{height:23px}
-  &{--row:clamp(23px,calc((100svh - 182px) / 20),30px)}
+  &{--row:clamp(23px,calc((100svh - 192px) / 20),30px)}
   .under{margin-top:5px}
   .name img{width:16px;height:16px}
   }
