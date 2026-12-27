@@ -3,7 +3,7 @@
 import TabLayout from '../../layouts/TabLayout.astro';
 import { getPeople } from '../../lib/people-data';
 import { directoryCards } from '../../lib/people-home';
-import { DOSSIER_CATEGORIES, directoryCategoryOf, isCuratedOut } from '../../lib/people-curation';
+import { DOSSIER_CATEGORIES, PEOPLE_FEATURED_LIMIT, directoryCategoryOf, isCuratedOut } from '../../lib/people-curation';
 import { PERSON_DOSSIERS } from '../../lib/people-dossiers';
 import { PEOPLE_PAGE_SIZE } from '../../lib/people-pagination';
 import { PEOPLE_PATH } from '../../lib/people';
@@ -45,7 +45,7 @@ const cards = [
       worksPreview: undefined as string | undefined,
       isDossier: false,
     })),
-];
+].slice(0, PEOPLE_FEATURED_LIMIT);
 const categories = DOSSIER_CATEGORIES.map((name) => ({ name, count: cards.filter((c) => c.category === name).length })).filter((g) => g.count);
 const practices = categories.length > 0;
 const filters = [{ name: '', count: cards.length }, ...categories];
@@ -190,12 +190,17 @@ const canonical = `${SITE_URL}${PEOPLE_PATH}`;
     const next = pager.querySelector<HTMLButtonElement>('[data-next]')!;
     const url = new URL(location.href);
     const legacyGroupAliases: Record<string, string> = {
-      '独立开发': '独立创造 / 创业',
-      '一人经营': '独立创造 / 创业',
-      '副业实践': '独立创造 / 创业',
-      '内容创作': '专业深耕 / 内容复利',
-      '职业转型': '转型与破局',
-      '日常习惯': '身体与精力重塑',
+      '独立开发': '独立开发者',
+      '独立创造 / 创业': '独立开发者',
+      '内容创作': '内容社区',
+      '专业深耕 / 内容复利': '内容社区',
+      '一人经营': '其他',
+      '副业实践': '其他',
+      '职业转型': '其他',
+      '转型与破局': '其他',
+      '日常习惯': '其他',
+      '身体与精力重塑': '其他',
+      '校园起步': '其他',
     };
     const rawInitial = url.searchParams.get('group') || '';
     const initial = legacyGroupAliases[rawInitial] || rawInitial;

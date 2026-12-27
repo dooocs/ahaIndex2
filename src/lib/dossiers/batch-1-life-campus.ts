@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第一批 · 身体与精力重塑（2 位）+ 校园起步（2 位） */
+/** 第一批 · 其他（2 位）+ 独立开发者（2 位） */
 export const BATCH_1_LIFE_CAMPUS: readonly PersonDossier[] = [
   {
     slug: 'huanxi-run',
     name: '欢喜',
     alias: 'sspai @xiexie',
     role: '30+ 互联网软件工程师、奶爸，长期跑者与「物念」「加一」作者',
-    category: '身体与精力重塑',
+    category: '其他',
     stage: '0→1 已跑通',
     originTags: ['早9晚21', '通勤80分钟', '带娃奶爸', '全网核验'],
     headline: '从停练 3 年重启一年跑下 1,000 公里，再把同一套克制量化系统做成了两款独立产品',
@@ -112,7 +112,7 @@ export const BATCH_1_LIFE_CAMPUS: readonly PersonDossier[] = [
     name: '小豹运动了没',
     alias: 'sspai @vl13f13a',
     role: '业余越野跑与公路跑实践者，一年 13 场赛事完赛记录者',
-    category: '身体与精力重塑',
+    category: '其他',
     stage: '中阶标杆',
     originTags: ['大众跑者', '半马 1:36', '70KM 越野完赛', '克制止损'],
     headline: '一年跑完 13 场越野与路跑赛事、半马连刷三次 PB 进 1 小时 36 分，跑完 70 公里后清醒选择知难而退',
@@ -194,7 +194,7 @@ export const BATCH_1_LIFE_CAMPUS: readonly PersonDossier[] = [
     name: '戴藏龙',
     alias: 'Lava · CanglongCl',
     role: '00 后非科班学生开发者，中央财经大学国贸本科 / USC 分析学硕士',
-    category: '校园起步',
+    category: '独立开发者',
     stage: '0→1 已跑通',
     originTags: ['在校起步', '非计算机科班', '零后端成本', '全网核验'],
     headline: '财经专业本科生自学 Swift 不到一年，做出 50 万+ 下载开源 App 并凭复式记账工具获库克点赞',
@@ -300,7 +300,7 @@ export const BATCH_1_LIFE_CAMPUS: readonly PersonDossier[] = [
     name: 'Alex Hu',
     alias: '@alexhu5_',
     role: '青年教育与软件建造者，前 WePlate 创始人、EFA Global 联合推动者、Mentava 团队成员',
-    category: '校园起步',
+    category: '独立开发者',
     stage: '0→1 已跑通',
     originTags: ['广州/多伦多成长', '$100K 奖学金退学', '开源失败复盘', '教育产品实践'],
     headline: '拿 10 万美元奖学金进大学却 0.82 GPA 退学：联系百所高校做黄 WePlate 并开源复盘，转身把教育软件做到千校候补',

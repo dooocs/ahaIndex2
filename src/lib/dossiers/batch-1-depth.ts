@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第一批 · 专业深耕 / 内容复利（2 位）+ 转型与破局（2 位） */
+/** 第一批 · 内容社区（2 位）+ 独立开发者（1 位）+ 其他（1 位） */
 export const BATCH_1_DEPTH: readonly PersonDossier[] = [
   {
     slug: 'brian-casel',
     name: 'Brian Casel',
     alias: '@casjam',
     role: '18 年连续独立创业者，Builder Methods 创始人、Clarityflow 创始人',
-    category: '专业深耕 / 内容复利',
+    category: '内容社区',
     stage: '中阶标杆',
     originTags: ['2008 起步', '产品化服务', '半年 5 次退出', 'AI 开发教学'],
     headline: '把内容营销打包成 50 万美元年收的产品化服务并半年卖出 5 项资产，如今用 Builder Methods 与开源 Agent OS 教开发者驾驭 AI',
@@ -111,7 +111,7 @@ export const BATCH_1_DEPTH: readonly PersonDossier[] = [
     name: 'Ali Abouelatta',
     alias: 'First 1000',
     role: '前 Duolingo 增长产品经理，First 1000 通讯作者、Lazyweb 创始人',
-    category: '专业深耕 / 内容复利',
+    category: '内容社区',
     stage: '中阶标杆',
     originTags: ['深度垂直写作', '220 款 App 拆解习惯', '6 万高质量订阅', '从写作转向创业'],
     headline: '每期只死磕“前 1000 个客户怎么来”，32 个月把冷启动通讯做到 6 万订阅，再拿 a16z Speedrun 下场创办 Lazyweb',
@@ -205,7 +205,7 @@ export const BATCH_1_DEPTH: readonly PersonDossier[] = [
     name: '赵纯想',
     alias: '纯想全栈',
     role: '编剧与前创业者出身的独立开发者，《胃之书 Bellybook》作者',
-    category: '转型与破局',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['化学本科→编剧', '曾创业亏百万', '文科思维做 AI 产品', '零投流爆款'],
     headline: '经历创业亏损百万、连做十几款冷门应用后，靠美学交互与 AI 总结把《胃之书》做到首月内购 1.2 万美元',
@@ -304,7 +304,7 @@ export const BATCH_1_DEPTH: readonly PersonDossier[] = [
     name: 'Phoebe Voong-Fadel',
     alias: 'asianvader · The Coding Hamster',
     role: '应用 AI 工程师（原 LSE 历史系背景、36 岁从全职妈妈转前端）',
-    category: '转型与破局',
+    category: '其他',
     stage: '中阶标杆',
     originTags: ['36 岁零基础转行', '带两个孩子', '文科历史出身', '7 年进阶 AI 工程'],
     headline: '36 岁带俩娃自学转前端只是起点：七年后她读完剑桥 AI 项目，正式进阶为应用 AI 工程师',

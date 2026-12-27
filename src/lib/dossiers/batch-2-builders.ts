@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第二批 · 独立创造 / 创业（5 位全网交叉核验标杆） */
+/** 第二批 · 独立开发者（5 位全网交叉核验标杆） */
 export const BATCH_2_BUILDERS: readonly PersonDossier[] = [
   {
     slug: 'jason-zigelbaum',
     name: 'Jason Zigelbaum',
     alias: 'Zigpoll',
     role: '一人零雇员独立开发者，Shopify 调研 SaaS Zigpoll 创始人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['一人零雇员', '零融资', 'Shopify 生态', '反买量实验'],
     headline: '零雇员零融资把 Shopify 调研插件做到月营收 12.5 万至 14 万美元以上，曾把月投流 4 万美元直接砍掉近九成反而不跌反涨',
@@ -91,7 +91,7 @@ export const BATCH_2_BUILDERS: readonly PersonDossier[] = [
     name: 'Elston Baretto',
     alias: 'Tiiny.host · 早期报道曾署 Philip Baretto',
     role: '前摩根大通软件工程师，极简静态托管平台 Tiiny.host 创始人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['大厂副业起步', 'SEO 长尾复利', '3 年熬过低谷', '零融资破百万美金'],
     headline: '在摩根大通上班用周末做出极简拖拽托管工具 Tiiny.host，熬过第一年仅几十美元月收，靠高意图 SEO 与教程冲破 100 万美元 ARR',
@@ -175,7 +175,7 @@ export const BATCH_2_BUILDERS: readonly PersonDossier[] = [
     name: 'Keith Perhac',
     alias: 'SegMetrics',
     role: '前咨询机构创始人，营销归因 SaaS SegMetrics 创始人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['咨询转 SaaS', '先做客户再造软件', 'TinySeed 加速', '长期耐心'],
     headline: '从日本外企程序员到 12 人增长咨询公司，再忍痛舍弃高现金流外包，历时多年把内部脚本做成七位数美元 ARR 的营销归因 SaaS',
@@ -258,7 +258,7 @@ export const BATCH_2_BUILDERS: readonly PersonDossier[] = [
     name: '金州',
     alias: '@tangjinzhou · Ant Design Vue',
     role: '全职开源作者，Ant Design Vue 与企业级商业组件库 Surely Vue 创始人',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['全职开源', '2.1万 Stars', '开源+商业组件', '4年200万营收'],
     headline: '从业余维护 Ant Design Vue 攒下 2.1 万 GitHub Stars，再靠 Surely Vue 高性能商业组件 4 年跑出约 200 万人民币商业化营收',
@@ -347,7 +347,7 @@ export const BATCH_2_BUILDERS: readonly PersonDossier[] = [
     name: '钟颖',
     alias: 'Cyan · @cyanzhong',
     role: '14 年苹果生态独立与开源开发者，Pin、JSBox、Taio 与 MarkEdit 作者',
-    category: '独立创造 / 创业',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['苹果年度十佳', '14 年原生深耕', '6.1K Stars 开源', '极客工具美学'],
     headline: '2016 年唯一入选苹果中国区年度十佳的国内独立开发者，从 Pin、JSBox、Taio 一路写到 6,100+ Stars 的开源 macOS 编辑器 MarkEdit',

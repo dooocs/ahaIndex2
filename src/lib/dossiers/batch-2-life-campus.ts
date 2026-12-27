@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第二批 · 身体与精力重塑（2 位，含 1 位新增旗舰标杆）+ 校园起步（1 位新增旗舰标杆） */
+/** 第二批 · 独立开发者（2 位）+ 其他（1 位） */
 export const BATCH_2_LIFE_CAMPUS: readonly PersonDossier[] = [
   {
     slug: 'fangzheng-xunji',
     name: '方正',
     alias: '训记 SynFit 创始人',
     role: '硬核力量训练者与一人独立开发者，「训记 - 训练计划专家」创始人',
-    category: '身体与精力重塑',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['硬核举铁自用起家', '1.1万条 4.66★评分', '一人全栈', '买断制口碑'],
     headline: '因嫌大众健身 App 都在拍跟练娱乐、缺一款严肃记重量的工具，硬核举铁者一人做出「训记」，零大额买量攒下 1.1 万条 4.66★ 真实评分',
@@ -46,7 +46,7 @@ export const BATCH_2_LIFE_CAMPUS: readonly PersonDossier[] = [
       caveat: 'App Store 4.66★（11,344 条评分）、v8.00.006 及开发主体核验自 Apple iTunes API（2026.12 实时查询）；创立背景、一人开发与买断制思考核验自《星球小趋势》Vol.19/20 播客与少数派文章；创始人未披露精确营收与利润数字。',
     },
     verdict: {
-      summary: '为什么把方正放在「身体与精力重塑」里？因为他完美示范了**力量训练如何从“凭感觉流汗”升级为“靠数据渐进超负荷”**。大多数人进健身房半年没变化，根本原因不是不够累，而是从来不记今天推了多少公斤、做了几组、总容量有没有比上个月涨。方正先用最科学的数据记录体系重塑了自己的训练，又顺手把这套自己离不开的记录系统做成「训记」，在 Keep 等巨头垄断大众跟练的夹缝里，硬生生靠硬核铁馆人群的口碑打出了 1.1 万条高分评价。',
+      summary: '方正完美示范了一名硬核重度用户如何**先用数据系统重塑自己，再把自用工具打磨成独立产品**。大多数人进健身房半年没变化，根本原因不是不够累，而是从来不记今天推了多少公斤、做了几组、总容量有没有比上个月涨。方正先用最科学的数据记录体系重塑了自己的训练，又顺手把这套自己离不开的记录系统做成「训记」，在 Keep 等巨头垄断大众跟练的夹缝里，硬生生靠硬核铁馆人群的口碑打出了 1.1 万条高分评价。',
     },
     steps: [
       {
@@ -93,7 +93,7 @@ export const BATCH_2_LIFE_CAMPUS: readonly PersonDossier[] = [
     name: 'Ivan',
     alias: 'sspai @ivanusong',
     role: '普通上班族兼技术折腾爱好者，从零跑完首马的体能重塑实践者',
-    category: '身体与精力重塑',
+    category: '其他',
     stage: '0→1 已跑通',
     originTags: ['零基础起步', '减重 20+ 斤', '早起 5:30', '反鸡汤实录'],
     headline: '从情绪低谷里的“运动菜鸡”读《跑步治愈》轻松跑起步，两年早起 5:30 减重 20 多斤并 5 小时 36 分完成人生首马',
@@ -176,7 +176,7 @@ export const BATCH_2_LIFE_CAMPUS: readonly PersonDossier[] = [
     name: 'Zach Yadegari',
     alias: 'Cal AI 联创 CEO',
     role: '17 岁高中起步创业者，AI 热量追踪应用 Cal AI 联合创始人兼 CEO',
-    category: '校园起步',
+    category: '独立开发者',
     stage: '中阶标杆',
     originTags: ['17 岁高中创办', '年收破 $30M', '38 万 App 评分', '2026 被收购'],
     headline: '17 岁高中时代联手创办拍照算卡路里应用 Cal AI，不到两年冲上 1,500 万下载与 3,000 万美元以上年收，2026 年 3 月被 MyFitnessPal 收购',

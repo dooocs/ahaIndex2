@@ -10,7 +10,7 @@ import PersonPage from '../../components/people/PersonPage.astro';
 import LifeGridPage from '../../components/people/LifeGridPage.astro';
 import { isBlogBuild } from '../../lib/build-scope';
 import { getPeople } from '../../lib/people-data';
-import { PERSON_DOSSIERS, getPersonDossier } from '../../lib/people-dossiers';
+import { ALL_PERSON_DOSSIERS, getPersonDossier } from '../../lib/people-dossiers';
 
 export async function getStaticPaths() {
   if (isBlogBuild()) return [];
@@ -28,7 +28,7 @@ export async function getStaticPaths() {
     seen.add(g.slug);
     paths.push({ params: { slug: g.slug }, props: { slug: g.slug, grid: true } });
   }
-  for (const d of PERSON_DOSSIERS) {
+  for (const d of ALL_PERSON_DOSSIERS) {
     if (!seen.has(d.slug)) {
       paths.push({ params: { slug: d.slug }, props: { slug: d.slug, grid: false, dossier: true } });
     }

@@ -1,13 +1,13 @@
 import type { PersonDossier } from './types.ts';
 
-/** 第二批 · 专业深耕 / 内容复利（2 位）+ 转型与破局（2 位） */
+/** 第二批 · 内容社区（2 位）+ 独立开发者（1 位）+ 其他（1 位） */
 export const BATCH_2_DEPTH: readonly PersonDossier[] = [
   {
     slug: 'brock-mcgoff',
     name: 'Brock McGoff',
     alias: 'The Modest Man',
     role: '男装垂直内容创业者，The Modest Man 创始人、52 万订阅 YouTuber',
-    category: '专业深耕 / 内容复利',
+    category: '内容社区',
     stage: '中阶标杆',
     originTags: ['极窄切口', '10 年内容复利', '7 位数现金退出', '保留个人 IP'],
     headline: '从 3.8 万美元起薪小职员起步，深耕“小个子男生穿搭”博客 10 年做到月收 3 万美元并七位数现金退出，同时保留 52 万订阅 YouTube',
@@ -102,7 +102,7 @@ export const BATCH_2_DEPTH: readonly PersonDossier[] = [
     name: 'Milly Tamati',
     alias: 'Generalist World',
     role: '苏格兰小岛独立社群创始人，Generalist World 主理人',
-    category: '专业深耕 / 内容复利',
+    category: '内容社区',
     stage: '中阶标杆',
     originTags: ['191人小岛起步', '年收40万美元', '下午2:30下班', '终身会员制'],
     headline: '住在仅 191 人的苏格兰小岛，用“通才职业社群”Generalist World 做到年收 40 万美元、聚起 15 万全球网络，每天下午 2:30 准点收工',
@@ -187,7 +187,7 @@ export const BATCH_2_DEPTH: readonly PersonDossier[] = [
     name: 'KookyBread',
     alias: 'sspai @gyzmcm9r · Me 开发者',
     role: '视觉设计师转独立开发者，iOS 健康可视化应用「Me」作者',
-    category: '转型与破局',
+    category: '独立开发者',
     stage: '0→1 已跑通',
     originTags: ['38 岁自学代码', '1.5 月瘦 20 斤', 'AI 辅助开发', '迭代至 v4.6'],
     headline: '38 岁视觉设计师因减肥跑步 1 个半月瘦下 20 斤，嫌苹果健康数据割裂便借 AI 跨界自学，把「Me」一路迭代到 v4.6、524 条 4.7★ 评分',
@@ -273,7 +273,7 @@ export const BATCH_2_DEPTH: readonly PersonDossier[] = [
     name: 'Kaleb Garner',
     alias: 'kalebgarner.dev',
     role: '受伤棒球特长生转行工程师，医疗科技 Senior Engineer / 架构师',
-    category: '转型与破局',
+    category: '其他',
     stage: '中阶标杆',
     originTags: ['无学位转行', '全免费自学', '19 岁拿 Offer', '工程负责人与讲者'],
     headline: '大学第一学期膝伤断送棒球奖学金被迫退学，在视光诊所打工期间靠免费课程 19 岁入行开发，一路成长为医疗科技高级工程师与系统架构师',
