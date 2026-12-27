@@ -7,6 +7,7 @@
 // round West Lake — 湖滨, 断桥, 白堤, 孤山, 西泠桥, 杨公堤's six bridges, the 三台山 hairpins, 雷峰塔, 南山路.
 // /race?advanced=1 opens live handling controls. Structure: docs/race.md.
 import GameLayout from '../layouts/GameLayout.astro';
+import raceCover from '../assets/lab/race.webp';
 import { community } from '../lib/community-config';
 
 // 成绩榜在社区库（阿里云 Supabase）的 race_scores / race_leaderboard 上；
@@ -20,6 +21,8 @@ const rest = community ? { url: community.url, key: community.key, captchaKey: c
   description="从杭州龙翔桥发车，穿过断桥、白堤和杨公堤，在三台山的发卡弯漂移，再沿南山路驶过雷峰塔。单人比赛跑两圈，和白娘子、济公争第一。"
   pageClass="race-page"
   playMode="SinglePlayer"
+  cover={raceCover}
+  genre={['3D 赛车竞速', '杭州西湖赛道']}
 >
   <iframe id="race-app" class="race-app" src="/race/app.html" title="西湖飞车 · 西湖赛道" allow="fullscreen; autoplay"></iframe>
   <noscript><p>西湖飞车是一个 3D 网页游戏，需要开启 JavaScript。</p></noscript>

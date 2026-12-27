@@ -6,7 +6,7 @@ import type { ArticleRouteItem } from './queries.ts';
 import { WHITE_NOISE_PATHS } from './white-noise-tracks.ts';
 
 export const SITE_URL = 'https://www.amazingindex.com';
-export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
+export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/meet', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
 
 export type SitemapEntry = { url: string; lastmod?: string };
 /** A written person: their page is indexed, dated by the file's last update. */

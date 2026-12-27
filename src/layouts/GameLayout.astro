@@ -1,7 +1,8 @@
 ---
+import type { ImageMetadata } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
-import { SITE_URL, siteTitle } from '../lib/site';
+import { SITE_NAME, SITE_URL, siteTitle } from '../lib/site';
 
 interface Props {
   name: string;
@@ -9,23 +10,89 @@ interface Props {
   description: string;
   pageClass: string;
   playMode?: 'SinglePlayer' | 'MultiPlayer';
+  cover?: ImageMetadata;
+  genre?: string | string[];
+  alternateName?: string;
+  isBasedOn?: string;
+  parentGame?: { name: string; path: string };
 }
 
-const { name, title, description, pageClass, playMode } = Astro.props;
+const {
+  name,
+  title,
+  description,
+  pageClass,
+  playMode,
+  cover,
+  genre,
+  alternateName,
+  isBasedOn,
+  parentGame,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, ''), SITE_URL).href;
+const coverUrl = cover ? new URL(cover.src, SITE_URL).href : undefined;
+const coverMime = cover ? `image/${cover.format === 'jpg' ? 'jpeg' : cover.format}` : undefined;
 const game = {
   '@context': 'https://schema.org',
   '@type': 'VideoGame',
   name,
+  ...(alternateName ? { alternateName } : {}),
   description,
   url: canonical,
+  ...(coverUrl ? { image: coverUrl } : {}),
   inLanguage: 'zh-CN',
+  applicationCategory: 'Game',
+  operatingSystem: 'Web browser',
   gamePlatform: 'Web browser',
-  playMode: playMode && `https://schema.org/${playMode}`,
+  ...(genre ? { genre } : {}),
+  ...(playMode ? { playMode: `https://schema.org/${playMode}` } : {}),
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  ...(isBasedOn ? { isBasedOn } : {}),
+  ...(parentGame
+    ? {
+        isPartOf: {
+          '@type': 'VideoGame',
+          name: parentGame.name,
+          url: new URL(parentGame.path, SITE_URL).href,
+        },
+      }
+    : {}),
+};
+const breadcrumbItems = [
+  { name: '首页', item: `${SITE_URL}/` },
+  { name: '实验室', item: `${SITE_URL}/lab` },
+  ...(parentGame ? [{ name: parentGame.name, item: new URL(parentGame.path, SITE_URL).href }] : []),
+  { name, item: canonical },
+];
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems.map((entry, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: entry.name,
+    item: entry.item,
+  })),
 };
 ---
 
-<BaseLayout title={siteTitle(title)} description={description} canonicalUrl={canonical} jsonLd={game} keywords={null} ads={false}>
+<BaseLayout
+  title={siteTitle(title)}
+  description={description}
+  canonicalUrl={canonical}
+  ogImage={coverUrl}
+  ogImageWidth={cover?.width}
+  ogImageHeight={cover?.height}
+  ogImageType={coverMime}
+  ogImageAlt={`${name} — ${SITE_NAME}`}
+  jsonLd={[game, breadcrumb]}
+  keywords={null}
+  ads={false}
+>
   <Masthead showScore={false} overlay>
     <button slot="tools" class="guide-trigger" type="button" popovertarget="game-guide" aria-label="玩法介绍">玩法</button>
   </Masthead>

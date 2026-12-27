@@ -10,6 +10,7 @@
 // Add ?debug to app.html to see the technique switches and the fps counter.
 // Walking (collide-and-slide) lives in public/dream/js/walk; structure and roadmap: docs/dream.md.
 import GameLayout from '../layouts/GameLayout.astro';
+import dreamCover from '../assets/lab/dream.webp';
 import { community } from '../lib/community-config';
 
 // who else is online (Realtime presence) runs on the community project; only its public URL and publishable key
@@ -21,6 +22,9 @@ const realtime = community ? { url: community.url, key: community.key } : null;
   title="梦想人生｜在杭州漫游、去北海道滑雪的 3D 小星球"
   description="在这款 3D 网页游戏里，乡村小院、西溪湿地水乡、诗意西湖、龙井茶山和山野书屋露营地都在一颗掌心微缩星球上。拖动就能转动星球，切换白天黄昏夜晚，也可以自由散步或点地名直接前往。"
   pageClass="dream-page"
+  playMode="SinglePlayer"
+  cover={dreamCover}
+  genre={['3D 沙盒漫游', '微缩星球探索']}
 >
   <iframe id="dream-app" class="dream-app" src="/dream/app.html" title="梦想人生 · 3D 场景" allow="fullscreen"></iframe>
   <noscript><p>梦想人生是一个 3D 场景，需要开启 JavaScript。</p></noscript>

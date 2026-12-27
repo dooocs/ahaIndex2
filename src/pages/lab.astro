@@ -18,9 +18,68 @@ const submitMailto = `mailto:hi@amazingindex.com?subject=${encodeURIComponent('�
 const submitIssueUrl = `https://github.com/dooocs/ahaIndex2/issues/new?title=${encodeURIComponent('[Lab Demo] ')}&body=${encodeURIComponent(
   '### Demo 名称\n\n### 在线体验地址 / 源码仓库\n\n### 一句话说明解决的问题或交付价值\n\n### 作者署名与个人主页（可选）\n',
 )}`;
+const labDescription = '向上研究所的互动实验、独立开发者 Demo、白噪音与社区广场，欢迎提交你的 Demo 一起展示。';
+const labCanonical = `${SITE_URL}/lab`;
+const labCatalogItems = [
+  ...groups.flatMap((group) =>
+    group.items.map((item) => ({
+      name: item.name,
+      description: item.desc,
+      url: `${SITE_URL}${item.tabHref}`,
+      image: covers[item.id] ? `${SITE_URL}${covers[item.id]!.src}` : undefined,
+    })),
+  ),
+  {
+    name: '西湖飞车 · 多人联机',
+    description: '2 至 4 人在线环西湖赛车，打开网页即可排队参赛',
+    url: `${SITE_URL}/race/multiplayer`,
+    image: `${SITE_URL}${race.src}`,
+  },
+];
+const labJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${labCanonical}#webpage`,
+    name: '实验室',
+    description: labDescription,
+    url: labCanonical,
+    inLanguage: 'zh-CN',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: labCatalogItems.map((entry, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: entry.name,
+        description: entry.description,
+        url: entry.url,
+        ...(entry.image ? { image: entry.image } : {}),
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: '实验室', item: labCanonical },
+    ],
+  },
+];
 ---
-<TabLayout tab="lab" title={siteTitle('实验室')} description="向上研究所的互动实验、独立开发者 Demo、白噪音与社区广场，欢迎提交你的 Demo 一起展示。"
-  canonicalUrl={SITE_URL + '/lab'} showScore={false} showArchiveBanner={false}>
+<TabLayout
+  tab="lab"
+  title={siteTitle('实验室｜互动实验、3D 网页游戏、白噪音与社区广场')}
+  description={labDescription}
+  canonicalUrl={labCanonical}
+  ogImageAlt="向上研究所实验室 — 互动实验、独立开发者 Demo、白噪音与社区广场"
+  jsonLd={labJsonLd}
+  keywords={null}
+  ads={false}
+  showScore={false}
+  showArchiveBanner={false}
+>
   <div class="lab-directory">
     <header class="lab-head">
       <div class="lab-head-copy">

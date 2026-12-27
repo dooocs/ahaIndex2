@@ -504,12 +504,76 @@ async function init() {
     }
 
     if (view === 'detail') {
+      const setRobotsMeta = (content: string | null) => {
+        let tag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+        if (!content) {
+          tag?.remove();
+          return;
+        }
+        if (!tag) {
+          tag = document.createElement('meta');
+          tag.name = 'robots';
+          document.head.append(tag);
+        }
+        tag.content = content;
+      };
+      const setMetaContent = (selector: string, content: string) => {
+        const tag = document.head.querySelector<HTMLMetaElement>(selector);
+        if (tag && content) tag.content = content;
+      };
       const rawId = new URLSearchParams(location.search).get('id') || '';
-      if (!/^[1-9][0-9]*$/.test(rawId) || !Number.isSafeInteger(Number(rawId))) { message('帖子不存在。'); return; }
-      const posts: MeetPost[] = await rpc('get_meet_post', { p_id: Number(rawId) });
+      if (!/^[1-9][0-9]*$/.test(rawId) || !Number.isSafeInteger(Number(rawId))) {
+        setRobotsMeta('noindex');
+        message('帖子不存在。');
+        return;
+      }
+      let posts: MeetPost[];
+      try {
+        posts = await rpc('get_meet_post', { p_id: Number(rawId) });
+      } catch (error) {
+        setRobotsMeta('noindex');
+        throw error;
+      }
       if (disposed) return;
       const post = posts[0];
-      if (!post) { message('帖子不存在、已撤回或已到期。'); return; }
+      if (!post) {
+        setRobotsMeta('noindex');
+        message('帖子不存在、已撤回或已到期。');
+        return;
+      }
+      setRobotsMeta(null);
+      const postCanonical = `https://www.amazingindex.com/meet/post?id=${post.id}`;
+      const postPageTitle = `${post.title} · 社区广场 | 向上研究所`;
+      const postSummary = `${post.city} · ${post.age} 岁 · ${post.gender}${post.occupation ? ` · ${post.occupation}` : ''} — ${post.about.replace(/\s+/g, ' ').trim().slice(0, 110)}`;
+      document.title = postPageTitle;
+      const canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (canonicalLink) canonicalLink.href = postCanonical;
+      setMetaContent('meta[name="description"]', postSummary);
+      setMetaContent('meta[property="og:title"]', postPageTitle);
+      setMetaContent('meta[name="twitter:title"]', postPageTitle);
+      setMetaContent('meta[property="og:description"]', postSummary);
+      setMetaContent('meta[name="twitter:description"]', postSummary);
+      setMetaContent('meta[property="og:url"]', postCanonical);
+      let ldScript = document.head.querySelector<HTMLScriptElement>('#meet-post-jsonld');
+      if (!ldScript) {
+        ldScript = document.createElement('script');
+        ldScript.id = 'meet-post-jsonld';
+        ldScript.type = 'application/ld+json';
+        document.head.append(ldScript);
+      }
+      ldScript.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'DiscussionForumPosting',
+        headline: post.title,
+        text: post.about,
+        url: postCanonical,
+        datePublished: post.created_at,
+        ...(post.expires_at ? { expires: post.expires_at } : {}),
+        inLanguage: 'zh-CN',
+        author: { '@type': 'Person', name: post.nickname },
+        isPartOf: { '@type': 'CollectionPage', name: '社区广场', url: 'https://www.amazingindex.com/meet' },
+      });
+      disposers.push(() => ldScript?.remove());
       message('');
       const detail = $('#post-detail');
       const facts = node('dl', '', 'post-facts');

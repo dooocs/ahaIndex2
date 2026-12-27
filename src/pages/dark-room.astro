@@ -2,16 +2,21 @@
 // Keep the text game's styles and keyboard handlers inside its own document,
 // while sharing the same masthead and navigation as 梦想人生 and 西湖飞车.
 import GameLayout from '../layouts/GameLayout.astro';
+import darkRoomCover from '../assets/lab/dark-room.webp';
 ---
 <GameLayout
   name="小黑屋"
+  alternateName="A Dark Room"
   title="小黑屋 A Dark Room｜中文文字冒险，支持云存档"
   description="中文版 A Dark Room 从一间寒冷的小黑屋开始。点「生火」让屋子暖起来，随后收集木头、建造村庄，再带上补给出门探索。"
   pageClass="dark-room-page"
   playMode="SinglePlayer"
+  cover={darkRoomCover}
+  genre={['文字冒险', '生存建造']}
+  isBasedOn="https://github.com/doublespeakgames/adarkroom"
 >
   <link rel="stylesheet" href="/dark-room/css/settings.css?v=20261108-sound-toggle" />
-  <div class="dark-room-cloud" aria-label="游戏存档">
+  <div class="dark-room-cloud" aria-label="游戏存档" data-nosnippet>
     <span id="dark-room-save-status" role="status" aria-live="polite">正在准备存档…</span>
     <a id="dark-room-login" href="/login?next=%2Fdark-room" data-astro-reload>登录同步</a>
     <button id="dark-room-save" type="button" disabled>手动保存</button>
@@ -19,7 +24,7 @@ import GameLayout from '../layouts/GameLayout.astro';
     <button id="dark-room-retry" type="button" hidden>重试</button>
     <span id="dark-room-settings-host"></span>
   </div>
-  <p id="dark-room-start-note">正在准备存档…</p>
+  <p id="dark-room-start-note" data-nosnippet>正在准备存档…</p>
   <dialog id="dark-room-saves" aria-label="小黑屋存档"></dialog>
   <iframe id="dark-room-app" src="/dark-room/app.html?v=20261220-embark-hint&amp;embedded=1" title="小黑屋 · 文字冒险" allow="autoplay; fullscreen"></iframe>
   <noscript><p>小黑屋需要开启 JavaScript 才能游玩。</p></noscript>
