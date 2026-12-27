@@ -188,6 +188,10 @@
     background: var(--sky); color: var(--ink); font: 400 22px/1 var(--display); letter-spacing: 0.12em;
     opacity: 0; transition: opacity .6s ease;
   }
+  body[data-mood="dusk"] { --sky: #5f5b86; }
+  body[data-mood="dusk"] .veil { background: linear-gradient(180deg, #47497f, #e89668); color: #fdf6ec; }
+  body[data-mood="night"] { --sky: #172847; }
+  body[data-mood="night"] .veil { background: linear-gradient(180deg, #101d3d, #27426b); color: #eef3fa; }
   .veil.on { opacity: 1; }
   html:not(.debug) .brand, html:not(.debug) .panel, html:not(.debug) .hint { display: none; }
   .err { position: fixed; inset: 0; display: grid; place-items: center; padding-inline: max(16px, env(safe-area-inset-left, 0px)); text-align: center; color: var(--ink); }
@@ -255,7 +259,14 @@
 
 <p class="hint">拖动转动星球 · WASD / 方向键或点击地面行走 · 点标签前往</p>
 
-<script>if (/[?&]debug\b/.test(location.search)) document.documentElement.classList.add('debug');</script>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('debug')) document.documentElement.classList.add('debug');
+  const qm = qs.get('mood'), mins = new Date().getHours() * 60 + new Date().getMinutes();
+  document.body.dataset.mood = ['day', 'dusk', 'night'].includes(qm) ? qm : (mins >= 360 && mins < 1050 ? 'day' : mins >= 1050 && mins < 1140 ? 'dusk' : 'night');
+})();
+</script>
 <script type="importmap">
 { "imports": {
   "three": "/dream/vendor/three-r170/three.module.min.js",
@@ -546,8 +557,8 @@ const G = {   // uniforms shared by every toon material
 const TOON_VERT = /* glsl */`
 #include <common>
 #include <shadowmap_pars_vertex>
-attribute float aPath; attribute float aYard; attribute float aRoad;
-varying vec3 vN; varying vec3 vW; varying vec3 vObj; varying vec3 vCol; varying float vPath; varying float vYard; varying float vRoad;
+attribute float aPath; attribute float aYard; attribute float aRoad; attribute float aSand;
+varying vec3 vN; varying vec3 vW; varying vec3 vObj; varying vec3 vCol; varying float vPath; varying float vYard; varying float vRoad; varying float vSand;
 #ifdef CUT
   ${CUT_UNIFORMS_GLSL}
 #endif
@@ -571,9 +582,9 @@ void main(){
     vCol = instanceColor;
   #endif
   #ifdef GROUND
-    vPath = aPath; vYard = aYard; vRoad = aRoad;
+    vPath = aPath; vYard = aYard; vRoad = aRoad; vSand = aSand;
   #else
-    vPath = 0.0; vYard = 0.0; vRoad = 0.0;
+    vPath = 0.0; vYard = 0.0; vRoad = 0.0; vSand = 0.0;
   #endif
 }`;
 
@@ -589,7 +600,7 @@ uniform float uToon; uniform float uBreak; uniform float uBreakMul; uniform floa
   uniform vec3 uGlowCol;
 #endif
 uniform mat4 uPlanetInv; uniform vec3 uYardEx; uniform float uTime; uniform float uR; uniform float uWater;
-varying vec3 vN; varying vec3 vW; varying vec3 vObj; varying vec3 vCol; varying float vPath; varying float vYard; varying float vRoad;
+varying vec3 vN; varying vec3 vW; varying vec3 vObj; varying vec3 vCol; varying float vPath; varying float vYard; varying float vRoad; varying float vSand;
 ${NOISE_GLSL}
 ${CUT_GLSL}
 void main(){
@@ -633,6 +644,10 @@ void main(){
     lc = mix(lc, lc * vec3(0.84, 0.92, 0.88), high); sc = mix(sc, sc * vec3(0.88, 0.92, 0.94), high);
     float shore = 1.0 - smoothstep(0.08, 0.22, alt - uWater);
     lc = mix(lc, vec3(0.82, 0.78, 0.62), shore * 0.85); sc = mix(sc, vec3(0.56, 0.58, 0.6), shore * 0.85);
+    float sand = smoothstep(0.26, 0.62, vSand + wob * 0.35) * (1.0 - path);
+    float wetSand = sand * (1.0 - smoothstep(0.03, 0.26, alt - uWater));
+    lc = mix(lc, vec3(0.96, 0.89, 0.68), sand); sc = mix(sc, vec3(0.74, 0.68, 0.58), sand);
+    lc = mix(lc, vec3(0.82, 0.76, 0.59), wetSand * 0.78); sc = mix(sc, vec3(0.56, 0.58, 0.61), wetSand * 0.78);
     vec3 dl = vec3(0.90, 0.85, 0.71), ds = vec3(0.62, 0.64, 0.68);
     lc = mix(lc, dl, path); sc = mix(sc, ds, path);
     float edge = smoothstep(0.495, 0.52, vPath + wob) - smoothstep(0.52, 0.545, vPath + wob);
@@ -1086,22 +1101,23 @@ function ringSphere(step, win = null) {
   return geo;
 }
 // ground: an icosphere of the given detail, or latitude rings spaced by `step` (see ringSphere)
-async function buildGround({ detail, step = null, win = null, lit, shade, defs = [], lawn = null, water = false }) {
+async function buildGround({ detail, step = null, win = null, lit, shade, defs = [], lawn = null, sand = null, water = false }) {
   const geo = step ? ringSphere(step, win) : icosphere(1, detail);
   const pos = geo.attributes.position, n = pos.count;
-  const aStone = new Float32Array(n), aRoad = new Float32Array(n), aLawn = new Float32Array(n);
+  const aStone = new Float32Array(n), aRoad = new Float32Array(n), aLawn = new Float32Array(n), aSand = new Float32Array(n);
   const d = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     if ((i & 2047) === 0) await slice();
     d.fromBufferAttribute(pos, i).normalize();
     const rw = roadW(d), sw = stoneW(d);
     const h = R + terrainH(d, Math.max(rw, sw));
-    aRoad[i] = rw; aStone[i] = sw; aLawn[i] = lawn ? lawn(d) : 0;
+    aRoad[i] = rw; aStone[i] = sw; aLawn[i] = lawn ? lawn(d) : 0; aSand[i] = sand ? sand(d) : 0;
     pos.setXYZ(i, d.x * h, d.y * h, d.z * h);
   }
   geo.setAttribute('aPath', new THREE.BufferAttribute(aStone, 1));
   geo.setAttribute('aRoad', new THREE.BufferAttribute(aRoad, 1));
   geo.setAttribute('aYard', new THREE.BufferAttribute(aLawn, 1));
+  geo.setAttribute('aSand', new THREE.BufferAttribute(aSand, 1));
   geo.computeVertexNormals();
   await slice();
   addChunked(geo, toon(lit, { kind: 'GROUND', shade, breakMul: 0.5, defs }));
@@ -1603,7 +1619,7 @@ function kitDir(d, fwd, o = {}) {
 // ======================= 杭州小星球 (R = 45 东方诗意田园微缩星球) =======================
 async function buildHangzhou() {
   // R = 45 (cozy Little-Prince scale, C ≈ 283u): five cohesive, high-craft countryside & Jiangnan scenes
-  // linked by a lantern-lit flagstone trail — 中国乡村小院, 江南西溪水乡, 诗意微缩西湖, 龙井茶山, 山野书屋露营地.
+  // linked by a lantern-lit flagstone trail — 中国乡村小院, 日落灯塔海岸, 诗意微缩西湖, 龙井茶山, 山野书屋露营地.
   R = 45; AW = 26 / R;
   const AREA = (R / 26) ** 2;   // vegetation counts were tuned at R = 26
   const TRIES = Math.max(0.8, AREA / (45 / 26) ** 2);
@@ -1620,12 +1636,12 @@ async function buildHangzhou() {
   const lonAt = units => units / (R * D2R);
   sites = makeSites([
     { key: 'home', roadZ: 6.2, side: 1, lon: 0 },
-    { key: 'xixi', roadZ: 7.2, side: -1, lon: lonAt(56) },
+    { key: 'coast', roadZ: 8.2, side: -1, lon: lonAt(56) },
     { key: 'lake', roadZ: 18.5, side: 1, lon: lonAt(118) },
     { key: 'tea', roadZ: 13.0, side: 1, lon: lonAt(182) },
     { key: 'camp', roadZ: 8.0, side: -1, lon: lonAt(232) },
   ]);
-  const [HOME, XIXI, LAKE, TEA, CAMP] = sites;
+  const [HOME, COAST, LAKE, TEA, CAMP] = sites;
   const LAKE_AREA = { x0: -28, x1: 28, z0: -28, z1: LAKE.roadZ + 4 };
   nearLake = d => { const p = local(LAKE, d); return !!p && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1); };
   const share = f => { const n = 6000, v = new THREE.Vector3(); let m = 0; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; m += f(v.set(r * Math.cos(a), y, r * Math.sin(a))); } return m / n; };
@@ -1646,20 +1662,19 @@ const HOME_POND = { x: 4.5, z: -3.6, r: 1.75 };
 const HOME_GARDEN = { x0: -10.8, x1: -3.6, z0: -1.8, z1: 0.6 };
 const CAR = [9.5, -0.8];
 
-// 江南西溪水乡: winding canals, lotus ponds, lantern boardwalk, rotating waterwheel & high-craft waterside houses
-const XIXI_CH = [
-  [[[-9.6, -0.5], [-4.2, -0.15], [1.0, -0.8], [5.2, -0.35], [9.6, -0.9]], 0.92],
-  [[[-9.6, -5.4], [0, -5.7], [9.6, -5.1]], 0.6],
-  [[[-4.4, 2.8], [-3.4, -0.2]], 0.48],
-  [[[3.2, 3.0], [2.8, -0.7]], 0.44],
+// 日落海岸: golden crescent sandy beach, rocky headland with red-white sunset lighthouse, wooden ocean pier & retro beach coffee van
+const COAST_LH = [6.8, -2.8];
+const COAST_VAN = { x: -5.4, z: 1.5, fx: 0.86, fz: 0.51 };
+const COAST_PIER = [[-1.2, -0.7], [-1.2, -5.55]];
+const COAST_PARASOLS = [
+  { x: -3.0, z: -0.15, colA: 0xe06b50, colB: 0xf9f3e4, tiltX: 0.12, tiltZ: -0.14 },
+  { x: 1.55, z: -0.05, colA: 0x4688b8, colB: 0xf9f3e4, tiltX: -0.1, tiltZ: -0.13 },
 ];
-const XIXI_PONDS = [[3.2, 3.0, 1.55], [-4.4, 2.8, 1.85], [-7.5, -2.9, 1.05]];
-const BOARDWALK = [[0.2, 5.8], [2.0, 4.0], [1.0, 2.2], [0.8, 0.95]];
-// [x, z, w, d, h1, twoStorey]
-const XIXI_HOUSES = [
-  [-5.6, -3.2, 3.0, 2.0, 1.75, false],
-  [-0.8, -3.4, 4.0, 2.3, 1.9, true],
-  [4.8, -3.1, 2.9, 1.95, 1.7, false],
+const COAST_LOUNGERS = [
+  { x: -3.68, z: -0.08, fx: 0.08, fz: -0.99, col: 0xe06b50 },
+  { x: -2.32, z: -0.14, fx: 0.04, fz: -0.99, col: 0xe8a948 },
+  { x: 0.88, z: -0.04, fx: 0.2, fz: -0.98, col: 0x4688b8 },
+  { x: 2.22, z: -0.02, fx: 0.26, fz: -0.97, col: 0x4f9d8f },
 ];
 
 // 龙井茶山 (flowing terraced tea hills & hillside tea pavilion) and 山野书屋 · 星空露营地 (bookshop & glamping meadow)
@@ -1747,8 +1762,9 @@ const HOME_PATHS = [
 HOME_PATHS.forEach((pts, i) => arcsIn(HOME, pts, i === 1 ? 0.02 : 0.015, STONES));
 STONE_RECTS.push([HOME, -2.2, 2.2, HOME_FENCE.z1, HOME.roadZ - 0.4], [HOME, -4.6, 4.6, -9.0, -4.6]);
 STONE_CIRCS.push([HOME, CAR[0], CAR[1], 1.4], [HOME, HOME_TRELLIS.x, HOME_TRELLIS.z, 2.35]);
-arcsIn(XIXI, [[0, XIXI.roadZ], [0.2, 5.8]], 0.02, STONES);
-arcsIn(XIXI, [[-7.2, -1.75], [-1.8, -1.75], [2.8, -1.85], [6.2, -1.8]], 0.014, STONES);
+arcsIn(COAST, [[0, COAST.roadZ], [-0.4, 5.2], [-1.0, 3.1]], 0.02, STONES);
+arcsIn(COAST, [[-1.0, 3.1], [-3.8, 2.6]], 0.015, STONES);
+arcsIn(COAST, [[2.6, 1.4], [4.7, -0.7], [5.8, -1.9]], 0.015, STONES);
 arcsIn(TEA, TEA_TRAIL, 0.016, STONES);
 STONE_RECTS.push([TEA, -2.2, 2.2, 10.0, TEA.roadZ - 0.4]);
 STONE_CIRCS.push([TEA, TEA_PEAK[0], TEA_PEAK[1], 3.7]);
@@ -1831,18 +1847,33 @@ function lakeShape(p, h, w, reg = lakeReach(p)) {
   }
   return h;
 }
-function xixiWater(p) {
-  const wob = 0.2 * (vnoise(p.x * 0.9 + 11, p.z * 0.9, 4.2) - 0.5);
-  let w = 0;
-  for (const [pts, hw] of XIXI_CH) w = Math.max(w, 1 - sstep(hw - 0.2, hw + 0.15, polyD(p, pts) + wob));
-  for (const [x, z, r] of XIXI_PONDS) w = Math.max(w, 1 - sstep(r - 0.25, r + 0.15, Math.hypot(p.x - x, p.z - z) + wob));
-  return w;
+function coastShoreZ(x) {
+  return -1.75 + 1.15 * (1 - Math.cos(Math.min(Math.PI, Math.abs(x + 1.2) * 0.22)));
 }
-function xixiShape(p, h) {
-  const region = (1 - sstep(9.2, 10.8, Math.hypot(p.x, p.z))) * (1 - sstep(5.5, 6.7, p.z));
-  if (region <= 0) return h;
-  const base = h + (-0.2 + 0.1 * (vnoise(p.x * 0.5, p.z * 0.5, 7) - 0.5) - h) * region;
-  return base + (-1.25 - base) * xixiWater(p) * region;
+function coastShape(p, h) {
+  // wide ocean bay opening all the way past the seaward horizon (z down to -26)
+  const reg = (1 - sstep(15.5, 19.5, Math.hypot(p.x * 0.82, (p.z + 9.5) * 0.68))) * (1 - sstep(5.8, 7.3, p.z));
+  if (reg <= 0) return h;
+  const wob = 0.14 * (vnoise(p.x * 0.7 + 9, p.z * 0.7, 3.8) - 0.5);
+  const inland = p.z - (coastShoreZ(p.x) + wob);
+  // smooth sloping beach rising from deep turquoise ocean (-1.55) through WATER (-0.55) to dry sandy beach (+0.08)
+  const sea = 1 - sstep(-0.55, 0.22, inland);
+  const beach = WATER + 0.63 * sstep(-0.18, 2.4, inland);
+  let ch = beach + (-1.55 - beach) * sea;
+  // rocky lighthouse headland jutting into the open sea + walkable ridge connecting from the beach
+  const rHead = Math.hypot(p.x - COAST_LH[0], p.z - COAST_LH[1]);
+  const head = 1 - sstep(1.25, 3.35, rHead);
+  const ridgeT = segT(p, [3.2, 0.6], COAST_LH), ridgeD = segD(p, [3.2, 0.6], COAST_LH);
+  const ridge = (1 - sstep(0.95, 2.05, ridgeD)) * (0.08 + 1.12 * sstep(0.05, 0.92, ridgeT));
+  const rockH = Math.max(head > 0 ? 0.08 + 1.12 * head : -2, ridgeD < 2.1 ? ridge : -2);
+  if (rockH > ch) ch = rockH;
+  return h + (ch - h) * reg;
+}
+function coastSand(d) {
+  const p = local(COAST, d);
+  if (!p) return 0;
+  const rHead = Math.hypot(p.x - COAST_LH[0], p.z - COAST_LH[1]);
+  return rectFall(p, -9.8, 4.4, -3.6, 3.4, 1.2) * sstep(2.25, 3.2, rHead);
 }
 function teaShape(p, h) {
   const reg = (1 - sstep(12.6, 15.2, Math.hypot(p.x, p.z + 1.5))) * (1 - sstep(9.8, 12.2, p.z));
@@ -1858,15 +1889,15 @@ terrainH = function (d, w = pathWeight(d)) {
   if ((p = local(CAMP, d))) flat = Math.max(flat, rectFall(p, -12.4, 13.0, -10.5, CAMP.roadZ, 2.4));
   const lp = local(LAKE, d), lr = lp ? lakeReach(lp) : 0;
   let h = lr < 1 ? (hillsBase(d) - 0.42) * 1.15 * (1 - flat) + 0.05 : 0.05;
-  if ((p = local(XIXI, d))) h = xixiShape(p, h);
+  if ((p = local(COAST, d))) h = coastShape(p, h);
   if ((p = local(TEA, d))) h = teaShape(p, h);
   if (lr > 0) h = lakeShape(lp, h, w, lr);
   return h;
 };
-const DECK_H = WATER + 0.42;
-for (let i = 0; i < BOARDWALK.length - 1; i++) walk.deck(XIXI, BOARDWALK[i], BOARDWALK[i + 1], 0.45, 0, DECK_H);
-walk.deck(XIXI, [-0.1, 0.95], [1.7, 0.95], 0.85, 0, DECK_H);
-const XIXI_BRIDGE = walk.deck(XIXI, [2.8, 0.55], [2.8, -1.85], 0.46, 0.72);
+const DECK_H = WATER + 0.44;
+// Wooden ocean pier extending from the golden beach out over the turquoise cove
+walk.deck(COAST, COAST_PIER[0], COAST_PIER[1], 0.58, 0, DECK_H);
+walk.deck(COAST, [-1.2, -4.65], [-1.2, -5.65], 0.94, 0, DECK_H);
 // 西湖's bridges: 苏堤's four, 锦带桥 on 白堤, 断桥, 西泠桥 to 孤山, and 杨公堤's over the channels
 const deckOn = (pts, cum, s, half, hw, rise) => { const { p, dir } = polyAtS(pts, cum, s); return walk.deck(LAKE, [p[0] - dir[0] * half, p[1] - dir[1] * half], [p[0] + dir[0] * half, p[1] + dir[1] * half], hw, rise); };
 const LAKE_BRIDGES = [
@@ -1893,8 +1924,11 @@ await slice();
   disc(HOME, HOME_TRELLIS.x + 0.78, HOME_TRELLIS.z - 0.58, 0.56, 0.8);
   disc(HOME, HOME_WELL[0], HOME_WELL[1], 0.85, 1.8);
   box(HOME, CAR[0] - 0.75, CAR[0] + 0.75, CAR[1] - 1.25, CAR[1] + 1.25, 1.5);
-  // 江南西溪水乡
-  XIXI_HOUSES.forEach(([x, z, w, d, h1, two]) => box(XIXI, x - w / 2 - 0.25, x + w / 2 + 0.25, z - d / 2 - 0.15, z + d / 2 + 0.65, two ? h1 + 2.4 : h1 + 1.2));
+  // 日落海岸: 红白海角灯塔、复古海滩咖啡车与遮阳伞沙滩躺椅
+  disc(COAST, COAST_LH[0], COAST_LH[1], 1.15, 4.9);
+  [-0.78, 0.78].forEach(o => disc(COAST, COAST_VAN.x + COAST_VAN.fz * o, COAST_VAN.z - COAST_VAN.fx * o, 0.95, 2.0));
+  COAST_PARASOLS.forEach(u => disc(COAST, u.x, u.z, 0.28, 2.1));
+  COAST_LOUNGERS.forEach(l => disc(COAST, l.x, l.z, 0.54, 1.0));
   // 诗意微缩西湖: 望湖茶轩
   box(LAKE, LAKE_TEAHOUSE[0] - 2.05, LAKE_TEAHOUSE[0] + 2.05, LAKE_TEAHOUSE[1] - 1.75, LAKE_TEAHOUSE[1] + 1.25, 3.4);
   // 龙井茶山
@@ -1919,12 +1953,14 @@ await slice();
 zones = [
   { name: '家', s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8]], stand: [0, -4.6], look: [HOME_MAIN.x, HOME_MAIN.z], zoom: 1.8, label: [HOME_MAIN.x, HOME_MAIN.z], h: 5.8 },
   { name: '车子', noTag: true, s: HOME, via: [[0, HOME_FENCE.z1 + 1.8], [0, HOME_FENCE.z1 - 0.8], [CAR[0] - 2.6, CAR[1] + 1.2]], stand: [CAR[0] - 2.2, CAR[1] + 0.6], look: CAR, zoom: 1.0, label: CAR, h: 1.9 },
-  { name: '西溪湿地', s: XIXI, via: [[0.2, 5.8], [2.0, 4.0], [1.0, 2.2]], stand: [0.8, 1.15], look: [-0.8, -3.4], zoom: 1.75, label: [-0.8, -3.4], h: 4.5 },
+  { name: '日落海岸', s: COAST, via: [[0, 5.8], [-0.5, 3.8]], stand: [-0.6, 2.8], look: [1.4, -2.6], zoom: 2.05, label: [-1.2, -2.4], h: 2.3 },
   { name: '西湖', s: LAKE, via: [[-1.5, LAKE.roadZ - 2.2]], stand: [-1.5, 11.2], look: [-3.2, -2.0], zoom: 2.05, label: [-3.5, 2.0], h: 1.4 },
   { name: '龙井茶山', s: TEA, via: [[0.2, 10.2], [3.5, 7.8], [4.8, 3.8], [2.4, 0.5]], stand: [0, -0.4], look: [0, -3.6], zoom: 1.95, label: TEA_PEAK, h: 4.8 },
   { name: '山野书屋', s: CAMP, via: [[-0.8, 4.2], [-1.6, 2.2]], stand: [-0.8, 1.4], look: [-4.4, -2.8], zoom: 2.1, label: CAMP_SHOP, h: 4.8 },
 ];
 LANDMARKS = [
+  { name: '海角灯塔', s: COAST, at: COAST_LH, h: 5.3 },
+  { name: '海风咖啡车', s: COAST, at: [COAST_VAN.x, COAST_VAN.z], h: 2.6 },
   { name: '雷峰夕照', s: LAKE, at: LEIFENG, h: 7.4 },
   { name: '保俶塔', s: LAKE, at: BAOCHU, h: 6.2 },
   { name: '断桥残雪', s: LAKE, at: mp(1106, 204), h: 1.6 },
@@ -1941,7 +1977,7 @@ LANDMARKS = [
 ];
 
 // ground mesh: crisp 0.36u spacing along the ring and across every scene, with a fine window over 西湖
-await buildGround({ step: z => 0.36 + 0.74 * bandFade(z) + 0.45 * sstep(35, 58, z), win: { lon: LAKE.lon * D2R, H: 26 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 25, s: 0.36 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), water: true });
+await buildGround({ step: z => 0.36 + 0.74 * bandFade(z) + 0.45 * sstep(35, 58, z), win: { lon: LAKE.lon * D2R, H: 26 / (R * Math.cos(LAKE.lat * D2R)), z1: LAKE.roadZ + 25, s: 0.36 }, lit: 0x8cc46a, shade: 0x4f8a6c, lawn: d => (inFence(local(HOME, d)) ? 1 : 0), sand: coastSand, water: true });
 const heroTrees = [];
 
 // ---------- 中国乡村小院: 粉墙黛瓦院墙、悬山门楼、二层正房堂屋、西厢灶房、木葡萄架石桌、老水井、菜园与荷花池 ----------
@@ -2331,179 +2367,354 @@ function buildHome() {
     .forEach(([tx, tz, kind]) => heroTrees.push([HOME, tx, tz, kind]));
 }
 
-// ---------- 江南西溪水乡: 高精度临水粉墙黛瓦水榭、马头墙挑廊、红灯笼、木栈道乌篷船码头与转动水车 ----------
-const xixiLife = { wheel: null };
-function buildJiangnanRich(x, z, w, d, h1, twoStorey = false, plaque = null) {
-  const k = kit(XIXI, x, z);
-  const WALL = 0xf5f0e5, BRICK = 0x8c9298, STONE = 0xbdb7a9, TILE = 0x464d56, TILE_SH = 0x2e343c, RIDGE = 0x353a42;
-  const WOOD = 0x6b432e, WOOD_LT = 0x8f5f3e, DOOR = 0x7b4530, GOLD = 0xe4bc5e;
-  const winOpts = { shade: 0xdec086, breakMul: 0, glow: 0xffe49e };
-  const lanternOpts = { shade: 0x992a22, breakMul: 0, glow: 0xff623e };
-  const by = 0.24, fz = d / 2, h2 = twoStorey ? 1.18 : 0;
-
-  const roof = (rw, rd, rise, ry, rz = 0, ribs = 9) => {
-    const tri = new THREE.Shape();
-    tri.moveTo(-(rd / 2 + 0.3), 0); tri.lineTo(rd / 2 + 0.3, 0); tri.lineTo(0, rise); tri.closePath();
-    const rg = new THREE.ExtrudeGeometry(tri, { depth: rw + 0.3, bevelEnabled: false });
-    rg.translate(0, 0, -(rw + 0.3) / 2); rg.rotateY(Math.PI / 2); rg.translate(0, ry, rz);
-    k.add(rg, TILE, { shade: TILE_SH });
-    const halfD = rd / 2 + 0.3, sLen = Math.hypot(halfD, rise), sAng = Math.atan2(rise, halfD);
-    for (let i = 0; i < ribs; i++) {
-      const rx = -rw / 2 - 0.04 + (rw + 0.08) * (i / Math.max(1, ribs - 1));
-      [-1, 1].forEach(sd => {
-        const rib = new THREE.BoxGeometry(0.045, 0.04, sLen);
-        rib.rotateX(sd * sAng); rib.translate(rx, ry + rise / 2 + 0.02, rz + sd * halfD / 2);
-        k.add(rib, RIDGE);
-      });
-    }
-    k.box(rw + 0.44, 0.1, 0.14, RIDGE, 0, ry + rise + 0.03, rz);
-    [-1, 1].forEach(sd => {
-      const tip = new THREE.ConeGeometry(0.055, 0.26, 6);
-      tip.rotateZ(sd * -0.85); tip.translate(sd * (rw / 2 + 0.26), ry + rise + 0.11, rz);
-      k.add(tip, RIDGE);
-    });
-  };
-  const win = (wx, wy, wz, ww = 0.72, wh = 0.62) => {
-    k.box(ww + 0.08, wh + 0.08, 0.05, WOOD, wx, wy, wz + 0.02);
-    k.box(ww - 0.04, wh - 0.04, 0.04, 0xf5dfb0, wx, wy, wz + 0.04, winOpts);
-    k.box(ww, 0.03, 0.03, WOOD, wx, wy, wz + 0.06);
-    k.box(0.03, wh, 0.03, WOOD, wx, wy, wz + 0.06);
-  };
-  const lantern = (lx, ly, lz, sc = 0.85) => {
-    k.cyl(0.01, 0.01, 0.2 * sc, 0x3a2c24, lx, ly + 0.2 * sc, lz, 5);
-    k.cyl(0.075 * sc, 0.075 * sc, 0.035 * sc, GOLD, lx, ly + 0.11 * sc, lz, 8);
-    const body = new THREE.SphereGeometry(0.14 * sc, 10, 8); body.scale(1, 1.18, 1); body.translate(lx, ly, lz);
-    k.add(body, 0xdc4432, lanternOpts);
-    k.cyl(0.07 * sc, 0.07 * sc, 0.035 * sc, GOLD, lx, ly - 0.11 * sc, lz, 8);
-  };
-
-  // stone river foundation + ground floor body with brick plinth
-  k.box(w + 0.35, by + 1.0, d + 0.9, STONE, 0, (by - 1.0) / 2, 0.25);
-  k.box(w, h1, d, WALL, 0, by + h1 / 2, 0);
-  k.box(w + 0.05, 0.44, d + 0.05, BRICK, 0, by + 0.22, 0);
-  // front carved timber doorway & warm lattice windows
-  k.box(0.86, 1.28, 0.07, DOOR, 0, by + 0.64, fz + 0.02);
-  k.box(0.94, 0.08, 0.09, WOOD, 0, by + 1.3, fz + 0.04);
-  [-w * 0.32, w * 0.32].forEach(wx => win(wx, by + 0.88, fz, 0.72, 0.64));
-  // waterside cantilevered timber veranda (临水木廊 & 美人靠)
-  const vz = fz + 0.64;
-  [-w / 2 + 0.15, -0.58, 0.58, w / 2 - 0.15].forEach(cx => k.cyl(0.055, 0.065, h1 - 0.06, WOOD, cx, by + (h1 - 0.06) / 2, vz, 7));
-  k.box(w + 0.15, 0.09, 0.1, WOOD, 0, by + h1 - 0.06, vz);
-  [-1, 1].forEach(sd => {
-    const rw = w / 2 - 0.72, rx = sd * (0.58 + rw / 2);
-    if (rw > 0.3) {
-      k.box(rw, 0.06, 0.07, WOOD_LT, rx, by + 0.54, vz);
-      k.box(rw, 0.07, 0.12, WOOD_LT, rx, by + 0.22, vz);
-    }
-  });
-  const awn = new THREE.BoxGeometry(w + 0.3, 0.07, 0.95); awn.rotateX(0.32); awn.translate(0, by + h1 + 0.04, fz + 0.4);
-  k.add(awn, TILE, { shade: TILE_SH });
-  [-0.58, 0.58].forEach(lx => lantern(lx, by + h1 - 0.36, vz + 0.04, 0.85));
-
-  const yTop = by + h1 + h2;
-  if (twoStorey) {
-    // warm timber upper gallery floor (江南水乡二层木阁楼)
-    const w2 = w - 0.26, d2 = d - 0.2;
-    k.box(w2, h2, d2, WALL, 0, by + h1 + h2 / 2, -0.05);
-    k.box(w2 - 0.36, h2 - 0.06, 0.07, WOOD_LT, 0, by + h1 + h2 / 2, d2 / 2 - 0.03);
-    [-w2 * 0.3, 0, w2 * 0.3].forEach(wx => win(wx, by + h1 + h2 * 0.52, d2 / 2 - 0.01, 0.68, 0.58));
-    k.box(w2 - 0.2, 0.055, 0.06, WOOD, 0, by + h1 + 0.52, d2 / 2 + 0.24);
-    for (let i = -4; i <= 4; i++) k.box(0.04, 0.42, 0.04, WOOD, i * (w2 - 0.4) / 8, by + h1 + 0.32, d2 / 2 + 0.24);
-  }
-  if (plaque) k.place(signMesh(plaque, 1.36, 0.32, '#3d261a', '#f7dfa4'), 0, by + h1 + 0.02, vz + 0.08);
-  roof(twoStorey ? w - 0.2 : w, twoStorey ? d - 0.1 : d + 0.08, twoStorey ? 0.92 : 0.78, yTop, -0.02, twoStorey ? 10 : 8);
-  // 3-stepped horse-head gables (马头墙)
-  [-1, 1].forEach(sd => {
-    const gx = sd * (w / 2 + 0.08);
-    for (let i = 0; i < 3; i++) {
-      const f = 1 - i * 0.3, len = d * f + 0.14, top = yTop + 0.18 + i * 0.26;
-      k.box(0.15, top + 0.9, len, WALL, gx, (top - 0.9) / 2, 0);
-      k.box(0.24, 0.07, len + 0.12, RIDGE, gx, top + 0.035, 0);
-    }
-  });
-  // stone river landing steps (河埠头) down into the canal
-  for (let i = 0; i < 3; i++) kit(XIXI, x + w * 0.28, z + fz + 1.05 + i * 0.24, 0, 1, { h: WATER + 0.36 - i * 0.12 }).box(0.75, 0.12, 0.26, STONE, 0, -0.06, 0);
+// ---------- 日落海岸: 海角红白条纹灯塔(含夜晚旋转光束)、复古薄荷绿海滩咖啡车、彩色遮阳伞沙滩躺椅与木栈桥 ----------
+const coastLife = { beam: null, npcs: [] };
+function makeSailboat(hullHex, sailHex = 0xfcfaf2, trimHex = 0xd44b3a) {
+  const g = new THREE.Group(), inner = new THREE.Group();
+  const L2 = 0.92, wid = 0.36, sh = new THREE.Shape();
+  sh.moveTo(-L2, 0); sh.quadraticCurveTo(0, wid, L2, 0); sh.quadraticCurveTo(0, -wid, -L2, 0);
+  const hull = new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: false }); hull.rotateX(-Math.PI / 2); hull.translate(0, -0.05, 0);
+  inner.add(mesh(hull, hullHex, { breakMul: 0.2 }));
+  const stripe = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }); stripe.scale(1.01, 1, 1.01); stripe.rotateX(-Math.PI / 2); stripe.translate(0, 0.13, 0);
+  inner.add(mesh(stripe, trimHex, { breakMul: 0.1 }));
+  // mast + billowing triangular mainsail & jib
+  inner.add(cyl(0.022, 0.028, 1.65, 0x8c5d3e, 0.08, 0.96, 0, 6));
+  const mainSh = new THREE.Shape();
+  mainSh.moveTo(0.04, 0.32); mainSh.quadraticCurveTo(-0.36, 0.85, 0.04, 1.68); mainSh.quadraticCurveTo(-0.56, 0.72, -0.68, 0.32); mainSh.closePath();
+  const mainG = new THREE.ExtrudeGeometry(mainSh, { depth: 0.024, bevelEnabled: false }); mainG.translate(0, 0, -0.012);
+  inner.add(mesh(mainG, sailHex, { shade: 0xd5dce6, breakMul: 0.15 }));
+  const jibSh = new THREE.Shape();
+  jibSh.moveTo(0.14, 0.34); jibSh.lineTo(0.12, 1.48); jibSh.quadraticCurveTo(0.46, 0.78, 0.68, 0.34); jibSh.closePath();
+  const jibG = new THREE.ExtrudeGeometry(jibSh, { depth: 0.02, bevelEnabled: false }); jibG.translate(0, 0, -0.01);
+  inner.add(mesh(jibG, sailHex, { shade: 0xd5dce6, breakMul: 0.15 }));
+  const lamp = mesh(new THREE.SphereGeometry(0.06, 7, 5), 0xfff0b2, { shade: 0xd9b36c, breakMul: 0, glow: 0xffe488, cast: false });
+  lamp.position.set(0.08, 1.82, 0); inner.add(lamp);
+  inner.rotation.y = Math.PI / 2;
+  g.add(inner);
+  planet.add(g);
+  return g;
 }
 
-function buildXixi() {
-  const WOOD = 0x6b432e, WOOD_LT = 0x9b6e48, PLANK = 0xbe9060, TILE = 0x464d56, TILE_SH = 0x2e343c;
-  const glowLamp = { shade: 0xd9b36c, breakMul: 0, glow: 0xffdf82 };
-  // 1) wooden boardwalk on posts with warm glowing corner lantern posts
-  for (let i = 0; i < BOARDWALK.length - 1; i++) {
-    const [ax, az] = BOARDWALK[i], [bx, bz] = BOARDWALK[i + 1];
-    const len = Math.hypot(bx - ax, bz - az), fx = (bx - ax) / len, fz = (bz - az) / len;
-    const k = kit(XIXI, (ax + bx) / 2, (az + bz) / 2, fx, fz, { h: DECK_H });
-    k.box(0.88, 0.09, len + 0.45, PLANK, 0, -0.045, 0);
-    const n = Math.max(1, Math.round(len / 0.8));
-    for (let j = 0; j <= n; j++) {
-      const t = -len / 2 + j * len / n;
-      [-1, 1].forEach(s => { k.cyl(0.05, 0.055, 1.35, WOOD, s * 0.4, -0.68, t, 6); k.cyl(0.032, 0.035, 0.44, WOOD, s * 0.42, 0.22, t, 6); });
+function buildCoast() {
+  coastLife.beam = null;
+  coastLife.npcs = [];
+  const WHITE = 0xf7f3e8, RED = 0xd44b3a, RED_SH = 0x9b3126, IRON = 0x2f363e, STONE = 0xb8b2a6;
+  const MINT = 0x56b2a3, MINT_SH = 0x357d78, CREAM = 0xf7f1e1, WOOD = 0x7c5036, WOOD_LT = 0xbe9060;
+  const glowGlass = { shade: 0xe6c47e, breakMul: 0, glow: 0xffe694 };
+  const bulbGlow = { shade: 0xf7dc92, breakMul: 0, glow: 0xffea9c };
+
+  // 1) 海角红白灯塔 (5-band red & white striped coastal lighthouse on rocky sea headland + rotating night beam)
+  {
+    const k = kit(COAST, COAST_LH[0], COAST_LH[1], -0.75, 0.66);
+    octo(k, 1.12, 1.24, 0.36, STONE, 0.18);
+    octo(k, 1.16, 1.16, 0.07, 0xd4cec2, 0.38);
+    // 5 tapered cylindrical stripes (white / coral-red)
+    for (let i = 0; i < 5; i++) {
+      const y0 = 0.4 + i * 0.64, r0 = 0.78 - i * 0.048, r1 = 0.78 - (i + 1) * 0.048;
+      const isRed = i % 2 === 1;
+      k.cyl(r1, r0, 0.65, isRed ? RED : WHITE, 0, y0 + 0.325, 0, 20, isRed ? { shade: RED_SH } : { shade: 0xc9c6bc });
     }
-    [-1, 1].forEach(s => k.box(0.055, 0.055, len + 0.3, WOOD_LT, s * 0.42, 0.44, 0));
-  }
-  BOARDWALK.slice(0, -1).forEach(([lx, lz], i) => {
-    const lp = kit(XIXI, lx + (i % 2 ? 0.52 : -0.52), lz, 0, 1, { h: DECK_H });
-    lp.cyl(0.04, 0.045, 1.05, WOOD, 0, 0.52, 0, 6);
-    lp.box(0.18, 0.2, 0.18, 0xfae2a8, 0, 1.12, 0, glowLamp);
-    const cap = new THREE.ConeGeometry(0.24, 0.14, 4); cap.rotateY(Math.PI / 4); cap.translate(0, 1.28, 0);
-    lp.add(cap, TILE, { shade: TILE_SH });
-  });
-  // 2) covered timber viewing pier & 乌篷船 boat dock at the end of the boardwalk
-  {
-    const dk = kit(XIXI, 0.8, 0.95, 0, 1, { h: DECK_H });
-    dk.box(2.3, 0.1, 1.75, PLANK, 0, -0.05, 0);
-    [[-1.08, -0.82], [1.08, -0.82], [-1.08, 0.82], [1.08, 0.82]].forEach(([px, pz]) => {
-      dk.cyl(0.06, 0.07, 1.75, WOOD, px, -0.45, pz, 6);
-      dk.cyl(0.055, 0.06, 1.95, WOOD, px, 0.98, pz, 7);
+    // keeper's timber entrance door facing the headland stone path + warm brass porch lamp
+    k.box(0.52, 0.86, 0.14, WOOD, 0, 0.83, 0.74);
+    k.box(0.4, 0.76, 0.15, 0x8e5338, 0, 0.8, 0.76);
+    k.ball(0.075, 0xfff0b8, 0, 1.36, 0.82, bulbGlow);
+    // spiralling porthole windows
+    [[0, 2.0, 0.67], [0.58, 2.64, 0.12], [-0.52, 3.26, 0.16]].forEach(([wx, wy, wz]) => {
+      k.ball(0.11, IRON, wx, wy, wz);
+      k.ball(0.082, 0xf8e2a6, wx * 1.03, wy, wz * 1.03, glowGlass);
     });
-    dk.box(2.35, 0.08, 0.08, WOOD, 0, 1.92, -0.82); dk.box(2.35, 0.08, 0.08, WOOD, 0, 1.92, 0.82);
-    [-1.08, 1.08].forEach(px => dk.box(0.08, 0.08, 1.78, WOOD, px, 1.92, 0));
-    for (let i = -3; i <= 3; i++) dk.box(0.06, 0.06, 2.05, WOOD_LT, i * 0.34, 1.99, 0);
-    [-0.95, 0.95].forEach(px => dk.cyl(0.09, 0.09, 0.2, 0xfae2a8, px, 1.7, -0.82, 8, glowLamp));
-    // wooden railing on east & west edges (north looks out over canal)
-    [[-1.12, 0, 0.06, 1.68], [1.12, 0, 0.06, 1.68]].forEach(([rx, rz, rw, rd]) => dk.box(rw, 0.06, rd, WOOD_LT, rx, 0.48, rz));
-    // mooring bollard & rustic hanging fish basket
-    dk.cyl(0.09, 0.1, 0.42, WOOD, -0.82, 0.2, -0.68, 8);
-    dk.cyl(0.14, 0.1, 0.24, 0xc7a368, 0.88, 0.12, -0.55, 8);
-  }
-  // 3) three rich Jiangnan waterside courtyard houses along the canal
-  XIXI_HOUSES.forEach(([x, z, w, d, h1, two], i) => buildJiangnanRich(x, z, w, d, h1, two, i === 1 ? '溪畔茶居' : null));
-  buildArchBridge(XIXI_BRIDGE, 0.92, 0xd4cec2);
-  // 4) animated rotating wooden creek waterwheel (水车) on the west canal bank
-  {
-    const base = kit(XIXI, -3.55, 0.15, 0, 1, { h: WATER + 0.05 });
-    [-0.24, 0.24].forEach(sx => base.box(0.08, 1.15, 0.12, WOOD, sx, 0.55, 0));
-    base.box(0.55, 0.08, 1.1, WOOD_LT, 0, 0.82, -0.58);     // bamboo/wooden water flume
-    const wGroup = new THREE.Group();
-    const wheel = new THREE.Group();
-    const rim = mesh(new THREE.TorusGeometry(0.62, 0.045, 6, 16), WOOD, { local: true, breakMul: 0.2 });
-    rim.rotation.y = Math.PI / 2; wheel.add(rim);
+    // cantilevered iron observation gallery & circular guardrail
+    const gy = 3.6;
+    k.cyl(0.78, 0.58, 0.1, IRON, 0, gy, 0, 20);
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      k.cyl(0.022, 0.022, 0.32, IRON, Math.cos(a) * 0.73, gy + 0.2, Math.sin(a) * 0.73, 5);
+    }
+    const rail = new THREE.TorusGeometry(0.73, 0.024, 6, 22); rail.rotateX(Math.PI / 2); rail.translate(0, gy + 0.35, 0);
+    k.add(rail, IRON);
+    // glowing glass lantern room + bright Fresnel lens core + red copper dome roof
+    k.cyl(0.45, 0.46, 0.64, 0xfff0b8, 0, gy + 0.36, 0, 16, glowGlass);
+    k.ball(0.24, 0xfffbe0, 0, gy + 0.38, 0, { shade: 0xffe896, breakMul: 0, glow: 0xfff4b2 });
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * Math.PI * 2;
-      const spoke = mesh(new THREE.BoxGeometry(0.05, 1.24, 0.05), WOOD_LT, { local: true, breakMul: 0.2 });
-      spoke.rotation.x = a; wheel.add(spoke);
-      const paddle = mesh(new THREE.BoxGeometry(0.24, 0.04, 0.16), PLANK, { local: true, breakMul: 0.2 });
-      paddle.position.set(0, Math.sin(a) * 0.62, Math.cos(a) * 0.62); paddle.rotation.x = -a;
-      wheel.add(paddle);
+      k.cyl(0.018, 0.018, 0.66, IRON, Math.cos(a) * 0.465, gy + 0.36, Math.sin(a) * 0.465, 4);
     }
-    wGroup.add(wheel);
-    placeFrame(wGroup, L(XIXI, -3.55, 0.15), LT(XIXI, 0, 1), 0, WATER + 0.68);
-    addObj(wGroup);
-    xixiLife.wheel = wheel;
+    const dome = new THREE.SphereGeometry(0.52, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    dome.translate(0, gy + 0.66, 0);
+    k.add(dome, RED, { shade: RED_SH });
+    k.cyl(0.022, 0.04, 0.34, IRON, 0, gy + 1.28, 0, 6);
+    k.ball(0.06, 0xf2c95c, 0, gy + 1.18, 0);
+
+    // coastal sea-cliff boulders & low white headland guard posts
+    [[5.2, -4.1, 0.52], [6.3, -4.8, 0.62], [8.1, -4.3, 0.56], [8.7, -2.5, 0.48], [4.6, -2.7, 0.42]].forEach(([rx, rz, sr], idx) => {
+      const rk = kit(COAST, rx, rz);
+      const g = lump(sr, 1, 0.3, 310 + idx); g.scale(1.2, 0.72, 1.1); g.translate(0, sr * 0.3, 0);
+      rk.add(g, idx % 2 ? 0x9c988e : 0x86837c, { kind: 'ROCK', shade: 0x5c626c, breakMul: 0.45 });
+    });
+
+    // animated dual rotating volumetric light beams (automatically glow at dusk & night)
+    const beamPivot = new THREE.Group();
+    const lhDir = L(COAST, COAST_LH[0], COAST_LH[1]);
+    placeFrame(beamPivot, lhDir, LT(COAST, 0, 1), -(gy + 0.38));
+    const beamSpin = new THREE.Group();
+    const beamMat = new THREE.ShaderMaterial({
+      uniforms: { uDusk: G.uDusk, uNight: G.uNight },
+      vertexShader: /* glsl */`
+        varying vec2 vUv2; varying vec3 vLocalN; varying vec3 vViewDir;
+        void main(){
+          vUv2 = uv;
+          vLocalN = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */`
+        uniform float uDusk; uniform float uNight;
+        varying vec2 vUv2; varying vec3 vLocalN; varying vec3 vViewDir;
+        void main(){
+          float strength = smoothstep(0.08, 0.95, uDusk * 0.58 + uNight);
+          if (strength < 0.01) discard;
+          float along = pow(vUv2.y, 1.35) * smoothstep(0.0, 0.14, vUv2.y);
+          float rim = pow(abs(dot(normalize(vLocalN), normalize(vViewDir))), 1.45);
+          float alpha = along * rim * strength * 0.36;
+          if (alpha < 0.004) discard;
+          gl_FragColor = vec4(vec3(1.0, 0.92, 0.62), alpha);
+        }`,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    });
+    const beamLen = 11.5;
+    [-1, 1].forEach(sd => {
+      const cg = new THREE.ConeGeometry(1.45, beamLen, 18, 1, true);
+      cg.translate(0, -beamLen / 2, 0);
+      cg.rotateX(sd * (Math.PI / 2 + 0.05));
+      const cm = new THREE.Mesh(cg, beamMat);
+      cm.frustumCulled = false; cm.layers.set(FX_LAYER);
+      beamSpin.add(cm);
+    });
+    beamPivot.add(beamSpin);
+    addObj(beamPivot);
+    coastLife.beam = beamSpin;
   }
-  // 5) moored bamboo raft (竹排) with straw rain hat (斗笠) & mooring pole in the west pond
+
+  // 2) 复古薄荷绿沙滩咖啡车 (Retro mint & cream camper coffee van with surfboard roof-rack, striped awning & espresso bar)
   {
-    const rf = kit(XIXI, -4.1, 2.3, 0.6, 0.8, { h: WATER + 0.05 });
-    for (let i = -3; i <= 3; i++) rf.cyl(0.055, 0.055, 1.85, 0x8da65c, i * 0.115, 0.05, 0, 6);
-    [-0.6, 0.6].forEach(rz => rf.box(0.8, 0.04, 0.07, WOOD_LT, 0, 0.11, rz));
-    const hat = new THREE.ConeGeometry(0.26, 0.12, 10); hat.translate(0.1, 0.18, 0.2);
-    rf.add(hat, 0xd8b874, { shade: 0xa68852 });
-    const pole = new THREE.CylinderGeometry(0.022, 0.026, 2.1, 5); pole.rotateX(Math.PI / 2); pole.rotateY(0.15); pole.translate(-0.22, 0.14, 0.05);
-    rf.add(pole, 0x998052);
+    const k = kit(COAST, COAST_VAN.x, COAST_VAN.z, COAST_VAN.fx, COAST_VAN.fz);
+    const Lx = 3.08, Wz = 1.46;
+    // 4 whitewall wheels with mint hubcaps
+    [[-0.95, -0.7], [0.95, -0.7], [-0.95, 0.7], [0.95, 0.7]].forEach(([wx, wz]) => {
+      const tire = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 16); tire.rotateX(Math.PI / 2); tire.translate(wx, 0.28, wz);
+      k.add(tire, IRON);
+      const wall = new THREE.CylinderGeometry(0.19, 0.19, 0.195, 14); wall.rotateX(Math.PI / 2); wall.translate(wx, 0.28, wz);
+      k.add(wall, CREAM);
+      const hub = new THREE.CylinderGeometry(0.1, 0.1, 0.21, 12); hub.rotateX(Math.PI / 2); hub.translate(wx, 0.28, wz);
+      k.add(hub, MINT, { shade: MINT_SH });
+    });
+    // mint lower body + chrome bumpers + glowing round headlights on +x cab nose
+    k.box(Lx, 0.74, Wz, MINT, 0, 0.66, 0, { shade: MINT_SH });
+    k.box(0.1, 0.12, Wz + 0.08, 0xe4e8ec, Lx / 2 + 0.04, 0.34, 0);
+    k.box(0.1, 0.12, Wz + 0.08, 0xe4e8ec, -Lx / 2 - 0.04, 0.34, 0);
+    [-0.46, 0.46].forEach(hz => {
+      k.ball(0.105, 0xfff3be, Lx / 2 + 0.03, 0.64, hz, bulbGlow);
+      k.box(0.05, 0.12, 0.16, RED, -Lx / 2 - 0.02, 0.62, hz);
+    });
+    // cream upper cabin + rounded roof + cab front & side windows
+    k.box(Lx - 0.14, 0.74, Wz - 0.06, CREAM, -0.02, 1.38, 0, { shade: 0xcbc4b4 });
+    k.box(Lx - 0.32, 0.12, Wz - 0.22, CREAM, -0.02, 1.81, 0, { shade: 0xcbc4b4 });
+    k.box(0.06, 0.52, Wz - 0.26, 0xcfe7ea, Lx / 2 - 0.06, 1.4, 0, G_OPTS);
+    k.box(0.62, 0.5, 0.06, 0xcfe7ea, 1.02, 1.4, Wz / 2 - 0.01, G_OPTS);
+    // roof rack + striped surfboard strapped on top
+    [-0.75, 0.45].forEach(rx => k.box(0.06, 0.08, Wz - 0.16, WOOD, rx, 1.9, 0));
+    const topBoard = new THREE.SphereGeometry(0.95, 14, 8); topBoard.scale(1, 0.055, 0.26); topBoard.translate(-0.15, 1.97, 0.08);
+    k.add(topBoard, 0xf8f2e2);
+    k.box(1.5, 0.065, 0.1, 0xe06b50, -0.15, 1.975, 0.08);
+    // warm glowing open coffee bar hatch facing the beach (+z) + espresso machine & takeaway cups
+    k.box(1.66, 0.68, 0.08, 0xf7dfa4, -0.32, 1.36, Wz / 2 - 0.01, glowGlass);
+    k.box(1.82, 0.065, 0.36, WOOD_LT, -0.32, 1.02, Wz / 2 + 0.14);
+    k.box(0.34, 0.28, 0.22, RED, -0.82, 1.19, Wz / 2 + 0.06, { shade: RED_SH });       // retro red espresso machine
+    k.box(0.14, 0.24, 0.14, IRON, -0.46, 1.17, Wz / 2 + 0.06);                        // coffee grinder
+    [[0.06, 0xf7f3e8], [0.22, 0x56b2a3], [0.36, 0xe8b448]].forEach(([cx, col]) => k.cyl(0.042, 0.034, 0.1, col, cx, 1.1, Wz / 2 + 0.16, 8));
+    // coral-and-cream striped pop-up awning + 海风咖啡 sign plaque
+    for (let i = 0; i < 6; i++) {
+      const sl = new THREE.BoxGeometry(0.31, 0.04, 0.96);
+      sl.rotateX(0.24);
+      sl.translate(-1.1 + i * 0.31, 1.66, Wz / 2 + 0.44);
+      k.add(sl, i % 2 ? CREAM : 0xe06b50);
+    }
+    [-1.2, 0.56].forEach(px => k.cyl(0.02, 0.02, 1.56, WOOD, px, 0.78, Wz / 2 + 0.88, 5));
+    k.place(signMesh('海风咖啡', 1.26, 0.28, '#284b52', '#fff0c2'), -0.32, 1.9, Wz / 2 + 0.06);
+    // 2 beach counter barstools, chalkboard A-frame & 2 upright surfboards planted in the sand
+    [-0.65, 0.05].forEach(sx => {
+      k.cyl(0.15, 0.14, 0.06, WOOD_LT, sx, 0.56, Wz / 2 + 0.62, 12);
+      k.cyl(0.035, 0.045, 0.54, WOOD, sx, 0.27, Wz / 2 + 0.62, 6);
+    });
+    k.box(0.42, 0.58, 0.06, IRON, 1.32, 0.3, Wz / 2 + 0.56, null, -0.3);
+    [[1.95, 0.25, 0x4688b8, 0.16], [2.25, 0.05, 0xe8a948, -0.14]].forEach(([bx, bz, col, lean]) => {
+      const sb = new THREE.SphereGeometry(0.86, 12, 8); sb.scale(0.27, 1, 0.055); sb.rotateZ(lean); sb.translate(bx, 0.72, bz);
+      k.add(sb, col);
+    });
   }
-  [[-7.8, -3.5], [7.2, -3.2], [-7.8, 1.4], [6.8, 2.4], [-1.5, -7.0], [3.6, -7.1], [-5.6, -7.0], [6.8, -6.8]].forEach(([x, z]) => heroTrees.push([XIXI, x, z]));
+
+  // 3) 彩色条纹沙滩遮阳伞与海滩木躺椅 (8-wedge striped beach parasols, wooden sun loungers & cold coconut drinks)
+  COAST_PARASOLS.forEach(u => {
+    const k = kit(COAST, u.x, u.z);
+    k.cyl(0.035, 0.04, 2.05, WOOD_LT, 0, 1.0, 0, 7);
+    for (let i = 0; i < 8; i++) {
+      const wg = new THREE.ConeGeometry(1.26, 0.42, 3, 1, false, i * Math.PI / 4, Math.PI / 4);
+      wg.translate(0, 1.95, 0);
+      wg.rotateX(u.tiltX); wg.rotateZ(u.tiltZ);
+      k.add(wg, i % 2 ? u.colB : u.colA, { breakMul: 0.2 });
+    }
+    // low round beach drink table with green coconut & iced latte beside the umbrella
+    k.cyl(0.28, 0.28, 0.05, WOOD_LT, 0, 0.34, -0.36, 12);
+    k.cyl(0.035, 0.04, 0.34, WOOD, 0, 0.17, -0.36, 6);
+    k.ball(0.075, 0x5ea352, -0.09, 0.43, -0.35);
+    k.cyl(0.038, 0.03, 0.095, 0xf2dfb8, 0.1, 0.41, -0.37, 8);
+  });
+  COAST_LOUNGERS.forEach(l => {
+    const k = kit(COAST, l.x, l.z, l.fx, l.fz);
+    // wooden side frame & short beach legs
+    [-0.27, 0.27].forEach(sx => {
+      k.box(0.045, 0.045, 1.18, WOOD_LT, sx, 0.22, 0.05);
+      [-0.42, 0.48].forEach(lz => k.box(0.045, 0.22, 0.045, WOOD, sx, 0.11, lz));
+    });
+    // striped canvas seat deck + reclined backrest + white towel pillow
+    for (let i = 0; i < 5; i++) k.box(0.5, 0.03, 0.15, i % 2 ? CREAM : l.col, 0, 0.245, -0.06 + i * 0.16, { breakMul: 0.15 });
+    const back = new THREE.BoxGeometry(0.5, 0.56, 0.04);
+    back.rotateX(-0.88); back.translate(0, 0.42, -0.38);
+    k.add(back, l.col, { breakMul: 0.15 });
+    const stripe = new THREE.BoxGeometry(0.22, 0.57, 0.046);
+    stripe.rotateX(-0.88); stripe.translate(0, 0.42, -0.38);
+    k.add(stripe, CREAM, { breakMul: 0.1 });
+    const pil = new THREE.BoxGeometry(0.32, 0.07, 0.12);
+    pil.rotateX(-0.88); pil.translate(0, 0.56, -0.51);
+    k.add(pil, 0xffffff);
+  });
+
+  // 4) 海边木栈桥 (Walkable timber ocean pier with pilings, rope bollards, glowing post-lanterns & lifebuoy)
+  {
+    const [a, b] = COAST_PIER, len = Math.abs(b[1] - a[1]);
+    const pk = kit(COAST, a[0], (a[1] + b[1]) / 2, 0, -1, { h: DECK_H });
+    pk.box(1.12, 0.09, len, WOOD_LT, 0, -0.045, 0);
+    for (let j = 0; j <= 5; j++) {
+      const tz = -len / 2 + j * len / 5;
+      [-0.5, 0.5].forEach(sx => {
+        pk.cyl(0.055, 0.065, 1.45, WOOD, sx, -0.72, tz, 6);
+        pk.cyl(0.048, 0.052, 0.42, WOOD, sx, 0.21, tz, 6);
+      });
+    }
+    const hk = kit(COAST, -1.2, -5.15, 0, -1, { h: DECK_H });
+    hk.box(1.86, 0.1, 1.04, WOOD_LT, 0, -0.05, 0);
+    [[-0.86, -0.45], [0.86, -0.45], [-0.86, 0.45], [0.86, 0.45]].forEach(([px, pz]) => {
+      hk.cyl(0.06, 0.07, 1.5, WOOD, px, -0.75, pz, 6);
+      hk.cyl(0.05, 0.055, 0.48, WOOD, px, 0.24, pz, 6);
+    });
+    // pair of warm glowing coastal pier lanterns + red-and-white lifebuoy ring at the pier head
+    [-0.86, 0.86].forEach(px => {
+      hk.cyl(0.04, 0.045, 1.12, WOOD, px, 0.56, 0.45, 6);
+      hk.ball(0.11, 0xfff0b8, px, 1.16, 0.45, bulbGlow);
+    });
+    const buoy = new THREE.TorusGeometry(0.18, 0.055, 7, 16);
+    buoy.translate(0.86, 0.52, 0.53);
+    hk.add(buoy, RED, { shade: RED_SH });
+  }
+
+  // 5) 海风椰子树 (5 curved ringed coconut palms framing the sandy beach & coffee van)
+  {
+    const palmSpots = [[-8.2, 1.5, 1.08], [-6.9, 3.8, 0.96], [-2.5, 4.3, 1.04], [3.5, 3.3, 1.0], [9.1, 0.3, 0.94]];
+    const segs = [], fronds = [], nuts = [];
+    for (let i = 0; i < 7; i++) {
+      const t0 = i / 7, y = i * 0.36 + 0.18, bend = t0 * t0 * 0.42;
+      const g = new THREE.CylinderGeometry(0.115 - t0 * 0.045, 0.13 - t0 * 0.045, 0.4, 7);
+      g.rotateZ(-t0 * 0.28); g.translate(bend, y, 0);
+      segs.push(prep(g));
+    }
+    const topX = 0.42, topY = 2.62;
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2 + 0.2;
+      for (let j = 0; j < 4; j++) {
+        const s = (j + 0.5) / 4, r = 0.22 + s * 1.05, drop = s * s * 0.58 - s * 0.22;
+        const lf = new THREE.BoxGeometry(0.34 * (1.15 - s * 0.45), 0.035, 0.36);
+        lf.rotateX(0.38 * s + 0.1);
+        lf.rotateY(a);
+        lf.translate(topX + Math.sin(a) * r, topY - drop, Math.cos(a) * r);
+        fronds.push(prep(lf));
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = i / 3 * Math.PI * 2;
+      const ng = new THREE.SphereGeometry(0.1, 7, 6);
+      ng.translate(topX + Math.cos(a) * 0.12, topY - 0.12, Math.sin(a) * 0.12);
+      nuts.push(prep(ng));
+    }
+    const pm = palmSpots.map(([px, pz, sc], idx) => matrixOn(L(COAST, px, pz), idx * 1.2 + 0.4, sc, 0.05));
+    const pTrunk = new THREE.InstancedMesh(mergeGeometries(segs), toon(0x8e6b4e, { shade: 0x5f4739, cut: true }), pm.length);
+    const pCrown = new THREE.InstancedMesh(blobify(mergeGeometries(fronds), new THREE.Vector3(topX, topY, 0), 0.35), toon(0x66b257, { kind: 'FOLIAGE', shade: 0x327252, breakMul: 0.6, cut: true }), pm.length);
+    const pNuts = new THREE.InstancedMesh(mergeGeometries(nuts), toon(0x6b442a, { cut: true }), pm.length);
+    pm.forEach((m, i) => { pTrunk.setMatrixAt(i, m); pCrown.setMatrixAt(i, m); pNuts.setMatrixAt(i, m); });
+    [pTrunk, pCrown, pNuts].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
+  }
+
+  // 6) 海岸生活 NPC: 咖啡车海风咖啡师、遮阳伞躺椅度假客与栈桥观海旅人
+  {
+    // Barista standing at the beachside coffee bar shaking / pouring iced seaside coffee
+    const vanM = frameMatrix(L(COAST, COAST_VAN.x, COAST_VAN.z), LT(COAST, COAST_VAN.fx, COAST_VAN.fz));
+    const placeByVan = (obj, lx, lz, lfx, lfz, sink = 0) => {
+      const p = new THREE.Vector3(lx, 0, lz).applyMatrix4(vanM);
+      const d = p.clone().normalize();
+      const f = new THREE.Vector3(lx + lfx, 0, lz + lfz).applyMatrix4(vanM).sub(p);
+      placeFrame(obj, d, f, sink);
+    };
+    const barista = makeNpcAvatar({ g: 'm', h: 2, hc: 1, t: 5, b: 2, s: 2 });
+    barista.body.add(box(0.24, 0.28, 0.04, MINT, 0, 0.09, 0.165, AV_O));
+    const shaker = cyl(0.036, 0.03, 0.12, 0xdce3ea, 0, -0.32, 0.04, 8, AV_O);
+    barista.armR.add(shaker);
+    placeByVan(barista.root, -0.22, 1.05, 0, 1);
+    addObj(barista.root);
+    coastLife.npcs.push({ kind: 'barista', a: barista });
+
+    // Vacationer reclining on beach lounger #3 under the blue-and-cream parasol sipping a cold drink
+    const lg = COAST_LOUNGERS[2];
+    const sunbather = makeNpcAvatar({ g: 'f', h: 1, hc: 3, t: 2, b: 4, s: 2 });
+    const cup = cyl(0.038, 0.03, 0.095, 0x56b2a3, 0, -0.32, 0.03, 8, AV_O);
+    sunbather.armR.add(cup);
+    placeFrame(sunbather.root, L(COAST, lg.x, lg.z), LT(COAST, lg.fx, lg.fz), 0.05);
+    addObj(sunbather.root);
+    coastLife.npcs.push({ kind: 'sunbather', a: sunbather });
+
+    // Sea gazer standing near the edge of the wooden pier head watching the lighthouse & sailboats
+    const gazer = makeNpcAvatar({ g: 'f', h: 0, hc: 0, t: 3, b: 1, s: 2 });
+    placeFrame(gazer.root, L(COAST, -1.78, -5.22), LT(COAST, 0.78, -0.62), 0, DECK_H);
+    addObj(gazer.root);
+    coastLife.npcs.push({ kind: 'gazer', a: gazer });
+  }
 }
-function updateXixi(t) { if (xixiLife.wheel) xixiLife.wheel.rotation.x = -t * 0.75; }
+function updateCoast(t) {
+  if (coastLife.beam) coastLife.beam.rotation.y = t * 0.46;
+  for (const n of coastLife.npcs) {
+    const { a, kind } = n;
+    if (kind === 'barista') {
+      const shake = Math.sin(t * 7.2);
+      a.body.position.y = 0.5 + 0.008 * Math.abs(shake);
+      a.body.rotation.set(0.08, 0.1 * Math.sin(t * 1.3), 0);
+      a.legL.rotation.set(0, 0, -0.04); a.legR.rotation.set(0, 0, 0.04);
+      a.armR.rotation.set(-1.1 + 0.22 * shake, 0, -0.14);
+      a.armL.rotation.set(-0.78, 0, 0.16);
+    } else if (kind === 'sunbather') {
+      const sip = (t % 6.2) > 4.4 ? Math.sin(((t % 6.2) - 4.4) / 1.8 * Math.PI) : 0;
+      a.body.position.y = 0.44;
+      a.body.rotation.set(-0.86 + 0.02 * Math.sin(t * 1.7), 0.06 * Math.sin(t * 0.8), 0);
+      a.legL.rotation.set(-1.32, 0, -0.06); a.legR.rotation.set(-1.26 + 0.04 * Math.sin(t * 1.5), 0, 0.07);
+      a.armL.rotation.set(-0.38, 0, -0.2);
+      a.armR.rotation.set(-0.48 - 0.55 * sip, 0, 0.16);
+    } else if (kind === 'gazer') {
+      const wave = (t % 7.5) > 5.4 ? Math.sin(((t % 7.5) - 5.4) / 2.1 * Math.PI) : 0;
+      a.body.position.y = 0.5 + 0.006 * Math.sin(t * 2);
+      a.body.rotation.set(0, 0.14 * Math.sin(t * 0.7), 0);
+      a.armL.rotation.set(-0.15, 0, -0.12);
+      a.armR.rotation.set(-0.2 - 2.15 * wave, 0, 0.14 + (wave > 0.1 ? 0.28 * Math.sin(t * 8.5) : 0));
+    }
+  }
+}
 
 // ---------- 诗意微缩西湖: 精修雷峰塔、保俶塔、断桥苏堤白堤、三潭印月与东岸望湖茶轩 ----------
 function buildLeifeng() {
@@ -3251,7 +3462,7 @@ function updateCampfire(t) {
 
 buildHome();
 await slice();
-buildXixi();
+buildCoast();
 await slice();
 buildLake();
 await slice();
@@ -3482,7 +3693,7 @@ function buildHomeLife() {
     });
   }
 
-  // 6) dusk & night glowing fireflies (萤火虫) hovering over 小院, 龙井茶山, 山野书屋, 西溪 & 西湖
+  // 6) dusk & night glowing fireflies (萤火虫) hovering over 小院, 龙井茶山, 山野书屋, 日落海岸 & 西湖
   {
     const spots = [];
     const addPatch = (s, n, x0, x1, z0, z1, h0, h1) => {
@@ -3495,7 +3706,7 @@ function buildHomeLife() {
     addPatch(HOME, 48, -12.5, 12.5, -15.5, 2.5, 0.55, 3.2);
     addPatch(TEA, 54, -11.0, 11.0, -10.5, 9.5, 0.55, 3.0);
     addPatch(CAMP, 58, -10.0, 10.5, -8.0, 5.2, 0.55, 3.4);
-    addPatch(XIXI, 38, -8.5, 8.5, -6.5, 4.5, 0.45, 2.6);
+    addPatch(COAST, 34, -9.0, 8.5, -1.5, 5.2, 0.5, 2.6);
     addPatch(LAKE, 34, -12.0, 12.0, 6.0, 16.5, 0.65, 3.0);
     const pos = new Float32Array(spots.length * 3), sd = new Float32Array(spots.length);
     spots.forEach(([x, y, z, a], i) => { pos.set([x, y, z], i * 3); sd[i] = a; });
@@ -3897,8 +4108,8 @@ await slice();
 // ---------- boats (moved every frame, each carrying a warm glowing bow lantern at night) ----------
 const boats = [];
 {
-  const ch = XIXI_CH[0][0];
-  boats.push({ g: makeBoat(0x2f3236, 1.55, 0.5), s: XIXI, at: t => { const x = 5.4 * Math.sin(t * 0.075); return [x, polyAt(ch, x) + 0.08]; } });
+  boats.push({ g: makeSailboat(0xf6f2e8, 0xfcfaf2, 0xd44b3a), s: COAST, at: t => [-4.4 + 2.8 * Math.cos(t * 0.036), -6.8 + 1.1 * Math.sin(t * 0.036)] });
+  boats.push({ g: makeSailboat(0x3f6f9a, 0xfcfaf2, 0xf2c85b), s: COAST, at: t => [2.2 + 2.4 * Math.cos(-t * 0.028 + 1.7), -7.4 + 1.0 * Math.sin(-t * 0.028 + 1.7)] });
   boats.push({ g: makeBoat(0x3f6f9a, 1.5, 0.52), s: LAKE, at: t => [-5.3 + 2.6 * Math.cos(t * 0.032), 4.8 + 2.4 * Math.sin(t * 0.032)] });
   boats.push({ g: makeBoat(0x9c4a3c, 1.55, 0.54), s: LAKE, at: t => [5.0 + 3.4 * Math.cos(-t * 0.024 + 2), 5.5 + 3.0 * Math.sin(-t * 0.024 + 2)] });
   boats.push({ g: makeBoat(0x4a7a4f, 1.4, 0.48), s: LAKE, at: t => [10.8 + 2.4 * Math.cos(t * 0.03 + 1), 8.1 + 2.0 * Math.sin(t * 0.03 + 1)] });
@@ -3917,7 +4128,7 @@ updateBoats(0);
 siteKeepout = function (d, m = 0) {
   let p;
   if ((p = local(HOME, d)) && inRect(p, HOME_FLAT.x0 - 0.6 - m, HOME_FLAT.x1 + 0.6 + m, HOME_FLAT.z0 - 0.6 - m, HOME.roadZ + 1)) return true;
-  if ((p = local(XIXI, d)) && Math.hypot(p.x, p.z) < 10.6 + m) return true;
+  if ((p = local(COAST, d)) && inRect(p, -13.5 - m, 13.0 + m, -24.0 - m, COAST.roadZ + 0.8)) return true;
   if ((p = local(TEA, d)) && (Math.hypot(p.x, p.z + 1.8) < 14.2 + m || inRect(p, -5 - m, 5 + m, 8, TEA.roadZ + 1))) return true;
   if ((p = local(CAMP, d)) && inRect(p, -12.4 - m, 13.0 + m, -10.5 - m, CAMP.roadZ + 1)) return true;
   if ((p = local(LAKE, d)) && inRect(p, LAKE_AREA.x0, LAKE_AREA.x1, LAKE_AREA.z0, LAKE_AREA.z1)) {
@@ -3941,11 +4152,8 @@ await slice();
   const lakeClear = p => Math.hypot(p.x - LEIFENG[0], p.z - LEIFENG[1]) > 3.2 && Math.hypot(p.x - BAOCHU[0], p.z - BAOCHU[1]) > 2.5
     && !SHUANGFENG.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 2.2) && laneD(p) > 2.2;
   const forest = scatterIn(LAKE, 280, -24, 24, -24, 12, p => terrainH(L(LAKE, p.x, p.z)) > 0.55 && lakeClear(p), 0.07);
-  const islets = scatterIn(XIXI, 30, -9.5, 9.5, -9.5, 5.4, p => Math.hypot(p.x, p.z) < 9.4 && !(p.z > 0.2 && Math.abs(p.x - 0.8) < 2.8) && !(p.z > -5.2 && p.z < 1.2 && p.x > -7.2 && p.x < 6.6) && polyD(p, BOARDWALK) > 1.0
-    && !XIXI_HOUSES.some(([x, z, w, d]) => Math.abs(p.x - x) < w / 2 + 0.8 && Math.abs(p.z - z) < d / 2 + 1.0) && xixiWater(p) < 0.05, 0.05);
   meadow.forEach((d, i) => far[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.45, 0.05)));
   forest.forEach((d, i) => far[i % 2].push(matrixOn(d, rand() * 6.28, 0.95 + rand() * 0.45, 0.05)));
-  islets.forEach((d, i) => near[i % 3].push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.45, 0.05)));
   heroTrees.filter(([s, x, z]) => stoneW(L(s, x, z)) < 0.15).forEach(([s, x, z, kind]) => near[kind === 'small' ? 2 : 0].push(matrixOn(L(s, x, z), rand() * 6.28, kind === 'small' ? 1.0 : 0.95 + rand() * 0.25, 0.05)));
   variants.forEach((vt, vi) => {
     const tg = new THREE.CylinderGeometry(vt.trunk[0], vt.trunk[1], vt.trunk[2], 7, 1); tg.translate(0, vt.trunk[2] / 2, 0);
@@ -4009,9 +4217,7 @@ await slice();
   // willows (drooping strands round a soft crown), peach trees, persimmons with fruit, courtyard & tea-hill bamboo
   const willowM = [], peachM = [];
   lakeTrees.forEach(([x, z, kind]) => { if (z > 500) return; const d = L(LAKE, x, z); if (terrainH(d) > WATER + 0.1 && stoneW(d) < 0.2) (kind === 'willow' ? willowM : peachM).push(matrixOn(d, rand() * 6.28, 0.85 + rand() * 0.2, 0.03)); });
-  [[-6.4, 0.9], [-8.0, 0.6], [6.4, 0.9], [-6.8, -1.7], [6.6, -1.8], [7.8, 0.85]].forEach(([x, z]) => willowM.push(matrixOn(L(XIXI, x, z), rand() * 6.28, 0.95, 0.03)));
   peachM.push(matrixOn(L(HOME, -6.4, -11.4), 0.7, 1.15, 0.03));
-  peachM.push(matrixOn(L(XIXI, -7.8, -1.8), 1.4, 0.95, 0.03));
   {
     const trunk = new THREE.CylinderGeometry(0.07, 0.11, 1.75, 7); trunk.translate(0, 0.87, 0);
     const parts = [lump(0.62, 2, 0.25, 51)]; parts[0].scale(1.15, 0.6, 1.15); parts[0].translate(0, 1.85, 0);
@@ -4035,8 +4241,8 @@ await slice();
     [pt, pc].forEach(o => { o.castShadow = o.receiveShadow = true; o.layers.set(TREE_LAYER); addObj(o); });
   }
   {
-    // persimmon trees: three in 西溪湿地 plus a lush old persimmon tree right beside the rural house
-    const spots = [[XIXI, 3.7, -2.9, 1.0], [XIXI, -7.6, 1.6, 1.0], [XIXI, 7.2, -1.9, 1.0], [HOME, 5.7, -11.6, 1.32]];
+    // persimmon tree right beside the rural house
+    const spots = [[HOME, 5.7, -11.6, 1.32]];
     const ms = spots.map(([s, x, z, sc]) => matrixOn(L(s, x, z), rand() * 6.28, sc, 0.03));
     const trunk = new THREE.CylinderGeometry(0.07, 0.1, 1.0, 7); trunk.translate(0, 0.5, 0);
     const crown = canopy([[0, 1.35, 0, 0.62], [0.4, 1.12, 0.1, 0.44], [-0.38, 1.16, -0.1, 0.45]], 71);
@@ -4121,16 +4327,6 @@ await slice();
       pads.push(onWater(LAKE, x, z, rand() * 6.28, 0.6 + rand() * 0.42)); n++;
       if (n % 5 === 0) blooms.push(onWater(LAKE, x + 0.05, z, 0, 0.72 + rand() * 0.3, 0.16));
     }
-    // 西溪湿地 lotus pads & pink blooms in the east & west wetland ponds
-    XIXI_PONDS.slice(0, 2).forEach(([px, pz, pr]) => {
-      for (let i = 0; i < 16; i++) {
-        const a = rand() * Math.PI * 2, r = 0.35 + rand() * (pr - 0.55);
-        const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
-        if (Math.hypot(x + 4.1, z - 2.3) < 0.85) continue;
-        pads.push(onWater(XIXI, x, z, rand() * 6.28, 0.65 + rand() * 0.35));
-        if (i % 3 === 0) blooms.push(onWater(XIXI, x + 0.04, z, 0, 0.75, 0.16));
-      }
-    });
     for (let i = 0; i < 24; i++) {
       const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 0.85;
       koi.push(onWater(LAKE, HGGY[0] + Math.cos(a) * r, HGGY[1] + Math.sin(a) * r * 1.2, rand() * 6.28, 0.72 + rand() * 0.3, -0.03));
@@ -4167,7 +4363,6 @@ await slice();
     const rn = reed.attributes.normal; for (let i = 0; i < rn.count; i++) rn.setXYZ(i, 0, 1, 0);
     const shallow = (s, p) => { const h = terrainH(L(s, p.x, p.z)); return h > WATER - 0.38 && h < WATER + 0.18; };
     const rd = [
-      ...scatterIn(XIXI, 340, -9.5, 9.5, -9.5, 5.5, p => shallow(XIXI, p) && polyD(p, BOARDWALK) > 0.7 && Math.abs(p.x - 2.8) > 0.8 && Math.abs(p.x - 0.8) > 1.4, 0, true),
       ...scatterIn(LAKE, 220, -21, 21, -21, 16, p => shallow(LAKE, p) && Math.hypot(p.x - 2.4, p.z - 10.9) > 2.6 && LAKE_BRIDGES.every(([w]) => segD(p, w.a, w.b) > 1.1), 0, true),
     ];
     const reeds = new THREE.InstancedMesh(reed, toon(0xcdc47e, { shade: 0x8f9a72, breakMul: 0.4 }), rd.length);
@@ -4182,7 +4377,7 @@ await slice();
   const blade = (x, z, h, lean) => { const g = new THREE.ConeGeometry(0.05, h, 3, 1); g.translate(0, h / 2, 0); g.rotateZ(lean); g.translate(x, 0, z); return prep(g); };
   const tuft = mergeGeometries([blade(0, 0, 0.34, 0.1), blade(0.07, 0.03, 0.26, -0.35), blade(-0.06, 0.04, 0.24, 0.4), blade(0.01, -0.07, 0.22, -0.15)]);
   const tn = tuft.attributes.normal; for (let i = 0; i < tn.count; i++) tn.setXYZ(i, 0, 1, 0);
-  const grassDirs = scatterDirs(Math.round(2400 * AREA * GRASS_SHARE), 0, 0, 0.4, 120000 * TRIES, d => !walk.inFootprint(d, 0.15), grassFill);
+  const grassDirs = scatterDirs(Math.round(2400 * AREA * GRASS_SHARE), 0, 0, 0.4, 120000 * TRIES, d => !walk.inFootprint(d, 0.15) && coastSand(d) < 0.2, grassFill);
   const grass = new THREE.InstancedMesh(tuft, toon(0x7cb85e, { shade: 0x4a8468, breakMul: 0.5 }), grassDirs.length);
   grassDirs.forEach((d, i) => grass.setMatrixAt(i, matrixOn(d, rand() * 6.28, 0.7 + rand() * 0.8)));
   grass.receiveShadow = true; grass.layers.set(1);
@@ -4191,7 +4386,7 @@ await slice();
   await slice();
   const fg = new THREE.IcosahedronGeometry(0.08, 0); fg.translate(0, 0.18, 0);
   const flowerDirs = [
-    ...scatterDirs(Math.round(340 * AREA * GRASS_SHARE), 0, 0, 0.3, 35000 * TRIES, d => !walk.inFootprint(d, 0.15), grassFill),
+    ...scatterDirs(Math.round(340 * AREA * GRASS_SHARE), 0, 0, 0.3, 35000 * TRIES, d => !walk.inFootprint(d, 0.15) && coastSand(d) < 0.2, grassFill),
     // extra meadow wildflower clusters framing 山野书屋露营地 & 龙井茶山 foot for storybook daytime richness
     ...scatterIn(CAMP, 65, -10.5, 10.5, -8.0, 5.8, p => !walk.inFootprint(L(CAMP, p.x, p.z), 0.25) && stoneW(L(CAMP, p.x, p.z)) < 0.2, 0.015),
     ...scatterIn(TEA, 40, -9.5, 9.5, 8.2, 11.8, p => !walk.inFootprint(L(TEA, p.x, p.z), 0.25) && stoneW(L(TEA, p.x, p.z)) < 0.2, 0.015),
@@ -4204,7 +4399,7 @@ await slice();
   addObj(flowers);
 }
 
-W.update = t => { updateBoats(t); updateXixi(t); updateHomeLife(t); updateCampLife(t); updateCampfire(t); };
+W.update = t => { updateBoats(t); updateCoast(t); updateHomeLife(t); updateCampLife(t); updateCampfire(t); };
 // 西湖's overview: from anywhere round the lake, pull smoothly back over the miniature shimmering lake
 W.overview = { s: LAKE, near: d => nearLake(d), centre: [0.5, -0.5], label: '俯瞰西湖', zoom: 3.75, pitch: 1.15, ahead: 11 };
 W.lawnEx = HOME.ex.clone();
@@ -4941,7 +5136,7 @@ const PLANETS = {
   hangzhou: { name: '杭州', build: buildHangzhou },
   ski: { name: '滑雪', build: buildSki },
 };
-// ---------- time of day: 白天 / 黄昏 / 夜晚 ----------
+// ---------- time of day: 白天 / 黄昏 / 夜晚 (auto-matched to visitor's local clock; manual click overrides) ----------
 const MOODS = [
   { key: 'day', label: '白天', dusk: 0, night: 0, lit: [1, 1, 1], sh: [1, 1, 1], ink: [0x2a / 255, 0x32 / 255, 0x38 / 255], sun: [-0.75, 1.1, 0.12],
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>' },
@@ -4950,7 +5145,13 @@ const MOODS = [
   { key: 'night', label: '夜晚', dusk: 0, night: 1, lit: [0.46, 0.58, 0.80], sh: [0.25, 0.33, 0.50], ink: [0x10 / 255, 0x18 / 255, 0x28 / 255], sun: [0.42, 0.85, -0.52],
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 9.8A5.2 5.2 0 0 1 6.2 3.4a5.3 5.3 0 1 0 6.4 6.4z"/></svg>' },
 ];
-let moodIdx = 0;
+function clockMoodKey(date = new Date()) {
+  const mins = date.getHours() * 60 + date.getMinutes();
+  if (mins >= 6 * 60 && mins < 17 * 60 + 30) return 'day';
+  if (mins >= 17 * 60 + 30 && mins < 19 * 60) return 'dusk';
+  return 'night';
+}
+let moodIdx = 0, manualMood = false;
 const moodCur = { dusk: 0, night: 0, lit: new THREE.Color(1, 1, 1), sh: new THREE.Color(1, 1, 1), ink: new THREE.Color(0x2a3238), sun: SUN.clone() };
 const moodTmp = { c: new THREE.Color(), v: new THREE.Vector3() };
 const moodBtn = document.getElementById('mood-btn');
@@ -4986,9 +5187,18 @@ function updateMood(dt) {
     renderer.shadowMap.needsUpdate = true;
   }
 }
-document.body.dataset.mood = MOODS[moodIdx].key;
-renderMoodBtn();
-moodBtn.addEventListener('click', e => { if (e.detail) moodBtn.blur(); setMood(moodIdx + 1); });
+{
+  const qMood = new URLSearchParams(location.search).get('mood');
+  if (['day', 'dusk', 'night'].includes(qMood)) { manualMood = true; setMood(qMood, true); }
+  else setMood(clockMoodKey(), true);
+}
+setInterval(() => {
+  if (!manualMood) {
+    const want = clockMoodKey();
+    if (MOODS[moodIdx].key !== want) setMood(want, false);
+  }
+}, 30000);
+moodBtn.addEventListener('click', e => { if (e.detail) moodBtn.blur(); manualMood = true; setMood(moodIdx + 1); });
 
 function aimSun(ahead = -5) {
   sun.target.position.set(0, R - 1, ahead);
@@ -5580,7 +5790,8 @@ function frame() {
       // can the avatar stand at site-local [x, z]? (clearance >= 0 means yes)
       walkable(key, pts) { const st = sites.find(o => o.key === key); return pts.map(([x, z]) => +walk.clearance(L(st, x, z)).toFixed(2)); },
       overview(on) { setOverview(on); },
-      mood(key) { setMood(key, true); },
+      mood(key) { manualMood = true; setMood(key, true); },
+      clockMood: clockMoodKey,
       cam(zoom, pitch = null) { camZoom = zoom; zoomUser = zoom / 1.35; camReach = 1; if (pitch !== null) camPitch = pitch; renderer.shadowMap.needsUpdate = true; },
       tags() { const v = new THREE.Vector3(); return LANDMARKS.map(m => { v.copy(m.tagLocal).applyMatrix4(planet.matrixWorld); const up = v.y / v.length(); v.project(camera); return `${m.name} up=${up.toFixed(3)} x=${v.x.toFixed(2)} y=${v.y.toFixed(2)} z=${v.z.toFixed(3)}`; }).join('\n') + `\ncamZoom=${camZoom.toFixed(2)} far=${camera.far.toFixed(0)}`; },
       // skip the easing (headless renders run at a few frames a second)

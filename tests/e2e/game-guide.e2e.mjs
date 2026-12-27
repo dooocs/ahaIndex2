@@ -13,7 +13,7 @@ test('public game entries retain readable guides and playable mobile controls', 
   await page.route('**/*', route =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   for (const [path, phrase] of [
-    ['/dream', '西溪湿地'], ['/race', '龙翔桥'], ['/race/multiplayer', '加入排队'], ['/dark-room', '云存档'],
+    ['/dream', '日落灯塔'], ['/race', '龙翔桥'], ['/race/multiplayer', '加入排队'], ['/dark-room', '云存档'],
   ]) {
     await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     const guide = page.locator('#game-guide');

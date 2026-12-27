@@ -160,7 +160,7 @@ test('reference: full builds into empty buckets', async () => {
     assert.match(html, new RegExp(`<video [^>]*src="/media/white-noise/${mediaPrefix}[^"]+\\.mp4"`));
   }
   for (const [route, landmark] of [
-    ['dream', '西溪湿地'], ['race', '龙翔桥'], ['race/multiplayer', '加入排队'], ['dark-room', 'A Dark Room'],
+    ['dream', '日落灯塔'], ['race', '龙翔桥'], ['race/multiplayer', '加入排队'], ['dark-room', 'A Dark Room'],
   ]) {
     const html = read(reference['2026-02-18'], `${route}/index.html`);
     const canonical = `${SITE}/${route}`;

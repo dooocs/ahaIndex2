@@ -1,7 +1,7 @@
 ---
 // 梦想人生: the site's masthead and tab bar on top, the 3D app below it.
 // The app is a self-contained page (public/dream/app.html: a small planet with
-// rural courtyard home, Xixi water town, miniature West Lake (with overview),
+// rural courtyard home, sunset lighthouse beach & coffee van, miniature West Lake (with overview),
 // Longjing tea hills and mountain bookshop camp, three.js r170 and a
 // subset font under public/dream/) shown in an iframe, so its full-screen styles
 // and render loop stay out of the site's layout and it needs no build-time data.
@@ -20,7 +20,7 @@ const realtime = community ? { url: community.url, key: community.key } : null;
 <GameLayout
   name="梦想人生"
   title="梦想人生｜在杭州漫游、去北海道滑雪的 3D 小星球"
-  description="在这款 3D 网页游戏里，乡村小院、西溪湿地水乡、诗意西湖、龙井茶山和山野书屋露营地都在一颗掌心微缩星球上。拖动就能转动星球，切换白天黄昏夜晚，也可以自由散步或点地名直接前往。"
+  description="在这款 3D 网页游戏里，乡村小院、日落灯塔海滩咖啡车、诗意西湖、龙井茶山和山野书屋露营地都在一颗掌心微缩星球上。场景随你的本地时间自动呈现白天、黄昏与夜晚，拖动就能转动星球，也可以自由散步或点地名直接前往。"
   pageClass="dream-page"
   playMode="SinglePlayer"
   cover={dreamCover}
@@ -54,6 +54,8 @@ const realtime = community ? { url: community.url, key: community.key } : null;
     const frame = document.getElementById('dream-app');
     const head = document.querySelector('.masthead');
     if (!frame || !head) return;
+    const mins = new Date().getHours() * 60 + new Date().getMinutes();
+    frame.style.background = mins >= 360 && mins < 1050 ? '#8fd3d4' : mins >= 1050 && mins < 1140 ? '#5f5b86' : '#172847';
     const send = () => frame.contentWindow && frame.contentWindow.postMessage({ type: 'dream:inset', top: Math.round(head.getBoundingClientRect().bottom) }, location.origin);
     const ready = () => {
       send();
