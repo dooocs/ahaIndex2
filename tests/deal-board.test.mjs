@@ -77,19 +77,24 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
 
   const bmLlm = rows.find(r => r.key === 'free-bigmodel-llm');
   assert.ok(bmLlm);
-  assert.equal(bmLlm.amount, 'Flash 不限次/天');
+  assert.equal(bmLlm.amount, '仅旧款30B免费');
+  assert.equal(bmLlm.level, 'L0');
   assert.equal(bmLlm.source, '官方条款 · 可注册申请');
 
   const sfLlm = rows.find(r => r.key === 'free-siliconflow-llm');
   assert.ok(sfLlm);
-  assert.equal(sfLlm.amount, '仅小模型免费');
+  assert.equal(sfLlm.amount, '仅9B小模型免费');
   assert.equal(sfLlm.level, 'L0');
 
   const llmRows = rows.filter(r => r.group === 'ai' && r.sub === 'LLM API');
-  assert.equal(llmRows.filter(r => r.market === 'cn').length, 3);
+  const cnLlm = llmRows.filter(r => r.market === 'cn');
+  assert.equal(cnLlm.length, 3);
+  assert.equal(cnLlm[0].key, 'free-ms-llm', 'ModelScope with real current-gen DeepSeek-V4.1-Flash 125/day must rank #1 in CN LLM API');
   assert.equal(llmRows.filter(r => r.market === 'overseas').length, 4);
   for (const r of llmRows) {
     assert.ok(r.verdict?.badge && r.verdict?.headline && r.verdict?.overage, `${r.name} missing direct verdict card`);
+    const combined = `${r.amount} ${r.unit} ${r.plankCell} ${r.verdict.headline} ${r.verdict.metrics.map(m => m.value).join(' ')}`;
+    assert.doesNotMatch(combined, /不限次|无限次|无限调用/, `${r.name} must not contain misleading unlimited claims`);
   }
 
   const preview = initialGroupedPreview(aiRows, 'ai');
