@@ -17,8 +17,12 @@ interface Props {
   ogDescription?: string;
   ogUrl?: string;
   ogImage?: string;
+  ogImageWidth?: number | string;
+  ogImageHeight?: number | string;
+  ogImageType?: string;
+  ogImageAlt?: string;
   keywords?: string | null;
-  jsonLd?: Record<string, any>;
+  jsonLd?: Record<string, any> | Record<string, any>[];
   noindex?: boolean;
   analytics?: boolean;
   ads?: boolean;
@@ -40,6 +44,10 @@ const {
   ogDescription: ogDescriptionProp,
   ogUrl: ogUrlProp,
   ogImage = DEFAULT_OG_IMAGE,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageType,
+  ogImageAlt,
   keywords = `${SITE_NAME}, ${DAILY_NAME}, ${DAILY_TAGLINE}, 独立开发者, 独立个体, 价值交付, AI情报`,
   jsonLd,
   noindex = false,
@@ -57,6 +65,17 @@ const supabaseTracking = analytics ? trackingSupabase(
 const ogTitle = ogTitleProp ?? title;
 const ogDescription = ogDescriptionProp ?? description;
 const ogUrl = ogUrlProp ?? canonicalUrl;
+const isDefaultOg = ogImage === DEFAULT_OG_IMAGE;
+const resolvedOgWidth = ogImageWidth ?? (isDefaultOg ? 1200 : undefined);
+const resolvedOgHeight = ogImageHeight ?? (isDefaultOg ? 630 : undefined);
+const resolvedOgType = ogImageType ?? (isDefaultOg ? 'image/jpeg' : undefined);
+const resolvedOgAlt = ogImageAlt ?? (isDefaultOg ? SITE_NAME : ogTitle);
+const jsonLdBlocks = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const serializeJsonLd = (payload: Record<string, any>) =>
+  JSON.stringify(payload)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_VERIFICATION?.trim();
 ---
 
@@ -99,35 +118,33 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={ogUrl} />
     <meta property="og:image" content={ogImage} />
-    {ogImage === DEFAULT_OG_IMAGE && <meta property="og:image:width" content="1200" />}
-    {ogImage === DEFAULT_OG_IMAGE && <meta property="og:image:height" content="630" />}
-    {ogImage === DEFAULT_OG_IMAGE && <meta property="og:image:type" content="image/jpeg" />}
-    <meta property="og:image:alt" content={SITE_NAME} />
+    {resolvedOgWidth && <meta property="og:image:width" content={String(resolvedOgWidth)} />}
+    {resolvedOgHeight && <meta property="og:image:height" content={String(resolvedOgHeight)} />}
+    {resolvedOgType && <meta property="og:image:type" content={resolvedOgType} />}
+    <meta property="og:image:alt" content={resolvedOgAlt} />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content={SITE_NAME} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={resolvedOgAlt} />
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={ogDescription} />
 
-    {jsonLd && (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
-    )}
+    {jsonLdBlocks.map((block) => (
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />
+    ))}
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify({
+    <script is:inline type="application/ld+json" set:html={serializeJsonLd({
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
       "name": SITE_NAME,
       "alternateName": DAILY_NAME,
       "url": SITE_URL,
       "description": SITE_DESCRIPTION,
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://www.amazingindex.com/?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')} />
+      "inLanguage": "zh-CN"
+    })} />
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

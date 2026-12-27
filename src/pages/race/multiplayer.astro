@@ -1,5 +1,6 @@
 ---
 import GameLayout from '../../layouts/GameLayout.astro';
+import raceCover from '../../assets/lab/race.webp';
 
 const gameUrl = new URL('https://game.amazingindex.com/race/multiplayer/?embed=site');
 ---
@@ -10,6 +11,9 @@ const gameUrl = new URL('https://game.amazingindex.com/race/multiplayer/?embed=s
   description="和朋友在杭州西湖赛道跑两圈，从龙翔桥出发，过断桥、白堤和雷峰塔。打开网页即可用游客身份加入同一条队列，昵称可以留空。"
   pageClass="multiplayer-page"
   playMode="MultiPlayer"
+  cover={raceCover}
+  genre={['多人在线赛车', '3D 赛车竞速']}
+  parentGame={{ name: '西湖飞车', path: '/race' }}
 >
   <iframe id="race-multiplayer-app" class="multiplayer-app" src={gameUrl.href} title="西湖飞车 · 多人联机" referrerpolicy="origin" allow="fullscreen; autoplay"></iframe>
   <noscript><p>西湖飞车多人联机需要开启 JavaScript。<a href="/race">返回单人比赛</a></p></noscript>

@@ -1,14 +1,49 @@
 ---
+import type { ImageMetadata } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import { community } from '../lib/community-config';
-import { siteTitle } from '../lib/site';
+import { SITE_NAME, SITE_URL, siteTitle } from '../lib/site';
 import '../styles/community.css';
-interface Props { title: string; analytics?: boolean; }
-const { title, analytics = false } = Astro.props;
+
+interface Props {
+  title: string;
+  description?: string;
+  analytics?: boolean;
+  noindex?: boolean;
+  cover?: ImageMetadata;
+  jsonLd?: Record<string, any> | Record<string, any>[];
+}
+
+const {
+  title,
+  description,
+  analytics = false,
+  noindex = true,
+  cover,
+  jsonLd,
+} = Astro.props;
+const canonicalPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonicalUrl = new URL(canonicalPath, SITE_URL).href;
+const coverUrl = cover ? new URL(cover.src, SITE_URL).href : undefined;
+const coverMime = cover ? `image/${cover.format === 'jpg' ? 'jpeg' : cover.format}` : undefined;
 ---
-<BaseLayout title={siteTitle(title)} canonicalUrl={`https://www.amazingindex.com${Astro.url.pathname}`} noindex analytics={analytics}>
+<BaseLayout
+  title={siteTitle(title)}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogImage={coverUrl}
+  ogImageWidth={cover?.width}
+  ogImageHeight={cover?.height}
+  ogImageType={coverMime}
+  ogImageAlt={`${title} — ${SITE_NAME}`}
+  jsonLd={jsonLd}
+  keywords={null}
+  noindex={noindex}
+  analytics={analytics}
+  ads={false}
+>
   <div class="community-root">
   <div class="community-page">
   <Masthead showScore={false} />

@@ -13,15 +13,78 @@ const active = selected ?? tracks[0];
 const activeIndex = tracks.findIndex((track) => track.slug === active.slug);
 const rootTitle = siteTitle('白噪音');
 const rootCanonical = SITE_URL + '/white-noise';
+const rootDescription = '精选露营听雨与壁炉柴火 1080p 白噪音视频播放列表，支持单曲循环，适合专注工作、阅读学习与睡前休息。';
+const trackDescription = (t: WhiteNoiseTrack) => `${t.title}（${t.author}，${t.duration} ${t.quality}）：${t.summary}`;
 const pageTitle = selected ? siteTitle(`${active.title} · 白噪音`) : rootTitle;
 const canonicalUrl = selected ? SITE_URL + active.href : rootCanonical;
-const description = selected
-  ? `${active.title}（${active.author}，${active.duration} ${active.quality}）。白噪音视频播放，适合专注、阅读和休息。`
-  : '听帐篷外的雨声或壁炉里的柴火声。白噪音视频播放列表，适合专注、阅读和休息。';
+const description = selected ? trackDescription(active) : rootDescription;
+const buildVideoObject = (t: WhiteNoiseTrack) => ({
+  '@type': 'VideoObject',
+  name: t.title,
+  description: trackDescription(t),
+  thumbnailUrl: [SITE_URL + t.poster.src],
+  uploadDate: t.uploadedAt,
+  duration: t.isoDuration,
+  contentUrl: SITE_URL + t.src,
+  url: SITE_URL + t.href,
+  inLanguage: 'zh-CN',
+});
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: '实验室', item: `${SITE_URL}/lab` },
+    ...(selected
+      ? [
+          { '@type': 'ListItem', position: 3, name: '白噪音', item: rootCanonical },
+          { '@type': 'ListItem', position: 4, name: active.title, item: canonicalUrl },
+        ]
+      : [{ '@type': 'ListItem', position: 3, name: '白噪音', item: rootCanonical }]),
+  ],
+};
+const primaryJsonLd = selected
+  ? {
+      '@context': 'https://schema.org',
+      ...buildVideoObject(active),
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${rootCanonical}#webpage`,
+      name: '白噪音',
+      description: rootDescription,
+      url: rootCanonical,
+      inLanguage: 'zh-CN',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: tracks.map((t, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: buildVideoObject(t),
+        })),
+      },
+    };
+const posterMime = active.poster.format === 'jpg' ? 'image/jpeg' : `image/${active.poster.format}`;
 ---
-<TabLayout tab="white-noise" title={pageTitle} canonicalUrl={canonicalUrl}
-  description={description} ogImage={SITE_URL + active.poster.src} showScore={false} showArchiveBanner={false} ads={false}>
-  <div class="listening-room" data-root-title={rootTitle} data-root-canonical={rootCanonical}>
+<TabLayout
+  tab="white-noise"
+  title={pageTitle}
+  canonicalUrl={canonicalUrl}
+  description={description}
+  ogImage={SITE_URL + active.poster.src}
+  ogImageWidth={active.poster.width}
+  ogImageHeight={active.poster.height}
+  ogImageType={posterMime}
+  ogImageAlt={selected ? `${active.title} · 白噪音` : '白噪音播放列表 — 向上研究所'}
+  jsonLd={[primaryJsonLd, breadcrumbJsonLd]}
+  keywords={null}
+  showScore={false}
+  showArchiveBanner={false}
+  ads={false}
+>
+  <div class="listening-room" data-root-title={rootTitle} data-root-canonical={rootCanonical} data-root-description={rootDescription}>
     <nav class="breadcrumb" aria-label="面包屑">
       <a href="/" data-astro-reload>首页</a>
       <span aria-hidden="true">/</span>
@@ -38,7 +101,14 @@ const description = selected
       )}
     </nav>
     <header>
-      <h1>白噪音 <span>WHITE NOISE</span></h1>
+      {selected ? (
+        <>
+          <h1 class="sr-only" data-track-heading>{active.title}</h1>
+          <p class="room-heading">白噪音 <span>WHITE NOISE</span></p>
+        </>
+      ) : (
+        <h1>白噪音 <span>WHITE NOISE</span></h1>
+      )}
       <button type="button" class="repeat" aria-pressed="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
           <path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>
@@ -63,6 +133,7 @@ const description = selected
         <li>
           <a href={track.href} class="track" aria-current={index === activeIndex ? 'page' : undefined}
             data-src={track.src} data-title={track.title} data-page-title={siteTitle(`${track.title} · 白噪音`)}
+            data-description={trackDescription(track)}
             data-canonical={SITE_URL + track.href} data-astro-prefetch="false">
             <img src={track.poster.src} alt="" width={track.poster.width} height={track.poster.height} decoding="async" />
             <strong>{track.title}</strong>
@@ -97,14 +168,30 @@ const description = selected
     const tracks = [...room.querySelectorAll<HTMLAnchorElement>('.track')];
     const rootTitle = room.dataset.rootTitle || document.title;
     const rootCanonical = room.dataset.rootCanonical || '';
+    const rootDescription = room.dataset.rootDescription || '';
     const normalizePath = (p: string) => p.replace(/\/+$/, '') || '/';
 
     let current = Math.max(0, tracks.findIndex((track) => track.hasAttribute('aria-current')));
 
-    function updateHead(title: string, canonical: string) {
+    function setMeta(selector: string, content: string) {
+      const tag = document.querySelector<HTMLMetaElement>(selector);
+      if (tag && content) tag.content = content;
+    }
+
+    function updateHead(title: string, canonical: string, desc: string, image: string) {
       document.title = title;
       const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (link && canonical) link.href = canonical;
+      setMeta('meta[name="description"]', desc);
+      setMeta('meta[property="og:title"]', title);
+      setMeta('meta[name="twitter:title"]', title);
+      setMeta('meta[property="og:description"]', desc);
+      setMeta('meta[name="twitter:description"]', desc);
+      setMeta('meta[property="og:url"]', canonical);
+      if (image) {
+        setMeta('meta[property="og:image"]', image);
+        setMeta('meta[name="twitter:image"]', image);
+      }
     }
 
     function updateBreadcrumb(title: string | null) {
@@ -132,7 +219,15 @@ const description = selected
 
     function syncTrackMeta(index: number, isRoot: boolean) {
       const track = tracks[index];
-      updateHead(isRoot ? rootTitle : track.dataset.pageTitle!, isRoot ? rootCanonical : track.dataset.canonical!);
+      const img = track.querySelector('img')?.src || '';
+      updateHead(
+        isRoot ? rootTitle : track.dataset.pageTitle!,
+        isRoot ? rootCanonical : track.dataset.canonical!,
+        isRoot ? rootDescription : (track.dataset.description || rootDescription),
+        img,
+      );
+      const trackHeading = room?.querySelector<HTMLElement>('[data-track-heading]');
+      if (trackHeading) trackHeading.textContent = isRoot ? '白噪音' : track.dataset.title!;
       updateBreadcrumb(isRoot ? null : track.dataset.title!);
     }
 
@@ -215,7 +310,7 @@ const description = selected
 
 <style>
   .listening-room { color: var(--ink); font-family: var(--fd); }
-  .breadcrumb, header, h1, h2, button, .breadcrumb :global(a), .source { display: flex; align-items: center; }
+  .breadcrumb, header, h1:not(.sr-only), .room-heading, h2, button, .breadcrumb :global(a), .source { display: flex; align-items: center; }
   .breadcrumb { gap: 10px; margin-bottom: 12px; color: #665f54; font-size: 13px; line-height: 24px; min-width: 0; }
   .breadcrumb > :global(:not([aria-current])) { flex: none; }
   .breadcrumb :global(a) { color: inherit; text-decoration: none; }
@@ -223,9 +318,9 @@ const description = selected
   .breadcrumb :global([aria-hidden]) { color: #a39a8d; }
   .breadcrumb :global([aria-current]) { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   header { justify-content: space-between; gap: 8px; margin-bottom: 18px; }
-  h1 { align-items: baseline; gap: 12px; font: 700 30px/1.25 var(--fs); }
-  h1 span, h2 span { font: 400 12px/1.5 var(--fm); color: #665f54; }
-  h1 span { letter-spacing: .1em; }
+  h1:not(.sr-only), .room-heading { margin: 0; align-items: baseline; gap: 12px; font: 700 30px/1.25 var(--fs); }
+  h1:not(.sr-only) span, .room-heading span, h2 span { font: 400 12px/1.5 var(--fm); color: #665f54; }
+  h1:not(.sr-only) span, .room-heading span { letter-spacing: .1em; }
   button { cursor: pointer; }
   :is(button, a):focus-visible, .breadcrumb :global(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .repeat { padding: 9px 13px; gap: 7px; color: #625b50; border: 1px solid var(--border-strong); border-radius: 24px; font-size: 13px; }
@@ -258,8 +353,8 @@ const description = selected
   }
   .source:hover { text-decoration: underline; }
   @media (max-width: 600px) {
-    h1 { font-size: 25px; gap: 8px; }
-    h1 span { font-size: 10px; }
+    h1:not(.sr-only), .room-heading { font-size: 25px; gap: 8px; }
+    h1:not(.sr-only) span, .room-heading span { font-size: 10px; }
     header { margin-bottom: 14px; }
     .repeat { padding: 10px; font-size: 12px; }
     li { --thumb: 76px; --pad: 10px; --gap: 10px; }
@@ -279,5 +374,5 @@ const description = selected
     strong { font-size: 14px; }
   }
   @media (max-width: 319px) { .quality { display: none; } .duration { margin-right: 0; } }
-  @media (max-width: 340px) { h1 span { display: none; } }
+  @media (max-width: 340px) { h1:not(.sr-only) span, .room-heading span { display: none; } }
 </style>

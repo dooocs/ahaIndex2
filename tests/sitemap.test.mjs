@@ -17,7 +17,7 @@ import { fetchAllRows } from '../src/lib/queries.ts';
 test('pages sitemap lists static pages and written people in order without retired /daily or /history URLs', () => {
   const entries = getPagesSitemapEntries(['2026-01-02', '2025-12-31'], [{ slug: 'zed', updated_at: '2026-01-01' }, { slug: 'ada', updated_at: '2026-01-03' }]);
   const urls = entries.map((e) => e.url.replace('https://www.amazingindex.com', ''));
-  assert.deepEqual(urls, ['', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', '/white-noise/fireplace', '/white-noise/go4x4-rain', '/white-noise/kirin-camp-rain', '/people', '/people/ada', '/people/zed']);
+  assert.deepEqual(urls, ['', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/meet', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', '/white-noise/fireplace', '/white-noise/go4x4-rain', '/white-noise/kirin-camp-rain', '/people', '/people/ada', '/people/zed']);
   assert.equal(entries.find((e) => e.url.endsWith('/people')).lastmod, '2026-01-03');
   assert.equal(entries.find((e) => e.url.endsWith('/people/zed')).lastmod, '2026-01-01');
 });

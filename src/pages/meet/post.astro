@@ -1,10 +1,30 @@
 ---
 import CommunityLayout from '../../layouts/CommunityLayout.astro';
+import meetCover from '../../assets/lab/meet.webp';
+import { SITE_URL } from '../../lib/site';
+
+const postDescription = '向上研究所社区广场成员自我介绍帖，一人一帖经人工审核后公开展示。';
+const postBreadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: '实验室', item: `${SITE_URL}/lab` },
+    { '@type': 'ListItem', position: 3, name: '社区广场', item: `${SITE_URL}/meet` },
+  ],
+};
 ---
-<CommunityLayout title="社区帖" analytics>
+<CommunityLayout
+  title="社区帖 · 社区广场"
+  description={postDescription}
+  noindex={false}
+  cover={meetCover}
+  jsonLd={postBreadcrumbJsonLd}
+  analytics
+>
   <article data-view="detail" class="post-detail community-shell"><div class="community-main">
     <a href="/meet" class="community-back" data-astro-reload>返回社区</a>
-    <p id="community-message" role="status" aria-live="polite" class="community-message">正在加载帖子…</p>
+    <p id="community-message" role="status" aria-live="polite" class="community-message" data-nosnippet>正在加载帖子…</p>
     <div id="post-detail"></div>
     <section id="contact-section" class="contact-box" data-clarity-mask="true" hidden>
       <h2>联系方式 <small>CONTACT</small></h2>
