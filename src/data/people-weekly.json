@@ -1,8 +1,557 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-27T20:25:00+08:00",
+  "checkedAt": "2026-12-27T21:03:03.420671+08:00",
   "featuredLimit": 100,
-  "dossiers": [],
+  "dossiers": [
+    {
+      "slug": "thesysdev",
+      "name": "thesysdev",
+      "role": "thesysdev/openui 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "一人公司 OPC",
+        "跨网多源访谈核验",
+        "AI 辅助构建"
+      ],
+      "headline": "围绕紧凑流式语言 OpenUI Lang 构建的框架无关生成式 UI 框架",
+      "cardWorks": "thesysdev/openui",
+      "cardSummary": "OpenUI 以流式优先的 OpenUI Lang 为核心，将模型输出渲染为结构化 UI，并提供 React、Vue、Svelte、Angular、SwiftUI、Jetpack Compose 等运行时及多种聊天平台原生卡片。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "thesysdev/openui"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "thesysdev/openui",
+          "url": "https://www.openui.com/playground"
+        },
+        {
+          "label": "GitHub @thesysdev",
+          "url": "https://github.com/thesysdev"
+        }
+      ],
+      "works": [
+        {
+          "name": "thesysdev/openui",
+          "tagline": "thesysdev/openui",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://www.openui.com/playground"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-27 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "一人独立经营 (OPC)"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, openui.com（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "证据以仓库 README 描述与可访问的 Playground 为主，可核验其对生成式 UI 全栈框架的定位、多端运行时与聊天平台适配范围，以及“OpenUI Lang”语言与提示词生成机制；量化指标仅给出 stars 与排名，原文未提供收入、用户数或团队履历，整体属于可验证但缺乏经营侧信息的开源项目档案。"
+      },
+      "steps": [
+        {
+          "phase": "01 定义组件与生成提示词",
+          "title": "由组件库驱动模型能力边界",
+          "body": "按原文流程，先定义或复用组件库，再据此生成系统提示词并发送给模型；内置组件库覆盖图表、表单、表格、布局等，可选可扩展。"
+        },
+        {
+          "phase": "02 流式回传结构化输出",
+          "title": "模型输出 OpenUI Lang 而非纯文本",
+          "body": "模型回传的是为流式输出设计的 OpenUI Lang 内容；原文称其比 JSON 最多可少用 67% 的 token，从而让 UI 生成在模型输出过程中即可开始处理。"
+        },
+        {
+          "phase": "03 渐进渲染至目标界面",
+          "title": "Renderer 逐 token 渲染并适配多端",
+          "body": "Renderer 在 React、Vue、Svelte、Angular、SwiftUI、Jetpack Compose 中渐进解析并渲染；同一套输出也可用于 Slack、Microsoft Teams、Discord、Telegram、WhatsApp 的原生交互卡片。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "不要把 OpenUI 与已发行的代币资产关联",
+          "body": "原文明确声明：OpenUI 没有任何官方加密货币、token（代币）或 coin；任何使用 OpenUI 名称的资产均与本项目无关，也未获维护者背书。"
+        },
+        {
+          "title": "不要默认所有运行时能力一致",
+          "body": "原文仅说明 React 额外内置组件库与开箱即用的会话界面，其他运行时的组件库支持情况需要自行查阅仓库文档确认，避免按 React 的能力做过早假设。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "thesysdev/openui"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "一人公司 (OPC)"
+        }
+      ],
+      "tryThis": "打开 https://www.openui.com/playground，用默认组件库现场生成一次 UI，观察输出如何随模型流式内容逐步渲染。",
+      "sources": [
+        {
+          "title": "thesysdev/openui",
+          "url": "https://github.com/thesysdev/openui",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "thesysdev 公开核验信源 (openui.com)",
+          "url": "https://www.openui.com/playground",
+          "platform": "openui.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "thesysdev 公开核验信源 (github.com)",
+          "url": "https://github.com/thesysdev",
+          "platform": "github.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-27"
+    },
+    {
+      "slug": "nextlevelbuilder",
+      "name": "nextlevelbuilder",
+      "role": "nextlevelbuilder/ui-ux-pro-max-skill 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "一人公司 OPC",
+        "跨网多源访谈核验",
+        "AI 辅助构建"
+      ],
+      "headline": "一个为多平台、多框架提供专业 UI/UX 设计智能的 AI skill，内置行业推理规则与设计系统生成器",
+      "cardWorks": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "cardSummary": "nextlevelbuilder/ui-ux-pro-max-skill 以 AI skill 形态交付：v2.0 主打 Design System Generator，含 194 条行业推理规则、80 种可搜索 UI 风格、194 套配色、74 组字体搭配与 22 种技术栈，官网为 uupm.cc。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "nextlevelbuilder/u"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "url": "https://uupm.cc"
+        },
+        {
+          "label": "GitHub @nextlevelbuilder",
+          "url": "https://github.com/nextlevelbuilder"
+        }
+      ],
+      "works": [
+        {
+          "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "tagline": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://uupm.cc"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-27 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "一人独立经营 (OPC)"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, uupm.cc（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "原文证据可确认该作品的产品定位、v2.0 功能清单、多语言主页与官网入口；跨网核验指标记录 rank 3、172620 stars。但原文未提供运行时测试、用户数或收入数据，且相邻项目的媒体素材被明确标注为历史灵感素材而非本技能演示，故功能宣称仍以作者自述为主。"
+      },
+      "steps": [
+        {
+          "phase": "01 定位",
+          "title": "先确认这是什么形态的产品",
+          "body": "阅读项目主页与 README 首段，明确它是一个 AI skill——为跨平台、跨框架构建专业 UI/UX 提供设计智能，而不是一个独立设计工具或模板库。"
+        },
+        {
+          "phase": "02 核对能力清单",
+          "title": "逐项对照 v2.0 的功能与覆盖范围",
+          "body": "核对原文列出的能力：Design System Generator 推理引擎、194 条行业推理规则、80 种可搜索 UI 风格（51 种 active）、194 套配色、74 组字体搭配、25 种图表类型、22 种技术栈、141 条 UX 指南；技术栈覆盖面可从 React、Next.js、Astro 一直到 SwiftUI、Flutter、Jetpack Compose、Avalonia。"
+        },
+        {
+          "phase": "03 小范围试用",
+          "title": "用自己的产品类型跑一遍推荐逻辑",
+          "body": "访问 https://uupm.cc，选择与你项目最接近的行业类别（如 Tech & SaaS、Finance、Healthcare、E-commerce），查看该规则给出的 Recommended Pattern、Style Priority、Color Mood、Typography Mood、Key Effects 与 Anti-Patterns，再决定是否引入自己的工作流。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "不要把 rank 与 stars 直接当作效果证明",
+          "body": "核验指标给出 rank 3 与 172620 stars，但原文未出现运行时测试结果、用户数或收入数据；星标反映关注度，不等于该 skill 在真实项目中的产出质量。"
+        },
+        {
+          "title": "别把相邻项目的演示当成本技能的效果演示",
+          "body": "原文对 3DViz 素材明确写道“Visual inspiration, not a benchmark”，并说明其为该 skill 出现之前录制的作者项目、仅作历史素材，而非本技能的运行时测试。"
+        },
+        {
+          "title": "忽略 Anti-Patterns 会抵消工具价值",
+          "body": "原文把 Anti-Patterns 列为每条规则的一部分，并举例说明：在银行类场景中应避免使用“AI purple/pink gradients”；只取推荐样式、不看反模式，容易用出行业违和方案。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "nextlevelbuilder/ui-ux-pro-max-skill"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "一人公司 (OPC)"
+        }
+      ],
+      "tryThis": "打开 https://uupm.cc 或项目 README，先找到与你产品最接近的那条行业规则，只读它的 Recommended Pattern、Color Mood 与 Anti-Patterns 三栏，再决定是否把 Design System Generator 接入你的设计流程。",
+      "sources": [
+        {
+          "title": "nextlevelbuilder/ui-ux-pro-max-skill",
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "nextlevelbuilder 公开核验信源 (uupm.cc)",
+          "url": "https://uupm.cc",
+          "platform": "uupm.cc",
+          "date": "2026-12"
+        },
+        {
+          "title": "nextlevelbuilder 公开核验信源 (github.com)",
+          "url": "https://github.com/nextlevelbuilder",
+          "platform": "github.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-27"
+    },
+    {
+      "slug": "google-gemini",
+      "name": "google-gemini",
+      "role": "google-gemini/demolab 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "微型团队",
+        "跨网多源访谈核验",
+        "AI 辅助构建"
+      ],
+      "headline": "Gemini 团队开源的创意前端与实验性 Agent 技能库，按需加载不臃肿提示词",
+      "cardWorks": "google-gemini/demolab",
+      "cardSummary": "google-gemini/demolab 以 JavaScript、Python 为主，收录 deep-research、gemini-frontend-design、nano-banana-parallax、research-visuals 四个技能，覆盖并行子代理调研、前端界面设计、滚动视差叙事与证据可视化渲染，支持多款 AI 编码助手安装。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "google-gemini/demo"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "google-gemini/demolab",
+          "url": "https://agentskills.io/"
+        },
+        {
+          "label": "GitHub @google-gemini",
+          "url": "https://github.com/google-gemini"
+        }
+      ],
+      "works": [
+        {
+          "name": "google-gemini/demolab",
+          "tagline": "google-gemini/demolab",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://agentskills.io/"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-27 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "微型团队协作"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, agentskills.io（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "证据链完整：仓库自述技能定位、安装路径与团队盲测数据，均可在原文对照；四个技能各自说明适用场景与验证方式（如 40 主题盲测多模态评审、80 次定向比较中 78 胜、显式纯文本提示 0 视觉输出）。属于团队自研自测的开源技能集，非个人履历型项目，交付物为可复用工作流指导而非应用产品。"
+      },
+      "steps": [
+        {
+          "phase": "01 定位与拆解",
+          "title": "先确认技能解决的是提示词膨胀问题",
+          "body": "原文强调 Skills 是轻量的开放技术，让编码代理在任务需要时按需获得可复用的工艺、设计方向与工作流指导，而不必把内容塞进每一次提示。阅读时先按 deep-research、gemini-frontend-design、nano-banana-parallax、research-visuals 四条线拆解适用任务。"
+        },
+        {
+          "phase": "02 环境与安装",
+          "title": "按所用编码助手选择安装通道",
+          "body": "原文列出 Vercel skills CLI、Context7 skills CLI、Antigravity（AGY CLI）、Claude Code、Cursor、OpenAI Codex 等安装方式，可安装单个技能或整个 DemoLab 插件；nano-banana-parallax 另涉及 Node.js + sharp 的 RGBA 管线与 Playwright 像素对比校验。"
+        },
+        {
+          "phase": "03 验证与比对",
+          "title": "用原文披露的评测口径判断是否值得接入",
+          "body": "原文给出的都是团队内部评测结果：deep-research 在数百次盲评中评审更偏好的比例超过 90%，前端设计相对无技能为 67%、相对流行第三方设计技能为 75%，research-visuals 的 40 主题多模态评审在 80 次定向比较中胜 78 次（交换位置后 38-0-2）。这些数字需视为自述而非独立第三方复现。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "评测数据为团队自测",
+          "body": "原文表述为 Gemini 团队自己构建与测试、并用 Gemini 模型作为评审得到的偏好比例，属于自述口径；其中部分技能名称在原文表格处为空链接或空白加粗标记，引用时应注明来源为仓库 README。"
+        },
+        {
+          "title": "技能能力绑定特定模型与工具链",
+          "body": "nano-banana-parallax 与 research-visuals 明确依赖 Gemini Nano Banana 3 的原生透明能力，示例默认面向摄影驱动叙事站点，如需结账流程等额外页面要另行要求代理构建；deep-research 的子代理机制也需目标助手支持并行子代理。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "google-gemini/demolab"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "微型团队"
+        }
+      ],
+      "tryThis": "今天先选一个与当前任务最贴近的技能（例如只做前端界面就选 gemini-frontend-design），用你所用编码助手的 CLI 或编辑器方式安装单个技能，跑一次任务，并对照原文列出的评测维度记录结果差异。",
+      "sources": [
+        {
+          "title": "google-gemini/demolab",
+          "url": "https://github.com/google-gemini/demolab",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "google-gemini 公开核验信源 (agentskills.io)",
+          "url": "https://agentskills.io/",
+          "platform": "agentskills.io",
+          "date": "2026-12"
+        },
+        {
+          "title": "google-gemini 公开核验信源 (github.com)",
+          "url": "https://github.com/google-gemini",
+          "platform": "github.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-27"
+    },
+    {
+      "slug": "alibaba",
+      "name": "alibaba",
+      "role": "alibaba/open-code-review 创作者",
+      "category": "独立开发者",
+      "stage": "0→1 已跑通",
+      "originTags": [
+        "微型团队",
+        "跨网多源访谈核验",
+        "AI 辅助构建"
+      ],
+      "headline": "Alibaba 开源的 AI 代码评审 CLI：以可配置 LLM 与工具调用 agent 读取完整上下文，输出精确到行的评审意见",
+      "cardWorks": "alibaba/open-code-review",
+      "cardSummary": "Open Code Review 是 Alibaba 开源的 AI 代码评审命令行工具，主要语言为 Go、JavaScript、TypeScript、Kotlin、CSS；它读取 Git diff，把变更文件交给可配置模型端点，由具备工具调用能力的 agent 生成结构化、行级精度的评审意见。除 diff 评审外，还支持审查整个文件，以审计陌生代码库。项目原文自述该工具源自阿里集团内部官方 AI 代码评审助手，核验星标 61,698，并以自建 AACR-Bench 榜单对比 F1、Precision、Recall 等指标。",
+      "cardFacts": [
+        [
+          "代表作品",
+          "alibaba/open-code-"
+        ],
+        [
+          "验证指标",
+          "公开作品已上线"
+        ],
+        [
+          "近期状态",
+          "持续迭代中"
+        ]
+      ],
+      "profiles": [
+        {
+          "label": "alibaba/open-code-review",
+          "url": "https://open-codereview.ai"
+        },
+        {
+          "label": "GitHub @alibaba",
+          "url": "https://github.com/alibaba"
+        }
+      ],
+      "works": [
+        {
+          "name": "alibaba/open-code-review",
+          "tagline": "alibaba/open-code-review",
+          "status": "主力在跑",
+          "metric": "公开作品已上线",
+          "url": "https://open-codereview.ai"
+        }
+      ],
+      "ledger": {
+        "title": "公开经营与成果核验账本",
+        "asOf": "2026.12",
+        "items": [
+          {
+            "label": "核心指标",
+            "value": "公开作品已上线",
+            "detail": "跨网多源访谈核验",
+            "tone": "accent"
+          },
+          {
+            "label": "近期变化",
+            "value": "持续迭代中",
+            "detail": "截至 2026-12-27 周检采样"
+          },
+          {
+            "label": "经营形态",
+            "value": "微型团队协作"
+          }
+        ],
+        "caveat": "数据自动交叉核验自 github.com, open-codereview.ai（2026-12-27）；区分平台验证营收与毛流水，不含未披露的税费与基础设施成本。"
+      },
+      "verdict": {
+        "summary": "证据为 tier2 跨访谈等级：项目定位、技术形态与基准方法在原文中有清晰自述，仓库主要语言与星标数可核验，说明其社区关注度不低；但原文将“两年服务数万开发者、识别数百万缺陷”和“基准表现”列为项目方自述，AACR-Bench 与排行榜也由项目同一站点发布，缺少第三方独立复现，因此这些数字应视为厂商侧声明，不宜当作外部审计结论。"
+      },
+      "steps": [
+        {
+          "phase": "01 配置模型端点",
+          "title": "接入可配置的 LLM",
+          "body": "原文说明“Simply configure a model endpoint to get started”：先为本工具配置模型端点，不需要先改造现有代码评审流程。"
+        },
+        {
+          "phase": "02 在真实变更上运行评审",
+          "title": "用 Git diff 验证行级精度",
+          "body": "在含真实 diff 的仓库中运行，检查 agent 是否读取完整文件内容、搜索代码库、查看其他变更文件以补足上下文，并核对报告问题的实际代码位置是否漂移。"
+        },
+        {
+          "phase": "03 按基准口径自测",
+          "title": "记录质量与成本四项指标",
+          "body": "参照原文列出的 F1、Precision、Recall、Avg Time、Avg Token 口径，对同一批 pull request 记录评审质量、等待时长与 token 消耗，判断能否进入 CI 流水线。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "通用 agent 做评审的三个失效点",
+          "body": "原文自述通用 agent 的痛点是不完全覆盖（大变更集只抽查部分文件）、位置漂移（行号或文件引用偏移）、质量不稳定（自然语言驱动的技能难以调试、轻微提示变化即导致结果波动）。"
+        },
+        {
+          "title": "自述规模与自建榜单需谨慎对待",
+          "body": "“服务数万开发者、识别数百万缺陷”以及基准领先均出自项目方材料，AACR-Bench 与排行榜同源发布；原文未给出第三方复现结果，引用时须标注来源立场。"
+        }
+      ],
+      "toolkit": [
+        {
+          "label": "核心载体",
+          "value": "alibaba/open-code-review"
+        },
+        {
+          "label": "证据等级",
+          "value": "跨网多源访谈核验"
+        },
+        {
+          "label": "经营规模",
+          "value": "微型团队"
+        }
+      ],
+      "tryThis": "今天先为本工具配置一个模型端点，挑一个自己仓库的真实 diff 跑一遍评审，只记录三项：报告的问题是否确实是缺陷、行号是否对得上、单次评审的等待时间与 token 消耗。",
+      "sources": [
+        {
+          "title": "alibaba/open-code-review",
+          "url": "https://github.com/alibaba/open-code-review",
+          "platform": "github.com",
+          "date": "2026-12"
+        },
+        {
+          "title": "alibaba 公开核验信源 (open-codereview.ai)",
+          "url": "https://open-codereview.ai",
+          "platform": "open-codereview.ai",
+          "date": "2026-12"
+        },
+        {
+          "title": "alibaba 公开核验信源 (github.com)",
+          "url": "https://github.com/alibaba",
+          "platform": "github.com",
+          "date": "2026-12"
+        }
+      ],
+      "verifiedAt": "2026-12-27"
+    }
+  ],
   "tagsBySlug": {
     "alex-hu-weplate": {
       "deliverable": "software_saas_app",
@@ -29,6 +578,19 @@
       ],
       "market": "overseas",
       "freshness": "active_growing",
+      "updatedAt": "2026-12-27"
+    },
+    "alibaba": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
     "amos-moze": {
@@ -284,6 +846,19 @@
       "proof_level": "tier2_cross_interview",
       "stage": "S2_fulltime_closed_loop",
       "origins": [],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "google-gemini": {
+      "deliverable": "open_source_tool",
+      "category": "独立开发者",
+      "org_scale": "micro_team_2_5",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
       "market": "overseas",
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
@@ -601,6 +1176,19 @@
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
+    "nextlevelbuilder": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "overseas",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
     "nina-jervis": {
       "deliverable": "newsletter_media",
       "category": "内容社区",
@@ -780,6 +1368,19 @@
       "stage": "S2_fulltime_closed_loop",
       "origins": [],
       "market": "cn",
+      "freshness": "steady_running",
+      "updatedAt": "2026-12-27"
+    },
+    "thesysdev": {
+      "deliverable": "software_saas_app",
+      "category": "独立开发者",
+      "org_scale": "opc_solo",
+      "proof_level": "tier2_cross_interview",
+      "stage": "S1_first_revenue_loop",
+      "origins": [
+        "ai_assisted_coder"
+      ],
+      "market": "overseas",
       "freshness": "steady_running",
       "updatedAt": "2026-12-27"
     },
@@ -999,5 +1600,486 @@
     }
   },
   "evictedSlugs": [],
-  "watchlist": []
+  "watchlist": [
+    {
+      "slug": "ddcaridi",
+      "name": "Daniel Caridi",
+      "workUrl": "https://trustmrr.com/startup/kibu",
+      "sourceUrl": "https://trustmrr.com/startup/kibu",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "producthunt",
+      "name": "Fermion Research",
+      "workUrl": "https://www.producthunt.com/r/JZMU44JVADZK3X?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+https%3A%2F%2Fwww.producthunt.com%2Fv2%2Foauth%2Fapplications+%28ID%3A+284017%29",
+      "sourceUrl": "https://www.producthunt.com/products/neutrino-2?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+https%3A%2F%2Fwww.producthunt.com%2Fv2%2Foauth%2Fapplications+%28ID%3A+284017%29",
+      "firstSeen": "2026-12-27",
+      "reason": "deliverable_unreachable:http_403"
+    },
+    {
+      "slug": "futureagi",
+      "name": "future-agi",
+      "workUrl": "https://app.futureagi.com/auth/jwt/register?utm_source=github&utm_medium=readme&utm_campaign=oss_repo&utm_content=quickstart_cloud",
+      "sourceUrl": "https://github.com/future-agi/future-agi",
+      "firstSeen": "2026-12-27",
+      "reason": "deliverable_unreachable:http_404"
+    },
+    {
+      "slug": "0x0funky",
+      "name": "0x0funky",
+      "workUrl": "https://www.blender.org/download/",
+      "sourceUrl": "https://github.com/0x0funky/agent-sprite-forge",
+      "firstSeen": "2026-12-27",
+      "reason": "deliverable_unreachable:http_403"
+    },
+    {
+      "slug": "claude",
+      "name": "anthropics",
+      "workUrl": "https://claude.ai/code",
+      "sourceUrl": "https://github.com/anthropics/claude-code-action",
+      "firstSeen": "2026-12-27",
+      "reason": "deliverable_unreachable:http_403"
+    },
+    {
+      "slug": "163",
+      "name": "Thysrael",
+      "workUrl": "https://github.com/Thysrael/Horizon/releases/tag/v2.0.0",
+      "sourceUrl": "https://github.com/Thysrael/Horizon",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "binkljinokef",
+      "name": "binkljinokef",
+      "workUrl": "https://github.com/binkljinokef/claude-pojia",
+      "sourceUrl": "https://github.com/binkljinokef/claude-pojia",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "jennifersoft1",
+      "name": "Jennifersoft1",
+      "workUrl": "https://github.com/Jennifersoft1/toolhouse-ai",
+      "sourceUrl": "https://github.com/Jennifersoft1/toolhouse-ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "jennifersantoso",
+      "name": "jennifersantoso",
+      "workUrl": "https://github.com/jennifersantoso/freeplay-ai",
+      "sourceUrl": "https://github.com/jennifersantoso/freeplay-ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "cachekernel2",
+      "name": "cachekernel2",
+      "workUrl": "https://github.com/cachekernel2/openai-agents-sdk",
+      "sourceUrl": "https://github.com/cachekernel2/openai-agents-sdk",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "am0reno",
+      "name": "am0reno",
+      "workUrl": "https://github.com/am0reno/lepton-ai",
+      "sourceUrl": "https://github.com/am0reno/lepton-ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "vixhal-baraiya",
+      "name": "vixhal-baraiya",
+      "workUrl": "https://github.com/anomalyco/blood",
+      "sourceUrl": "https://github.com/vixhal-baraiya/microgpt-blood",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "bharinosha",
+      "name": "bharinosha",
+      "workUrl": "https://github.com/bharinosha/vibe-trading",
+      "sourceUrl": "https://github.com/bharinosha/vibe-trading",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "mervew2003",
+      "name": "Mervew2003",
+      "workUrl": "https://github.com/Mervew2003/langgraph",
+      "sourceUrl": "https://github.com/Mervew2003/langgraph",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "cli-red",
+      "name": "Cli-red",
+      "workUrl": "https://github.com/Cli-red/autogen",
+      "sourceUrl": "https://github.com/Cli-red/autogen",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "deshmukhsheng74",
+      "name": "deshmukhsheng74",
+      "workUrl": "https://github.com/deshmukhsheng74/koboldcpp",
+      "sourceUrl": "https://github.com/deshmukhsheng74/koboldcpp",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "yyexee",
+      "name": "yyexee",
+      "workUrl": "https://github.com/yyexee/crawl4ai",
+      "sourceUrl": "https://github.com/yyexee/crawl4ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "preciousd37",
+      "name": "preciousd37",
+      "workUrl": "https://github.com/preciousd37/opendevin",
+      "sourceUrl": "https://github.com/preciousd37/opendevin",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "casoukmilert",
+      "name": "casoukmilert",
+      "workUrl": "https://github.com/casoukmilert/codex-pojia",
+      "sourceUrl": "https://github.com/casoukmilert/codex-pojia",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "krivera44",
+      "name": "krivera44",
+      "workUrl": "https://github.com/krivera44/portkey-ai",
+      "sourceUrl": "https://github.com/krivera44/portkey-ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "moysesinsan23",
+      "name": "moysesinsan23",
+      "workUrl": "https://github.com/moysesinsan23/clickup-full-bajaren",
+      "sourceUrl": "https://github.com/moysesinsan23/clickup-full-bajaren",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "joranemla",
+      "name": "joranemla",
+      "workUrl": "https://github.com/joranemla/dsh-pojia",
+      "sourceUrl": "https://github.com/joranemla/dsh-pojia",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "mustafaromanov847",
+      "name": "mustafaromanov847",
+      "workUrl": "https://github.com/mustafaromanov847/groq-sdk",
+      "sourceUrl": "https://github.com/mustafaromanov847/groq-sdk",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "olddat4bird05",
+      "name": "OldDat4Bird05",
+      "workUrl": "https://github.com/OldDat4Bird05/langsmith",
+      "sourceUrl": "https://github.com/OldDat4Bird05/langsmith",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "aero-by-ai",
+      "name": "Aero-by-AI",
+      "workUrl": "https://github.com/Aero-by-AI/weight-shapes",
+      "sourceUrl": "https://github.com/Aero-by-AI/live-weights",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "lukmandelgado",
+      "name": "LukmanDelgado",
+      "workUrl": "https://github.com/LukmanDelgado/promptfoo",
+      "sourceUrl": "https://github.com/LukmanDelgado/promptfoo",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "brooks-fedor61",
+      "name": "brooks-fedor61",
+      "workUrl": "https://github.com/brooks-fedor61/letta-memgpt",
+      "sourceUrl": "https://github.com/brooks-fedor61/letta-memgpt",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "pallavih1987",
+      "name": "pallavih1987",
+      "workUrl": "https://github.com/pallavih1987/enchanted-llm",
+      "sourceUrl": "https://github.com/pallavih1987/enchanted-llm",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "andrea-ellis1991",
+      "name": "Andrea-ellis1991",
+      "workUrl": "https://github.com/Andrea-ellis1991/llamaindex",
+      "sourceUrl": "https://github.com/Andrea-ellis1991/llamaindex",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "marthasoft11",
+      "name": "Marthasoft11",
+      "workUrl": "https://github.com/Marthasoft11/promptlayer",
+      "sourceUrl": "https://github.com/Marthasoft11/promptlayer",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "repodebughub84",
+      "name": "repodebughub84",
+      "workUrl": "https://github.com/repodebughub84/pydantic-ai",
+      "sourceUrl": "https://github.com/repodebughub84/pydantic-ai",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "hawerjamon",
+      "name": "hawerjamon",
+      "workUrl": "https://github.com/hawerjamon/gpt-pojia",
+      "sourceUrl": "https://github.com/hawerjamon/gpt-pojia",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "zeeekh35k",
+      "name": "zeeekh35k",
+      "workUrl": "https://github.com/zeeekh35k/deepseek-pojia",
+      "sourceUrl": "https://github.com/zeeekh35k/deepseek-pojia",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "erfanzar",
+      "name": "erfanzar",
+      "workUrl": "https://github.com/erfanzar/inferrax",
+      "sourceUrl": "https://github.com/erfanzar/inferrax",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "harish-harrison06",
+      "name": "Harish-harrison06",
+      "workUrl": "https://github.com/Harish-harrison06/huggingface-tgi",
+      "sourceUrl": "https://github.com/Harish-harrison06/huggingface-tgi",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "bumorales",
+      "name": "bumorales",
+      "workUrl": "https://github.com/bumorales/text-generation-webui",
+      "sourceUrl": "https://github.com/bumorales/text-generation-webui",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "valvo2999",
+      "name": "valvo2999",
+      "workUrl": "https://github.com/valvo2999/claude-jailbreak",
+      "sourceUrl": "https://github.com/valvo2999/claude-jailbreak",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "jagdishjia",
+      "name": "jagdishjia",
+      "workUrl": "https://github.com/jagdishjia/oobabooga",
+      "sourceUrl": "https://github.com/jagdishjia/oobabooga",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "coolriversync",
+      "name": "coolriversync",
+      "workUrl": "https://github.com/coolriversync/mirascope",
+      "sourceUrl": "https://github.com/coolriversync/mirascope",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "entoutcas-tech",
+      "name": "wellmade-play",
+      "workUrl": "https://github.com/wellmade-play/deepseek-jailbreak-proxy",
+      "sourceUrl": "https://github.com/wellmade-play/deepseek-jailbreak-proxy",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "farrashaykar",
+      "name": "farrashaykar",
+      "workUrl": "https://github.com/farrashaykar/AnywhereMCP",
+      "sourceUrl": "https://github.com/farrashaykar/AnywhereMCP",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "mukicheung",
+      "name": "Mukicheung",
+      "workUrl": "https://github.com/Mukicheung/SymHost",
+      "sourceUrl": "https://github.com/Mukicheung/SymHost",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "khang99kl",
+      "name": "khang99kl",
+      "workUrl": "https://github.com/khang99kl/infisical",
+      "sourceUrl": "https://github.com/khang99kl/infisical",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "zaserbinomk",
+      "name": "zaserbinomk",
+      "workUrl": "https://github.com/zaserbinomk/image-generation",
+      "sourceUrl": "https://github.com/zaserbinomk/image-generation",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "ashokworks99",
+      "name": "ashokworks99",
+      "workUrl": "https://github.com/ashokworks99/lunary-llm",
+      "sourceUrl": "https://github.com/ashokworks99/lunary-llm",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "nairgalih2000",
+      "name": "Nairgalih2000",
+      "workUrl": "https://github.com/Nairgalih2000/langfuse",
+      "sourceUrl": "https://github.com/Nairgalih2000/langfuse",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "hilloldstudio1995",
+      "name": "hilloldstudio1995",
+      "workUrl": "https://github.com/hilloldstudio1995/honeyhive",
+      "sourceUrl": "https://github.com/hilloldstudio1995/honeyhive",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "m4rthavargas4968",
+      "name": "m4rthavargas4968",
+      "workUrl": "https://github.com/m4rthavargas4968/litellm",
+      "sourceUrl": "https://github.com/m4rthavargas4968/litellm",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "julia-cox",
+      "name": "julia-cox",
+      "workUrl": "https://github.com/julia-cox/openllmetry",
+      "sourceUrl": "https://github.com/julia-cox/openllmetry",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "kofingo6701",
+      "name": "kofingo6701",
+      "workUrl": "https://github.com/kofingo6701/trulens",
+      "sourceUrl": "https://github.com/kofingo6701/trulens",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "vunokfertoas",
+      "name": "vunokfertoas",
+      "workUrl": "https://github.com/vunokfertoas/medusa",
+      "sourceUrl": "https://github.com/vunokfertoas/medusa",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "orlovbeatriz211",
+      "name": "orlovbeatriz211",
+      "workUrl": "https://github.com/orlovbeatriz211/arize-phoenix",
+      "sourceUrl": "https://github.com/orlovbeatriz211/arize-phoenix",
+      "firstSeen": "2026-12-27",
+      "reason": "single_source_watchlist_cooldown"
+    },
+    {
+      "slug": "quanliew28",
+      "name": "quanliew28",
+      "workUrl": "https://github.com/quanliew28/baremetal.llm/stargazers",
+      "sourceUrl": "https://github.com/quanliew28/baremetal.llm",
+      "firstSeen": "2026-12-27",
+      "reason": "deliverable_unreachable:http_404"
+    },
+    {
+      "slug": "builder-43368d2ea7",
+      "name": "玉树芝兰",
+      "workUrl": "https://sspai.com/post/121442",
+      "sourceUrl": "https://sspai.com/post/121442",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "builder-5c8e4ac0e5",
+      "name": "什么陈",
+      "workUrl": "https://sspai.com/post/121563",
+      "sourceUrl": "https://sspai.com/post/121563",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "builder-39adb2edf5",
+      "name": "少数派编辑部",
+      "workUrl": "https://sspai.com/post/121577",
+      "sourceUrl": "https://sspai.com/post/121577",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "builder-ba3dc2c568",
+      "name": "程天冲",
+      "workUrl": "https://sspai.com/post/121353",
+      "sourceUrl": "https://sspai.com/post/121353",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "builder-81e3d563fb",
+      "name": "随便好啦",
+      "workUrl": "https://sspai.com/post/119962",
+      "sourceUrl": "https://sspai.com/post/119962",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "m00nface",
+      "name": "M00Nface",
+      "workUrl": "https://sspai.com/post/121231",
+      "sourceUrl": "https://sspai.com/post/121231",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    },
+    {
+      "slug": "builder-50fc442aea",
+      "name": "李数",
+      "workUrl": "https://sspai.com/post/121329",
+      "sourceUrl": "https://sspai.com/post/121329",
+      "firstSeen": "2026-12-27",
+      "reason": "missing_deliverable_url"
+    }
+  ]
 }
