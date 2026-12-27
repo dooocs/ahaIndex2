@@ -17,6 +17,13 @@
   padding: 22px 0 20px;
   border-bottom: 1px solid var(--border);
   contain: layout;
+  scroll-margin-top: calc(var(--hdr-offset, 64px) + 18px);
+}
+
+.feed-post:target {
+  background: rgba(158, 42, 30, 0.05);
+  box-shadow: -8px 0 0 rgba(158, 42, 30, 0.05), 8px 0 0 rgba(158, 42, 30, 0.05);
+  border-radius: 2px;
 }
 
 .feed-post:first-child { padding-top: 0; }
