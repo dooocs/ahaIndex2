@@ -73,7 +73,8 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
   assert.equal(msLlm.amount, 'Flash 125 次/天');
   assert.match(msLlm.plankCell, /必须阿里云实名/);
   assert.match(msLlm.plankCell, /必须每天登录/);
-  assert.ok(msLlm.verdict && msLlm.verdict.metrics.length >= 2 && msLlm.verdict.tags.length >= 3);
+  assert.deepEqual(msLlm.compare.columns, ['最新模型', '免费额度（次数 / Token）', '模型大小', '并发度']);
+  assert.ok(msLlm.conditions && msLlm.conditions.includes('阿里云实名') && msLlm.conditions.includes('每天登录首页'));
 
   const bmLlm = rows.find(r => r.key === 'free-bigmodel-llm');
   assert.ok(bmLlm);
@@ -92,8 +93,9 @@ test('verified offers map to sub-dimensions, wooden-barrel capacity levels, and 
   assert.equal(cnLlm[0].key, 'free-ms-llm', 'ModelScope with real current-gen DeepSeek-V4.1-Flash 125/day must rank #1 in CN LLM API');
   assert.equal(llmRows.filter(r => r.market === 'overseas').length, 4);
   for (const r of llmRows) {
-    assert.ok(r.verdict?.badge && r.verdict?.headline && r.verdict?.overage, `${r.name} missing direct verdict card`);
-    const combined = `${r.amount} ${r.unit} ${r.plankCell} ${r.verdict.headline} ${r.verdict.metrics.map(m => m.value).join(' ')}`;
+    assert.equal(r.compare.columns.length, 4, `${r.name} must use 4-column table`);
+    assert.ok(r.conditions && r.conditions.length >= 2 && r.conditions.every(c => c.length <= 16), `${r.name} must have concise conditions`);
+    const combined = `${r.amount} ${r.unit} ${r.plankCell} ${r.compare.rows.flat().join(' ')} ${r.conditions.join(' ')}`;
     assert.doesNotMatch(combined, /不限次|无限次|无限调用/, `${r.name} must not contain misleading unlimited claims`);
   }
 

@@ -250,68 +250,55 @@ const official = (href: string) => /^https?:\/\//i.test(href);
                 </div></td>
               </tr>
               <tr class="detail" id={'detail-'+o.anchor} hidden><td colspan="7">
-                {o.verdict && (
-                  <div class="verdict-card">
-                    <div class="verdict-top">
-                      <div class="verdict-summary">
-                        <span class:list={['verdict-badge', 'vb-' + o.verdict.tone]}>{o.verdict.badge}</span>
-                        <p class="verdict-headline">{o.verdict.headline}</p>
-                      </div>
-                      <div class="verdict-metrics">
-                        {o.verdict.metrics.map(m => (
-                          <div class:list={['verdict-metric', m.muted && 'is-muted']}>
-                            <span class="vm-label">{m.label}</span>
-                            <strong class="vm-val">{m.value}</strong>
-                            <span class="vm-sub">{m.sub}</span>
-                          </div>
-                        ))}
+                {o.conditions ? (
+                  <div class="expanded expanded-compact">
+                    <div class="compare-box">
+                      <div class="compare-wrap">
+                        <table class="compare-table compact-4col">
+                          <thead><tr>{o.compare.columns.map(col => <th scope="col">{col}</th>)}</tr></thead>
+                          <tbody>
+                            {o.compare.rows.map(cells => (
+                              <tr>{cells.map((cell, ci) => ci === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}</tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
-                    <div class="verdict-tags" aria-label="硬性条件与门槛">
-                      <span class="vt-head">硬性条件：</span>
-                      {o.verdict.tags.map(t => (
-                        <span class:list={['v-tag', 'vt-' + t.tone]}>{t.label}</span>
-                      ))}
+                    <div class="cond-box">
+                      <h3>领取条件</h3>
+                      <ul class="cond-list">
+                        {o.conditions.map((c, idx) => <li><span class="cond-idx">{`${idx + 1}）`}</span>{c}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="expanded expanded-compare">
+                    <div class="compare-box">
+                      <h3>{o.compare.title}</h3>
+                      <div class="compare-wrap">
+                        <table class="compare-table">
+                          <thead><tr>{o.compare.columns.map(col => <th scope="col">{col}</th>)}</tr></thead>
+                          <tbody>
+                            {o.compare.rows.map(cells => (
+                              <tr>{cells.map((cell, ci) => ci === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}</tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {o.compare.footnote && <p class="compare-note">{o.compare.footnote}</p>}
+                    </div>
+                    <div class="barrel-box">
+                      <h3>优惠要点与限制 · {o.levelLabel}</h3>
+                      <ul class="barrel-list">
+                        <li><b>实际可用量：</b>{o.barrel.equivalent}</li>
+                        <li><b>硬性限制：</b>{o.barrel.plank}</li>
+                        <li><b>使用建议：</b>{o.barrel.upgrade}</li>
+                      </ul>
+                      <h3 class="steps-head">{o.free ? '开通与防坑步骤' : '领取步骤'}</h3>
+                      <ol>{o.steps.map(step => <li>{step}</li>)}</ol>
                     </div>
                   </div>
                 )}
-                <div class="expanded expanded-compare">
-                  <div class="compare-box">
-                    <h3>{o.compare.title}</h3>
-                    <div class="compare-wrap">
-                      <table class="compare-table">
-                        <thead><tr>{o.compare.columns.map(col => <th scope="col">{col}</th>)}</tr></thead>
-                        <tbody>
-                          {o.compare.rows.map(cells => (
-                            <tr>{cells.map((cell, ci) => ci === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}</tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    {o.compare.footnote && <p class="compare-note">{o.compare.footnote}</p>}
-                  </div>
-                  <div class="barrel-box">
-                    {o.verdict ? (
-                      <>
-                        <h3>{o.free ? '怎么领（开通步骤）' : '领取步骤'}</h3>
-                        <ol>{o.steps.map(step => <li>{step}</li>)}</ol>
-                        <h3 class="steps-head">超额会不会扣钱</h3>
-                        <p class="overage-note">{o.verdict.overage}</p>
-                      </>
-                    ) : (
-                      <>
-                        <h3>优惠要点与限制 · {o.levelLabel}</h3>
-                        <ul class="barrel-list">
-                          <li><b>实际可用量：</b>{o.barrel.equivalent}</li>
-                          <li><b>硬性限制：</b>{o.barrel.plank}</li>
-                          <li><b>使用建议：</b>{o.barrel.upgrade}</li>
-                        </ul>
-                        <h3 class="steps-head">{o.free ? '开通与防坑步骤' : '领取步骤'}</h3>
-                        <ol>{o.steps.map(step => <li>{step}</li>)}</ol>
-                      </>
-                    )}
-                  </div>
-                </div>
                 <div class="detailFoot">
                   <span>{o.source}{o.reviewedAt && <time datetime={o.reviewedAt}> · {clock.format(new Date(o.reviewedAt))} 核验</time>}</span>
                   <div class="links">
