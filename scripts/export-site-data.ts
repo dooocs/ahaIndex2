@@ -1,6 +1,6 @@
 // Generates everything the site serves besides the Astro-built pages:
 //   data/summary.json  edition freshness ledger
-//   sitemap*.xml       database data, limited to pages that are deployed
+//   sitemap.xml        single flat XML urlset covering all deployed indexable pages
 //   rss.xml            the homepage's edition (or curated indexable articles)
 //   subjects/…         noindex pages that send readers of the retired 专题 URLs on to 人物
 //
@@ -10,21 +10,26 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createBuildClient } from '../src/lib/supabase.ts';
 import * as q from '../src/lib/queries.ts';
+import { fetchPublishedBlogPosts, mergePublishedBlogPosts } from '../src/lib/blog-data.ts';
+import { getEditorialBlogPosts } from '../src/lib/blog-editorial.ts';
 import { indexScoreRows } from '../src/lib/archive.ts';
 import { editionRecord, type EditionRecord } from '../src/lib/edition-ledger.ts';
 import { isWritten, peopleFromRows, retiredSubjectTarget } from '../src/lib/people.ts';
 import { rowsFromSnapshots } from '../src/lib/people-snapshots.ts';
 import { splitPeopleSnapshots } from '../src/lib/life-grid.ts';
+import { catalog, founderPath, groupFounders, pathOf, shanghaiDate, type Startup } from '../src/lib/startups/model.ts';
 import {
-  getArticleSitemapEntriesForYear,
-  getArticleSitemapPath,
+  getArticleSitemapEntries,
+  getBlogSitemapEntries,
   getPagesSitemapEntries,
-  getSitemapIndexEntries,
+  getStartupSitemapEntries,
+  mergeSitemapEntries,
   parseUrlset,
   renderRss,
-  SITE_URL,
-  renderSitemapIndex,
   renderUrlset,
+  replaceBlogSitemapEntries,
+  SITE_URL,
+  type SitemapEntry,
   uniqueArticleItems,
 } from '../src/lib/sitemap.ts';
 import {
@@ -54,7 +59,7 @@ const { values: args } = parseArgs({
     previous: { type: 'string' },
   },
 });
-const mode = args.mode === 'daily' ? 'daily' : 'full';
+const mode = args.mode === 'blog' ? 'blog' : args.mode === 'daily' ? 'daily' : 'full';
 const dist = path.resolve(args.dist!);
 const out = path.resolve(args.out!);
 const log = (message: string) => console.info(`[export] ${message}`);
@@ -73,10 +78,99 @@ async function write(rel: string, content: string) {
 }
 const json = (value: unknown) => JSON.stringify(value);
 const byNewest = (a: string, b: string) => b.localeCompare(a);
+const previous = (rel: string) => (args.previous ? readIfExists(path.join(args.previous, rel)) : Promise.resolve(null));
 
 const db = createBuildClient(process.env.SUPABASE_URL, process.env.SUPABASE_BUILD_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
-if (mode === 'daily' && !args.inventory) throw new Error('A daily export needs --inventory to know which pages are deployed');
+if ((mode === 'daily' || mode === 'blog') && !args.inventory) {
+  throw new Error(`A ${mode} export needs --inventory to know which pages are deployed`);
+}
 const inventory = args.inventory ? await readInventory(args.inventory) : new Map<string, string | null>();
+
+function keyForSitemapUrl(url: string): string {
+  const route = decodeURIComponent(new URL(url).pathname).replace(/\/+$/, '');
+  return route === '' ? 'index.html' : `${route.slice(1)}/index.html`;
+}
+
+async function filterDeployedEntries(entries: readonly SitemapEntry[]): Promise<SitemapEntry[]> {
+  const outEntries: SitemapEntry[] = [];
+  for (const entry of entries) {
+    const key = keyForSitemapUrl(entry.url);
+    if (inventory.has(key) || await isFile(path.join(dist, key))) outEntries.push(entry);
+  }
+  return outEntries;
+}
+
+async function loadDeployedBlogEntries(): Promise<SitemapEntry[]> {
+  const editorial = process.env.AHA_DISABLE_EDITORIAL_BLOG === '1' ? [] : getEditorialBlogPosts();
+  const posts = mergePublishedBlogPosts(await fetchPublishedBlogPosts(db), editorial);
+  return filterDeployedEntries(getBlogSitemapEntries(posts));
+}
+
+async function loadDeployedStartupEntries(): Promise<SitemapEntry[]> {
+  const startupsDir = new URL('../src/data/startups/', import.meta.url);
+  const files = (await readdir(startupsDir)).filter((name) => name.endsWith('.json')).sort();
+  const startupEditions: Record<string, Startup[]> = {};
+  for (const name of files) {
+    startupEditions[name] = JSON.parse(await readFile(new URL(name, startupsDir), 'utf8')) as Startup[];
+  }
+  const startupEntries = catalog(startupEditions, shanghaiDate());
+  const startupFounders = groupFounders(startupEntries);
+  const profilesRaw = JSON.parse(
+    await readFile(new URL('../src/lib/startups/profiles.json', import.meta.url), 'utf8'),
+  ) as Record<string, { bio?: string }>;
+  const indexedFounders = [...startupFounders.keys()].filter(
+    (name) => profilesRaw[name]?.bio || (startupFounders.get(name)?.length ?? 0) > 1,
+  );
+  return filterDeployedEntries(
+    getStartupSitemapEntries(startupEntries.map(pathOf), indexedFounders.map(founderPath)),
+  );
+}
+
+if (mode === 'blog') {
+  if (!(await isFile(path.join(dist, 'blog/index.html')))) {
+    throw new Error(`Blog index blog/index.html not found in ${dist}`);
+  }
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+
+  const blogEntries = await loadDeployedBlogEntries();
+  const publishedSitemap = await previous('sitemap.xml');
+  if (publishedSitemap && !publishedSitemap.includes('<sitemapindex')) {
+    const existing = await filterDeployedEntries(parseUrlset(publishedSitemap));
+    const merged = replaceBlogSitemapEntries(existing, blogEntries);
+    await write('sitemap.xml', renderUrlset(merged));
+    log(`mode=blog updated flat sitemap.xml (${blogEntries.length} blog URLs, ${merged.length} total URLs) in ${Math.round(performance.now() - started)}ms`);
+    process.exit(0);
+  }
+  // Fallback when upgrading from a pre-consolidation `<sitemapindex>` bucket:
+  // assemble all currently deployed routes into the new flat `sitemap.xml`.
+  const peopleSnapshots = await q.getPeopleSnapshots(db);
+  const { grids: gridSnapshots, legacy: legacySnapshots } = splitPeopleSnapshots(peopleSnapshots);
+  const peopleTables = rowsFromSnapshots(legacySnapshots);
+  const people = peopleFromRows(peopleTables.people, peopleTables.profiles);
+  const indexedPeople = [
+    ...gridSnapshots.map((s) => ({ slug: s.slug, updated_at: String(s.payload.person?.updated_at ?? s.synced_at).slice(0, 10) })),
+    ...people.filter(isWritten),
+  ].filter((person) => inventory.has(`people/${person.slug}/index.html`));
+  const pageEntries = await filterDeployedEntries(getPagesSitemapEntries([], indexedPeople, { includeDailyIndex: false }));
+  const startupEntries = await loadDeployedStartupEntries();
+  const seoRoutes = loadSeoArticleRoutes();
+  const rawArticles = seoRoutes.retire_unlisted_articles
+    ? (curatedHomeArticleIds(seoRoutes).length > 0
+      ? uniqueArticleItems(await q.getArticleRouteItemsFor(db, curatedHomeArticleIds(seoRoutes)))
+      : [])
+    : uniqueArticleItems(await q.getAllArticleRouteItems(db));
+  const articleEntries = getArticleSitemapEntries(
+    rawArticles.filter((item) =>
+      inventory.has(articleKey(item.processed_item_id)) &&
+      (!seoRoutes.active || isArticleIndexable(item.processed_item_id, seoRoutes)),
+    ),
+  );
+  const merged = mergeSitemapEntries(pageEntries, blogEntries, startupEntries, articleEntries);
+  await write('sitemap.xml', renderUrlset(merged));
+  log(`mode=blog bootstrapped flat sitemap.xml (${merged.length} total URLs) in ${Math.round(performance.now() - started)}ms`);
+  process.exit(0);
+}
 
 if (!(await isFile(path.join(dist, 'index.html')))) {
   throw new Error(`Homepage index.html not found in ${dist}`);
@@ -101,7 +195,6 @@ const itemsOf = (date: string) => {
 };
 
 // ─── Edition summary ledger ─────────────────────────
-const previous = (rel: string) => (args.previous ? readIfExists(path.join(args.previous, rel)) : Promise.resolve(null));
 const previousSummary = mode === 'daily' ? parseDataFile<SummaryJson>(await previous('data/summary.json'), 'summary.json') : null;
 
 let summary: SummaryJson;
@@ -173,7 +266,7 @@ for (const [key, target] of retiredPortalRoutes(inventory.keys())) {
 }
 if (portalRedirects) log(`redirected ${portalRedirects} withdrawn portal page(s)`);
 
-// ─── Sitemaps ───────────────────────────────────────
+// ─── Single Flat Sitemap (sitemap.xml) ──────────────
 const publishedDates = summary.editions.map((e) => e.date);
 const publishedDateSet = new Set(publishedDates);
 const allYears = [...new Set(publishedDates.map((d) => d.slice(0, 4)))].sort(byNewest);
@@ -199,7 +292,6 @@ async function addFromDatabase(year: string) {
   }
 }
 
-let sitemapYears: string[];
 if (seoRoutes.retire_unlisted_articles) {
   const indexablePids = curatedHomeArticleIds(seoRoutes);
   const keptRoutes = indexablePids.length > 0
@@ -210,83 +302,89 @@ if (seoRoutes.retire_unlisted_articles) {
       yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
     }
   }
-  sitemapYears = [...articleYears.keys()].sort();
-} else {
-  if (mode === 'full') {
-    for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
-      if (isListed(articleKey(item.processed_item_id))) yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
+} else if (mode === 'full') {
+  for (const item of uniqueArticleItems(await q.getAllArticleRouteItems(db))) {
+    if (isListed(articleKey(item.processed_item_id))) {
+      yearOf(item.snapshot_date.slice(0, 4)).set(item.processed_item_id, item.snapshot_date);
     }
-  } else {
-    const builtPids = (await Promise.all(built.map((date) => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
-    const builtSet = new Set(built);
-    const routes = uniqueArticleItems(
-      (await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => publishedDateSet.has(r.snapshot_date)),
-    ).filter((r) => builtSet.has(r.snapshot_date));
-    const currentRoutePids = new Set(routes.map((r) => r.processed_item_id));
-    const recheckPids = new Set<string>();
+  }
+} else {
+  const builtPids = (await Promise.all(built.map((date) => q.getItemsByDate(db, date, true)))).flat().map((item) => item.processed_item_id);
+  const builtSet = new Set(built);
+  const routes = uniqueArticleItems(
+    (await q.getArticleRouteItemsFor(db, builtPids)).filter((r) => publishedDateSet.has(r.snapshot_date)),
+  ).filter((r) => builtSet.has(r.snapshot_date));
+  const currentRoutePids = new Set(routes.map((r) => r.processed_item_id));
+  const recheckPids = new Set<string>();
 
-    const loadPreviousYear = async (year: string, reconcileBuilt: boolean) => {
-      const published = await previous(getArticleSitemapPath(year).slice(1));
-      if (published === null) {
+  const publishedFlat = await previous('sitemap.xml');
+  if (publishedFlat !== null && !publishedFlat.includes('<sitemapindex')) {
+    const entries = parseUrlset(publishedFlat);
+    const { kept, recheck } = partitionPreviousArticleEntries(entries, builtSet, currentRoutePids, SITE_URL);
+    assertStillDeployed([...kept.keys()].map(articleKey), isListed, 'articles in sitemap.xml are');
+    for (const [pid, lastmod] of kept) yearOf(lastmod.slice(0, 4)).set(pid, lastmod);
+    for (const pid of recheck) recheckPids.add(pid);
+  } else {
+    // Bootstrap or one-time upgrade from legacy per-year `sitemap-articles-YYYY.xml`.
+    for (const year of allYears) {
+      const legacyFile = `sitemap-articles-${year}.xml`;
+      const publishedYear = await previous(legacyFile);
+      if (publishedYear === null) {
         await addFromDatabase(year);
         log(`article sitemap ${year}: no published file, read from the database`);
-        return;
+        continue;
       }
-      const entries = parseUrlset(published);
-      const { kept, recheck } = partitionPreviousArticleEntries(
-        entries,
-        reconcileBuilt ? builtSet : new Set(),
-        reconcileBuilt ? currentRoutePids : new Set(),
-        SITE_URL,
-      );
-      assertStillDeployed([...kept.keys()].map(articleKey), isListed, `articles in ${getArticleSitemapPath(year).slice(1)} are`);
+      const entries = parseUrlset(publishedYear);
+      const { kept, recheck } = partitionPreviousArticleEntries(entries, builtSet, currentRoutePids, SITE_URL);
+      assertStillDeployed([...kept.keys()].map(articleKey), isListed, `articles in ${legacyFile} are`);
       for (const [pid, lastmod] of kept) yearOf(year).set(pid, lastmod);
       for (const pid of recheck) recheckPids.add(pid);
-    };
-
-    for (const year of [...new Set(built.map((d) => d.slice(0, 4)))]) {
-      await loadPreviousYear(year, true);
     }
-
-    const remaining = recheckPids.size > 0
-      ? uniqueArticleItems(
-        (await q.getArticleRouteItemsFor(db, [...recheckPids])).filter((r) => publishedDateSet.has(r.snapshot_date)),
-      )
-      : [];
-    if (remaining.length > 0) {
-      assertStillDeployed(remaining.map((r) => articleKey(r.processed_item_id)), isListed, 'articles retained from rebuilt editions are');
-      for (const year of [...new Set(remaining.map((r) => r.snapshot_date.slice(0, 4)))]) {
-        if (!articleYears.has(year)) await loadPreviousYear(year, false);
-      }
-    }
-    if (recheckPids.size > 0) {
-      const dropped = recheckPids.size - remaining.length;
-      log(`article sitemap reconcile: dropped ${dropped} replaced article(s), retained ${remaining.length} from other editions`);
-    }
-
-    applyArticleRoutes(articleYears, [...remaining, ...routes]);
   }
+
+  const remaining = recheckPids.size > 0
+    ? uniqueArticleItems(
+      (await q.getArticleRouteItemsFor(db, [...recheckPids])).filter((r) => publishedDateSet.has(r.snapshot_date)),
+    )
+    : [];
+  if (remaining.length > 0) {
+    assertStillDeployed(remaining.map((r) => articleKey(r.processed_item_id)), isListed, 'articles retained from rebuilt editions are');
+  }
+  if (recheckPids.size > 0) {
+    const dropped = recheckPids.size - remaining.length;
+    log(`article sitemap reconcile: dropped ${dropped} replaced article(s), retained ${remaining.length} from other editions`);
+  }
+
+  applyArticleRoutes(articleYears, [...remaining, ...routes]);
   for (const year of allYears) {
-    if (!articleYears.has(year) && !inventory.has(getArticleSitemapPath(year).slice(1))) await addFromDatabase(year);
-  }
-  if (seoRoutes.active) {
-    for (const [year, entries] of articleYears) {
-      for (const pid of [...entries.keys()]) {
-        if (!isArticleIndexable(pid, seoRoutes)) entries.delete(pid);
-      }
-      if (entries.size === 0) articleYears.delete(year);
+    if (!articleYears.has(year) && !(publishedFlat !== null && !publishedFlat.includes('<sitemapindex')) && !inventory.has(`sitemap-articles-${year}.xml`)) {
+      await addFromDatabase(year);
     }
   }
-  sitemapYears = [...allYears].sort();
 }
-let articleCount = 0;
-for (const [year, entries] of articleYears) {
-  if (entries.size === 0) continue;
-  const items = [...entries].map(([pid, date]) => ({ id: pid, processed_item_id: pid, snapshot_date: date }));
-  articleCount += items.length;
-  await write(getArticleSitemapPath(year), renderUrlset(getArticleSitemapEntriesForYear(items, year)));
-}
-await write('sitemap.xml', renderSitemapIndex(getSitemapIndexEntries(publishedDates, sitemapYears)));
-await write('sitemap-pages.xml', renderUrlset(getPagesSitemapEntries([], indexedPeople, { includeDailyIndex: false })));
 
-log(`mode=${mode} built=${built.length} published_editions=${publishedDates.length} people=${indexedPeople.length} retired_subjects=${retired} article_years=${[...articleYears.keys()].join(',')} articles=${articleCount} seo_routes=${seoRoutes.active ? 'active' : 'inactive'} in ${Math.round(performance.now() - started)}ms`);
+if (seoRoutes.active && !seoRoutes.retire_unlisted_articles) {
+  for (const [year, entries] of articleYears) {
+    for (const pid of [...entries.keys()]) {
+      if (!isArticleIndexable(pid, seoRoutes)) entries.delete(pid);
+    }
+    if (entries.size === 0) articleYears.delete(year);
+  }
+}
+
+const allArticleItems: { id: string; processed_item_id: string; snapshot_date: string }[] = [];
+for (const [, entries] of articleYears) {
+  for (const [pid, date] of entries) {
+    allArticleItems.push({ id: pid, processed_item_id: pid, snapshot_date: date });
+  }
+}
+
+const pageEntries = await filterDeployedEntries(getPagesSitemapEntries([], indexedPeople, { includeDailyIndex: false }));
+const blogEntries = await loadDeployedBlogEntries();
+const startupEntries = await loadDeployedStartupEntries();
+const articleEntries = getArticleSitemapEntries(allArticleItems);
+const allSitemapEntries = mergeSitemapEntries(pageEntries, blogEntries, startupEntries, articleEntries);
+
+await write('sitemap.xml', renderUrlset(allSitemapEntries));
+
+log(`mode=${mode} built=${built.length} published_editions=${publishedDates.length} people=${indexedPeople.length} retired_subjects=${retired} articles=${articleEntries.length} sitemap_urls=${allSitemapEntries.length} seo_routes=${seoRoutes.active ? 'active' : 'inactive'} in ${Math.round(performance.now() - started)}ms`);

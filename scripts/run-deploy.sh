@@ -7,9 +7,9 @@
 # MODE=feed is the hourly 动态 deploy: no plan or export; it builds the pages
 # that need no edition list and uploads only /feed and /people (plus new _astro assets).
 #
-# MODE=blog is triggered when a blog post is published: no plan or export;
-# it builds the blog pages and sitemap-blog.xml, syncs missing published blog media
-# to OSS, and uploads only /blog/**, sitemap-blog.xml, new media and new _astro assets.
+# MODE=blog is triggered when a blog post is published:
+# it builds the blog pages, updates the blog entries in sitemap.xml, syncs missing
+# published blog media to OSS, and uploads only /blog/**, sitemap.xml, new media and new _astro assets.
 #
 # Environment:
 #   MODE            daily | full | feed | blog (required)
@@ -52,10 +52,16 @@ fi
 
 if [[ "$MODE" == blog ]]; then
   export BUILD_MODE=blog BUILD_DATES=
+  if [[ "$TARGET" == oss ]]; then
+    ossutil cp "oss://$BUCKET/${PREFIX}sitemap.xml" "$WORK/previous/sitemap.xml" --force "${CREDS[@]}" > /dev/null 2>&1 || echo "ℹ️  sitemap.xml not fetched"
+  else
+    cp "${TARGET#local:}/${PREFIX}sitemap.xml" "$WORK/previous/sitemap.xml" 2> /dev/null || echo "ℹ️  sitemap.xml not fetched"
+  fi
   DEPLOY_INVENTORY="$WORK/remote.json" npm run build
   grep -q 'data-blog-view="list"' dist/blog/index.html || { echo "❌ dist/blog/index.html is not the blog list page" >&2; exit 1; }
   if grep -q '__SHELL_' dist/blog/index.html; then echo "❌ dist/blog/index.html has a shell token" >&2; exit 1; fi
-  [[ -s dist/sitemap-blog.xml ]] || { echo "❌ dist/sitemap-blog.xml was not built" >&2; exit 1; }
+  "${NODE_TS[@]}" scripts/export-site-data.ts --dist dist --out export --mode blog --inventory "$WORK/remote.json" --previous "$WORK/previous"
+  [[ -s export/sitemap.xml ]] || { echo "❌ export/sitemap.xml was not built" >&2; exit 1; }
   "${NODE_TS[@]}" scripts/sync-blog-media.ts --inventory "$WORK/remote.json" --out "$WORK/blog-media"
   INVENTORY="$WORK/remote.json" DEPLOY_TARGET="$TARGET" bash scripts/deploy-oss.sh
   exit 0
@@ -67,15 +73,11 @@ BUILD_MODE=$(node -p "require('./$WORK/plan.json').mode")
 BUILD_DATES=$(node -p "require('./$WORK/plan.json').dates.join(',')")
 export BUILD_MODE BUILD_DATES
 
-# 3. Daily: fetch previously published summary.json and year article sitemaps
-#    for incremental reconciliation (falls back cleanly to DB if absent).
+# 3. Daily: fetch previously published summary.json and sitemap.xml (plus any
+#    pre-consolidation sitemap-articles-YYYY.xml still on OSS) for incremental
+#    reconciliation (falls back cleanly to DB if absent).
 if [[ "$BUILD_MODE" == daily ]]; then
-  previous_files=$(node -e '
-    const dates = process.env.BUILD_DATES.split(",").filter(Boolean);
-    const files = ["data/summary.json"];
-    for (const y of new Set(dates.map((d) => d.slice(0, 4)))) files.push(`sitemap-articles-${y}.xml`);
-    console.log(files.join(" "));')
-  for rel in $previous_files; do
+  for rel in data/summary.json sitemap.xml; do
     mkdir -p "$(dirname "$WORK/previous/$rel")"
     if [[ "$TARGET" == oss ]]; then
       ossutil cp "oss://$BUCKET/$PREFIX$rel" "$WORK/previous/$rel" --force "${CREDS[@]}" > /dev/null 2>&1 || echo "ℹ️  $rel not fetched"
@@ -83,6 +85,20 @@ if [[ "$BUILD_MODE" == daily ]]; then
       cp "${TARGET#local:}/$PREFIX$rel" "$WORK/previous/$rel" 2> /dev/null || echo "ℹ️  $rel not fetched"
     fi
   done
+  if [[ ! -s "$WORK/previous/sitemap.xml" ]] || grep -q '<sitemapindex' "$WORK/previous/sitemap.xml"; then
+    legacy_sitemaps=$(node -e '
+      const fs = require("fs");
+      const inv = JSON.parse(fs.readFileSync(process.argv[1], "utf8")).objects || {};
+      console.log(Object.keys(inv).filter((k) => /^sitemap-articles-\d{4}\.xml$/.test(k)).join(" "));
+    ' "$WORK/remote.json")
+    for rel in $legacy_sitemaps; do
+      if [[ "$TARGET" == oss ]]; then
+        ossutil cp "oss://$BUCKET/$PREFIX$rel" "$WORK/previous/$rel" --force "${CREDS[@]}" > /dev/null 2>&1 || echo "ℹ️  $rel not fetched"
+      else
+        cp "${TARGET#local:}/$PREFIX$rel" "$WORK/previous/$rel" 2> /dev/null || echo "ℹ️  $rel not fetched"
+      fi
+    done
+  fi
 fi
 
 # 4–6. Build, export, sync blog media, verify: nothing is uploaded unless all pass.

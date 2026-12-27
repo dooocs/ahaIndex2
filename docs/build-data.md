@@ -127,15 +127,14 @@ Published blog images and videos are incrementally copied from the private
 `blog-media` bucket to OSS under `blog/media/<post_id>/<media_id>` (`immutable`) by
 `scripts/sync-blog-media.ts`, leaving draft-only uploads private. When the owner
 publishes an article, `meet-api/blog` triggers **Blog Deploy** (`blog-deploy.yml`,
-`MODE=blog`, independent concurrency group), which builds `/blog/**` and
-`sitemap-blog.xml`, syncs missing published media, uploads changed files, and
-refreshes CDN + IndexNow. Daily and full runs also build and sync the blog.
+`MODE=blog`, independent concurrency group), which builds `/blog/**`, updates blog
+entries inside the single `sitemap.xml`, syncs missing published media, uploads
+changed files, and refreshes CDN + IndexNow. Daily and full runs also build and sync the blog.
 
 ### Where each page comes from
 
 - **Astro (SSG):** `/`, `/daily/<date>`, `/article/<pid>`, `/blog`,
-  `/blog/<YYYY>/<slug>`, `/sitemap-blog.xml`, `/sitemap-startups.xml`,
-  static pages.
+  `/blog/<YYYY>/<slug>`, static pages.
 - **Export-rendered archive:** `/daily` and every `/daily/<YYYY-MM>` are
   written by the export on every run, daily and full, from the shell
   templates `src/pages/shell/daily-year.astro` and `daily-month.astro` with
@@ -153,7 +152,7 @@ refreshes CDN + IndexNow. Daily and full runs also build and sync the blog.
   calendar/chart and 下一期 on edition pages are rendered in the browser from
   `/data/*.json` (`src/scripts/*-pages.ts`, `src/scripts/sidebar.ts`). The
   browser never reads the database.
-- **Export (`scripts/export-site-data.ts`):** `data/*.json`, `sitemap*.xml`,
+- **Export (`scripts/export-site-data.ts`):** `data/*.json`, single flat `sitemap.xml`,
   `rss.xml`, the archive pages above, and the retired 专题 pages (below).
 
 ### Baidu Search Resource Platform
@@ -162,10 +161,10 @@ Verify `https://www.amazingindex.com` in the Baidu console. For HTML tag
 verification, set the repository Actions variable `BAIDU_SITE_VERIFICATION` to
 the public tag's `content` value and run Build & Deploy. The homepage serves the tag in its HTML.
 
-Under 普通收录 → Sitemap, submit `https://www.amazingindex.com/sitemap-pages.xml`
-and each `sitemap-articles-YYYY.xml` listed in the live `/robots.txt`. These
-files contain page URLs and update with each daily release. Submit each new
-year's file when it first appears. Check receipt status and 索引量 in the console.
+Under 普通收录 → Sitemap, submit `https://www.amazingindex.com/sitemap.xml`
+(a single flat `<urlset>` containing all deployed pages, blog posts, startup cases,
+people profiles, and articles; legacy split `sitemap-*.xml` files are retired).
+Check receipt status and 索引量 in the console.
 
 ### 人物 (/people) and the retired 专题
 
@@ -174,7 +173,7 @@ the news database's `people` and `person_profiles` tables (`sql/people/`,
 edited by hand: `docs/people.md`) and the feed's posts. Every mode builds
 them, and the hourly feed deploy uploads them too, so an edit in the table
 editor is live within the hour. A person with a take (蜗牛说) is indexed and
-listed in `sitemap-pages.xml`; one without is `noindex` and left out; a
+listed in `sitemap.xml`; one without is `noindex` and left out; a
 `draft` row is never read. A row that breaks the rules in `src/lib/people.ts`
 is left out with a build warning instead of failing the deploy. Until the
 tables exist the directory is simply empty.

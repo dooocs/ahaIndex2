@@ -43,5 +43,5 @@
      --format=esm --target=es2022 --outfile=/tmp/aha-blog-function/index.ts
    ```
 
-5. 运行 GitHub Actions 的 **Build & Deploy** 或 **Blog Deploy** 构建静态博客页、同步已发布媒体并更新 `sitemap-blog.xml`。
+5. 运行 GitHub Actions 的 **Build & Deploy** 或 **Blog Deploy** 构建静态博客页、同步已发布媒体并更新 `sitemap.xml`。
 6. 验证 `/blog` 与 `/blog/<YYYY>/<slug>` 首屏直出 HTML、图片/画板/书签卡片正常展示、旧 `/blog/post?id=<uuid>` 正常跳转，以及无登录状态下草稿不可见。

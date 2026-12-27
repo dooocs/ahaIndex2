@@ -9,9 +9,9 @@ export const SITE_URL = 'https://www.amazingindex.com';
 export const STATIC_PATHS = ['/', '/about', '/contact', '/dark-room', '/deals', '/dream', '/feed', '/lab', '/privacy', '/race', '/race/multiplayer', '/terms', '/white-noise', ...WHITE_NOISE_PATHS];
 
 export type SitemapEntry = { url: string; lastmod?: string };
-export type SitemapIndexEntry = { url: string; lastmod?: string };
 /** A written person: their page is indexed, dated by the file's last update. */
 type PersonDates = { slug: string; updated_at: string };
+type BlogSitemapPost = { path: string; publishedAt: string; publishedUpdatedAt?: string };
 
 function stripTrailingSlash(url: string): string {
   return url.endsWith('/') ? url.slice(0, -1) : url;
@@ -51,20 +51,6 @@ export function renderUrlset(entries: SitemapEntry[]): string {
   ].join('');
 }
 
-function renderSitemap(entry: SitemapIndexEntry): string {
-  const lastmod = entry.lastmod ? `<lastmod>${escapeXml(entry.lastmod)}</lastmod>` : '';
-  return `<sitemap><loc>${escapeXml(entry.url)}</loc>${lastmod}</sitemap>`;
-}
-
-export function renderSitemapIndex(entries: SitemapIndexEntry[]): string {
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries.map(renderSitemap),
-    '</sitemapindex>',
-  ].join('');
-}
-
 /** `dates`: deployed edition dates (unused for pages now that Weekly Intelligence lives on `/`). `people`: written people. */
 export function getPagesSitemapEntries(
   _dates: string[],
@@ -80,8 +66,28 @@ export function getPagesSitemapEntries(
   ];
 }
 
-export function getArticleSitemapPath(year: string): string {
-  return `/sitemap-articles-${year}.xml`;
+export function getBlogSitemapEntries(posts: readonly BlogSitemapPost[]): SitemapEntry[] {
+  const latestMod = posts
+    .map((post) => (post.publishedUpdatedAt || post.publishedAt).slice(0, 10))
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  return [
+    latestMod ? { url: absoluteUrl('/blog'), lastmod: latestMod } : { url: absoluteUrl('/blog') },
+    ...posts
+      .map((post) => ({
+        url: absoluteUrl(post.path),
+        lastmod: (post.publishedUpdatedAt || post.publishedAt).slice(0, 10),
+      }))
+      .sort((a, b) => a.url.localeCompare(b.url)),
+  ];
+}
+
+export function getStartupSitemapEntries(
+  startupPaths: readonly string[],
+  founderPaths: readonly string[],
+): SitemapEntry[] {
+  return ['/startups', ...startupPaths, ...founderPaths].map((path) => ({ url: absoluteUrl(path) }));
 }
 
 /**
@@ -107,17 +113,58 @@ export function getArticleSitemapEntriesForYear(uniqueItems: ArticleRouteItem[],
     .sort((a, b) => a.url.localeCompare(b.url));
 }
 
-/** `datesNewestFirst`: deployed edition dates. */
-export function getSitemapIndexEntries(datesNewestFirst: string[], years: string[]): SitemapIndexEntry[] {
-  return [
-    { url: absoluteUrl('/sitemap-pages.xml'), lastmod: datesNewestFirst[0] },
-    ...years.map((year) => ({
-      url: absoluteUrl(getArticleSitemapPath(year)),
-      lastmod: datesNewestFirst.find((date) => date.startsWith(`${year}-`)),
-    })),
-    { url: absoluteUrl('/sitemap-blog.xml') },
-    { url: absoluteUrl('/sitemap-startups.xml') },
-  ];
+export function getArticleSitemapEntries(uniqueItems: ArticleRouteItem[]): SitemapEntry[] {
+  return uniqueItems
+    .filter((item) => item.processed_item_id)
+    .map((item) => (
+      item.snapshot_date
+        ? { url: absoluteUrl(`/article/${item.processed_item_id}`), lastmod: item.snapshot_date }
+        : { url: absoluteUrl(`/article/${item.processed_item_id}`) }
+    ))
+    .sort((a, b) => a.url.localeCompare(b.url));
+}
+
+/** Deduplicates sitemap entries in group order so the flat sitemap stays deterministic. */
+export function mergeSitemapEntries(...groups: readonly (readonly SitemapEntry[])[]): SitemapEntry[] {
+  const merged = new Map<string, SitemapEntry>();
+  for (const group of groups) {
+    for (const entry of group) {
+      const prev = merged.get(entry.url);
+      if (!prev) {
+        merged.set(entry.url, entry.lastmod ? { url: entry.url, lastmod: entry.lastmod } : { url: entry.url });
+      } else if (entry.lastmod && (!prev.lastmod || entry.lastmod > prev.lastmod)) {
+        merged.set(entry.url, { url: entry.url, lastmod: entry.lastmod });
+      }
+    }
+  }
+  return [...merged.values()];
+}
+
+function isBlogSitemapUrl(url: string): boolean {
+  return url === `${SITE_URL}/blog` || url.startsWith(`${SITE_URL}/blog/`);
+}
+
+function isStartupOrArticleSitemapUrl(url: string): boolean {
+  return (
+    url === `${SITE_URL}/startups` ||
+    url.startsWith(`${SITE_URL}/startups/`) ||
+    url.startsWith(`${SITE_URL}/article/`)
+  );
+}
+
+/** Replaces `/blog` and `/blog/**` entries inside an existing flat sitemap in canonical section order. */
+export function replaceBlogSitemapEntries(
+  existing: readonly SitemapEntry[],
+  blogEntries: readonly SitemapEntry[],
+): SitemapEntry[] {
+  const beforeBlog: SitemapEntry[] = [];
+  const afterBlog: SitemapEntry[] = [];
+  for (const entry of existing) {
+    if (isBlogSitemapUrl(entry.url)) continue;
+    if (isStartupOrArticleSitemapUrl(entry.url)) afterBlog.push(entry);
+    else beforeBlog.push(entry);
+  }
+  return mergeSitemapEntries(beforeBlog, blogEntries, afterBlog);
 }
 
 // ─── RSS ────────────────────────────────────────────

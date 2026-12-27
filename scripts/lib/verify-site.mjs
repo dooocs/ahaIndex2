@@ -221,32 +221,18 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
 
   const exportEntries = await readdir(exportDir);
   assert.ok(!exportEntries.includes('daily'), 'Retired /daily archive pages were exported');
+  for (const file of [...exportEntries, ...await readdir(dist)]) {
+    assert.ok(!/^sitemap-.+\.xml$/.test(file), `Split sitemap file must not be generated: ${file}`);
+  }
 
-  const sitemapIndex = xmlValues(await readFile(path.join(exportDir, 'sitemap.xml'), 'utf8'));
-  const sitemaps = sitemapIndex.get('sitemapindex/sitemap/loc') ?? [];
-  assert.ok(sitemaps.length > 0, 'Sitemap index is empty');
+  const sitemapXml = xmlValues(await readFile(path.join(exportDir, 'sitemap.xml'), 'utf8'));
+  assert.equal((sitemapXml.get('sitemapindex/sitemap/loc') ?? []).length, 0, 'sitemap.xml must be a flat urlset, not a nested sitemapindex');
+  const entries = sitemapXml.get('urlset/url/loc') ?? [];
+  assert.ok(entries.length > 0, 'Sitemap is empty');
   const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8');
   const advertised = [...robots.matchAll(/^Sitemap:[ \t]*(\S+)[ \t]*$/gmi)].map(([, url]) => url);
-  assert.deepEqual(advertised.sort(), [`${SITE}/sitemap.xml`, ...sitemaps].sort(), 'robots.txt must list the sitemap index and its URL sets');
-  const entries = [];
-  for (const sitemap of sitemaps) {
-    const rel = sitePath(sitemap).slice(1);
-    assert.ok(await deployed(rel), `Sitemap index lists a file that is not deployed: ${sitemap}`);
-    if (await isFile(path.join(exportDir, rel))) {
-      const locs = xmlValues(await readFile(path.join(exportDir, rel), 'utf8')).get('urlset/url/loc') ?? [];
-      assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
-      entries.push(...locs);
-    } else if (rel === 'sitemap-blog.xml' && await isFile(path.join(dist, rel))) {
-      const locs = xmlValues(await readFile(path.join(dist, rel), 'utf8')).get('urlset/url/loc') ?? [];
-      assert.ok(locs.length > 0, `Empty sitemap: ${sitemap}`);
-      for (const loc of locs) {
-        const route = sitePath(loc);
-        const key = route === '/' ? 'index.html' : `${route.slice(1)}/index.html`;
-        assert.ok(await deployed(key), `Blog sitemap lists a page that is not deployed: ${loc}`);
-      }
-    }
-  }
-  assert.equal(new Set(entries).size, entries.length, 'Sitemaps contain duplicate URLs');
+  assert.deepEqual(advertised, [`${SITE}/sitemap.xml`], 'robots.txt must list only sitemap.xml');
+  assert.equal(new Set(entries).size, entries.length, 'Sitemap contains duplicate URLs');
   assert.ok(!entries.some((loc) => /^\/(?:daily|history)(?:\/|$)/.test(sitePath(loc))), 'Sitemap must not list retired /daily or /history pages');
 
   const sitemapArticles = new Set();
@@ -268,13 +254,26 @@ export async function verifyExport(exportDir, dist, { latestDate, dates: builtDa
     for (const { date } of before?.editions ?? []) {
       assert.ok(dates.includes(date), `Previously published edition ${date} is missing from summary.json`);
     }
-    for (const file of await readdir(previousDir).catch(() => [])) {
-      if (!/^sitemap-articles-\d{4}\.xml$/.test(file)) continue;
-      for (const { loc, lastmod } of urlsetEntries(await readFile(path.join(previousDir, file), 'utf8'))) {
-        if (lastmod && rebuiltDates.has(lastmod)) continue;
+    const prevFiles = await readdir(previousDir).catch(() => []);
+    const prevFlat = prevFiles.includes('sitemap.xml')
+      ? await readFile(path.join(previousDir, 'sitemap.xml'), 'utf8').catch(() => null)
+      : null;
+    const hasFlatPrev = prevFlat !== null && !prevFlat.includes('<sitemapindex');
+    const sitemapSources = hasFlatPrev
+      ? [['sitemap.xml', prevFlat]]
+      : await Promise.all(
+          prevFiles
+            .filter((file) => /^sitemap-articles-\d{4}\.xml$/.test(file))
+            .map(async (file) => [file, await readFile(path.join(previousDir, file), 'utf8')]),
+        );
+    for (const [, raw] of sitemapSources) {
+      if (!raw || !raw.includes('<urlset')) continue;
+      for (const { loc, lastmod } of urlsetEntries(raw)) {
         const pid = sitePath(loc).match(/^\/article\/([^/]+)$/)?.[1];
-        if (seoRoutes?.active && pid && !isArticleIndexable(pid, seoRoutes)) continue;
-        assert.ok(entries.includes(loc), `Previously published article ${loc} is missing from the article sitemaps`);
+        if (!pid) continue;
+        if (lastmod && rebuiltDates.has(lastmod)) continue;
+        if (seoRoutes?.active && !isArticleIndexable(pid, seoRoutes)) continue;
+        assert.ok(entries.includes(loc), `Previously published article ${loc} is missing from sitemap.xml`);
       }
     }
   }

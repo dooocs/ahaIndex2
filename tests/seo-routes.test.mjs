@@ -107,16 +107,14 @@ async function retiredFixture(t) {
   await d('index.html', '<div class="masthead-vol">VOL. 2026.12<br>2026.12.22</div><a class="article" href="/article/keep1">Keep</a><a href="/blog">博客</a>');
   await d('article/keep1/index.html', `<meta name="giscus:backlink" content="${SITE}/article/keep1#comments"><section id="comments" data-term="日报文章 · keep1"></section>`);
   for (const page of ['about', 'contact', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
-  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
+  await d('robots.txt', `Sitemap: ${SITE}/sitemap.xml\n`);
 
   await e('data/summary.json', data({ latest_date: DATE, editions: [{ date: DATE }, { date: OLD }] }));
   await e('rss.xml', rss('keep1'));
-  await e('sitemap.xml', `<sitemapindex><sitemap><loc>${SITE}/sitemap-pages.xml</loc></sitemap><sitemap><loc>${SITE}/sitemap-articles-2026.xml</loc></sitemap></sitemapindex>`);
-  await e('sitemap-pages.xml', urlset([['/'], ['/about'], ['/people/ada']]));
-  await e('sitemap-articles-2026.xml', urlset([['/article/keep1', OLD]]));
+  await e('sitemap.xml', urlset([['/'], ['/about'], ['/people/ada'], ['/article/keep1', OLD]]));
 
   await p('data/summary.json', data({ editions: [{ date: OLD }] }));
-  await p('sitemap-articles-2026.xml', urlset([['/article/keep1', OLD], ['/article/retired1', OLD], ['/article/moved1', OLD]]));
+  await p('sitemap.xml', urlset([['/'], ['/article/keep1', OLD], ['/article/retired1', OLD], ['/article/moved1', OLD]]));
 
   const inventory = new Map();
   return { dist, exportDir, previousDir, d, e, inventory, seoRoutes };
@@ -144,16 +142,15 @@ test('verifyDist and verifyExport enforce retired-daily SEO invariants', async (
   );
   await rm(path.join(dist, 'article/retired1'), { recursive: true, force: true });
 
-  // Reject /daily URL sneaking into sitemap-pages.xml
-  await e('sitemap-pages.xml', urlset([['/'], ['/daily'], ['/people/ada']]));
+  // Reject /daily URL sneaking into sitemap.xml
+  await e('sitemap.xml', urlset([['/'], ['/daily'], ['/people/ada'], ['/article/keep1', OLD]]));
   await assert.rejects(
     verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir, seoRoutes }),
     /Sitemap must not list retired \/daily or \/history pages/,
   );
 
-  // Restore sitemap-pages.xml, reject redirected article sneaking into article sitemap
-  await e('sitemap-pages.xml', urlset([['/'], ['/about'], ['/people/ada']]));
-  await e('sitemap-articles-2026.xml', urlset([['/article/keep1', OLD], ['/article/moved1', OLD]]));
+  // Restore sitemap.xml, reject redirected article sneaking into sitemap.xml
+  await e('sitemap.xml', urlset([['/'], ['/about'], ['/people/ada'], ['/article/keep1', OLD], ['/article/moved1', OLD]]));
   inventory.set('article/moved1/index.html', 'x');
   await assert.rejects(
     verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir, seoRoutes }),

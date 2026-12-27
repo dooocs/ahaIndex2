@@ -19,7 +19,7 @@ PAGE = rf"(article/{SLUG}|daily/{DATE})(?:/index\.html)?"
 INDEX = (
     r"index\.html|daily(?:/index\.html|/\d{4}-\d\d(?:/index\.html)?)?|"
     r"data/(?:summary|history|archive/(?:index|\d{4}-\d\d))\.json|"
-    r"(?:rss|sitemap(?:-pages|-articles-\d{4})?)\.xml|robots\.txt"
+    r"(?:rss|sitemap)\.xml|robots\.txt"
 )
 
 
@@ -74,16 +74,14 @@ def plan(manifest, current, built):
     remove = {key for root in roots for key in (root, root + "/index.html") if key in current}
     # Index files are retired only when the last approved day of that period leaves.
     for day in empty:
-        month, year = day[:7], day[:4]
+        month = day[:7]
         for key in (
             "daily/" + month,
             "daily/" + month + "/index.html",
             "data/archive/" + month + ".json",
-            "sitemap-articles-" + year + ".xml",
         ):
             if key in current and key not in built:
-                period = year if key.startswith("sitemap") else month
-                require(not any(k.startswith("daily/" + period) for k in new), "nonempty period")
+                require(not any(k.startswith("daily/" + month) for k in new), "nonempty period")
                 remove.add(key)
     require("index.html" in built and "data/summary.json" in built, "missing homepage or ledger")
     return remove
@@ -96,25 +94,39 @@ def published_pages(read):
         require(root.tag == f"{{http://www.sitemaps.org/schemas/sitemap/0.9}}{tag}", "invalid sitemap")
         for loc in root.iterfind(".//{*}loc"):
             url = loc.text or ""
-            if key == "sitemap-pages.xml" and url == SITE:
+            if url == SITE:
                 continue
             require(url.startswith(SITE + "/"), "unexpected sitemap origin")
             yield url[len(SITE) + 1:]
 
-    files = list(paths("sitemap.xml", "sitemapindex"))
-    years = [key for key in files if re.fullmatch(r"sitemap-articles-\d{4}\.xml", key)]
-    require(years and files.count("sitemap-pages.xml") == 1, "missing release sitemaps")
+    root = ElementTree.fromstring(read("sitemap.xml"))
     routes = set()
-    for key in ["sitemap-pages.xml", *years]:
-        for path in paths(key, "urlset"):
-            if key == "sitemap-pages.xml":
-                if not path.startswith("daily/") or re.fullmatch(r"daily/\d{4}-\d\d", path):
+    if root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset":
+        for path in paths("sitemap.xml", "urlset"):
+            if path.startswith("daily/"):
+                if re.fullmatch(r"daily/\d{4}-\d\d", path):
                     continue
                 require(re.fullmatch("daily/" + DATE, path), "invalid edition route")
-            else:
+            elif path.startswith("article/"):
                 require(re.fullmatch("article/" + SLUG, path), "invalid article route")
+            else:
+                continue
             require(path not in routes, "duplicate sitemap route")
             routes.add(path)
+    else:
+        files = list(paths("sitemap.xml", "sitemapindex"))
+        years = [key for key in files if re.fullmatch(r"sitemap-articles-\d{4}\.xml", key)]
+        require(years and files.count("sitemap-pages.xml") == 1, "missing release sitemaps")
+        for key in ["sitemap-pages.xml", *years]:
+            for path in paths(key, "urlset"):
+                if key == "sitemap-pages.xml":
+                    if not path.startswith("daily/") or re.fullmatch(r"daily/\d{4}-\d\d", path):
+                        continue
+                    require(re.fullmatch("daily/" + DATE, path), "invalid edition route")
+                else:
+                    require(re.fullmatch("article/" + SLUG, path), "invalid article route")
+                require(path not in routes, "duplicate sitemap route")
+                routes.add(path)
     require(any(p.startswith("article/") for p in routes) and any(p.startswith("daily/") for p in routes),
             "empty release sitemap")
     return routes

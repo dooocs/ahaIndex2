@@ -7,7 +7,7 @@
 # Other deletions require CLEANUP=delete on a full run.
 #
 # Environment:
-#   BUILD_MODE      daily | full | feed | blog (required; feed = /feed + /people, blog = /blog/** + sitemap-blog.xml)
+#   BUILD_MODE      daily | full | feed | blog (required; feed = /feed + /people, blog = /blog/** + sitemap.xml)
 #   BUILD_DATES     daily mode: the edition dates that were built (comma-separated)
 #   INVENTORY       bucket listing from scripts/lib/inventory.mjs (default .deploy/remote.json; required for daily)
 #   DEPLOY_PREFIX   object key prefix, e.g. "__test__/" for staging (default: none)

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { catalog, pick, topics, growth, shanghaiDate, amount, founderSlug, founderPath, groupFounders } from '../src/lib/startups/model.ts';
-import { getSitemapIndexEntries } from '../src/lib/sitemap.ts';
+import { catalog, pick, topics, growth, shanghaiDate, amount, founderSlug, founderPath, groupFounders, pathOf } from '../src/lib/startups/model.ts';
+import { getStartupSitemapEntries } from '../src/lib/sitemap.ts';
 
 const folder = new URL('../src/data/startups/', import.meta.url);
 const editions = Object.fromEntries(readdirSync(folder).filter(name => name.endsWith('.json'))
@@ -14,7 +14,9 @@ const find = id => first.find(p => p.slug === id);
 test('published case files have valid dated sources, distinct domains and unique slugs', () => {
   assert.equal(first.length, 50);
   assert.equal(new Set(rows.map(x => x.slug)).size, rows.length);
-  assert.ok(getSitemapIndexEntries([], []).some(e => e.url.endsWith('/sitemap-startups.xml')));
+  const startupUrls = getStartupSitemapEntries(first.map(pathOf), []).map(e => e.url);
+  assert.ok(startupUrls.includes('https://www.amazingindex.com/startups'));
+  assert.ok(startupUrls.includes(`https://www.amazingindex.com/startups/${first[0].slug}`));
   assert.ok(first.filter(p => topics(p).includes('一个人，一万元')).length >= 3);
   assert.ok(first.some(p => topics(p).includes('小而美的网站')));
   assert.equal(amount({ usd:10000, qualifier:'五位数' }), '五位数美元');

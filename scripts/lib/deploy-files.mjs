@@ -11,7 +11,7 @@
 //        (they show the feed's posts) and the _astro assets they may need
 //        (new hashes only).
 // blog:  triggered when a blog post is published: uploads only /blog pages,
-//        /sitemap-blog.xml, newly referenced /blog/media assets, and new _astro hashes.
+//        updated /sitemap.xml, newly referenced /blog/media assets, and new _astro hashes.
 //
 // Writes under --out:
 //   stage/{astro,blog-media,html,json,xml,other}/   files to upload, by Cache-Control class
@@ -61,13 +61,12 @@ const inSection = (key, section) => key === section || key.startsWith(`${section
 
 export const FEED_PAGE = 'feed/index.html';
 export const BLOG_PAGE = 'blog/index.html';
-export const BLOG_SITEMAP = 'sitemap-blog.xml';
 export const LLMS_TXT = 'llms.txt';
 
 export function selectPages(distFiles, mode) {
   const pages = distFiles.filter((rel) => !rel.startsWith('shell/') && !RETIRED_SECTIONS.some((section) => inSection(rel, section)));
   if (mode === 'feed') return pages.filter((rel) => rel === FEED_PAGE || rel.startsWith('feed/history/') || rel.startsWith('people/') || rel.startsWith('_astro/'));
-  if (mode === 'blog') return pages.filter((rel) => rel === BLOG_PAGE || rel.startsWith('blog/') || rel === BLOG_SITEMAP || rel === LLMS_TXT || rel.startsWith('_astro/'));
+  if (mode === 'blog') return pages.filter((rel) => rel === BLOG_PAGE || rel.startsWith('blog/') || rel === LLMS_TXT || rel.startsWith('_astro/'));
   return pages;
 }
 
@@ -118,7 +117,7 @@ export async function planDeploy({ dist, exportDir, blogMediaDir = '', mode, dat
   }
   if (mode === 'feed' && !pages.includes(FEED_PAGE)) throw new Error(`Feed deploy is missing ${FEED_PAGE}`);
   if (mode === 'blog' && !pages.includes(BLOG_PAGE)) throw new Error(`Blog deploy is missing ${BLOG_PAGE}`);
-  const exported = mode === 'feed' || mode === 'blog' ? [] : await listFiles(exportDir);
+  const exported = mode === 'feed' ? [] : await listFiles(exportDir);
   const overlap = exported.filter((rel) => pages.includes(rel));
   if (overlap.length > 0) throw new Error(`Built pages and exported files overlap: ${overlap.slice(0, 5).join(', ')}`);
   const blogMedia = mode === 'feed' ? [] : (await listFiles(blogMediaDir)).filter((rel) => rel.startsWith('blog/media/'));
@@ -127,10 +126,20 @@ export async function planDeploy({ dist, exportDir, blogMediaDir = '', mode, dat
   for (const [root, list] of [[dist, pages], [exportDir, exported], [blogMediaDir, blogMedia]]) {
     for (const rel of list) files.set(rel, { root, hash: md5(await readFile(path.join(root, rel))) });
   }
-  const retiredSitemaps = ['sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml'].filter((key) => {
-    if (files.has(key)) throw new Error(`Build contains retired sitemap: ${key}`);
-    return mode !== 'feed' && mode !== 'blog' && remote.has(key);
-  });
+  const isRetiredSitemapKey = (key) =>
+    key === 'sitemap-index.xml' ||
+    key === 'sitemap-0.xml' ||
+    key === 'sitemap-ai-timeline.xml' ||
+    key === 'sitemap-pages.xml' ||
+    key === 'sitemap-blog.xml' ||
+    key === 'sitemap-startups.xml' ||
+    /^sitemap-articles-\d{4}\.xml$/.test(key);
+  for (const key of files.keys()) {
+    if (isRetiredSitemapKey(key)) throw new Error(`Build contains retired sitemap: ${key}`);
+  }
+  const retiredSitemaps = mode === 'feed' || mode === 'blog'
+    ? []
+    : [...remote.keys()].filter(isRetiredSitemapKey).sort();
   const diff = diffAgainstRemote(files, remote, mode);
   diff.urls.push(...retiredSitemaps.flatMap(urlsFor));
   const expected = [...new Set([...files.keys(), ...[...files.keys()].map(bareKey).filter(Boolean)])].sort();

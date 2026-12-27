@@ -29,16 +29,14 @@ async function fixture(t) {
   await d('index.html', '<div class="masthead-vol">VOL. 2026.10<br>2026.10.07</div><a class="article" href="/article/a">A</a>');
   await d('article/a/index.html', `<meta name="giscus:backlink" content="${SITE}/article/a#comments"><section id="comments" data-term="日报文章 · a"></section>`);
   for (const page of ['about', 'contact', 'privacy', 'terms', 'people', 'people/ada']) await d(`${page}/index.html`);
-  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-articles-2025.xml', 'sitemap-articles-2026.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
+  await d('robots.txt', `Sitemap: ${SITE}/sitemap.xml\n`);
 
   await e('data/summary.json', data({ latest_date: DATE, editions: [{ date: DATE }, { date: OLD }] }));
   await e('rss.xml', rss('a'));
   await e('subjects/person:ada/index.html', retiredSubjectPage('/people/ada', SITE));
   await e('subjects/index.html', retiredSubjectPage('/people', SITE));
-  await e('sitemap.xml', `<sitemapindex><sitemap><loc>${SITE}/sitemap-pages.xml</loc></sitemap><sitemap><loc>${SITE}/sitemap-articles-2026.xml</loc></sitemap><sitemap><loc>${SITE}/sitemap-articles-2025.xml</loc></sitemap></sitemapindex>`);
-  await e('sitemap-pages.xml', urlset([['/'], ['/about'], ['/people/ada']]));
-  await e('sitemap-articles-2026.xml', urlset([['/article/a', DATE], ['/article/older', OLD]]));
-  const inventory = new Map([['article/older/index.html', 'x'], ['sitemap-articles-2025.xml', 'x']]);
+  await e('sitemap.xml', urlset([['/'], ['/about'], ['/people/ada'], ['/article/a', DATE], ['/article/older', OLD]]));
+  const inventory = new Map([['article/older/index.html', 'x']]);
   return { dist, exportDir, d, e, inventory };
 }
 
@@ -58,10 +56,13 @@ test('rejects a comment link on the homepage listing and an article reusing anot
   await assert.rejects(verify(), /Wrong comments for article a/);
 });
 
-test('rejects robots.txt when a historical URL set is only reachable through the sitemap index', async (t) => {
-  const { dist, exportDir, d, inventory } = await fixture(t);
-  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
-  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /robots\.txt must list/);
+test('rejects robots.txt listing split sitemaps or nested sitemapindex output', async (t) => {
+  const { dist, exportDir, d, e, inventory } = await fixture(t);
+  await d('robots.txt', ['sitemap.xml', 'sitemap-pages.xml'].map((file) => `Sitemap: ${SITE}/${file}`).join('\n'));
+  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /robots\.txt must list only sitemap\.xml/);
+  await d('robots.txt', `Sitemap: ${SITE}/sitemap.xml\n`);
+  await e('sitemap.xml', `<sitemapindex><sitemap><loc>${SITE}/sitemap-pages.xml</loc></sitemap></sitemapindex>`);
+  await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory }), /flat urlset, not a nested sitemapindex/);
 });
 
 test('rejects retired /daily, /history, and /projects routes if built or exported', async (t) => {
@@ -122,14 +123,14 @@ test('rejects incorrect RSS tracking, changed GUIDs and duplicate articles', asy
   await assert.rejects(verify(), /RSS contains duplicate articles/);
 });
 
-test('rejects sitemaps that reference pages or files which are not deployed', async (t) => {
+test('rejects sitemaps that reference pages which are not deployed or emit split sitemap files', async (t) => {
   const second = await fixture(t);
   second.inventory.delete('article/older/index.html');
   await assert.rejects(verifyExport(second.exportDir, second.dist, { latestDate: DATE, inventory: second.inventory }), /Sitemap lists a page that is not deployed: .*older/);
 
   const third = await fixture(t);
-  third.inventory.delete('sitemap-articles-2025.xml');
-  await assert.rejects(verifyExport(third.exportDir, third.dist, { latestDate: DATE, inventory: third.inventory }), /Sitemap index lists a file that is not deployed/);
+  await third.e('sitemap-pages.xml', urlset([['/']]));
+  await assert.rejects(verifyExport(third.exportDir, third.dist, { latestDate: DATE, inventory: third.inventory }), /Split sitemap file must not be generated: sitemap-pages\.xml/);
 });
 
 test('rejects built articles missing from the sitemap and unfilled subject shell copies', async (t) => {
@@ -154,13 +155,13 @@ test('rejects an export that drops previously published editions or articles', a
   const previousDir = path.join(path.dirname(exportDir), 'previous');
   await mkdir(path.join(previousDir, 'data'), { recursive: true });
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: OLD }] }));
-  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/older', OLD]]));
+  await writeFile(path.join(previousDir, 'sitemap.xml'), urlset([['/'], ['/article/older', OLD]]));
   await verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir });
 
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: '2026-10-01' }] }));
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir }), /Previously published edition 2026-10-01 is missing/);
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [] }));
-  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/gone', OLD]]));
+  await writeFile(path.join(previousDir, 'sitemap.xml'), urlset([['/article/gone', OLD]]));
   await assert.rejects(verifyExport(exportDir, dist, { latestDate: DATE, inventory, previousDir }), /Previously published article .*gone is missing/);
 });
 
@@ -170,7 +171,8 @@ test('allows dropping replaced articles from rebuilt daily editions while guardi
   await mkdir(path.join(previousDir, 'data'), { recursive: true });
   await writeFile(path.join(previousDir, 'data/summary.json'), data({ editions: [{ date: OLD }] }));
 
-  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([
+  await writeFile(path.join(previousDir, 'sitemap.xml'), urlset([
+    ['/'],
     ['/article/older', OLD],
     ['/article/replaced', DATE],
   ]));
@@ -181,12 +183,12 @@ test('allows dropping replaced articles from rebuilt daily editions while guardi
     /Previously published article .*replaced is missing/,
   );
 
-  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/gone', OLD]]));
+  await writeFile(path.join(previousDir, 'sitemap.xml'), urlset([['/article/gone', OLD]]));
   await assert.rejects(
     verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir }),
     /Previously published article .*gone is missing/,
   );
-  await writeFile(path.join(previousDir, 'sitemap-articles-2026.xml'), urlset([['/article/nolastmod']]));
+  await writeFile(path.join(previousDir, 'sitemap.xml'), urlset([['/article/nolastmod']]));
   await assert.rejects(
     verifyExport(exportDir, dist, { latestDate: DATE, dates: [DATE], inventory, previousDir }),
     /Previously published article .*nolastmod is missing/,

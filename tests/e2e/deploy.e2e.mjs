@@ -135,7 +135,15 @@ test('reference: full builds into empty buckets', async () => {
   reference['2026-02-18'] = bucketDir('ref-0218');
   await ok(reference['2026-02-18'], '2026-02-18', 'full');
   const home = read(reference['2026-02-18'], 'index.html');
-  const sitemap = read(reference['2026-02-18'], 'sitemap-pages.xml');
+  const sitemap = read(reference['2026-02-18'], 'sitemap.xml');
+  assert.doesNotMatch(sitemap, /<sitemapindex\b/);
+  for (const retiredSitemap of ['sitemap-pages.xml', 'sitemap-blog.xml', 'sitemap-startups.xml', 'sitemap-articles-2026.xml']) {
+    assert.ok(!objects(reference['2026-02-18']).has(retiredSitemap), `${retiredSitemap} must not be published`);
+  }
+  assert.deepEqual(
+    [...read(reference['2026-02-18'], 'robots.txt').matchAll(/^Sitemap:\s*(\S+)$/gm)].map(([, u]) => u),
+    [`${SITE}/sitemap.xml`],
+  );
   const noise = read(reference['2026-02-18'], 'white-noise/index.html');
   assert.match(read(reference['2026-02-18'], 'lab/index.html'), /href="\/white-noise"/);
   assert.equal(indexableUrl(noise), SITE + '/white-noise');
@@ -177,7 +185,6 @@ test('reference: full builds into empty buckets', async () => {
   }
   const blogList = read(reference['2026-02-18'], 'blog/index.html');
   const blogPost = read(reference['2026-02-18'], 'blog/2026/fun-websites-treasure-map/index.html');
-  const blogSitemap = read(reference['2026-02-18'], 'sitemap-blog.xml');
   const blogMediaKey = 'blog/media/00000000-0000-4000-8000-000000000001/22222222-2222-4222-8222-222222222222.png';
   assert.match(blogList, /href="\/blog\/2026\/fun-websites-treasure-map"/);
   assert.doesNotMatch(blogList, /未发布草稿绝不能泄露|secret-draft/);
@@ -187,8 +194,9 @@ test('reference: full builds into empty buckets', async () => {
   assert.doesNotMatch(blogPost, /"elements":\[\{"id":"1"/);
   assert.ok(objects(reference['2026-02-18']).has(blogMediaKey), 'published blog media must be synced to OSS');
   assert.ok(!objects(reference['2026-02-18']).has('blog/media/00000000-0000-4000-8000-000000000099/33333333-3333-4333-8333-333333333333.png'), 'draft-only blog media must stay private');
-  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog</loc>`));
-  assert.ok(blogSitemap.includes(`<loc>${SITE}/blog/2026/fun-websites-treasure-map</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/blog</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/blog/2026/fun-websites-treasure-map</loc>`));
+  assert.ok(sitemap.includes(`<loc>${SITE}/startups</loc>`));
   assert.equal(indexableUrl(read(reference['2026-02-18'], 'blog/post/index.html')), null, 'legacy /blog/post redirect must stay noindex');
   for (const route of ['login', 'auth/callback', 'account', 'meet/new', 'meet/review', 'blog/edit', 'blog/post']) {
     const html = read(reference['2026-02-18'], `${route}/index.html`);
@@ -273,7 +281,9 @@ test('retired sections (including /daily and /history) are cleaned up on daily r
     'projects', 'projects/index.html', 'projects/github:demo/tool', 'projects/github:demo/tool/index.html',
     'daily', 'daily/index.html', 'daily/2026-02-15', 'daily/2026-02-15/index.html',
     'history', 'history/index.html',
-    'sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml', 'ai-timeline', 'ai-timeline/index.html',
+    'sitemap-index.xml', 'sitemap-0.xml', 'sitemap-ai-timeline.xml',
+    'sitemap-pages.xml', 'sitemap-blog.xml', 'sitemap-startups.xml', 'sitemap-articles-2026.xml',
+    'ai-timeline', 'ai-timeline/index.html',
     'ai-timeline/events/2018-bert', 'ai-timeline/events/2018-bert/index.md', 'ai-timeline/domain/learning/index.html',
     'ai-timeline/events.json', 'ai-timeline/llms.txt', 'ai-timeline/LICENSE.txt',
   ];
@@ -297,7 +307,7 @@ test('interrupted uploads never publish indexes that point at missing pages', as
   for (const [what, fail] of [['pages', '^sync .*stage/html/'], ['bare-URL copies', '^cp oss://amazingindex/article/']]) {
     const bucket = bucketDir(`interrupted-${what.replace(/\W/g, '')}`);
     copyBucket(reference['2026-02-18'], bucket);
-    const indexes = ['data/summary.json', 'rss.xml', 'sitemap-pages.xml', 'sitemap-articles-2026.xml'];
+    const indexes = ['data/summary.json', 'rss.xml', 'sitemap.xml'];
     const before = Object.fromEntries(indexes.map((k) => [k, read(bucket, k)]));
     const result = await run(bucket, '2026-02-19', 'daily', { fail });
     assert.notEqual(result.code, 0, `the ${what} failure stops the deploy`);
@@ -336,8 +346,8 @@ test('re-running a rebuilt edition drops replaced articles from sitemap and pres
   const reusedRow = rows0218.find((r) => r.rank === 20);
   const droppedPid = uniqueRow.processed_item_id;
   const fallbackPid = reusedRow.processed_item_id;
-  assert.ok(read(bucket, 'sitemap-articles-2026.xml').includes(`<loc>${SITE}/article/${droppedPid}</loc><lastmod>2026-02-18</lastmod>`));
-  assert.ok(read(bucket, 'sitemap-articles-2026.xml').includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-18</lastmod>`));
+  assert.ok(read(bucket, 'sitemap.xml').includes(`<loc>${SITE}/article/${droppedPid}</loc><lastmod>2026-02-18</lastmod>`));
+  assert.ok(read(bucket, 'sitemap.xml').includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-18</lastmod>`));
 
   // Simulate re-running 2026-02-18 in the DB: replace both rank 1 (unique) and rank 20 (also in 2026-02-17).
   uniqueRow.processed_item_id = 'p-20260218-rerun-1';
@@ -345,7 +355,7 @@ test('re-running a rebuilt edition drops replaced articles from sitemap and pres
 
   const output = await ok(bucket, '2026-02-19', 'daily', { fixture });
   assert.match(output, /article sitemap reconcile: dropped 1 replaced article\(s\), retained 1 from other editions/);
-  const sitemap = read(bucket, 'sitemap-articles-2026.xml');
+  const sitemap = read(bucket, 'sitemap.xml');
   assert.ok(!sitemap.includes(`/article/${droppedPid}</loc>`), 'replaced article must be dropped from sitemap');
   assert.ok(sitemap.includes(`<loc>${SITE}/article/${fallbackPid}</loc><lastmod>2026-02-17</lastmod>`), 'multi-edition article falls back to older edition');
   assert.ok(sitemap.includes(`<loc>${SITE}/article/p-20260218-rerun-1</loc><lastmod>2026-02-18</lastmod>`));
@@ -389,7 +399,10 @@ test('MODE=blog publishes a new blog post and its media without touching daily p
   assert.equal(read(bucket, 'data/summary.json'), summaryBefore, 'MODE=blog must not touch daily summary');
   assert.match(read(bucket, 'blog/index.html'), /href="\/blog\/2026\/ssg-launch-notes"/);
   assert.match(read(bucket, 'blog/2026/ssg-launch-notes/index.html'), /博客静态化上线记录/);
-  assert.ok(read(bucket, 'sitemap-blog.xml').includes(`<loc>${SITE}/blog/2026/ssg-launch-notes</loc>`));
+  const updatedSitemap = read(bucket, 'sitemap.xml');
+  assert.ok(updatedSitemap.includes(`<loc>${SITE}/blog/2026/ssg-launch-notes</loc>`));
+  assert.ok(updatedSitemap.includes(`<loc>${SITE}</loc>`), 'MODE=blog must preserve non-blog URLs in flat sitemap.xml');
+  assert.ok(updatedSitemap.includes(`<loc>${SITE}/startups</loc>`), 'MODE=blog must preserve startup URLs in flat sitemap.xml');
   assert.ok(
     objects(bucket).has(`blog/media/00000000-0000-4000-8000-000000000004/${newMedia}`),
     'new published blog media must be uploaded in MODE=blog',

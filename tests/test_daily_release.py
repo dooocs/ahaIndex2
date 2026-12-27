@@ -20,25 +20,24 @@ class ReleaseTests(unittest.TestCase):
             plan(batch, keep | delta, keep | {"article/a"})
 
     def test_verify_published_scope(self):
-        def sitemap(paths, index=False):
-            tag, child = ("sitemapindex", "sitemap") if index else ("urlset", "url")
-            rows = "".join(f"<{child}><loc>https://www.amazingindex.com/{p}</loc></{child}>" for p in paths)
-            if not index and "daily/2026-01" in paths:
-                rows += "<url><loc>https://www.amazingindex.com</loc></url>"
-            return f'<{tag} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</{tag}>'.encode()
+        def sitemap(paths):
+            rows = (
+                "<url><loc>https://www.amazingindex.com</loc></url>"
+                + "".join(f"<url><loc>https://www.amazingindex.com/{p}</loc></url>" for p in paths)
+            )
+            return f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'.encode()
 
         files = {
-            "sitemap.xml": sitemap(["sitemap-pages.xml", "sitemap-articles-2026.xml"], True),
-            "sitemap-pages.xml": sitemap(["daily/2026-01", "daily/2026-01-02"]),
-            "sitemap-articles-2026.xml": sitemap(["article/a", "article/b"]),
+            "sitemap.xml": sitemap(["about", "blog", "daily/2026-01", "daily/2026-01-02", "article/a", "article/b"]),
         }
         current = {k: hashlib.md5(v).hexdigest() for k, v in files.items()}
         for page in ["article/a", "article/b", "daily/2026-01-02", "article/old", "daily/2025-12-01"]:
             current[page] = current[page + "/index.html"] = "etag"
         bucket = Mock()
         bucket.get_object.side_effect = lambda key: Mock(read=lambda: files[key])
-        built = {k: Mock(read_bytes=Mock(return_value=v)) for k, v in files.items()}
-        built["sitemap-articles-2026.xml"].read_bytes.return_value = sitemap(["article/b"])
+        built = {
+            "sitemap.xml": Mock(read_bytes=Mock(return_value=sitemap(["about", "blog", "daily/2026-01-02", "article/b"]))),
+        }
         built.update(dict.fromkeys(["article/b/index.html", "index.html", "data/summary.json", "daily/2026-01-02/index.html"]))
         batch = {"operation": "offline", "ids": ["a"], "empty": []}
         self.assertEqual(verified_plan(batch, bucket, current, built), {"article/a", "article/a/index.html"})
@@ -50,7 +49,7 @@ class ReleaseTests(unittest.TestCase):
             verified_plan(batch, bucket, {k: v for k, v in current.items() if k != "article/b/index.html"}, built)
         with self.assertRaisesRegex(RuntimeError, "changed since listing"):
             verified_plan(batch, bucket, {**current, "sitemap.xml": "stale"}, built)
-        built["sitemap-articles-2026.xml"].read_bytes.return_value = sitemap(["article/b", "article/old"])
+        built["sitemap.xml"].read_bytes.return_value = sitemap(["daily/2026-01-02", "article/b", "article/old"])
         with self.assertRaisesRegex(RuntimeError, "unlisted page collision"):
             verified_plan(batch, bucket, current, {**built, "article/old/index.html": None})
 

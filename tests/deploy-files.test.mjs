@@ -119,19 +119,21 @@ test('a feed deploy uploads /feed and new assets only, and refreshes both /feed 
   assert.deepEqual([unchanged.upload, unchanged.urls], [[], []]);
 });
 
-test('a blog deploy takes only /blog pages, sitemap-blog.xml, llms.txt, blog media, and new _astro assets', async (t) => {
+test('a blog deploy takes only /blog pages, exported sitemap.xml, llms.txt, blog media, and new _astro assets', async (t) => {
   assert.equal(uploadClass('blog/media/p/m.webp'), 'blog-media');
   assert.deepEqual(
-    selectPages([...DIST, 'blog/index.html', 'blog/2026/hello/index.html', 'blog/post/index.html', 'sitemap-blog.xml', 'llms.txt'], 'blog').sort(),
-    ['_astro/a.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/post/index.html', 'llms.txt', 'sitemap-blog.xml'],
+    selectPages([...DIST, 'blog/index.html', 'blog/2026/hello/index.html', 'blog/post/index.html', 'llms.txt'], 'blog').sort(),
+    ['_astro/a.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/post/index.html', 'llms.txt'],
   );
   const dist = await tree(t, {
     'index.html': 'h',
     'blog/index.html': 'list-v2',
     'blog/2026/hello/index.html': 'post-v1',
-    'sitemap-blog.xml': '<urlset/>',
     '_astro/old.css': 'o',
     '_astro/new.css': 'n',
+  });
+  const exportDir = await tree(t, {
+    'sitemap.xml': '<urlset/>',
   });
   const blogMediaDir = await tree(t, {
     'blog/media/p1/img.webp': 'bytes',
@@ -141,25 +143,45 @@ test('a blog deploy takes only /blog pages, sitemap-blog.xml, llms.txt, blog med
     ['blog', md5('list-v1')],
     ['_astro/old.css', md5('o')],
   ]);
-  const plan = await planDeploy({ dist, exportDir: path.join(dist, 'no-export'), blogMediaDir, mode: 'blog', dates: [], remote });
-  assert.deepEqual(plan.upload.sort(), ['_astro/new.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/media/p1/img.webp', 'sitemap-blog.xml']);
+  const plan = await planDeploy({ dist, exportDir, blogMediaDir, mode: 'blog', dates: [], remote });
+  assert.deepEqual(plan.upload.sort(), ['_astro/new.css', 'blog/2026/hello/index.html', 'blog/index.html', 'blog/media/p1/img.webp', 'sitemap.xml']);
   assert.deepEqual(plan.bare, [['blog/2026/hello/index.html', 'blog/2026/hello'], ['blog/index.html', 'blog']]);
   assert.ok(!plan.urls.some((u) => u.includes('/blog/media/')), 'immutable blog media should not be CDN-refreshed');
   assert.ok(plan.urls.includes('https://www.amazingindex.com/blog/2026/hello'));
-  assert.ok(plan.urls.includes('https://www.amazingindex.com/sitemap-blog.xml'));
+  assert.ok(plan.urls.includes('https://www.amazingindex.com/sitemap.xml'));
 });
 
-test('only legacy sitemap objects are retired and invalidated on a site release', async (t) => {
+test('split and legacy sitemap objects are retired and invalidated on a site release while keeping flat sitemap.xml', async (t) => {
   const dist = await tree(t, { 'index.html': 'h', 'feed/index.html': 'f', 'blog/index.html': 'b', 'daily/2026-10-13/index.html': 'd' });
   const exportDir = await tree(t, { 'sitemap.xml': 'current' });
-  const remote = new Map([['sitemap-0.xml', 'old'], ['sitemap-ai-timeline.xml', 'old'], ['sitemap-startups.xml', 'keep'], ['sitemap.xml', 'current'], ['sitemap-articles-2025.xml', 'keep']]);
+  const remote = new Map([
+    ['sitemap-0.xml', 'old'],
+    ['sitemap-ai-timeline.xml', 'old'],
+    ['sitemap-pages.xml', 'old'],
+    ['sitemap-blog.xml', 'old'],
+    ['sitemap-startups.xml', 'old'],
+    ['sitemap-articles-2025.xml', 'old'],
+    ['sitemap.xml', 'current'],
+  ]);
+  const expectedRetired = [
+    'sitemap-0.xml',
+    'sitemap-ai-timeline.xml',
+    'sitemap-articles-2025.xml',
+    'sitemap-blog.xml',
+    'sitemap-pages.xml',
+    'sitemap-startups.xml',
+  ];
   for (const mode of ['full', 'daily', 'feed', 'blog']) {
     const plan = await planDeploy({ dist, exportDir, mode, dates: ['2026-10-13'], remote });
     const skipped = mode === 'feed' || mode === 'blog';
-    assert.deepEqual(plan.retiredSitemaps, skipped ? [] : ['sitemap-0.xml', 'sitemap-ai-timeline.xml']);
-    assert.equal(plan.urls.includes('https://www.amazingindex.com/sitemap-ai-timeline.xml'), !skipped);
-    assert.equal(plan.urls.includes('https://www.amazingindex.com/sitemap-0.xml'), !skipped);
+    assert.deepEqual(plan.retiredSitemaps, skipped ? [] : expectedRetired);
+    for (const retiredKey of expectedRetired) {
+      assert.equal(plan.urls.includes(`https://www.amazingindex.com/${retiredKey}`), !skipped);
+    }
   }
   await writeFile(path.join(dist, 'sitemap-index.xml'), 'obsolete');
-  await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote }), /retired sitemap: sitemap-index.xml/);
+  await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote }), /retired sitemap: sitemap-index\.xml/);
+  await rm(path.join(dist, 'sitemap-index.xml'));
+  await writeFile(path.join(dist, 'sitemap-blog.xml'), 'obsolete');
+  await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote }), /retired sitemap: sitemap-blog\.xml/);
 });

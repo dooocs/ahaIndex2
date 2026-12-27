@@ -11,7 +11,7 @@
 - 可在 topics 数组填写有资料支撑的专题，如「小而美的网站」「第一桶金」「靠 API 赚钱」「从开源到商业化」「低谷与转折」。独立开发收入门槛、AI 应用和赞助收入由代码识别。已停止运营的产品要在简介里标清状态，官网可以指向关站公告。域名已失效或被转卖时 url 留空。
 - 更新已有产品时沿用 slug、metric、kind，复制原有 history 后追加新点。不同来源性质或口径的变化须单独审核。检查旧内容有无过期的链接和日期。
 - 列表默认按收录日和编辑顺序展示。用户可在产品数量旁按 MRR、月营收或 ARR 降序排列，仅对同一指标的最新明确数值排序。详情页列出全部历史披露，有两条以上可比的明确金额时才展示区间增幅与趋势。
-- 在分支运行 node --experimental-strip-types --test tests/startups.test.mjs，确认首条推荐、详情原文和 sitemap-startups.xml。提交独立数据 PR，合并到 main 后走现有 Build & Deploy。没有编辑核验过的新内容时不创建空文件。
+- 在分支运行 node --experimental-strip-types --test tests/startups.test.mjs，确认首条推荐、详情原文和站点地图条目。提交独立数据 PR，合并到 main 后走现有 Build & Deploy。没有编辑核验过的新内容时不创建空文件。
 
 ## 创业者主页
 
