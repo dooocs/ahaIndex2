@@ -82,16 +82,16 @@ export const domainGuidance: Record<Group, string> = {
 };
 
 export const subDimensionEmptyAdvice: Partial<Record<SubDimension, string>> = {
-  '手机短信验证码': '国内三大云几乎无面向个人的持续月免验证码短信，且个人无企业资质极难过短信签名审核（站内 1,000 条免费短信均为「监控与构建」下的运维本人报警短信）。MVP 建议改用邮箱验证码（可切至「海外」查看 Resend / Brevo）或微信/小程序授权。',
-  '邮件发送': '国内个人直发事务邮件免费渠道极少；切换到「海外」可查看 Resend（3,000 封/月·限 100 封/天）、Brevo（300 封/天）、Mailjet 等主流发信服务。',
-  '用户登录 Auth': '独立身份鉴权服务（如 Clerk 1 万 MAU、Auth0）主要集中在「海外」目录；若使用 Supabase，其免费档亦自带 5 万 MAU 登录鉴权。',
+  '手机短信验证码': '国内三大云几乎无面向个人的持续月免验证码短信，且个人无企业资质极难过短信签名审核（站内 1,000 条免费短信均为「监控与构建」下的运维本人报警短信）。MVP 建议改用邮箱验证码（国内可看 SendCloud，海外可看 Resend / Brevo）或微信/小程序授权。',
+  '邮件发送': '国内事务邮件可看 SendCloud（默认 10 封/天，申请提额至 200 封/天）；切换到「海外」还可查看 Resend（3,000 封/月·限 100 封/天）、Brevo（300 封/天）等主流发信服务。',
+  '用户登录 Auth': '国内可看 Authing（8,000 MAU）与阿里云 IDaaS 免费版；海外可查看 Clerk（1 万 MAU）、Auth0，或直接使用 Supabase 自带的 5 万 MAU 登录鉴权。',
   '独立云服务器 ECS': '国内云厂商几乎无个人永久免费 24h 云主机（多为新客短期试用或 68~99 元/年普惠机）。若追求长期 0 元建议拆分为「前端与边缘托管 + Serverless 函数」，或切至「海外」查看 Azure 学生 100 美元云金与 Oracle Cloud。',
   '常驻容器 PaaS': '免费常驻 Docker 容器托管（如 Render、Koyeb）主要位于「海外」目录，注意免费档普遍有 15 分钟无访问休眠与冷启动延迟。',
-  'Supabase / BaaS': 'Supabase 官方免费云（含 500MB Postgres + 5 万 MAU 登录 + 1GB 存储，注意 7 天零访问自动暂停）及 Appwrite 等一体化 BaaS 位于「海外」目录，可一键切换查看。',
-  '云数据库': 'Neon、Cloudflare D1、MongoDB Atlas 等免费 Serverless 数据库主要位于「海外」目录，可切换地区查看。',
-  'Redis / KV 缓存': 'Upstash Redis 等独立免费 Serverless 缓存服务位于「海外」目录（国内阿里云 ESA Pages 套餐内亦自带 1GB 边缘 KV）。',
+  'Supabase / BaaS': '国内可看阿里云 Supabase（1C2G 免费测试版）与腾讯云云开发 CloudBase（3,000 资源点/月，支持 PostgreSQL）；海外可看 Supabase 官方云（500MB Postgres + 5 万 MAU 登录，注意 7 天零访问暂停）。',
+  '云数据库': '国内轻量测试可看 SQLPub 免费版（0.2GB MySQL 共享实例）；生产级 Serverless 数据库可切至「海外」查看 Neon、Cloudflare D1、TiDB Cloud 等。',
+  'Redis / KV 缓存': '国内边缘 KV 可看腾讯云 EdgeOne KV（免费版 100 万次读/月 + 1GB 存储，超额不扣费）；海外独立 Serverless Redis 可看 Upstash。',
   '网页抓取': 'Firecrawl、Jina Reader、Apify 等网页正文提取与无头抓取服务位于「海外」目录，可切换地区查看。',
-  'AI 联网搜索': 'Tavily（1,000 次/月）、Serper 等 Agent 专用联网搜索接口位于「海外」目录，可切换地区查看。',
+  'AI 联网搜索': '国内可看百度千帆 Web Search（1,500 次/月，按天发放约 50 次/天）；海外可查看 Tavily（1,000 次/月）、Serper 等 Agent 专用联网搜索接口。',
 };
 
 const ALI_OCR_COMPARE = (apiLabel: string): CompareTable => ({
@@ -621,6 +621,351 @@ const RESOURCE_PROFILES: Record<string, VerifiedTaxonomyProfile> = {
       ],
     },
   },
+  'ali-supabase': {
+    group: 'storage',
+    sub: 'Supabase / BaaS',
+    level: 'L1',
+    plankCell: '实名配 VPC · 仅限开发测试 · 不可扩容',
+    barrel: {
+      equivalent: '1 核 2G 独享计算规格 + 1 GB 云盘存储，自带 PostgreSQL（含 pgvector）、Auth、Storage、Edge Functions 与 MCP',
+      plank: '官方明示免费项目仅用于功能验证与原型开发，不支持升降配、磁盘扩容与 imgproxy，无生产 SLA',
+      overageRule: '免费版存储封顶 1 GB 且不支持在线扩容，不自动转为后付费账单；商用需另建付费版或 RDS PostgreSQL 版',
+      upgrade: '非常适合国内直连做 Vibe Coding 与全栈原型验证；正式对外上线前请迁移至付费版实例',
+    },
+    compare: {
+      title: '阿里云 AnalyticDB PG Supabase 免费版与付费版官方对比',
+      columns: ['官方对比维度', '免费版（1C2G）', '付费版（商业化）'],
+      rows: [
+        ['计算规格', '1C2G（仅用于开发测试，勿上生产）', '按需选择（支持 2C4G 及以上）'],
+        ['文件存储', '云盘存储（免费版 1 GB 大小）', '阿里云 OSS 私有 Bucket，按量付费'],
+        ['升配/降配与磁盘扩容', '均不支持', '支持计算规格升降配与按需扩容'],
+        ['imgproxy 图片代理', '不支持', '2C4G 及以上规格支持'],
+      ],
+      footnote: '注意区分：阿里云另有 RDS PostgreSQL 版 Supabase（软件免费、底层 RDS 实例仅新客 1 个月试用），本条对应长期可创建的 1C2G 免费版。',
+    },
+  },
+  'tc-cloudbase': {
+    group: 'storage',
+    sub: 'Supabase / BaaS',
+    level: 'L1',
+    plankCell: '每 6 月手动续期 · 小程序上线 15 天到期',
+    barrel: {
+      equivalent: '3,000 资源点/月一体化 Serverless 环境，新建环境默认采用 PostgreSQL（支持 RLS 行级安全与 pgvector）+ 云函数 + 存储',
+      plank: '每 6 个月到期前需手动免费续期，不支持加购资源包；若绑定微信小程序，正式发布后环境到期时间将变更为上线后第 15 天',
+      overageRule: '免费体验环境不支持自动续费与超额按量扣费，资源点用尽即停服，无意外账单风险',
+      upgrade: '适合微信生态与国内全栈原型开发；小程序正式发布前需按需升级个人版或标准版套餐',
+    },
+    compare: {
+      title: '腾讯云云开发 CloudBase 免费体验环境与付费套餐对比',
+      columns: ['官方对比维度', '免费体验版', '个人版 / 标准版'],
+      rows: [
+        ['月度额度与数据库', '3,000 资源点/月 · 默认 PostgreSQL（含 RLS/pgvector）', '按套餐配额 + 资源点按量弹性扩容'],
+        ['续期与生命周期', '单次 6 个月，到期前 1 个月内手动续期', '包年包月持续运行，标准版可关自动暂停'],
+        ['小程序上线规则', '小程序正式发布后，到期时间变更为上线后第 15 天', '支持小程序及公网业务长期商用'],
+      ],
+    },
+  },
+  'sqlpub-mysql': {
+    group: 'storage',
+    sub: '云数据库',
+    level: 'L1',
+    plankCell: '免绑卡 · 0.2 GB 超限锁定 · 无自动备份',
+    barrel: {
+      equivalent: '永久 ¥0/月标准 MySQL 共享实例（1 个 Schema、10 连接、1.8 万次/小时、5 GB/月公网流量），国内直连低延迟',
+      plank: '多租户共享实例无自动备份与 SLA，存储超 0.2 GB 自动锁定数据库',
+      overageRule: '达到 0.2 GB 上限后直接锁定，不自动扣费；升级 ¥29.9/年基础版（1 GB + 每日自动备份）可自动解锁',
+      upgrade: '极低门槛的国内学习与轻量 Demo MySQL 库；正式项目建议升级基础版或 Serverless 独享实例',
+    },
+    compare: {
+      title: 'SQLPub 官方免费版、基础版与 Serverless 独享版对比',
+      columns: ['官方对比维度', '免费版（¥0 / 月）', '基础版（¥29.9 / 年）', 'Serverless 独享版'],
+      rows: [
+        ['实例模式与库数', '共享实例 · 1 Schema', '优质共享池 · 1 Schema', '独享 MySQL 实例 · 不限库数'],
+        ['存储与连接上限', '0.2 GB（超限锁定）· 10 连接', '1 GB · 50 连接', '按量计费 · 最高 3,000 连接'],
+        ['请求与自动备份', '1.8 万次/小时 · 无自动备份', '7.2 万次/小时 · 每日 1 次备份', '2 小时闲置缩容至 0 · 99.9% SLA'],
+      ],
+    },
+  },
+  'tc-edgeone-kv': {
+    group: 'storage',
+    sub: 'Redis / KV 缓存',
+    level: 'L2',
+    plankCell: '实名备案 · 写/查/删各 1 万/月 · 超额不扣费',
+    barrel: {
+      equivalent: '100 万次读/月（日均 ~3.3 万次读）+ 1 GB 边缘 KV 存储，边缘节点就近缓存低延迟读取',
+      plank: '写（Put）/查（List）/删（Delete）各限 1 万次/月，更偏「高频读、低频写」配置与缓存场景',
+      overageRule: '免费版超出配额后直接拒绝请求并禁止继续写入，绝不产生后付费账单',
+      upgrade: '配合 EdgeOne Pages 免费版即可零成本搭建全栈应用；写操作增多后可升个人版（300 万读 / 3 万写）',
+    },
+    compare: {
+      title: '腾讯云 EdgeOne KV 存储免费版与个人版官方配额对比',
+      columns: ['官方配额维度', '免费版（$0 / 月）', '个人版（首个付费档）'],
+      rows: [
+        ['KV 读（Get）配额', '100 万次 / 月', '300 万次 / 月'],
+        ['KV 写 / 查 / 删配额', '各 1 万次 / 月', '各 3 万次 / 月'],
+        ['KV 存储容量', '1 GB', '1 GB'],
+        ['超额后行为', '直接拒绝请求 / 禁止写入，不产生后付费账单', '读写查删自动按 VAU 后付费，存储满禁写'],
+      ],
+    },
+  },
+  'bitiful-s4': {
+    group: 'storage',
+    sub: '对象存储与图床',
+    level: 'L2',
+    plankCell: '实名即享 · 日限 5 GB/1 万次 · 超额按量',
+    barrel: {
+      equivalent: '50 GiB S3 兼容存储 + 30 GB/月流量（S4 出口 / CDN 回源 / CDN 出口各 10 GB）+ 30 万请求/月 + 5 个自动证书',
+      plank: '每项免费流量与请求设有每日上限（5 GB / 1 万次），中国大陆与海外 CDN 流量独立统计',
+      overageRule: '先扣免费额度，超出部分按小时阶梯计费；同一小时出口流量可抵扣部分存储费用',
+      upgrade: '国内个人图床、静态资源与笔记同步的高性价比主力；公网热门资源请加防盗链避免突发流量扣费',
+    },
+    compare: {
+      title: '缤纷云 Bitiful S4 实名账户每月免费额度明细',
+      columns: ['计费维度', '实名每月免费额度', '日限与超额规则'],
+      rows: [
+        ['S4 标准存储空间', '前 50 GiB / 月', '不区分冷热层，超出按阶梯 0.065 元/GB 起'],
+        ['S4 出口 / 内置 CDN 回源 / 出口', '各 10 GB / 月（大陆与海外分别享）', '每日每项限 5 GB，超出按阶梯扣费'],
+        ['S4 与内置 CDN 请求数', '3 × 10 万次 / 月', '每日每项限 1 万次，超出按量计费'],
+        ['Let’s Encrypt 单域名证书', '前 5 个免费自动续签', '超出按证书数量计费'],
+      ],
+    },
+  },
+  'qiniu-kodo': {
+    group: 'storage',
+    sub: '对象存储与图床',
+    level: 'L2',
+    plankCell: '实名备案域名 · 测试域名 30 天失效 · 超额按量',
+    barrel: {
+      equivalent: '10 GB 标准存储 + 10 GB CDN 回源 + 10 GB HTTP CDN/区 + 10 万 PUT / 100 万 GET + 10 TB 图片处理/月',
+      plank: '系统测试域名仅 30 天有效，国内长期使用必须绑定已 ICP 备案的自定义域名',
+      overageRule: '每月优先抵扣免费额度，不结转次月；超出后自动按量扣费，建议开启可用额度预警',
+      upgrade: '老牌国内博客图床与小产品媒体存储底座；注意公网 CDN 流量与 HTTPS 请求可能产生额外费用',
+    },
+    compare: {
+      title: '七牛云实名账户每月免费额度官方清单',
+      columns: ['官方产品项', '每月免费额度', '使用与超额规则'],
+      rows: [
+        ['Kodo 标准存储 + 回源流量', '10 GB 存储 + 10 GB CDN 回源', '实名认证自动发放，当月有效不结转'],
+        ['Kodo API 请求数', '10 万次 PUT/DELETE + 100 万次 GET', '超出按量计费，不同产品独立计算'],
+        ['智能多媒体图片处理', '10 TB / 月（+20 元/月多媒体处理）', '仅抵扣处理费，不免外网下行流量'],
+        ['CDN HTTP 加速流量', '每个区域 10 GB / 月 + 5 万次动态加速', '国内加速域名须完成 ICP 备案'],
+      ],
+    },
+  },
+  'authing-auth': {
+    group: 'reach',
+    sub: '用户登录 Auth',
+    level: 'L2',
+    plankCell: '免费池限 50 封邮件/天 · 短信共 10 条',
+    barrel: {
+      equivalent: '永久免费支持最高 8,000 外部月活跃用户（MAU），覆盖中小 SaaS 与独立产品冷启动登录体系',
+      plank: '公有云免费用户池发信上限 50 封/天、内置短信总计仅 10 条；高级 SSO 与多租户需升级付费版',
+      overageRule: '使用自定义第三方邮件服务商可绕开每日 50 封发信限制；超 8,000 MAU 需升级基础版（139 元/月起）',
+      upgrade: '国内少有的高 MAU 永久免费 IDaaS，适合快速接入账号密码与常见社会化登录',
+    },
+    compare: {
+      title: 'Authing 身份云永久免费版与基础版官方对比',
+      columns: ['官方对比维度', '免费版（永久免费）', '基础版（¥139 / 月起）'],
+      rows: [
+        ['外部活跃用户数（MAU）', '最高 8,000 MAU', '最高 10,000 MAU（可阶梯扩容）'],
+        ['内置短信额度', '共计 10 条（一次性）', '包含 300 条 / 月'],
+        ['公有云默认邮件发送', '50 次 / 天（绑自定义邮件服务商不受限）', '不受免费池日限限制'],
+      ],
+    },
+  },
+  'ali-idaas': {
+    group: 'reach',
+    sub: '用户登录 Auth',
+    level: 'L0',
+    plankCell: '仅 10 账户 · 3 应用 · 无 SLA 与品牌定制',
+    barrel: {
+      equivalent: '面向所有阿里云用户永久开放的 EIAM 2.0 免费实例，支持钉钉入方向扫码登录与全量同步',
+      plank: '上限锁死 10 个账户、3 个应用、1 个身份源、7 天审计日志且不保障 SLA，无法承接面向 C 端用户的产品',
+      overageRule: '免费版不扣费；注意升级标准版/企业版后默认开启超量弹性计费且不支持关闭',
+      upgrade: '适合个人自建多套内部工具统一 SSO 登录；面向外部用户产品请改用 Authing 或 Supabase Auth',
+    },
+    compare: {
+      title: '阿里云 IDaaS EIAM 2.0 免费版与标准版官方对比',
+      columns: ['官方对比维度', '免费版（所有用户开放）', '标准版（预付费 + 弹性）'],
+      rows: [
+        ['最大账户数 / 应用数', '10 账户 · 3 应用', '按购买配额 · 10 应用（含付费应用）'],
+        ['身份源与钉钉/飞书 IdP', '1 个（支持钉钉扫码/全量同步，不支持飞书）', '1 个（支持钉钉免登与飞书入方向 IdP）'],
+        ['服务可用性 SLA 与日志', '不保障 SLA · 查看 7 天内日志', '99.9% SLA · 7 天日志（企业版 180 天）'],
+      ],
+    },
+  },
+  'sendcloud-email': {
+    group: 'reach',
+    sub: '邮件发送',
+    level: 'L1',
+    plankCell: '默认 10 封/天 · 需发邮件申请提至 200 封',
+    barrel: {
+      equivalent: '按日刷新的国内事务邮件通道：注册激活即享 10 封/天，向客服发邮件申请免费提额最高可达 200 封/天',
+      plank: '初期默认仅 10 封/天且提额需人工邮件审批；大批量发信需企业网站与商业认证后充值',
+      overageRule: '达到当日免费额度上限后停止发送，不产生意外后付费账单',
+      upgrade: '开放 2525 / 587 端口规避云主机封 25 端口痛点，适合国内个人站发注册验证码与系统通知',
+    },
+    compare: {
+      title: 'SendCloud 官方免费用户与付费用户日发信额度规则',
+      columns: ['账号层级', '每日发信额度', '开通与升级门槛'],
+      rows: [
+        ['免费用户（注册激活）', '10 封 / 天', '注册账号并激活邮箱即可使用 API 与 SMTP'],
+        ['免费用户（申请提额）', '最高 200 封 / 天', '以【免费额度申请】发邮件至客服审核通过'],
+        ['企业付费用户', '3,000 ~ 6,000+ 封 / 天', '需完成网站认证、商业认证并充值'],
+      ],
+    },
+  },
+  'baidu-search': {
+    group: 'data',
+    sub: 'AI 联网搜索',
+    level: 'L1',
+    plankCell: '按天发放约 50 次/天 · 未开后付费超额停用',
+    barrel: {
+      equivalent: '每月 1,500 次百度全网实时搜索（按天发放约 50 次/天），中文网页与时效新闻索引覆盖率高',
+      plank: '按天拆分发放导致单日并发峰值受限（约 50 次/天）；未开后付费达当日上限直接报错拦截',
+      overageRule: '默认优先抵扣免费资源；未主动开通按量后付费时用尽即停不扣钱，开通后付费则超出部分按量结算',
+      upgrade: '适合个人 Agent 联网验证与小流量 RAG 检索，建议服务端加结果缓存放大可用次数',
+    },
+    compare: {
+      title: '百度千帆 Web Search API 官方免费与计费规则',
+      columns: ['核验维度', '免费资源额度', '超额与接入说明'],
+      rows: [
+        ['月度 / 日均免费额度', '1,500 次 / 月（按天发放约 50 次/天）', '默认优先抵扣免费资源'],
+        ['未开通后付费超额行为', '返回额度耗尽错误，停止调用', '零意外扣费风险，适合个人联调与小工具'],
+        ['鉴权与接入方式', '百度智能云实名 + 千帆 API Key', '支持限定站点搜索与按时间窗口过滤'],
+      ],
+    },
+  },
+  'baidu-mt': {
+    group: 'ai',
+    sub: '机器翻译',
+    level: 'L2',
+    plankCell: '标准版 5 万/月 · 个人认证高级版 100 万/月',
+    barrel: {
+      equivalent: '个人实名升级高级版后每月享 100 万字符免费翻译与 QPS=10，可支持多语言站点与工具 MVP 冷启动',
+      plank: '未做个人认证的标准版仅 5 万字符/月且 QPS=1；超额后按 49 元/百万字符计费',
+      overageRule: '标准版与高级版超出当月免费额度后均按 49 元/百万字符按量计费，调用前请加频控与预算上限',
+      upgrade: '免费量与阿里云翻译（100 万字符/月）持平且单价略低（49 vs 50 元/百万字符），两者可互为灾备',
+    },
+    compare: {
+      title: '百度翻译开放平台通用文本翻译版本官方对比',
+      columns: ['版本档位', '每月免费调用量', 'QPS 并发与超额单价'],
+      rows: [
+        ['标准版（注册即开）', '5 万字符 / 月', 'QPS = 1 · 超出 49 元 / 百万字符'],
+        ['高级版（个人认证后可用）', '100 万字符 / 月', 'QPS = 10 · 支持自定义术语 · 超出 49 元 / 百万字符'],
+        ['尊享版（企业认证）', '200 万字符 / 月', '更高 QPS 与企业级定制能力'],
+      ],
+    },
+  },
+  'tc-cnb': {
+    group: 'ops',
+    sub: '代码与 CI 构建',
+    level: 'L3',
+    plankCell: '微信注册补手机号 · GPU 免费额度为 0',
+    barrel: {
+      equivalent: '每月 160 核时 CI 构建（如 4 核构建 5 分钟可发版 ~480 次/月）+ 1,600 核时云开发 + 100 GiB Git + 100 GiB 制品 + 500 AI Credits',
+      plank: '需微信扫码注册并补全本人手机号；GPU 构建与开发免费额度为 0',
+      overageRule: '构建与 AI 任务每 5 分钟按需预冻结额度，检测到可用额度不足立即终止任务，避免意外欠费',
+      upgrade: '目前国内个人与中小团队最宽裕的云原生 Git + CI + 云开发环境免费档，可直接承接商业研发流水线',
+    },
+    compare: {
+      title: '腾讯云 CNB 社区版每月免费资源与超额单价官方表',
+      columns: ['官方计费项', '社区版免费额度', '超额计费标准与保护机制'],
+      rows: [
+        ['云原生构建 - CPU', '160 核时 / 月', '¥0.125 / 核时（预冻结不足立即终止）'],
+        ['云原生开发 - CPU', '1,600 核时 / 月', '¥0.125 / 核时（含 NPC 事件流水线）'],
+        ['仓库存储 / 对象存储（制品·LFS）', '各 100 GiB', '¥1 / GiB / 月（按自然月日均用量减免）'],
+        ['AI Credits（NPC / CodeBuddy）', '500 credits / 月', '¥0.05 / credit（用尽自动停止 AI 能力）'],
+        ['云原生构建 / 开发 - GPU', '0 核时 / 月', '¥0.5 / 核时（无免费额度）'],
+      ],
+    },
+  },
+  'hw-codearts': {
+    group: 'ops',
+    sub: '代码与 CI 构建',
+    level: 'L2',
+    plankCell: '限 5 人及以下 · 超 5 人需包月 · 到期需续',
+    barrel: {
+      equivalent: '5 人及以下小团队永久 ¥0/月，包含 600 分钟/月构建（5 并发）、10 GB 代码仓、10 GB 制品发布库与 30 分钟/月接口测试',
+      plank: '严格限制 5 人及以下免费，第 6 人起需按 50 元/月/人预付费；1 年周期到期未续将冻结释放',
+      overageRule: '基础版为包周期模式，超 5 人或增购构建时长需主动提交变更订单，不静默扣后付费',
+      upgrade: '适合 1~5 人国内独立开发工作室一体化管理需求、Git、构建与制品；更大团队请评估云效或 CNB',
+    },
+    compare: {
+      title: '华为云码道 CodeArts 基础版与专业版官方规格对比',
+      columns: ['官方服务规格', '基础版（5 人及以下免费）', '专业版（付费）'],
+      rows: [
+        ['基础费用与人数', '¥0.00 / 月（限 5 人；超 5 人 ¥50/月/人）', '包年/包月预付费（5 人起购）'],
+        ['编译构建并发与时长', '5 并发 · 600 分钟 / 月', '5 并发 · 不限累计构建时长'],
+        ['代码仓 / 发布库 / 知识库', '各 10 GB 存储容量', '各 100 GB 存储容量'],
+        ['流水线 / 代码检查并发', '流水线 5 并发 · 检查 1 并发', '流水线 10 并发 · 检查 5 并发'],
+      ],
+    },
+  },
+  'ali-acr': {
+    group: 'ops',
+    sub: '代码与 CI 构建',
+    level: 'L1',
+    plankCell: '实名 · 无 SLA · 禁生产与 OpenAPI · 单并发构建',
+    barrel: {
+      equivalent: '公测限额免费托管 300 个公开/私有 Docker 镜像仓库与 3 个命名空间，上传拉取镜像均免费',
+      plank: '官方明示无 SLA 承诺、不保障拉取 QPS、不提供 OpenAPI 接口且仅限开发测试使用',
+      overageRule: '配额封顶且上传下载均免费，无超额后付费账单风险',
+      upgrade: '适合个人项目国内高速推送与拉取容器镜像；生产集群部署请升级 ACR 经济版/企业版',
+    },
+    compare: {
+      title: '阿里云容器镜像服务 ACR 个人版与企业版官方对比',
+      columns: ['官方规格维度', '个人版（公测限额免费）', '企业版（经济/基础/标准）'],
+      rows: [
+        ['命名空间 / 镜像仓库限额', '3 命名空间 · 300 公开/私有仓库', '5~50 命名空间 · 200~5,000 仓库'],
+        ['上传与拉取费用', '上传拉取均免费', '实例包年包月 + OSS 存储/公网流量'],
+        ['SLA、拉取 QPS 与 OpenAPI', '无 SLA · 不保障 QPS · 无 OpenAPI', '99.95% SLA · 30~1,000 QPS · 完整 OpenAPI'],
+      ],
+    },
+  },
+  'tc-tcr': {
+    group: 'ops',
+    sub: '代码与 CI 构建',
+    level: 'L1',
+    plankCell: '实名 · 共享队列可能排队 · 无 SLA · 广州 500 仓',
+    barrel: {
+      equivalent: '免费托管广州地域 500 个镜像仓库（其他地域 100 仓）、10 个命名空间与单镜像 100 个版本（Tag）',
+      plank: '与公有云所有个人用户共享后端存储与推送队列，高并发时可能阻塞排队，无 SLA 补偿且不支持调额',
+      overageRule: '容器镜像服务个人版不收取费用，达到仓库或版本数量上限后无法继续创建，不自动扣费',
+      upgrade: '比 ACR 个人版多出命名空间与广州仓库上限，适合个人开发与测试环境；生产业务支持平滑迁移至企业版',
+    },
+    compare: {
+      title: '腾讯云容器镜像服务 TCR 个人版与企业版官方对比',
+      columns: ['官方配额维度', '个人版（免费使用）', '企业版（独享实例）'],
+      rows: [
+        ['单地域镜像命名空间', '10 个（不可调额）', '按规格独享扩容'],
+        ['单地域镜像仓库上限', '广州 500 个 · 其他地域 100 个', '独享存储与高上限配额'],
+        ['单镜像版本（Tag）数', '100 个', '支持 Helm Chart 与制品安全扫描'],
+        ['服务架构与 SLA', '多租户共享队列 · 无 SLA 补偿', '独享高性能实例 · 商业 SLA 保障'],
+      ],
+    },
+  },
+  'ali-arms': {
+    group: 'ops',
+    sub: '报错与运维告警',
+    level: 'L2',
+    plankCell: '实名 · 指标/链路不可互转 · 日最低 0.1 GB',
+    barrel: {
+      equivalent: '账号跨地域共享每月 25 GB 指标 + 25 GB 链路免费写入（含免费存储天数），够中小后端服务完整 APM 与 OpenTelemetry 追踪',
+      plank: '指标与链路 25 GB 独立核算不可互转；每应用每日每类存在 0.1 GB 最小计量下限（空跑过多应用会快速吃光免费量）',
+      overageRule: '开通按写入数据量计费后优先抵扣免费额度，超出部分按 0.4 元/GB（中国内地）按量扣费',
+      upgrade: '配合阿里云日志服务 SLS（500 MB/月）可低成本搭齐后端可观测闭环；接入多微服务前先算好应用数 × 0.1 GB/天',
+    },
+    compare: {
+      title: '阿里云 ARMS 应用监控 / OpenTelemetry 新版计费官方对比',
+      columns: ['可观测数据类型', '每月账号免费额度', '超额单价与最小计量规则'],
+      rows: [
+        ['指标（Metrics）写入', '25 GB / 月（跨地域共享）', '内地 0.4 元/GB · 不可与链路互转'],
+        ['链路（Traces）写入', '25 GB / 月（跨地域共享）', '内地 0.4 元/GB · 含 30 天免费存储'],
+        ['最小计量与归档', '每应用每日每类最低按 0.1 GB 出账', '链路归档存储内地 0.0017 元/GB'],
+      ],
+    },
+  },
 };
 
 export function profileForResource(r: Resource): VerifiedTaxonomyProfile {
@@ -715,7 +1060,7 @@ export function profileForDeal(o: Deal): VerifiedTaxonomyProfile | null {
     };
   }
   // Exclude pure consumer/shopping/travel/hardware coupons from the indie developer board
-  if (/餐饮|洗车|景区|门票|文旅|牛奶|奶粉|超市|信用卡.*返现|冰上券|满\d+减/.test(text)) {
+  if (/餐饮|洗车|景区|门票|文旅|牛奶|奶粉|超市|信用卡|美团|外卖|满减券|冰上券|满\d+减/.test(text)) {
     return null;
   }
   return {
@@ -760,14 +1105,14 @@ export function classifyCandidateDemand(
   const head = `${c.name} ${c.domain} ${use}`;
 
   // 4.1 Supabase & all-in-one BaaS (strictly true BaaS platforms, never generic automation tools)
-  if (/\bsupabase\b|\bappwrite\b|\bfirebase\b|\bpocketbase\b|\bconvex\b|\bnhost\b|\bmemfire\b|back4app|backendless|leancloud|\bparaio\b|\bparse\b/i.test(text)) {
+  if (/\bsupabase\b|\bappwrite\b|\bfirebase\b|\bpocketbase\b|\bconvex\b|\bnhost\b|\bmemfire\b|back4app|backendless|leancloud|\bparaio\b|\bparse\b|\bcloudbase\b|云开发/i.test(text)) {
     return { group: 'storage', sub: 'Supabase / BaaS' };
   }
 
   // Monitoring, status APIs & cloud ops assistants must not leak into LLM API when summary mentions OpenAI/AI
   if (
-    use === '监控告警' || use === '网站监控' || use === '前端监控' || use === '日志分析' || use === '短信告警' || use === '运维智能体' ||
-    /\bsentry\b|datadog|new relic|grafana|uptimerobot|cloudwatch|pagerduty|openagent|prismix/i.test(head)
+    use === '监控告警' || use === '网站监控' || use === '前端监控' || use === '日志分析' || use === '短信告警' || use === '运维智能体' || use === '可观测监控' ||
+    /\bsentry\b|datadog|new relic|grafana|uptimerobot|cloudwatch|pagerduty|openagent|prismix|\barms\b|可观测/i.test(head)
   ) {
     return { group: 'ops', sub: '报错与运维告警' };
   }
@@ -805,7 +1150,7 @@ export function classifyCandidateDemand(
   }
 
   // 2. 抓取与搜索 (3 sub-dimensions)
-  if (use === '联网搜索' || /tavily|serper|\bexa\b|algolia|cognitive search|typesense|meilisearch/i.test(text)) {
+  if (use === '联网搜索' || /tavily|serper|\bexa\b|algolia|cognitive search|typesense|meilisearch|百度搜索|web search|千帆.*搜索/i.test(text)) {
     return { group: 'data', sub: 'AI 联网搜索' };
   }
   if (use === '网页检索' || /firecrawl|apify|scraping|scraper|\bcrawl\b|\bzyte\b|scrapinghub|browserless|microlink|browse ai|\bjina\b/i.test(text)) {
@@ -817,6 +1162,13 @@ export function classifyCandidateDemand(
     use === '空气质量' || use === '科学数据' || use === '图书数据' || use === '代码数据'
   ) {
     return { group: 'data', sub: '垂直基础数据' };
+  }
+
+  if (use === '容器镜像' || use === '镜像托管' || /\bcnb\b|云原生构建|codearts|容器镜像|\bacr\b|\btcr\b/i.test(head)) {
+    return { group: 'ops', sub: '代码与 CI 构建' };
+  }
+  if (use === 'KV 存储' || /edgeone\s*kv|kv\s*存储/i.test(head)) {
+    return { group: 'storage', sub: 'Redis / KV 缓存' };
   }
 
   // 3. 托管与服务器 (4 sub-dimensions)
@@ -849,8 +1201,8 @@ export function classifyCandidateDemand(
 
   // 4. Supabase、数据库与存储 (4 sub-dimensions)
   if (
-    use === '云存储' || use === '图片处理' ||
-    /cloudflare r2|backblaze|\bs3\b|azure storage|cloud storage|数据万象|cloudinary|imagekit|uploadcare/i.test(text)
+    use === '云存储' || use === '对象存储' || use === '图片处理' ||
+    /cloudflare r2|backblaze|\bs3\b|\bs4\b|azure storage|cloud storage|数据万象|cloudinary|imagekit|uploadcare|bitiful|缤纷云|qiniu|七牛|\bkodo\b/i.test(text)
   ) {
     return { group: 'storage', sub: '对象存储与图床' };
   }
@@ -859,7 +1211,7 @@ export function classifyCandidateDemand(
   }
   if (
     use === '数据库' ||
-    /\bneon\b|planetscale|mongodb|dynamodb|cosmos db|cockroach|turso|\bd1\b|tidb|airtable|tinybird|firestore/i.test(text)
+    /\bneon\b|planetscale|mongodb|dynamodb|cosmos db|cockroach|turso|\bd1\b|tidb|airtable|tinybird|firestore|\bsqlpub\b|\bmysql\b/i.test(text)
   ) {
     return { group: 'storage', sub: '云数据库' };
   }
@@ -873,13 +1225,13 @@ export function classifyCandidateDemand(
   }
   if (
     use === '邮件服务' || use === '邮件发送' || use === '消息服务' ||
-    /\bresend\b|\bbrevo\b|mailjet|mailtrap|sendgrid|postmark|mailgun|aws ses|onesignal/i.test(text)
+    /\bresend\b|\bbrevo\b|sendcloud|mailjet|mailtrap|sendgrid|postmark|mailgun|aws ses|onesignal/i.test(text)
   ) {
     return { group: 'reach', sub: '邮件发送' };
   }
   if (
     use === '身份管理' ||
-    /\bclerk\b|\bauth0\b|\bokta\b|active directory|\blogto\b|workos|stytch|kinde|1password|\bvault\b/i.test(text)
+    /\bclerk\b|\bauth0\b|\bokta\b|active directory|\blogto\b|workos|stytch|kinde|1password|\bvault\b|\bauthing\b|\bidaas\b|\beiam\b/i.test(text)
   ) {
     return { group: 'reach', sub: '用户登录 Auth' };
   }
