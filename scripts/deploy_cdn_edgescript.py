@@ -33,6 +33,7 @@ DEFAULT_ROUTES_PATH = Path(__file__).resolve().parents[1] / 'src' / 'data' / 'se
 RULE_NAME = 'seo_article_routes'
 PID_RE = re.compile(r'^[A-Za-z0-9_-]+$')
 TARGET_RE = re.compile(r'^/[A-Za-z0-9/_-]+$')
+BLOG_PATH_RE = re.compile(r'^/blog/[0-9]{4}/[A-Za-z0-9_-]+$')
 
 
 def make_client():
@@ -96,12 +97,23 @@ def load_routes(path: Path = DEFAULT_ROUTES_PATH) -> dict[str, Any]:
             raise ValueError(f'Invalid redirect target for {pid}: {target!r}')
         redirects[pid] = target
 
+    path_redirects: dict[str, str] = {}
+    for src, target in (raw.get('path_redirects') or {}).items():
+        if not isinstance(src, str) or not BLOG_PATH_RE.match(src):
+            raise ValueError(f'Invalid path_redirect source: {src!r}')
+        if not isinstance(target, str) or not TARGET_RE.match(target):
+            raise ValueError(f'Invalid path_redirect target for {src}: {target!r}')
+        if src == target:
+            raise ValueError(f'Self-redirect not allowed for {src!r}')
+        path_redirects[src] = target
+
     return {
         'version': int(raw.get('version', 1)),
         'retire_unlisted_articles': bool(raw.get('retire_unlisted_articles', False)),
         'retire_daily_archives': bool(raw.get('retire_daily_archives', False)),
         'keep_articles': keep_articles,
         'redirects': redirects,
+        'path_redirects': path_redirects,
     }
 
 
@@ -109,9 +121,10 @@ def build_edgescript(routes: dict[str, Any]) -> str:
     retire_unlisted = bool(routes.get('retire_unlisted_articles'))
     retire_daily = bool(routes.get('retire_daily_archives'))
     redirects: dict[str, str] = dict(routes.get('redirects') or {})
+    path_redirects: dict[str, str] = dict(routes.get('path_redirects') or {})
     keep_only = [pid for pid in (routes.get('keep_articles') or []) if pid not in redirects]
 
-    if not retire_unlisted and not retire_daily and not redirects:
+    if not retire_unlisted and not retire_daily and not redirects and not path_redirects:
         raise ValueError('Refusing to build an empty EdgeScript with no active rules')
 
     blocks: list[str] = []
@@ -160,6 +173,26 @@ def build_edgescript(routes: dict[str, Any]) -> str:
             ])
         lines.append('}')
         blocks.append('\n'.join(lines))
+
+    if path_redirects:
+        blog_entries = ',\n      '.join(
+            f"'{src}'='{path_redirects[src]}'" for src in sorted(path_redirects)
+        )
+        blocks.append('\n'.join([
+            "if match_re($uri, '^/blog/[0-9]{4}/[A-Za-z0-9_-]+(?:/index\\.html|/)?$') {",
+            "  bpcs = capture_re($uri, '^(/blog/[0-9]{4}/[A-Za-z0-9_-]+)(?:/index\\.html|/)?$')",
+            '  bpath = get(bpcs, 1)',
+            '  if bpath {',
+            '    br = [',
+            f'      {blog_entries}',
+            '    ]',
+            '    bdst = get(br, bpath)',
+            '    if bdst {',
+            "      rewrite(bdst, 'enhance_redirect', 301)",
+            '    }',
+            '  }',
+            '}',
+        ]))
 
     if retire_daily:
         blocks.append('\n'.join([
@@ -263,15 +296,23 @@ def preflight_redirect_targets(
     return {'checked_count': len(checked), 'all_200': True}
 
 
-def refresh_cdn_directories(cdn: Any, site: str = DEFAULT_SITE) -> dict[str, Any]:
+def refresh_cdn_directories(
+    cdn: Any,
+    site: str = DEFAULT_SITE,
+    *,
+    include_blog: bool = False,
+) -> dict[str, Any]:
     base = site.rstrip('/')
-    paths = f'{base}/article/\n{base}/daily/'
+    prefixes = ['/article/', '/daily/']
+    if include_blog:
+        prefixes.append('/blog/')
+    paths = '\n'.join(f'{base}{prefix}' for prefix in prefixes)
     res = call_cdn_api(
         cdn,
         'RefreshObjectCaches',
         {'ObjectPath': paths, 'ObjectType': 'Directory'},
     )
-    return {'refreshed_prefixes': ['/article/', '/daily/'], 'task_id_present': bool(res.get('RefreshTaskId'))}
+    return {'refreshed_prefixes': prefixes, 'task_id_present': bool(res.get('RefreshTaskId'))}
 
 
 def verify_live_routes(
@@ -285,6 +326,7 @@ def verify_live_routes(
 ) -> dict[str, Any]:
     base = site.rstrip('/')
     redirects: dict[str, str] = dict(routes.get('redirects') or {})
+    path_redirects: dict[str, str] = dict(routes.get('path_redirects') or {})
     keep_only = [pid for pid in (routes.get('keep_articles') or []) if pid not in redirects]
 
     checks: list[dict[str, Any]] = [
@@ -309,6 +351,13 @@ def verify_live_routes(
             'path': f'/article/{pid}',
             'expect': 301,
             'expect_location': f'{base}{redirects[pid]}',
+        })
+
+    for src in sorted(path_redirects):
+        checks.append({
+            'path': src,
+            'expect': 301,
+            'expect_location': f'{base}{path_redirects[src]}',
         })
 
     last_results: list[dict[str, Any]] = []
@@ -393,13 +442,18 @@ def deploy(
                 {'DomainName': host, 'ConfigId': str(existing['config_id'])},
             )
             report['deleted'] = True
-            report['cache_refresh'] = refresh_cdn_directories(cdn, site=site)
+            report['cache_refresh'] = refresh_cdn_directories(
+        cdn,
+        site=site,
+        include_blog=bool(routes.get('path_redirects')),
+    )
         return report
 
     if staging_count > 0:
         raise RuntimeError(f'Staging environment on {host} already has {staging_count} pending config(s); refusing to overwrite')
 
-    preflight = preflight_redirect_targets(routes['redirects'], site=site, fetcher=fetcher)
+    all_redirects = {**routes['redirects'], **(routes.get('path_redirects') or {})}
+    preflight = preflight_redirect_targets(all_redirects, site=site, fetcher=fetcher)
     script = build_edgescript(routes)
     # Staging environment starts empty, so never pass a production configId to
     # SetCdnDomainStagingConfig (Aliyun CDN rejects unknown staging IDs with
@@ -420,6 +474,7 @@ def deploy(
         'updating_existing_rule': existing is not None,
         'keep_articles_count': len([p for p in routes['keep_articles'] if p not in routes['redirects']]),
         'redirects_count': len(routes['redirects']),
+        'path_redirects_count': len(routes.get('path_redirects') or {}),
         'retire_unlisted_articles': routes['retire_unlisted_articles'],
         'retire_daily_archives': routes['retire_daily_archives'],
         'script_bytes': len(script.encode('utf-8')),
@@ -472,7 +527,11 @@ def deploy(
                 report['rolled_back_on_error'] = False
         raise
 
-    report['cache_refresh'] = refresh_cdn_directories(cdn, site=site)
+    report['cache_refresh'] = refresh_cdn_directories(
+        cdn,
+        site=site,
+        include_blog=bool(routes.get('path_redirects')),
+    )
     report['live_verification'] = verify_live_routes(
         routes,
         site=site,

@@ -1,4 +1,4 @@
-import { bold, bookmark, code, codeBlock, copyTable, doc, h2, p, redBold } from '../doc-kit.ts';
+import { bold, bookmark, code, codeBlock, copyTable, doc, h2, h3, p, quote, redBold, staticImage } from '../doc-kit.ts';
 import type { EditorialBlogInput } from '../types.ts';
 
 const aiGiftCardPromptJson = JSON.stringify(
@@ -29,18 +29,20 @@ export const a01AppleGiftCard: EditorialBlogInput = {
   id: 'a0100000-2026-4101-8000-000000000001',
   slug: '2026/us-apple-gift-card-guide',
   publishedAt: '2026-12-23T10:10:00+08:00',
-  publishedUpdatedAt: '2026-12-26T19:56:00+08:00',
+  publishedUpdatedAt: '2026-12-28T22:50:00+08:00',
   title: '苹果美区礼品卡购买防骗指南',
-  summary: '只需一张国内银行 Visa 卡，买卡不需要苹果美区账号、不需要美国地址和手机号；一键复制配置让 AI 操作浏览器自动填单，或使用文中免税州地址手动在苹果美国官网 0 溢价直购。',
-  tags: ['美区苹果礼品卡', 'AI', '清单'],
+  summary: '只需一张国内银行 Visa 单标全币种信用卡（避开银联双标卡），买卡不需要苹果美区账号、不需要美国地址和手机号；一键复制配置让 AI 操作浏览器自动填单，或使用文中免税州地址与实测避坑图手动在苹果美国官网 0 溢价直购。',
+  tags: ['美区苹果礼品卡', 'AI', 'Visa', '清单'],
   interactiveGuide: 'apple-gift-card',
   doc: doc(
     h2('最佳购买方法'),
     p(
       bold('1）购买门槛：'),
       '需要一张 ',
-      redBold('Visa 卡'),
-      '，国内银行就可以办理（确认开启境外线上支付即可）；买卡全程',
+      redBold('Visa 单标信用卡'),
+      '（国内银行即可办理，如招商银行全币种国际信用卡；激活后确认开启境外线上支付即可，',
+      bold('注意：银联 + Visa 老款双标卡付款会被直接拦截报错'),
+      '）。买卡全程',
       redBold('不需要苹果美区账号、不需要地址和手机号'),
       '（免税州地址与电话已内置在下方配置中）。',
     ),
@@ -54,7 +56,10 @@ export const a01AppleGiftCard: EditorialBlogInput = {
       bold('Visa 卡的卡号和 CVV（及有效期）'),
       ' 就行了。',
     ),
-    codeBlock(aiGiftCardPromptJson, 'json'),
+    codeBlock(aiGiftCardPromptJson, 'json', {
+      label: 'JSON · 一键复制给 AI',
+      copyToast: '已复制！发给 AI 时附上你的姓名拼音和邮箱即可',
+    }),
     p(
       bold('3）核对收卡邮箱：'),
       bold('邮箱一定不要填错'),
@@ -80,7 +85,7 @@ export const a01AppleGiftCard: EditorialBlogInput = {
       url: 'https://www.apple.com/shop/buy-giftcard/giftcard',
       title: 'Apple US Official Gift Card Store（点击直达购买）',
       description: '苹果美国官网电子礼品卡直购页，打开后请确认网页最底部地区显示为 United States。',
-      tip: '支持 $25 / $50 / $100 及自定义面额，国内 Visa 卡 + 游客结账即可 0 税费原价购买。',
+      tip: '支持 $25 / $50 / $100 及自定义面额，国内 Visa 单标卡 + 游客结账即可 0 税费原价购买。',
       tags: '官方直购, 0 溢价',
     }),
     copyTable({
@@ -113,6 +118,56 @@ export const a01AppleGiftCard: EditorialBlogInput = {
         },
       ],
       note: '备用免税州地址：街道 525 SW Morrison St · 邮编 97204（Portland, OR）· 电话 5032229996',
+    }),
+    h2('站长实测避坑：Visa 单标卡亲测出码 vs 双标卡报错'),
+    p(
+      '2026 年 12 月 26 日亲测：使用',
+      bold('招商银行申请的 Visa 单标全币种国际信用卡'),
+      '（卡面右下角只有 ',
+      code('VISA'),
+      ' 标识、没有银联标识），在苹果美国官网连下两单 $50 美区电子礼品卡均顺利出码。审核很快，寄到激活后确认开启「境外线上支付」即可。',
+    ),
+    staticImage({
+      src: '/blog/us-apple-gift-card/cmb-visa-single.jpg',
+      alt: '招商银行全币种国际信用卡（Visa 单标卡）样卡图',
+      caption: '可用样卡：卡面右下角仅有 VISA 单标的全币种国际信用卡',
+      width: 62,
+    }),
+    h3('完整出码流程截图参考'),
+    p(bold('1. '), '打开苹果美国官网后，先确认网页右下角地区显示为 ', bold('United States'), '，切勿买错国家分区（不同地区礼品卡无法跨区兑换）：'),
+    staticImage({
+      src: '/blog/us-apple-gift-card/apple-us-region.png',
+      alt: '确认苹果官网右下角地区显示为 United States',
+      caption: '第 1 步：核对页面右下角地区必须为 United States',
+      width: 82,
+    }),
+    p(bold('2. '), '填好收件邮箱并用 Visa 单标卡完成付款后，很快会收到第一封邮件，表明订单已经受理（此时信用卡仅为预授权状态）：'),
+    staticImage({
+      src: '/blog/us-apple-gift-card/apple-order-accepted.png',
+      alt: '苹果发送的订单已受理确认邮件截图',
+      caption: '第 2 步：收到订单已受理确认邮件（预授权阶段）',
+      width: 82,
+    }),
+    p(bold('3. '), '等苹果后台审核通过后（一般 15 分钟到几小时内），会收到第二封发卡邮件，里面直接包含兑换码（', code('Card PIN'), '），拿去美区 App Store 兑换即可：'),
+    staticImage({
+      src: '/blog/us-apple-gift-card/apple-gift-card-pin.png',
+      alt: '收到包含 Apple Gift Card PIN 兑换码的邮件截图',
+      caption: '第 3 步：审核通过后邮件直接下发 Card PIN 兑换码',
+      width: 82,
+    }),
+    h3('亲测银联 + Visa 双标信用卡不行'),
+    quote('双标信用卡是指卡面上除了 VISA 之外，还同时印有 UnionPay（银联）标识的老款双币卡。亲测用双标卡在美区官网点击付款会被直接报错拦截，办卡和结账时请务必避开。'),
+    staticImage({
+      src: '/blog/us-apple-gift-card/cmb-visa-dual.jpg',
+      alt: '招商银行银联 + Visa 双标信用卡示意图',
+      caption: '避开样卡：同时印有 UnionPay（银联）与 VISA 的双标卡',
+      width: 62,
+    }),
+    staticImage({
+      src: '/blog/us-apple-gift-card/dual-card-payment-error.png',
+      alt: '使用银联 + Visa 双标信用卡在苹果美区官网付款报错截图',
+      caption: '实测报错：使用银联 + Visa 双标卡结账会直接触发支付拦截',
+      width: 82,
     }),
     h2('旧卡兑换与官方说明'),
     p(

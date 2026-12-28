@@ -200,11 +200,38 @@ test('static renderer produces clean HTML, TOC, sanitized inline SVG, bookmark c
     type: 'doc',
     content: [
       { type: 'codeBlock', attrs: { language: 'json' }, content: [{ type: 'text', text: '{"ok":true}' }] },
+      {
+        type: 'codeBlock',
+        attrs: { language: 'json', label: 'JSON · 一键复制给 AI', copyToast: '已复制！' },
+        content: [{ type: 'text', text: '{"task":"demo"}' }],
+      },
       { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: 'const x = 1;' }] },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Partner', marks: [{ type: 'link', attrs: { href: 'https://partner.example/', sponsored: true } }] },
+        ],
+      },
+      {
+        type: 'blogTable',
+        attrs: {
+          caption: '参数对比',
+          headers: JSON.stringify(['项', '值']),
+          rows: JSON.stringify([['**Port**', '`16800` <script>x</script>']]),
+        },
+      },
+      {
+        type: 'blogImage',
+        attrs: { src: '/blog/us-apple-gift-card/cmb-visa-single.jpg', alt: '招行卡', caption: '单标样卡', width: 62 },
+      },
     ],
   });
-  assert.match(codeRendered.bodyHtml, /<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">JSON · 一键复制给 AI<\/span><button type="button" class="code-copy-btn">一键复制<\/button><\/div><pre><code class="language-json">/);
+  assert.match(codeRendered.bodyHtml, /<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">JSON<\/span><button type="button" class="code-copy-btn">一键复制<\/button><\/div><pre><code class="language-json">/);
+  assert.match(codeRendered.bodyHtml, /<span class="code-block-lang">JSON · 一键复制给 AI<\/span><button type="button" class="code-copy-btn" data-copy-toast="已复制！">一键复制<\/button>/);
   assert.match(codeRendered.bodyHtml, /<span class="code-block-lang">TS<\/span>/);
+  assert.match(codeRendered.bodyHtml, /<a href="https:\/\/partner\.example\/" target="_blank" rel="noopener sponsored">Partner<\/a>/);
+  assert.match(codeRendered.bodyHtml, /<table class="blog-table"><thead><tr><th scope="col">项<\/th><th scope="col">值<\/th><\/tr><\/thead><tbody><tr><th scope="row"><strong>Port<\/strong><\/th><td><code>16800<\/code> &lt;script&gt;x&lt;\/script&gt;<\/td><\/tr><\/tbody><\/table>/);
+  assert.match(codeRendered.bodyHtml, /<figure class="blog-image-figure" style="width: 62%"><img src="\/blog\/us-apple-gift-card\/cmb-visa-single\.jpg" alt="招行卡" loading="lazy" decoding="async"><figcaption class="blog-image-caption">单标样卡<\/figcaption><\/figure>/);
 });
 
 test('SVG sanitizer strips unsafe tags, event handlers, and external links', () => {

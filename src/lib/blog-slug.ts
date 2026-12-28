@@ -264,6 +264,44 @@ export function extractBlogPlainText(doc: BlogNode | null | undefined, maxChars 
       push(node.attrs?.alt);
       return;
     }
+    if (node.type === 'blogImage') {
+      push(node.attrs?.alt);
+      push(node.attrs?.caption);
+      return;
+    }
+    if (node.type === 'blogTable') {
+      push(node.attrs?.caption);
+      try {
+        const headers = JSON.parse(String(node.attrs?.headers ?? '[]'));
+        const rows = JSON.parse(String(node.attrs?.rows ?? '[]'));
+        if (Array.isArray(headers)) headers.forEach(push);
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (Array.isArray(row)) row.forEach((cell) => push(String(cell ?? '').replace(/\*\*|`/g, '')));
+          }
+        }
+      } catch {
+        // Ignore malformed serialized table attrs during fallback text extraction.
+      }
+      return;
+    }
+    if (node.type === 'blogCopyTable') {
+      push(node.attrs?.note);
+      try {
+        const rows = JSON.parse(String(node.attrs?.rows ?? '[]'));
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            push(row?.label);
+            push(row?.sub);
+            push(row?.value);
+            push(row?.tip);
+          }
+        }
+      } catch {
+        // Ignore malformed serialized copy table attrs.
+      }
+      return;
+    }
     if (node.type === 'blogDiagram') {
       push(node.attrs?.caption);
       return;

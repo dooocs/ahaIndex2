@@ -69,7 +69,7 @@ export function buildEditorialBlogPosts(inputs: readonly EditorialBlogInput[]): 
     );
     const publishedAt = item.publishedAt;
     const publishedUpdatedAt = item.publishedUpdatedAt || publishedAt;
-    const plainText = extractBlogPlainText(normalized.doc, 2400);
+    const plainText = extractBlogPlainText(normalized.doc, 8000);
 
     posts.push({
       id: item.id,

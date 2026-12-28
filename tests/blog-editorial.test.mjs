@@ -116,8 +116,31 @@ test('Wave 1 editorial SSG posts expose all 10 valid slugs, safe inline SVG diag
       }
     });
 
-    // Concise writing check: keep readable prose tight and diagram-driven.
-    assert.ok(post.plainText.length >= 250 && post.plainText.length <= 2200, `Unexpected plainText length (${post.plainText.length}) on ${post.slug}`);
+    // Concise writing check: keep readable prose tight while allowing deep live-doc guides with tables.
+    assert.ok(post.plainText.length >= 250 && post.plainText.length <= 6500, `Unexpected plainText length (${post.plainText.length}) on ${post.slug}`);
+
+    // Verify all repo-managed static blogImage paths exist on disk.
+    for (const node of post.doc.content ?? []) {
+      if (node.type === 'blogImage') {
+        const src = String(node.attrs?.src ?? '');
+        const imgFile = new URL(`../public${src}`, import.meta.url);
+        assert.ok(statSync(imgFile).size > 0, `Missing static blogImage on disk: ${src}`);
+      }
+    }
+  }
+
+  // Commercial partner links on upgraded guides carry rel="noopener sponsored".
+  for (const slug of [
+    '2026/crossover-apple-silicon-without-rosetta',
+    '2026/freefall-macos-voice-screen-agent',
+    '2026/linkswift-cloud-drive-direct-download',
+  ]) {
+    const post = posts.find((item) => item.slug === slug);
+    assert.ok(post, `Missing upgraded post ${slug}`);
+    const html = renderBlogDoc(post.id, post.doc).bodyHtml;
+    assert.match(html, /rel="noopener sponsored"/, `Expected sponsored links on ${slug}`);
+    assert.match(html, /<table class="blog-table">/, `Expected data table on ${slug}`);
+    assert.doesNotMatch(html, /一键复制给 AI/, `Leaked Apple Gift Card JSON label on ${slug}`);
   }
 
   // Interactive guides preserved on A01 and A02.
@@ -133,7 +156,7 @@ test('mergePublishedBlogPosts gives Supabase DB posts precedence on slug collisi
     ...editorial[0],
     id: 'ffffffff-2026-4101-8000-000000000099',
     title: 'DB Override Version',
-    publishedUpdatedAt: '2026-12-24T00:00:00+08:00',
+    publishedUpdatedAt: '2026-12-30T00:00:00+08:00',
     source: 'supabase',
   };
   const merged = mergePublishedBlogPosts([dbOverride], editorial);

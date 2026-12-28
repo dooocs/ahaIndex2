@@ -23,6 +23,7 @@ export function readBookmarkAttrsFromDataset(element: HTMLElement): BlogBookmark
     tags: normalizeBookmarkTags(element.dataset.tags || ''),
     addedAt: (element.dataset.addedAt || '').trim(),
     status,
+    ...(element.dataset.sponsored === 'true' ? { sponsored: true } : {}),
   };
 }
 
@@ -95,7 +96,7 @@ export function buildBookmarkCardBody(
     link.className = 'bookmark-link';
     link.href = attrs.url;
     link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    link.rel = attrs.sponsored ? 'noopener sponsored' : 'noopener noreferrer';
     link.textContent = attrs.title || host;
     const arrow = document.createElement('span');
     arrow.className = 'bookmark-arrow';
