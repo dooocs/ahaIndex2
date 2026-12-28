@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { bareKey, diffAgainstRemote, planDeploy, selectPages, uploadClass, urlsFor } from '../scripts/lib/deploy-files.mjs';
+import { bareKey, diffAgainstRemote, personSlugFromKey, planDeploy, retiredPeopleKeys, selectPages, uploadClass, urlsFor } from '../scripts/lib/deploy-files.mjs';
 import { localInventory, md5, parseOssutilLs } from '../scripts/lib/inventory.mjs';
 
 const DIST = [
@@ -187,4 +187,59 @@ test('split and legacy sitemap objects are retired and invalidated on a site rel
   await rm(path.join(dist, 'sitemap-index.xml'));
   await writeFile(path.join(dist, 'sitemap-blog.xml'), 'obsolete');
   await assert.rejects(planDeploy({ dist, exportDir, mode: 'full', dates: [], remote }), /retired sitemap: sitemap-blog\.xml/);
+});
+
+test('archived person pages are retired from OSS and invalidated on CDN without touching avatars or risking mass deletion', async (t) => {
+  assert.equal(personSlugFromKey('people/marco-ivarsson/index.html'), 'marco-ivarsson');
+  assert.equal(personSlugFromKey('people/marco-ivarsson'), 'marco-ivarsson');
+  assert.equal(personSlugFromKey('people/index.html'), null);
+  assert.equal(personSlugFromKey('people/avatars/marco-ivarsson.webp'), null);
+  assert.equal(personSlugFromKey('people/portraits/lei-jun.jpg'), null);
+  assert.equal(personSlugFromKey('people/avatars'), null);
+  assert.equal(personSlugFromKey('people/portraits'), null);
+
+  const dist = await tree(t, {
+    'index.html': 'h',
+    'feed/index.html': 'f',
+    'blog/index.html': 'b',
+    'people/index.html': 'dir',
+    'people/dhh/index.html': 'dhh',
+    'people/ada/index.html': 'ada',
+  });
+  const exportDir = await tree(t, { 'sitemap.xml': 's' });
+  const remote = new Map([
+    ['people/index.html', md5('dir')],
+    ['people', md5('dir')],
+    ['people/dhh/index.html', md5('dhh')],
+    ['people/dhh', md5('dhh')],
+    ['people/ada/index.html', md5('ada')],
+    ['people/ada', md5('ada')],
+    ['people/marco-ivarsson/index.html', 'old-html'],
+    ['people/marco-ivarsson', 'old-html'],
+    ['people/avatars/marco-ivarsson.webp', 'img'],
+    ['people/portraits/lei-jun.jpg', 'img'],
+  ]);
+
+  for (const mode of ['full', 'daily', 'feed']) {
+    const plan = await planDeploy({ dist, exportDir, mode, dates: ['2026-12-28'], remote });
+    assert.deepEqual(plan.retiredPeople, ['people/marco-ivarsson', 'people/marco-ivarsson/index.html']);
+    assert.ok(plan.urls.includes('https://www.amazingindex.com/people/marco-ivarsson'));
+    assert.ok(plan.urls.includes('https://www.amazingindex.com/people/marco-ivarsson/'));
+  }
+
+  const blogPlan = await planDeploy({ dist, exportDir, mode: 'blog', dates: [], remote });
+  assert.deepEqual(blogPlan.retiredPeople, []);
+
+  // Safety guard: refuse deletion if >20% of remote people disappear at once.
+  const manyRemote = new Map([['people/index.html', 'dir']]);
+  for (let i = 1; i <= 10; i++) {
+    manyRemote.set(`people/person-${i}/index.html`, 'x');
+    manyRemote.set(`people/person-${i}`, 'x');
+  }
+  const partialFiles = new Map([
+    ['people/index.html', { hash: 'dir' }],
+    ['people/person-1/index.html', { hash: 'x' }],
+    ['people/person-2/index.html', { hash: 'x' }],
+  ]);
+  assert.deepEqual(retiredPeopleKeys(partialFiles, manyRemote, 'daily'), []);
 });

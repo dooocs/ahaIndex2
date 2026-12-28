@@ -116,6 +116,7 @@ echo "✅ data, RSS and sitemaps uploaded"
 
 # Remove retired sitemaps at the bucket root.
 while IFS= read -r key; do
+  [[ -n "$key" ]] || continue
   if [[ "$TARGET" == oss ]]; then
     remove_key "$key"
   else
@@ -123,6 +124,19 @@ while IFS= read -r key; do
   fi
   echo "Removed retired sitemap: $key"
 done < "$WORK/retired-sitemaps.txt"
+
+# Remove retired person pages (archived/unpublished in DB) before CDN refresh.
+if [[ -f "$WORK/retired-people.txt" ]]; then
+  while IFS= read -r key; do
+    [[ -n "$key" ]] || continue
+    if [[ "$TARGET" == oss ]]; then
+      remove_key "$key"
+    else
+      rm -f -- "${LOCAL_ROOT}${key}"
+    fi
+    echo "Removed retired person page: $key"
+  done < "$WORK/retired-people.txt"
+fi
 
 # Only the exact bare object and the slash-delimited prefix belong to each section.
 RETIRED_PAGES=0
