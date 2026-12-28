@@ -108,6 +108,7 @@ const baiduVerification = Astro.url.pathname === '/' && process.env.BAIDU_SITE_V
     <title>{title}</title>
     <meta name="description" content={description} />
     {baiduVerification && <meta name="baidu-site-verification" content={baiduVerification} />}
+    {Astro.url.pathname === '/' && <Fragment set:html={'<meta name="impact-site-verification" value="3bc22188-314a-4fda-b1f9-2d7232fc9c43">'} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={canonicalUrl} />
