@@ -12,7 +12,8 @@ export const AFFILIATE_LINKS = {
   // 3. Dub.co Partner Network (Wispr Flow)
   WISPR_FLOW_DUB_URL: 'https://wisprflow.ai/',
 
-  // 4. 数码荔枝推广联盟 lizhi.shop (支付宝购买正版 IDM / Downie 4 / Mac 工具)
+  // 4. 数码荔枝推广联盟 lizhi.shop (支付宝购买正版 Parallels / IDM / Downie 4 / Mac 工具)
+  LIZHI_PARALLELS_AFFILIATE_URL: 'https://lizhi.shop/products/parallels-desktop?cid=xcywbyng',
   LIZHI_IDM_AFFILIATE_URL: 'https://lizhi.shop/products/internet-download-manager?cid=xcywbyng',
   LIZHI_DOWNIE_AFFILIATE_URL: 'https://lizhi.shop/products/downie?cid=xcywbyng',
   LIZHI_MAC_AFFILIATE_URL: 'https://lizhi.shop/category/macos?cid=xcywbyng',
