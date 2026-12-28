@@ -15,7 +15,7 @@ const { posts, authors, chunks } = await getFeedPage();
 const historyIndex = chunks.map(({ key, cards }) => ({ key, authors: cards.map(c => c.post.author.toLowerCase()) }));
 
 const pageTitle = siteTitle(`动态 · 最近 ${FEED_WINDOW_HOURS} 小时`);
-const pageDesc = '收录创作者积极向上的分享，包括学习心得、产品进展和运动日常。默认展示最近 24 小时的原帖，点击「查看更多」可浏览更早的动态。';
+const pageDesc = '看看别人在忙啥，更容易找到灵感';
 const canonical = `${SITE_URL}${FEED_PATH}`;
 const feedBreadcrumbJsonLd = {
   '@context': 'https://schema.org',

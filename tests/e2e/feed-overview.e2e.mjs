@@ -40,7 +40,7 @@ test('the feed introduction and author ranking work on desktop and phones', asyn
     assert.ok(await overview.getByText('最近 24 小时', { exact: true }).isVisible());
     assert.equal(await overview.locator('.panel-title').innerText(), '最近 24 小时');
     assert.doesNotMatch(await page.title(), /AI 博主/);
-    assert.match(await overview.locator('.panel-text').innerText(), /积极向上的分享，包括学习心得、产品进展和运动日常/);
+    assert.match(await overview.locator('.panel-text').innerText(), /看看别人在忙啥，更容易找到灵感/);
     assert.deepEqual(await overview.locator('.panel-label').allTextContents(), ['谁发得最多 / Who posted']);
     assert.equal(await page.locator('.panel-stats, .feed-updated, .feed-hours, .feed-mobile-meta').count(), 0);
     assert.equal(await ranking.first().getAttribute('data-feed-author'), 'sama');
