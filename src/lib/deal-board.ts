@@ -81,9 +81,10 @@ const OVERSEAS_HOSTS = [
 // Mainland China cloud providers, developer platforms, domestic banks, and domestic deal issuers/portals
 // that operate on non-.cn TLDs (.com / .org). All *.cn domains (except OVERSEAS_HOSTS) also match 'cn'.
 const CN_HOSTS = [
-  'aliyun.com', 'tencent.com', 'qcloud.com', 'myqcloud.com', 'huaweicloud.com', 'huawei.com',
+  'aliyun.com', 'tencent.com', 'qcloud.com', 'myqcloud.com', 'edgeone.ai', 'huaweicloud.com', 'huawei.com',
   'baidu.com', 'bdstatic.com', 'amap.com', 'qweather.com', 'volcengine.com', 'gitee.com',
   'deepseek.com', 'minimaxi.com', 'baichuan-ai.com', 'stepfun.com', 'qiniu.com', 'upyun.com',
+  'bitiful.com', 'cnb.cool', 'sqlpub.com', 'sendcloud.net',
   'easemob.com', 'apifox.com', 'eolink.com',
   'meituan.com', 'abchina.com', 'ccb.com', 'psbc.com', 'czbank.com', 'cmbchina.com',
   'bankcomm.com', 'cebbank.com', 'pingan.com', 'citicbank.com',

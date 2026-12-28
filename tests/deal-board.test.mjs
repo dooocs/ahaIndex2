@@ -205,3 +205,65 @@ test('app curation aggregators separate localized Chinese apps from foreign-only
   assert.equal(candidateMarket({ ...base, name: 'YESTER - 레트로 필름 카메라' }), 'overseas');
   assert.equal(candidateMarket({ ...base, name: 'CASify Pro TI-Nspire Anleitung' }), 'overseas');
 });
+
+test('expanded domestic free-tier profiles map cleanly to cn market, sub-dimensions, and exclude consumer credit card coupons', () => {
+  const sampleBase = {
+    group: 'saas',
+    amount: '1C2G',
+    unit: '· 1 GB 存储',
+    cycle: '长期免费',
+    limit: '测试',
+    need: '实名',
+    main: '停用',
+    risk: 'wait',
+    region: '国内',
+    steps: ['开通'],
+    warning: '注意条款',
+    evidence: 'https://help.aliyun.com/zh/account/aliyun-vs-alibaba-cloud',
+    identity: 'https://help.aliyun.com/zh/account/aliyun-vs-alibaba-cloud',
+    scope: 'CN-mainland',
+    verification: 'official-terms',
+    reviewedAt: '2026-12-28T23:00:00+08:00',
+    validUntil: '2026-12-30T05:00:00+08:00',
+  };
+  const checks = [
+    ['ali-supabase', '阿里云 Supabase', 'https://help.aliyun.com/zh/analyticdb/notice-analyticdb-postgresql-supabase-is-commercialized', 'storage', 'Supabase / BaaS', 'L1'],
+    ['tc-cloudbase', '腾讯云云开发 CloudBase', 'https://cloud.tencent.com/document/product/876/75213', 'storage', 'Supabase / BaaS', 'L1'],
+    ['sqlpub-mysql', 'SQLPub MySQL', 'https://www.sqlpub.com/docs/pricing', 'storage', '云数据库', 'L1'],
+    ['tc-edgeone-kv', '腾讯云 EdgeOne KV', 'https://edgeone.ai/zh/document/87228', 'storage', 'Redis / KV 缓存', 'L2'],
+    ['bitiful-s4', '缤纷云 Bitiful S4', 'https://docs.bitiful.com/prices/basic', 'storage', '对象存储与图床', 'L2'],
+    ['qiniu-kodo', '七牛云 Kodo', 'https://developer-doc.qiniu.com/account/0-freequota', 'storage', '对象存储与图床', 'L2'],
+    ['authing-auth', 'Authing 身份云', 'https://www.authing.cn/pricing', 'reach', '用户登录 Auth', 'L2'],
+    ['ali-idaas', '阿里云 IDaaS EIAM', 'https://help.aliyun.com/zh/idaas/eiam/product-overview/pricing', 'reach', '用户登录 Auth', 'L0'],
+    ['sendcloud-email', 'SendCloud 邮件推送', 'https://www.sendcloud.net/doc/faq/', 'reach', '邮件发送', 'L1'],
+    ['baidu-search', '百度千帆 Web Search', 'https://cloud.baidu.com/doc/qianfan/s/1mh4sv6c4', 'data', 'AI 联网搜索', 'L1'],
+    ['baidu-mt', '百度翻译', 'https://fanyi-api.baidu.com/access/0', 'ai', '机器翻译', 'L2'],
+    ['tc-cnb', '腾讯云 CNB', 'https://docs.cnb.cool/zh/pricing.html', 'ops', '代码与 CI 构建', 'L3'],
+    ['hw-codearts', '华为云 CodeArts', 'https://www.huaweicloud.com/devcloud/pricing.html', 'ops', '代码与 CI 构建', 'L2'],
+    ['ali-acr', '阿里云 ACR 个人版', 'https://help.aliyun.com/zh/acr/product-overview/billing-description', 'ops', '代码与 CI 构建', 'L1'],
+    ['tc-tcr', '腾讯云 TCR 个人版', 'https://cloud.tencent.com/document/product/1141/57780', 'ops', '代码与 CI 构建', 'L1'],
+    ['ali-arms', '阿里云 ARMS 可观测', 'https://help.aliyun.com/zh/arms/application-monitoring/product-overview/billing-description', 'ops', '报错与运维告警', 'L2'],
+  ];
+  for (const [id, name, url, group, sub, level] of checks) {
+    const row = freeRow({ ...sampleBase, id, name, use: sub, url });
+    assert.equal(row.market, 'cn', `${id} must classify as cn`);
+    assert.equal(row.group, group, `${id} group mismatch`);
+    assert.equal(row.sub, sub, `${id} sub mismatch`);
+    assert.equal(row.level, level, `${id} level mismatch`);
+    assert.ok(row.compare.columns.length >= 2 && row.compare.rows.length >= 2, `${id} missing compare table`);
+  }
+
+  // Consumer credit-card / food-delivery coupons must NOT leak into developer CI/build board
+  const meituanCoupon = dealRow({
+    title: '兴业信用卡首绑美团支付',
+    category: '支付优惠',
+    benefit: '88 元满减券包，含 6 张 5 元外卖满减券',
+    eligibility: '兴业信用卡主附卡持卡人，首次绑定',
+    terms: '每单限一张，券有效期 7 天',
+    url: 'https://creditcard.cib.com.cn/example',
+    evidenceUrl: 'https://creditcard.cib.com.cn/example',
+    source: '兴业银行',
+    endsAt: '2026-12-31T23:59:59+08:00',
+  }, 0, Date.parse('2026-12-31T23:59:59+08:00'), '2026-12-28T19:28:00+08:00');
+  assert.equal(meituanCoupon, null, 'Consumer credit card Meituan coupon must be excluded from builder deal board');
+});
