@@ -2,7 +2,9 @@
 // ui-quality-inspector catches all 11 classes of visual/contrast/layout/media/SVG
 // defects with 100% recall AND produces 0 false positives on clean controls + real SVGs.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import test from 'node:test';
 import zlib from 'node:zlib';
 import { makeMockFixturePng, startStaticMergedServer } from '../scripts/eval-ui-quality.mjs';
@@ -230,12 +232,18 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
     .join('\n');
   const galleryHtml = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8" /><style>
     body { margin: 0; padding: 24px; background: #faf7ef; color: #241d16; font: 16px/1.7 system-ui, sans-serif; max-width: 820px; }
-    svg { display: block; width: 100%; height: auto; margin: 16px 0; }
+    svg, img { display: block; max-width: 100%; height: auto; margin: 16px 0; }
+    svg { width: 100%; }
     a { color: #9f392e; }
     blockquote { margin: 12px 0; padding: 8px 14px; background: #f5ecdf; border-left: 3px solid #9f392e; }
     code { background: #efe7da; color: #554638; padding: 1px 5px; }
+    .blog-table-shell { overflow-x: auto; max-width: 100%; }
+    .blog-table { width: 100%; border-collapse: collapse; }
+    .blog-table th, .blog-table td { padding: 8px 10px; border-bottom: 1px solid #d6c9b8; text-align: left; }
   </style></head><body>${editorialSvgGallery}</body></html>`;
 
+  const publicBlogDir = path.resolve(process.cwd(), 'public/blog');
+  const mimeByExt = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' };
   const server = http.createServer((req, res) => {
     if (req.url === '/dark-hero.png') {
       res.writeHead(200, { 'Content-Type': 'image/png' }).end(DARK_HERO_PNG);
@@ -245,6 +253,14 @@ test('Meta-Eval: browser inspector passes clean control + all 20 real Wave 1 SVG
       res.writeHead(200, { 'Content-Type': 'image/png' }).end(TINY_BLUR_PNG);
     } else if (req.url === '/sprite.png') {
       res.writeHead(200, { 'Content-Type': 'image/png' }).end(PIXEL_SPRITE_PNG);
+    } else if (req.url?.startsWith('/blog/')) {
+      const target = path.resolve(publicBlogDir, req.url.slice('/blog/'.length));
+      if (target.startsWith(publicBlogDir + path.sep) && fs.existsSync(target) && fs.statSync(target).isFile()) {
+        const ext = path.extname(target).toLowerCase();
+        res.writeHead(200, { 'Content-Type': mimeByExt[ext] || 'application/octet-stream' }).end(fs.readFileSync(target));
+      } else {
+        res.writeHead(404).end('not found');
+      }
     } else if (req.url === '/clean') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(CLEAN_CONTROL_HTML);
     } else if (req.url === '/gallery') {

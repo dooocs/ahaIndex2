@@ -159,7 +159,7 @@ function mountBlogReader(): void {
 
         const label = document.createElement('span');
         label.className = 'code-block-lang';
-        label.textContent = lang === 'JSON' ? 'JSON · 一键复制给 AI' : lang;
+        label.textContent = lang;
 
         btn = document.createElement('button');
         btn.type = 'button';
@@ -197,7 +197,7 @@ function mountBlogReader(): void {
         if (copied) {
           btn.textContent = '已复制 ✓';
           btn.dataset.copied = 'true';
-          showToast(lang === 'JSON' ? '已复制！发给 AI 时附上你的姓名拼音和邮箱即可' : '代码已复制到剪贴板');
+          showToast(btn.dataset.copyToast || '代码已复制到剪贴板');
           if (resetTimer) clearTimeout(resetTimer);
           resetTimer = window.setTimeout(() => {
             btn.textContent = '一键复制';
@@ -368,32 +368,110 @@ function mountBlogReader(): void {
     };
   }
 
-  function mountComments(postId: string, categoryId: string): void {
+  let commentsCleanup: (() => void) | undefined;
+
+  function setupComments(postId: string, categoryId: string): void {
     const section = frame?.querySelector<HTMLElement>('#blog-comments');
     if (!section || !postId || !categoryId) return;
+    const gate = section.querySelector<HTMLElement>('[data-comments-gate]');
+    const trigger = section.querySelector<HTMLButtonElement>('[data-load-comments]');
+    const fallback = section.querySelector<HTMLElement>('[data-comments-fallback]');
     const container = section.querySelector<HTMLElement>('.giscus');
-    container?.replaceChildren();
-    section.querySelector('script')?.remove();
     section.hidden = false;
-    const script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.crossOrigin = 'anonymous';
-    script.async = true;
-    Object.assign(script.dataset, {
-      repo: 'dooocs/ahaIndex2',
-      repoId: 'R_kgDOR_pnTA',
-      category: '博客评论',
-      categoryId,
-      mapping: 'specific',
-      term: 'blog:' + postId,
-      strict: '1',
-      reactionsEnabled: '0',
-      inputPosition: 'top',
-      theme: 'light',
-      lang: 'zh-CN',
-      loading: 'eager',
-    });
-    section.append(script);
+
+    let loaded = false;
+    let ready = false;
+    let timeoutId = 0;
+
+    const showFallback = () => {
+      if (ready || signal.aborted) return;
+      if (container) container.hidden = true;
+      if (gate) gate.hidden = false;
+      if (trigger) {
+        trigger.disabled = false;
+        trigger.textContent = '重新加载评论';
+      }
+      if (fallback) fallback.hidden = false;
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://giscus.app') return;
+      const payload = event.data?.giscus;
+      if (!payload || typeof payload !== 'object') return;
+      if (typeof payload.error === 'string' && payload.error.trim()) {
+        window.clearTimeout(timeoutId);
+        showFallback();
+        return;
+      }
+      if ('discussion' in payload || 'resizeHeight' in payload) {
+        ready = true;
+        window.clearTimeout(timeoutId);
+        if (gate) gate.hidden = true;
+        if (fallback) fallback.hidden = true;
+        if (container) container.hidden = false;
+      }
+    };
+
+    const mountGiscus = () => {
+      if (loaded && !fallback?.hidden) {
+        // Allow retry when previous load hit network error or timeout.
+        loaded = false;
+      }
+      if (loaded) return;
+      loaded = true;
+      ready = false;
+      if (fallback) fallback.hidden = true;
+      if (trigger) {
+        trigger.disabled = true;
+        trigger.textContent = '正在加载评论…';
+      }
+      container?.replaceChildren();
+      if (container) container.hidden = false;
+      section.querySelector('script[data-giscus-loader]')?.remove();
+
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      script.dataset.giscusLoader = 'true';
+      Object.assign(script.dataset, {
+        repo: 'dooocs/ahaIndex2',
+        repoId: 'R_kgDOR_pnTA',
+        category: '博客评论',
+        categoryId,
+        mapping: 'specific',
+        term: 'blog:' + postId,
+        strict: '1',
+        reactionsEnabled: '0',
+        inputPosition: 'top',
+        theme: 'light',
+        lang: 'zh-CN',
+        loading: 'lazy',
+      });
+      script.addEventListener('error', () => {
+        window.clearTimeout(timeoutId);
+        showFallback();
+      }, { once: true, signal });
+      window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(showFallback, 10000);
+      section.append(script);
+    };
+
+    addEventListener('message', onMessage);
+    commentsCleanup = () => {
+      window.clearTimeout(timeoutId);
+      removeEventListener('message', onMessage);
+    };
+
+    if (trigger) {
+      trigger.addEventListener('click', mountGiscus, { signal });
+      // Auto-expand when returning from GitHub OAuth backlink (#blog-comments).
+      if (location.hash === '#blog-comments') {
+        mountGiscus();
+      }
+    } else {
+      mountGiscus();
+    }
   }
 
   async function checkOwnerAccess(): Promise<void> {
@@ -425,7 +503,7 @@ function mountBlogReader(): void {
     setupTocInteractions();
     const postId = app.dataset.postId || '';
     const categoryId = app.dataset.giscusCategory || '';
-    if (postId && categoryId) mountComments(postId, categoryId);
+    if (postId && categoryId) setupComments(postId, categoryId);
   }
 
   void checkOwnerAccess().catch(() => {});
@@ -460,6 +538,7 @@ function mountBlogReader(): void {
   document.addEventListener('astro:before-swap', () => {
     lifetime.abort();
     tocCleanup?.();
+    commentsCleanup?.();
     authListener?.data.subscription.unsubscribe();
   }, { once: true, signal });
 }

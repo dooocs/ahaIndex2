@@ -13,6 +13,10 @@ export function bold(text: string): BlogNode {
   return { type: 'text', text, marks: [{ type: 'bold' }] };
 }
 
+export function italic(text: string): BlogNode {
+  return { type: 'text', text, marks: [{ type: 'italic' }] };
+}
+
 export function redBold(text: string): BlogNode {
   return { type: 'text', text, marks: [{ type: 'bold' }, { type: 'accent' }] };
 }
@@ -21,15 +25,25 @@ export function code(text: string): BlogNode {
   return { type: 'text', text, marks: [{ type: 'code' }] };
 }
 
-export function link(text: string, href: string, isBold = false): BlogNode {
+export function link(
+  text: string,
+  href: string,
+  opts: boolean | { bold?: boolean; sponsored?: boolean } = false,
+): BlogNode {
+  const isBold = typeof opts === 'boolean' ? opts : Boolean(opts.bold);
+  const sponsored = typeof opts === 'object' && opts.sponsored === true;
   return {
     type: 'text',
     text,
     marks: [
       ...(isBold ? [{ type: 'bold' }] : []),
-      { type: 'link', attrs: { href } },
+      { type: 'link', attrs: sponsored ? { href, sponsored: true } : { href } },
     ],
   };
+}
+
+export function sponsoredLink(text: string, href: string, isBold = true): BlogNode {
+  return link(text, href, { bold: isBold, sponsored: true });
 }
 
 export function h2(text: string): BlogNode {
@@ -68,11 +82,51 @@ export function ol(items: (InlinePart | InlinePart[])[]): BlogNode {
   };
 }
 
-export function codeBlock(source: string, language = 'bash'): BlogNode {
+export function codeBlock(
+  source: string,
+  language = 'bash',
+  opts?: { label?: string; copyToast?: string },
+): BlogNode {
   return {
     type: 'codeBlock',
-    attrs: { language },
+    attrs: {
+      language,
+      ...(opts?.label ? { label: opts.label } : {}),
+      ...(opts?.copyToast ? { copyToast: opts.copyToast } : {}),
+    },
     content: [{ type: 'text', text: source.trim() }],
+  };
+}
+
+export function staticImage(opts: {
+  src: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+}): BlogNode {
+  return {
+    type: 'blogImage',
+    attrs: {
+      src: opts.src,
+      alt: opts.alt,
+      width: opts.width ?? 85,
+      ...(opts.caption ? { caption: opts.caption } : {}),
+    },
+  };
+}
+
+export function table(opts: {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}): BlogNode {
+  return {
+    type: 'blogTable',
+    attrs: {
+      ...(opts.caption ? { caption: opts.caption } : {}),
+      headers: JSON.stringify(opts.headers),
+      rows: JSON.stringify(opts.rows),
+    },
   };
 }
 
@@ -96,6 +150,7 @@ export function bookmark(opts: {
   tags: string;
   addedAt?: string;
   status?: 'active' | 'archived';
+  sponsored?: boolean;
 }): BlogNode {
   return {
     type: 'blogBookmark',
@@ -107,6 +162,7 @@ export function bookmark(opts: {
       tags: opts.tags,
       addedAt: opts.addedAt ?? '2026.12',
       status: opts.status ?? 'active',
+      ...(opts.sponsored ? { sponsored: true } : {}),
     },
   };
 }

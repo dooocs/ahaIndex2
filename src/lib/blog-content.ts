@@ -26,7 +26,7 @@ export function blogMediaSize(type: string) {
   return type.startsWith('video/') ? BLOG_VIDEO_LIMIT : BLOG_IMAGE_LIMIT;
 }
 
-type BlogMark = { type: string; attrs?: { href: string } };
+type BlogMark = { type: string; attrs?: { href: string; sponsored?: boolean } };
 export type BlogBookmarkAttrs = {
   url: string;
   title: string;
@@ -35,6 +35,7 @@ export type BlogBookmarkAttrs = {
   tags: string;
   addedAt: string;
   status: 'active' | 'archived';
+  sponsored?: boolean;
 };
 export type BlogCopyTableRow = {
   label: string;
@@ -44,7 +45,7 @@ export type BlogCopyTableRow = {
 };
 export type BlogNode = {
   type: string;
-  attrs?: Record<string, string | number>;
+  attrs?: Record<string, string | number | boolean>;
   text?: string;
   marks?: BlogMark[];
   content?: BlogNode[];
@@ -52,7 +53,7 @@ export type BlogNode = {
 export type BlogVersion = { title: string; summary: string; tags: string[]; doc: BlogNode; slug?: string };
 const nodes = new Set(['doc', 'paragraph', 'heading', 'blockquote', 'codeBlock',
   'bulletList', 'orderedList', 'listItem', 'horizontalRule', 'hardBreak', 'text',
-  'blogMedia', 'blogDiagram', 'blogBookmark', 'blogCopyTable']);
+  'blogMedia', 'blogImage', 'blogDiagram', 'blogBookmark', 'blogCopyTable', 'blogTable']);
 const inlineMarks = new Set(['bold', 'italic', 'strike', 'code', 'underline', 'accent']);
 const diagramEngines = new Set(['excalidraw']);
 const bookmarkStatuses = new Set(['active', 'archived']);
@@ -203,11 +204,14 @@ function cleanMark(value: unknown): BlogMark {
   const type = string(mark.type, 20);
   if (inlineMarks.has(type)) return { type };
   if (type !== 'link') throw new Error('invalid_request');
-  const href = string(object(mark.attrs).href, 2048);
+  const linkAttrs = object(mark.attrs);
+  const href = string(linkAttrs.href, 2048);
   if (!['https:', 'http:', 'mailto:'].includes(new URL(href, 'https://www.amazingindex.com').protocol)) {
     throw new Error('invalid_request');
   }
-  return { type, attrs: { href } };
+  const attrs: { href: string; sponsored?: boolean } = { href };
+  if (linkAttrs.sponsored === true) attrs.sponsored = true;
+  return { type, attrs };
 }
 
 export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVersion {
@@ -237,6 +241,26 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
         throw new Error('invalid_request');
       }
       node.attrs = { mediaId, width: Math.round(Math.min(100, Math.max(20, data.width))), alt: string(data.alt ?? '', 255) };
+      return node;
+    }
+    if (type === 'blogImage') {
+      const data = object(input.attrs);
+      const src = string(data.src ?? '', 255).trim();
+      if (!/^\/blog\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp|gif|avif)$/i.test(src) || src.includes('..')) {
+        throw new Error('invalid_request');
+      }
+      const rawWidth = data.width === undefined ? 100 : data.width;
+      if (typeof rawWidth !== 'number' || !Number.isFinite(rawWidth)) {
+        throw new Error('invalid_request');
+      }
+      const alt = string(data.alt ?? '', 255).trim();
+      const caption = string(data.caption ?? '', 255).trim();
+      node.attrs = {
+        src,
+        width: Math.round(Math.min(100, Math.max(20, rawWidth))),
+        alt,
+        ...(caption ? { caption } : {}),
+      };
       return node;
     }
     if (type === 'blogDiagram') {
@@ -279,6 +303,41 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
         tags: bookmarkTags,
         addedAt,
         status,
+        ...(attrs.sponsored === true ? { sponsored: true } : {}),
+      };
+      return node;
+    }
+    if (type === 'blogTable') {
+      const attrs = object(input.attrs);
+      const caption = string(attrs.caption ?? '', 160).trim();
+      const rawHeaders = string(attrs.headers ?? '[]', 4096);
+      const rawRows = string(attrs.rows ?? '[]', 32768);
+      let parsedHeaders: unknown;
+      let parsedRows: unknown;
+      try {
+        parsedHeaders = JSON.parse(rawHeaders);
+        parsedRows = JSON.parse(rawRows);
+      } catch {
+        throw new Error('invalid_request');
+      }
+      if (!Array.isArray(parsedHeaders) || parsedHeaders.length < 2 || parsedHeaders.length > 6) {
+        throw new Error('invalid_request');
+      }
+      const cleanHeaders = parsedHeaders.map((item) => string(item ?? '', 80).trim());
+      if (cleanHeaders.some((header) => !header)) throw new Error('invalid_request');
+      if (!Array.isArray(parsedRows) || parsedRows.length < 1 || parsedRows.length > 30) {
+        throw new Error('invalid_request');
+      }
+      const cleanRows = parsedRows.map((row) => {
+        if (!Array.isArray(row) || row.length !== cleanHeaders.length) {
+          throw new Error('invalid_request');
+        }
+        return row.map((cell) => string(cell ?? '', 400).trim());
+      });
+      node.attrs = {
+        ...(caption ? { caption } : {}),
+        headers: JSON.stringify(cleanHeaders),
+        rows: JSON.stringify(cleanRows),
       };
       return node;
     }
@@ -320,8 +379,19 @@ export function normalizeBlogVersion(value: unknown, publish: boolean): BlogVers
       if (typeof start === 'number' && Number.isSafeInteger(start) && start > 0) node.attrs = { start };
     }
     if (type === 'codeBlock' && input.attrs) {
-      const language = object(input.attrs).language;
-      if (typeof language === 'string' && /^[a-z0-9+-]{1,30}$/i.test(language)) node.attrs = { language };
+      const rawAttrs = object(input.attrs);
+      const nextAttrs: Record<string, string> = {};
+      const language = rawAttrs.language;
+      if (typeof language === 'string' && /^[a-z0-9+-]{1,30}$/i.test(language)) {
+        nextAttrs.language = language;
+      }
+      if (typeof rawAttrs.label === 'string' && rawAttrs.label.trim()) {
+        nextAttrs.label = string(rawAttrs.label.trim(), 80);
+      }
+      if (typeof rawAttrs.copyToast === 'string' && rawAttrs.copyToast.trim()) {
+        nextAttrs.copyToast = string(rawAttrs.copyToast.trim(), 160);
+      }
+      if (Object.keys(nextAttrs).length) node.attrs = nextAttrs;
     }
     if (Array.isArray(input.content)) node.content = input.content.map(child => cleanNode(child, depth + 1));
     return node;

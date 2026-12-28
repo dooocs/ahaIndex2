@@ -274,6 +274,7 @@ function bookmarkAttrsFromNode(node: BlogNode): BlogBookmarkAttrs | null {
     tags: normalizeBookmarkTags(String(raw.tags ?? '')),
     addedAt: String(raw.addedAt ?? '').trim(),
     status: raw.status === 'archived' ? 'archived' : 'active',
+    ...(raw.sponsored === true ? { sponsored: true } : {}),
   };
 }
 
@@ -283,6 +284,7 @@ function renderBookmarkCard(attrs: BlogBookmarkAttrs, latestEdition?: string): s
   const tags = attrs.tags.split(/[,，]/).map((item) => item.trim()).filter(Boolean);
   const isLatest = Boolean(latestEdition && attrs.addedAt && attrs.addedAt === latestEdition && !archived);
   const initial = (host.replace(/[^a-z0-9\u4e00-\u9fa5]/gi, '')[0] || 'W').toUpperCase();
+  const rel = attrs.sponsored ? 'noopener sponsored' : 'noopener noreferrer';
 
   const metaParts: string[] = [];
   if (archived) metaParts.push('<span class="bookmark-pill is-archived">已失效</span>');
@@ -303,13 +305,15 @@ function renderBookmarkCard(attrs: BlogBookmarkAttrs, latestEdition?: string): s
     ` data-tip="${escapeHtml(attrs.tip)}"`,
     ` data-tags="${escapeHtml(attrs.tags)}"`,
     ` data-added-at="${escapeHtml(attrs.addedAt)}"`,
-    ` data-status="${archived ? 'archived' : 'active'}">`,
+    ` data-status="${archived ? 'archived' : 'active'}"`,
+    attrs.sponsored ? ' data-sponsored="true"' : '',
+    '>',
     `<div class="bookmark-card-inner${archived ? ' is-archived' : ''}">`,
     '<div class="bookmark-card-head">',
     '<div class="bookmark-identity">',
     `<span class="bookmark-badge" aria-hidden="true">${escapeHtml(initial)}</span>`,
     '<div class="bookmark-title-wrap">',
-    `<a class="bookmark-link" href="${escapeHtml(attrs.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(attrs.title)}<span class="bookmark-arrow" aria-hidden="true">↗</span></a>`,
+    `<a class="bookmark-link" href="${escapeHtml(attrs.url)}" target="_blank" rel="${rel}">${escapeHtml(attrs.title)}<span class="bookmark-arrow" aria-hidden="true">↗</span></a>`,
     `<span class="bookmark-host">${escapeHtml(host)}</span>`,
     '</div>',
     '</div>',
@@ -321,6 +325,13 @@ function renderBookmarkCard(attrs: BlogBookmarkAttrs, latestEdition?: string): s
     '</div>',
     '</div>',
   ].join('');
+}
+
+function renderInlineCellText(raw: string): string {
+  const escaped = escapeHtml(raw);
+  return escaped
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
 // ─── Tiptap JSON -> Static HTML + TOC ─────────────────────────────────────
@@ -434,7 +445,8 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
           const href = safeLinkHref(mark.attrs?.href ?? '');
           if (href) {
             const isExternal = /^https?:\/\//i.test(href) && !href.startsWith(SITE_URL);
-            const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+            const rel = mark.attrs?.sponsored ? 'noopener sponsored' : 'noopener noreferrer';
+            const target = isExternal ? ` target="_blank" rel="${rel}"` : '';
             html = `<a href="${escapeHtml(href)}"${target}>${html}</a>`;
           }
           break;
@@ -466,8 +478,11 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
           : '';
         const classAttr = lang ? ` class="language-${escapeHtml(lang)}"` : '';
         const upper = (lang || 'code').toUpperCase();
-        const barLabel = upper === 'JSON' ? 'JSON · 一键复制给 AI' : upper;
-        return `<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">${escapeHtml(barLabel)}</span><button type="button" class="code-copy-btn">一键复制</button></div><pre><code${classAttr}>${renderChildren(node)}</code></pre></div>`;
+        const customLabel = typeof node.attrs?.label === 'string' ? node.attrs.label.trim() : '';
+        const copyToast = typeof node.attrs?.copyToast === 'string' ? node.attrs.copyToast.trim() : '';
+        const barLabel = customLabel || upper;
+        const toastAttr = copyToast ? ` data-copy-toast="${escapeHtml(copyToast)}"` : '';
+        return `<div class="code-block-shell"><div class="code-block-bar"><span class="code-block-lang">${escapeHtml(barLabel)}</span><button type="button" class="code-copy-btn"${toastAttr}>一键复制</button></div><pre><code${classAttr}>${renderChildren(node)}</code></pre></div>`;
       }
       case 'bulletList':
         return `<ul>${renderChildren(node)}</ul>`;
@@ -498,6 +513,47 @@ export function renderBlogDoc(postId: string, doc: BlogNode): RenderedBlogArticl
           ? `<video controls playsinline preload="metadata" aria-label="${escapeHtml(alt || '文章视频')}" src="${escapeHtml(src)}"></video>`
           : `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">`;
         return `<figure data-media-id="${escapeHtml(mediaId)}" data-alt="${escapeHtml(alt)}" style="width: ${width}%">${inner}</figure>`;
+      }
+      case 'blogImage': {
+        const src = typeof node.attrs?.src === 'string' ? node.attrs.src.trim() : '';
+        if (!/^\/blog\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp|gif|avif)$/i.test(src) || src.includes('..')) {
+          return '';
+        }
+        const width = boundedWidth(node.attrs?.width);
+        const alt = typeof node.attrs?.alt === 'string' ? node.attrs.alt.trim() : '';
+        const caption = typeof node.attrs?.caption === 'string' ? node.attrs.caption.trim() : '';
+        const captionHtml = caption ? `<figcaption class="blog-image-caption">${escapeHtml(caption)}</figcaption>` : '';
+        return `<figure class="blog-image-figure" style="width: ${width}%"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">${captionHtml}</figure>`;
+      }
+      case 'blogTable': {
+        const raw = node.attrs ?? {};
+        const caption = typeof raw.caption === 'string' ? raw.caption.trim() : '';
+        let headers: string[] = [];
+        let rows: string[][] = [];
+        try {
+          const parsedHeaders = JSON.parse(String(raw.headers ?? '[]'));
+          const parsedRows = JSON.parse(String(raw.rows ?? '[]'));
+          if (Array.isArray(parsedHeaders)) headers = parsedHeaders.map((h) => String(h ?? '').trim()).filter(Boolean);
+          if (Array.isArray(parsedRows)) rows = parsedRows.filter(Array.isArray).map((r) => r.map((c) => String(c ?? '')));
+        } catch {
+          return '';
+        }
+        if (headers.length < 2 || !rows.length) return '';
+        const theadHtml = headers.map((header) => `<th scope="col">${escapeHtml(header)}</th>`).join('');
+        const tbodyHtml = rows
+          .map((row) => {
+            const cells = headers
+              .map((_, index) => {
+                const cellHtml = renderInlineCellText(row[index] ?? '');
+                return index === 0 ? `<th scope="row">${cellHtml}</th>` : `<td>${cellHtml}</td>`;
+              })
+              .join('');
+            return `<tr>${cells}</tr>`;
+          })
+          .join('');
+        const ariaLabel = caption ? ` aria-label="${escapeHtml(caption)}"` : '';
+        const captionHtml = caption ? `<p class="blog-table-caption">${escapeHtml(caption)}</p>` : '';
+        return `<div class="blog-table-shell" role="region" tabindex="0"${ariaLabel}><table class="blog-table"><thead><tr>${theadHtml}</tr></thead><tbody>${tbodyHtml}</tbody></table>${captionHtml}</div>`;
       }
       case 'blogDiagram': {
         const width = boundedWidth(node.attrs?.width);

@@ -152,7 +152,15 @@ const hasUpdateDate = hasDistinctBlogUpdateDate(post.publishedAt, post.published
     </nav>
     <section id="blog-comments" class="blog-comments" aria-label="评论" hidden={!giscusCategory}>
       <h2 class="blog-section-title">评论</h2>
-      <div class="giscus"></div>
+      <div class="blog-comments-gate" data-comments-gate>
+        <p class="blog-comments-hint">评论依托 GitHub Discussions 托管，按需点击后加载。</p>
+        <button type="button" class="button blog-comments-trigger" data-load-comments>加载评论</button>
+      </div>
+      <p class="blog-comments-fallback" data-comments-fallback hidden>
+        评论区加载较慢或受网络环境限制，可直接前往
+        <a class="text-link" href="https://github.com/dooocs/ahaIndex2/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions 参与讨论 ↗</a>
+      </p>
+      <div class="giscus" hidden></div>
     </section>
   </SidePanel>
 </TabLayout>

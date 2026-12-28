@@ -34,10 +34,14 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertTrue(routes['retire_daily_archives'])
         self.assertEqual(len(routes['keep_articles']), 44)
         self.assertGreaterEqual(len(routes['redirects']), 13)
+        self.assertGreaterEqual(len(routes['path_redirects']), 2)
         keep_set = set(routes['keep_articles'])
         for pid, target in routes['redirects'].items():
             self.assertIn(pid, keep_set)
             self.assertTrue(target.startswith('/blog/2026/'), f'Unexpected target: {target}')
+        for src, target in routes['path_redirects'].items():
+            self.assertTrue(src.startswith('/blog/2026/'), f'Unexpected path redirect source: {src}')
+            self.assertTrue(target.startswith('/blog/2026/'), f'Unexpected path redirect target: {target}')
 
     def test_build_edgescript_410_and_keep_without_redirects(self):
         script = mod.build_edgescript({
@@ -65,6 +69,20 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertIn("rewrite(dst, 'enhance_redirect', 301)", script)
         self.assertIn("'pid_keep'='1'", script)
         self.assertNotIn("'pid_moved'='1'", script)
+
+    def test_build_edgescript_with_path_redirects(self):
+        script = mod.build_edgescript({
+            'retire_unlisted_articles': True,
+            'retire_daily_archives': True,
+            'keep_articles': ['pid_keep'],
+            'redirects': {},
+            'path_redirects': {
+                '/blog/2026/visa-ok-guide-ai-united': '/blog/2026/us-apple-gift-card-guide',
+            },
+        })
+        self.assertIn("if match_re($uri, '^/blog/[0-9]{4}/[A-Za-z0-9_-]+(?:/index\\.html|/)?$')", script)
+        self.assertIn("'/blog/2026/visa-ok-guide-ai-united'='/blog/2026/us-apple-gift-card-guide'", script)
+        self.assertIn("rewrite(bdst, 'enhance_redirect', 301)", script)
 
     def test_preflight_blocks_when_redirect_target_is_not_200(self):
         def fake_fetch(url):
