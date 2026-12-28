@@ -1,0 +1,71 @@
+[
+  {
+    "slug": "cutai",
+    "name": "CutAI",
+    "url": "https://usecutai.com/",
+    "founders": ["Keone Thornhill"],
+    "team": "2人团队",
+    "category": "AI 应用",
+    "model": "月付、年付与终身方案",
+    "kind": "媒体访谈",
+    "metric": "阶段收入",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "usd": 500000,
+        "qualifier": "超过",
+        "source": "https://www.starterstory.com/stories/how-i-built-it-600k-month-ai-app"
+      }
+    ],
+    "topics": ["AI 赚钱了"],
+    "summary": "向 TikTok Shop 联盟创作者和品牌 UGC 创作者收费，自动删掉口播视频里的停顿、重录和填充词，把原始素材快速整理成可发布内容，减少批量拍摄后的剪辑时间。",
+    "story": "19 岁的 Keone Thornhill 本人做过 TikTok Shop 联盟视频，拍摄后还要逐条清理停顿、重录和口头填充词。他与一位共同创办者把这段重复劳动做成 CutAI：创作者上传原始口播视频，AI 自动完成第一轮剪辑，再由用户继续微调。Starter Story 于 2026 年 12 月 23 日发布的访谈中，Keone 自述产品上线首个约 31 天收入超过 500,000 美元；访谈也提到月付、年付和终身方案。这里记录的是首个阶段的收入披露，不将其等同于 MRR、利润或个人所得，也不代表本站独立核验支付账户。",
+    "takeaway": "先找一类每天重复拍摄、剪辑的创作者，观察他们从原片到发布要花多少分钟、每周能交付多少条素材，以及最常返工的环节。做一个只自动处理停顿和重录的窄功能，再用创作者实际节省的剪辑时间和每周发布量验证是否值得付费。"
+  },
+  {
+    "slug": "scira",
+    "name": "Scira",
+    "url": "https://scira.ai/",
+    "founders": ["Zaid Mukaddam"],
+    "team": "独立开发",
+    "category": "AI 应用",
+    "model": "免费额度与订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-12-02",
+        "usd": 10000,
+        "qualifier": "约",
+        "source": "https://www.youtube.com/watch?v=IRVpQlRVeDg"
+      }
+    ],
+    "topics": ["AI 赚钱了", "从开源到商业化"],
+    "summary": "向需要做资料研究的开发者、学生和专业人士提供带来源引用的 AI 搜索与研究助手；免费层让用户试用，重度用户为更高额度和高级模型订阅付费。",
+    "story": "来自孟买的独立开发者 Zaid Mukaddam 从开源 AI 搜索项目起步，持续把搜索、资料阅读和来源引用整合成一个研究工具。The Solo Entrepreneur 于 2026 年 12 月 2 日发布的访谈中，Zaid 讲述了他如何从竞争产品的 X 帖子回复中寻找早期用户、尝试收费，并将 Scira 做到约 10,000 美元 MRR。Scira 官网目前提供每月免费使用额度以及 Pro、Max 订阅；收入数字仍按创始人在访谈中的自述记录，不视为本站独立支付核验。",
+    "takeaway": "研究型 AI 产品可以先用免费额度验证用户是否反复回来，再把付费墙放在高频、昂贵或更深入的工作流上。可以追踪免费用户每周完成的研究次数、引用点击率和升级前触发的额度限制，判断付费意愿究竟来自模型更强，还是节省了真实研究时间。"
+  },
+  {
+    "slug": "getebook-ai",
+    "name": "GETebook.ai",
+    "url": "https://getebook.ai/",
+    "founders": ["Bogdan"],
+    "team": "小团队",
+    "category": "AI 应用",
+    "model": "订阅、一次性积分与数字产品",
+    "kind": "媒体访谈",
+    "metric": "阶段收入",
+    "history": [
+      {
+        "date": "2026-11-11",
+        "usd": 130000,
+        "qualifier": "超过",
+        "source": "https://www.starterstory.com/stories/i-made-100k-in-3-months-with-this-ai-wrapper"
+      }
+    ],
+    "topics": ["AI 赚钱了", "第一桶金"],
+    "summary": "向数字产品卖家、营销人员、创作者和顾问收费，把主题想法转成带章节、封面和排版的电子书，减少研究、写作、设计与导出之间的工具切换。",
+    "story": "创始人 Bogdan 原本就通过制作和推广电子书做生意，反复手工完成研究、写作和排版后，决定把整套流程做成 GETebook.ai。用户输入主题、受众和语气，产品生成结构化内容与封面，并导出可用于 KDP、Etsy 或自有渠道的文件。Starter Story 于 2026 年 11 月 11 日发布的访谈中，Bogdan 自述四个月内收入超过 130,000 美元；他同时说明收入包含订阅、一次性积分加购及教程等数字产品，因此这里按阶段收入记录，不写成 MRR 或纯软件订阅收入。",
+    "takeaway": "AI 内容工具不一定要靠单一月费赚钱。可以先把最耗时的完整交付流程拆成可试用的前置步骤、一次性成品和持续使用的订阅，再分别测量用户在哪一步愿意付费、加购什么，以及获客成本能否被后续数字产品收入覆盖。"
+  }
+]
