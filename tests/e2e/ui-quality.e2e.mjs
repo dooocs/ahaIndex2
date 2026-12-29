@@ -115,6 +115,29 @@ test('pages meet hardened contrast, gradient/overlay, clipping, layout, media, S
   const ppMobile = await auditPlaywrightPage(page, { requireCover: true, probeHover: false });
   entries.push({ key: `[390px mobile-toc-open] ${ppPath}`, problems: [...ppMobile.problems, ...runtime] });
 
+  // Audit open homepage Plan B briefing <dialog> modal across desktop (1280px), mobile (390px), and narrow (320px).
+  for (const modalViewport of [
+    { width: 1280, height: 800, probeHover: true },
+    { width: 390, height: 844, probeHover: false },
+    { width: 320, height: 640, probeHover: false },
+  ]) {
+    await page.setViewportSize({ width: modalViewport.width, height: modalViewport.height });
+    activeRoute = { path: '/', expectedStatuses: [200] };
+    runtime.length = 0;
+    await page.goto(origin + '/', { waitUntil: 'load' });
+    await page.locator('[data-briefing-open="0"]').first().click();
+    await page.locator('#briefing-detail-dialog[open]').waitFor({ state: 'visible' });
+    await page.locator('[data-briefing-next]').click();
+    const modalAudit = await auditPlaywrightPage(page, {
+      requireCover: false,
+      probeHover: modalViewport.probeHover,
+    });
+    entries.push({
+      key: `[${modalViewport.width}px modal-open] /`,
+      problems: [...modalAudit.problems, ...runtime],
+    });
+  }
+
   const { hardFailures } = evaluateAgainstBaseline(entries, baseline);
   assert.deepEqual(hardFailures, [], '\n' + hardFailures.join('\n'));
 });

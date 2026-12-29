@@ -30,10 +30,12 @@ export async function verifyDealBoard(page, origin) {
   await panel.locator('input[type=search]').fill('');
   assert.equal(await panel.locator('button[data-market="cn"]').getAttribute('aria-pressed'), 'true');
 
-  // Verify domestic SMS/email free-desert empty guidance + one-click overseas switch
+  // Verify domestic SMS free-desert empty guidance + one-click overseas switch
   await panel.locator('#tab-reach').click();
+  await panel.locator('select[data-sub]').selectOption('手机短信验证码');
   assert.match(await panel.locator('.empty').innerText(), /验证码短信/);
   assert.ok(await panel.locator('[data-switch-market]').isVisible());
+  await panel.locator('select[data-sub]').selectOption('');
   await panel.locator('#tab-ai').click();
 
   const dealRows = panel.locator('.board-table > tbody:not([hidden]):not(.sub-fold)');

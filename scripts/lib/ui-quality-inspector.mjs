@@ -420,8 +420,10 @@ export async function inPageAudit(options = {}) {
     }
   }
 
-  // 5. Obstructed interactive controls
+  // 5. Obstructed interactive controls (controls outside an active top-layer :modal dialog are natively inert)
+  const activeModal = document.querySelector('dialog:modal');
   for (const el of document.querySelectorAll('button, a[href], summary, [role="button"], input:not([type="hidden"]), select, textarea')) {
+    if (activeModal && !activeModal.contains(el)) continue;
     if (!visible(el)) continue;
     const box = el.getBoundingClientRect();
     if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) continue;
