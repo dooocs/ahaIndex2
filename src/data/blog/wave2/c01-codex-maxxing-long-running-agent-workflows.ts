@@ -1,5 +1,5 @@
 import { bold, bookmark, code, codeBlock, diagram, doc, h2, link, p, quote, ul } from '../doc-kit.ts';
-import { svgArrow, svgBox, svgCanvas, svgPanel, svgPathArrow, svgStep, svgTable } from '../svg-kit.ts';
+import { svgArrow, svgBox, svgCanvas, svgPanel, svgPathArrow, svgTable } from '../svg-kit.ts';
 import type { EditorialBlogInput } from '../types.ts';
 
 const codexLoopSvg = svgCanvas({
@@ -107,36 +107,42 @@ const codexFilesSvg = svgCanvas({
   subtitle: '不要只丢一句「按计划文档实现」——把终点标准、当前路线与实测流水拆成三份独立契约',
   footer: '白皮书金句：没有验证器的野心只是许愿（Ambition without verification is just a wish）',
   body: [
-    svgStep({
+    svgBox({
       x: 24,
       y: 78,
       w: 236,
       h: 118,
-      num: '1',
+      badge: '契约 01',
       title: 'GOAL.md（定死终点）',
       tone: 'accent',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: ['什么结果必须为真才算完？', '写明回归测试与异常断言', '中途改方案也不准放水标准'],
     }),
     svgArrow({ prefix: 'c01-files', x1: 260, y1: 137, x2: 282, y2: 137, tone: 'accent' }),
-    svgStep({
+    svgBox({
       x: 284,
       y: 78,
       w: 232,
       h: 118,
-      num: '2',
+      badge: '契约 02',
       title: 'PLAN.md（动态路线）',
       tone: 'blue',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: ['当前准备怎么走到终点？', '记录模块拆分与阶段检查点', '遇阻可随时调整技术路径'],
     }),
     svgArrow({ prefix: 'c01-files', x1: 516, y1: 137, x2: 538, y2: 137, tone: 'blue' }),
-    svgStep({
+    svgBox({
       x: 540,
       y: 78,
       w: 236,
       h: 118,
-      num: '3',
+      badge: '契约 03',
       title: 'WORKLOG.md（证据账）',
       tone: 'teal',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: ['到现在真实发生了什么？', '追加时间戳、命令输出与报错', '防下一轮唤醒重复踩死胡同'],
     }),
     svgBox({
