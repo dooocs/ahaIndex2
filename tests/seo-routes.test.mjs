@@ -23,12 +23,12 @@ const data = (extra = {}) => JSON.stringify({ v: 1, ...extra });
 const month = (dates) => data({ month: '2026-12', records: dates.map((date) => ({ date })) });
 const rss = (...ids) => renderRss(ids.map((processed_item_id) => ({ processed_item_id, snapshot_date: DATE })), DATE);
 
-test('production seo-article-routes.json has 44 unique keep_articles and retirement flags enabled', () => {
+test('production seo-article-routes.json has 48 unique keep_articles and retirement flags enabled', () => {
   const routes = loadSeoArticleRoutes({ active: true });
   assert.equal(routes.retire_unlisted_articles, true);
   assert.equal(routes.retire_daily_archives, true);
-  assert.equal(routes.keep_articles.length, 44);
-  assert.equal(routes.keepSet.size, 44);
+  assert.equal(routes.keep_articles.length, 48);
+  assert.equal(routes.keepSet.size, 48);
   for (const pid of routes.keep_articles) {
     assert.match(pid, /^[A-Za-z0-9_-]+$/);
   }

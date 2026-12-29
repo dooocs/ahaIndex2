@@ -21,6 +21,18 @@ const EXPECTED_WAVE1_SLUGS = [
   '2026/freefall-macos-voice-screen-agent',
 ];
 
+const EXPECTED_WAVE2_SLUGS = [
+  '2026/codex-maxxing-long-running-agent-workflows',
+  '2026/opensky-cross-platform-desktop-voice-agent',
+  '2026/popagent-local-ui-for-claude-code-and-codex',
+  '2026/flyx-zero-dependency-local-llm-engine',
+];
+
+const EXPECTED_EDITORIAL_SLUGS = [
+  ...EXPECTED_WAVE1_SLUGS,
+  ...EXPECTED_WAVE2_SLUGS,
+];
+
 function assertNoSvgTextOverflow(svg, label) {
   const vb = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
   assert.ok(vb, `Missing viewBox on ${label}`);
@@ -67,12 +79,12 @@ function assertNoSvgTextOverflow(svg, label) {
   }
 }
 
-test('Wave 1 editorial SSG posts expose all 10 valid slugs, safe inline SVG diagrams, unique marker IDs, and concise copy', () => {
+test('Editorial SSG posts expose all valid slugs, safe inline SVG diagrams, unique marker IDs, and concise copy', () => {
   const posts = getEditorialBlogPosts();
-  assert.equal(posts.length, 10);
+  assert.equal(posts.length, EXPECTED_EDITORIAL_SLUGS.length);
 
   const slugs = posts.map((post) => post.slug);
-  assert.deepEqual([...slugs].sort(), [...EXPECTED_WAVE1_SLUGS].sort());
+  assert.deepEqual([...slugs].sort(), [...EXPECTED_EDITORIAL_SLUGS].sort());
 
   const seenIds = new Set();
   const seenMarkerIds = new Set();

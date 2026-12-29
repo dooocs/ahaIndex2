@@ -19,6 +19,12 @@ import {
 } from './blog-slug.ts';
 import type { EditorialBlogInput } from '../data/blog/types.ts';
 import { WAVE1_EDITORIAL_POSTS } from '../data/blog/wave1/index.ts';
+import { WAVE2_EDITORIAL_POSTS } from '../data/blog/wave2/index.ts';
+
+const ALL_EDITORIAL_POSTS: readonly EditorialBlogInput[] = [
+  ...WAVE1_EDITORIAL_POSTS,
+  ...WAVE2_EDITORIAL_POSTS,
+];
 
 /** Repo-managed cover at public/blog/covers/<slugName>.webp (1280x720); a doc-embedded media cover wins. */
 function editorialCover(id: string, slugName: string, title: string, doc: BlogNode): BlogCover {
@@ -104,10 +110,10 @@ let cachedEditorialPosts: StaticBlogPost[] | null = null;
 
 export function getEditorialBlogPosts(): StaticBlogPost[] {
   if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
-    return buildEditorialBlogPosts(WAVE1_EDITORIAL_POSTS);
+    return buildEditorialBlogPosts(ALL_EDITORIAL_POSTS);
   }
   if (!cachedEditorialPosts) {
-    cachedEditorialPosts = buildEditorialBlogPosts(WAVE1_EDITORIAL_POSTS);
+    cachedEditorialPosts = buildEditorialBlogPosts(ALL_EDITORIAL_POSTS);
   }
   return cachedEditorialPosts;
 }
