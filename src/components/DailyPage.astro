@@ -6,6 +6,7 @@ import HomeSidebar from './HomeSidebar.astro';
 import type { HomeFeedPreview } from '../lib/home-feed';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
 import { selectDailyItems } from '../lib/daily-items';
+import { buildBriefingModalPayload, serializeJsonForScript } from '../lib/briefing-modal';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
 
@@ -39,13 +40,16 @@ const isHome = sidebarMode === 'intro';
 const visibleLimit = typeof initialLimit === 'number' && initialLimit > 0 ? initialLimit : displayItems.length;
 const capped = displayItems.length > visibleLimit;
 const remainingCount = capped ? displayItems.length - visibleLimit : 0;
+const modalPayloadJson = displayItems.length > 0
+  ? serializeJsonForScript(buildBriefingModalPayload(displayItems))
+  : '';
 ---
 
 <TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={false}>
   {heading && <h1 class="sr-only">{heading}</h1>}
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
-      <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"> · {SITE_SLOGAN}</span>
+      <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"><span aria-hidden="true"> · </span>{SITE_SLOGAN}</span>
     </a>
   )}
   <div class="article-list" id="article-list">
@@ -91,7 +95,60 @@ const remainingCount = capped ? displayItems.length - visibleLimit : 0;
   </Fragment>
 </TabLayout>
 
-{capped && <script src="../scripts/weekly-briefing.ts"></script>}
+{displayItems.length > 0 && (
+  <>
+    <dialog
+      id="briefing-detail-dialog"
+      class="briefing-dialog"
+      aria-labelledby="briefing-dialog-title"
+      closedby="any"
+    >
+      <header class="briefing-dialog-head">
+        <div class="briefing-dialog-kicker" data-briefing-kicker></div>
+        <button
+          type="button"
+          class="briefing-dialog-close"
+          data-briefing-close
+          aria-label="关闭情报详情"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="briefing-dialog-body" data-briefing-body>
+        <h2 id="briefing-dialog-title" class="briefing-dialog-title" data-briefing-title></h2>
+        <p class="briefing-dialog-subtitle" data-briefing-subtitle hidden></p>
+        <div class="briefing-dialog-meta" data-briefing-meta></div>
+        <div class="briefing-sections" data-briefing-sections></div>
+      </div>
+      <footer class="briefing-dialog-foot">
+        <div class="briefing-nav-group">
+          <button type="button" class="briefing-nav-btn" data-briefing-prev>
+            <span aria-hidden="true">← </span>上一条
+          </button>
+          <span class="briefing-nav-pos" data-briefing-pos aria-live="polite"></span>
+          <button type="button" class="briefing-nav-btn" data-briefing-next>
+            下一条<span aria-hidden="true"> →</span>
+          </button>
+        </div>
+        <a
+          class="briefing-source-subtle"
+          data-briefing-source
+          target="_blank"
+          rel="noopener nofollow noreferrer"
+          data-event="click_original"
+          hidden
+        ></a>
+      </footer>
+    </dialog>
+    <script
+      type="application/json"
+      id="briefing-modal-payload"
+      data-briefing-payload
+      set:html={modalPayloadJson}
+    ></script>
+    <script src="../scripts/weekly-briefing.ts"></script>
+  </>
+)}
 
 <style>
   .briefing-more-bar {
