@@ -46,7 +46,11 @@
     "9331981e2bbc1b204416bc02a2e7161c",
     "77c460c436551b669deafd7d6f099b31",
     "6c6686c0a35727e0ff2b01951cdc561f",
-    "bf0815b5d73d4343c0b13a636c709452"
+    "bf0815b5d73d4343c0b13a636c709452",
+    "5edb7201b0cbbb1affac067061477782",
+    "3bca9e35d9254969ee7486ecd25e5fa8",
+    "56d34f3b1985325e2b8939b1dca09297",
+    "e494398838d43a195d3a0dfb97e2f512"
   ],
   "redirects": {
     "f709bb149b4a19e10e90a8fe6e2f68fa": "/blog/2026/us-apple-gift-card-guide",
@@ -61,7 +65,11 @@
     "5ca74bf3a00bd0bb118260bdf784dcc7": "/blog/2026/crossover-apple-silicon-without-rosetta",
     "5749931aeaf396ffe04cecf4de45b077": "/blog/2026/open-source-ai-bazi-ziwei-doushu",
     "3fff46d92e864abfb365ed4afd33af11": "/blog/2026/open-source-ai-bazi-ziwei-doushu",
-    "32ef6ef289e1b291b849840911197c88": "/blog/2026/freefall-macos-voice-screen-agent"
+    "32ef6ef289e1b291b849840911197c88": "/blog/2026/freefall-macos-voice-screen-agent",
+    "5edb7201b0cbbb1affac067061477782": "/blog/2026/codex-maxxing-long-running-agent-workflows",
+    "3bca9e35d9254969ee7486ecd25e5fa8": "/blog/2026/opensky-cross-platform-desktop-voice-agent",
+    "56d34f3b1985325e2b8939b1dca09297": "/blog/2026/popagent-local-ui-for-claude-code-and-codex",
+    "e494398838d43a195d3a0dfb97e2f512": "/blog/2026/flyx-zero-dependency-local-llm-engine"
   },
   "path_redirects": {
     "/blog/2026/visa-ok-guide-ai-united": "/blog/2026/us-apple-gift-card-guide",

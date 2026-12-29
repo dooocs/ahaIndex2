@@ -1,0 +1,12 @@
+import type { EditorialBlogInput } from '../types.ts';
+import { c01CodexMaxxing } from './c01-codex-maxxing-long-running-agent-workflows.ts';
+import { c02Opensky } from './c02-opensky-cross-platform-desktop-voice-agent.ts';
+import { c03PopAgent } from './c03-popagent-local-ui-for-claude-code-and-codex.ts';
+import { c04Flyx } from './c04-flyx-zero-dependency-local-llm-engine.ts';
+
+export const WAVE2_EDITORIAL_POSTS: readonly EditorialBlogInput[] = [
+  c01CodexMaxxing,
+  c02Opensky,
+  c03PopAgent,
+  c04Flyx,
+];

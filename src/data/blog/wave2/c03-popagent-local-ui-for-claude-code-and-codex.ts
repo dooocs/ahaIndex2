@@ -1,0 +1,266 @@
+import { bold, bookmark, code, codeBlock, diagram, doc, h2, link, p, ul } from '../doc-kit.ts';
+import { svgArrow, svgBox, svgCanvas, svgPanel } from '../svg-kit.ts';
+import type { EditorialBlogInput } from '../types.ts';
+
+const popagentArchSvg = svgCanvas({
+  prefix: 'c03-arch',
+  height: 312,
+  title: 'PopAgent 零数据库架构：直接挂载本机 CLI 原生会话',
+  subtitle: '不造新 Agent 引擎、不建私有 SQLite、不搬会话上云——随时删掉前端，原 CLI 历史零丢失',
+  footer: '核对版本：duzhenxun/pop-agent v0.6.3（MIT · 54 份 ADR 架构文档 · 支持 macOS DMG / npx CLI / iOS 伴侣端）',
+  body: [
+    svgPanel({ x: 24, y: 74, w: 204, h: 162, title: '本机已装引擎', tag: '原生 JSONL', tone: 'warm' }),
+    svgBox({
+      x: 36,
+      y: 106,
+      w: 180,
+      h: 52,
+      tone: 'neutral',
+      align: 'center',
+      titleSize: 12,
+      bodySize: 10.5,
+      title: 'Claude Code · Codex',
+      lines: ['保留官方工具链与订阅'],
+    }),
+    svgBox({
+      x: 36,
+      y: 168,
+      w: 180,
+      h: 52,
+      tone: 'neutral',
+      align: 'center',
+      titleSize: 12,
+      bodySize: 10.5,
+      title: 'Pi · OpenCode · DSH',
+      lines: ['直读磁盘原生会话文件'],
+    }),
+
+    svgArrow({ prefix: 'c03-arch', x1: 228, y1: 155, x2: 262, y2: 155, tone: 'ink' }),
+
+    svgPanel({ x: 264, y: 74, w: 276, h: 162, title: 'PopAgent 可视化中枢', tag: '零数据库', tone: 'teal' }),
+    svgBox({
+      x: 276,
+      y: 106,
+      w: 252,
+      h: 52,
+      tone: 'teal',
+      stripe: true,
+      titleSize: 12,
+      bodySize: 10.5,
+      title: '推理流透明摊开 + 中途打断',
+      lines: ['思考块/改文件/花费一目了然，随时纠偏'],
+    }),
+    svgBox({
+      x: 276,
+      y: 168,
+      w: 252,
+      h: 52,
+      tone: 'blue',
+      stripe: true,
+      titleSize: 12,
+      bodySize: 10.5,
+      title: '@多引擎只读复核 + 挑轮次分叉',
+      lines: ['跨模型互相挑刺 · 洗掉报错轮次换引擎'],
+    }),
+
+    svgArrow({ prefix: 'c03-arch', x1: 540, y1: 155, x2: 574, y2: 155, tone: 'teal' }),
+
+    svgPanel({ x: 576, y: 74, w: 200, h: 162, title: '同进程扩展面', tag: '本机优先', tone: 'blue' }),
+    svgBox({
+      x: 588,
+      y: 106,
+      w: 176,
+      h: 52,
+      tone: 'neutral',
+      titleSize: 12,
+      bodySize: 10.5,
+      title: '12 视图画布 + 控屏',
+      lines: ['读系统无障碍树按 ID 点击'],
+    }),
+    svgBox({
+      x: 588,
+      y: 168,
+      w: 176,
+      h: 52,
+      tone: 'ochre',
+      titleSize: 12,
+      bodySize: 10.5,
+      title: '离线语音 · Cron · 远程',
+      lines: ['本机设密 + TOTP 手机连回'],
+    }),
+
+    svgBox({
+      x: 24,
+      y: 248,
+      w: 752,
+      h: 34,
+      tone: 'warm',
+      align: 'center',
+      titleSize: 11.5,
+      title: '定位边界：它不是新的大模型算力商，而是给你电脑上装好的 Coding CLI 配一个不锁数据的驾驶舱',
+    }),
+  ].join(''),
+});
+
+const popagentFlowSvg = svgCanvas({
+  prefix: 'c03-flow',
+  height: 296,
+  title: '双引擎实战图解：怎么让 Codex 与 Claude Code 协同不翻车？',
+  subtitle: '解决「单模型自信写 Bug」与「长会话中间踩坑白烧 Token」两大高频痛点',
+  footer: '群聊防护：多 Bot 混编群聊内置跳数上限、反自叫与 Ping-Pong 熔断 5 道护栏，防死循环烧钱',
+  body: [
+    svgBox({
+      x: 24,
+      y: 94,
+      w: 206,
+      h: 124,
+      tone: 'warm',
+      stripe: true,
+      titleSize: 12.5,
+      bodySize: 10.5,
+      title: '当前开发主会话',
+      lines: ['例如 Codex 已跑 10 轮：', '✓ 第 1–3 轮：定接口', '✗ 第 4–7 轮：排环境报错', '✓ 第 8–10 轮：完成改码'],
+    }),
+
+    svgArrow({ prefix: 'c03-flow', x1: 230, y1: 124, x2: 274, y2: 112, tone: 'blue' }),
+    svgArrow({ prefix: 'c03-flow', x1: 230, y1: 186, x2: 274, y2: 198, tone: 'teal' }),
+
+    svgPanel({ x: 276, y: 74, w: 500, h: 78, title: '玩法 A：输入框敲 @claude @opencode 硬只读交叉挑刺', tag: '不污染工作区', tone: 'blue' }),
+    svgBox({
+      x: 290,
+      y: 102,
+      w: 472,
+      h: 38,
+      tone: 'neutral',
+      titleSize: 11.5,
+      title: '物理禁止修改文件与原历史 → 并行输出独立评审卡 + 共识/分歧对照表',
+    }),
+
+    svgPanel({ x: 276, y: 166, w: 500, h: 78, title: '玩法 B：打开「挑选轮次分叉」洗掉废话跨引擎接力', tag: '省 Token', tone: 'teal' }),
+    svgBox({
+      x: 290,
+      y: 194,
+      w: 472,
+      h: 38,
+      tone: 'neutral',
+      titleSize: 11.5,
+      title: '一键剔除第 4–7 轮报错废话 → 仅带干净上下文无缝分叉给 Claude 继续写',
+    }),
+  ].join(''),
+});
+
+const popagentRulesSvg = svgCanvas({
+  prefix: 'c03-rules',
+  height: 256,
+  title: '三条工程硬纪律与桌面/远程安全门禁',
+  subtitle: '所有远程与自动化能力均受物理本机前置开关约束',
+  footer: '远程锁死策略：密码连错 3 次落盘锁定 30 分钟（重启进程亦不解锁），随时可单端踢掉远程浏览器',
+  body: [
+    svgBox({
+      x: 24,
+      y: 80,
+      w: 238,
+      h: 130,
+      tone: 'teal',
+      badge: '纪律 01',
+      titleSize: 12.5,
+      bodySize: 10.5,
+      title: '不引数据库',
+      lines: ['只读写各引擎原生 JSONL', '不搞云端账号同步绑架', '终端与网页随时无缝切换'],
+    }),
+    svgBox({
+      x: 281,
+      y: 80,
+      w: 238,
+      h: 130,
+      tone: 'blue',
+      badge: '纪律 02',
+      titleSize: 12.5,
+      bodySize: 10.5,
+      title: '不假装 · 拒填密码',
+      lines: ['能力矩阵自动隐藏缺失功能', '桌面控屏读系统无障碍树', '代码层写死拒填一切密码框'],
+    }),
+    svgBox({
+      x: 538,
+      y: 80,
+      w: 238,
+      h: 130,
+      tone: 'accent',
+      badge: '纪律 03',
+      titleSize: 12.5,
+      bodySize: 10.5,
+      title: '不越界（本机先设密）',
+      lines: ['禁止从远程端首次设置密码', '开公网中继建议绑 TOTP', '支持自建中继替换官方节点'],
+    }),
+  ].join(''),
+});
+
+export const c03PopAgent: EditorialBlogInput = {
+  id: 'c0300000-2026-4203-8000-000000000003',
+  slug: '2026/popagent-local-ui-for-claude-code-and-codex',
+  publishedAt: '2026-12-29T10:30:00+08:00',
+  publishedUpdatedAt: '2026-12-29T10:30:00+08:00',
+  title: 'PopAgent 本地总控台',
+  summary: '三张图拆解 MIT 开源项目 PopAgent（duzhenxun/pop-agent）：零数据库直读 Claude Code 与 Codex 原生会话、中途打断纠偏、@多引擎只读交叉复核与挑轮次跨引擎分叉。',
+  tags: ['AI', 'Agent工程', 'macOS', '开源工具'],
+  doc: doc(
+    p(
+      bold('PopAgent'),
+      '（',
+      code('duzhenxun/pop-agent'),
+      '，MIT 开源，含 54 份 ADR 架构记录，已迭代至 ',
+      code('v0.6.3'),
+      '）切中了一个很具体的痛点：当你电脑上同时装了 ',
+      code('Claude Code'),
+      '、',
+      code('Codex CLI'),
+      '、',
+      code('OpenCode'),
+      ' 或 ',
+      code('Pi'),
+      ' 时，终端滚屏看不清推理与改文件全貌，怎么在不引入重型云端平台的前提下，给它们配一套透明、可随时插手纠偏的本地总控台。',
+    ),
+    h2('零数据库挂载架构'),
+    diagram(popagentArchSvg, '图 1：PopAgent 直接挂载各 CLI 引擎原生 JSONL 会话，不建私有库'),
+    h2('跨引擎挑刺与分叉'),
+    diagram(popagentFlowSvg, '图 2：@多引擎硬只读复核与剔除废话轮次后的跨引擎无缝交接'),
+    p(
+      '把这套跨模型复核机制和 ',
+      link('Codex 长任务白皮书', '/blog/2026/codex-maxxing-long-running-agent-workflows', true),
+      ' 里的 ',
+      code('GOAL.md'),
+      ' 验收法结合起来，非常适合一人开发者做关键代码上线前的双盲自检。',
+    ),
+    h2('三条安全硬纪律'),
+    diagram(popagentRulesSvg, '图 3：不引数据库、无障碍树控屏拒填密码与物理本机前置设密规则'),
+    h2('启动与远程设密'),
+    codeBlock(
+      `# 方式 A：macOS 直接从 GitHub Releases 下载 v0.6.3 .dmg 拖入 Applications
+# 方式 B：命令行一键启动本地 Web 总控台（自动识别本机已装的 claude / codex / opencode / pi）
+npx pop-agent
+
+# 开启局域网或手机远程连回前的两步必做动作：
+# 1. 先在本机页面设置强密码并绑定 6 位 TOTP 动态口令（程序拒绝远程首次设密）
+# 2. 需要低成本副引擎做 @交叉复核时，可接 OpenCode + 官方免费 API 额度`,
+      'bash',
+      { label: '启动与远程安全配置' },
+    ),
+    ul([
+      [bold('算力搭配提示：'), 'PopAgent 本身只是本地驾驶舱，不含模型额度；想给多引擎 PK 配一个零成本评审员，可去 ', link('福利栏目（/deals）', '/deals', true), ' 挑核验可用的免费大模型 API 挂载到 OpenCode 或 Pi。'],
+    ]),
+    h2('官方仓库与演示站'),
+    bookmark({
+      url: 'https://github.com/duzhenxun/pop-agent',
+      title: 'duzhenxun/pop-agent',
+      description: 'MIT 开源的无数据库 Coding Agent 本地可视化总控台，支持 Claude Code、Codex、OpenCode、Pi 与 DSH。',
+      tip: '仓库 docs/adr/ 目录下的 50+ 篇架构决策文档非常值得一读。',
+      tags: 'PopAgent, Claude Code, Codex',
+    }),
+    bookmark({
+      url: 'https://pop.xs25.cn/',
+      title: 'PopAgent 界面预览与文档站',
+      description: '查看多引擎交叉复核、挑轮次分叉、12 视图画布与手机远程面板实机截图。',
+      tags: '官方文档, 界面预览',
+    }),
+  ),
+};
