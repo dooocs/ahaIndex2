@@ -196,7 +196,7 @@ export const c02Opensky: EditorialBlogInput = {
   slug: '2026/opensky-cross-platform-desktop-voice-agent',
   publishedAt: '2026-12-29T10:15:00+08:00',
   publishedUpdatedAt: '2026-12-29T10:15:00+08:00',
-  title: 'Opensky 开源桌面语音代理图解与避坑',
+  title: 'Opensky 桌面语音代理',
   summary: '三张图看清 9.5k+ Star 跨平台桌面语音代理 Opensky（saadkamal/opensky）：与同名仓库 Abhishek764/opensky 和 Freefall 的选型辨析、1.9GB 纯离线架构，以及语音隐私与后台更新避坑。',
   tags: ['AI', '开源工具', '语音代理', '跨平台'],
   doc: doc(
@@ -209,7 +209,7 @@ export const c02Opensky: EditorialBlogInput = {
       code('saadkamal/opensky'),
       '。',
     ),
-    h2('1. 先认准仓库：同名库与竞品选型'),
+    h2('同名仓库与选型'),
     diagram(openskyPickSvg, '图 1：两个同名 Opensky 仓库与 Freefall / OpenAI Skydive 一眼对比'),
     p(
       '纯 Mac 用户如果更看重「快慢双模型流式点击 + 四档安全放权沙盒」，可以直接看 ',
@@ -220,11 +220,11 @@ export const c02Opensky: EditorialBlogInput = {
       code('saadkamal/opensky'),
       '。',
     ),
-    h2('2. 架构图解：为什么既能纯离线又点得准？'),
+    h2('离线语音控屏架构'),
     diagram(openskyArchSvg, '图 2：Opensky 控件编号读屏、四选一模型路由与三端执行管线'),
-    h2('3. 装完必查：三条隐私与运维防线'),
+    h2('三条隐私与环境防线'),
     diagram(openskySafeSvg, '图 3：语音外发核查、后台更新流量与 Linux 单屏限制'),
-    h2('4. 校验安装与本地模型联动'),
+    h2('校验与本机自检'),
     codeBlock(
       `# 1. 下载后先核对官方 SHA-256（以 Linux AppImage v0.9.19 为例）
 sha256sum -c SHA256SUMS --ignore-missing

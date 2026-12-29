@@ -233,7 +233,7 @@ export const c04Flyx: EditorialBlogInput = {
   slug: '2026/flyx-zero-dependency-local-llm-engine',
   publishedAt: '2026-12-29T10:45:00+08:00',
   publishedUpdatedAt: '2026-12-29T10:45:00+08:00',
-  title: 'FLYX 单文件本地大模型推理引擎实测',
+  title: 'FLYX 本地推理引擎',
   summary: '三张图看懂 Apache-2.0 开源引擎 FLYX（enwove/flyx v0.4.3）：静态内嵌 CUDA 13 的 ~83MB 单文件零依赖架构、DFlash2 投机解码多卡吞吐数据，以及与 Basalt / Ollama / vLLM 的硬件选型边界。',
   tags: ['AI', '本地推理', 'GGUF', '投机解码'],
   doc: doc(
@@ -247,11 +247,11 @@ export const c04Flyx: EditorialBlogInput = {
       bold('~82.7 MB'),
       ' 可执行文件（早期版本约 57 MB），机器只需 NVIDIA `≥ 580` 驱动即可双击开跑。',
     ),
-    h2('1. 架构图解：单文件零依赖推理管线'),
+    h2('单文件零依赖架构'),
     diagram(flyxArchSvg, '图 1：FLYX 从单文件静态链接、23 卡自动调优到双协议 Agent 接口的管线'),
-    h2('2. 实测吞吐：DFlash2 投机解码速度对比'),
+    h2('五卡投机解码实测'),
     diagram(flyxBenchSvg, '图 2：FLYX 在五张显卡上的官方实测生成吞吐（100% 逐 Token 等价于普通解码）'),
-    h2('3. 硬件选型：FLYX vs Basalt vs Ollama'),
+    h2('按显卡三秒选引擎'),
     diagram(flyxPickSvg, '图 3：按显卡架构与并发需求选择最合适的本地推理后端'),
     p(
       '如果你手头正好是 RTX 50 系显卡且想进一步对比 Blackwell 专属方案，可以对照阅读 ',
@@ -260,7 +260,7 @@ export const c04Flyx: EditorialBlogInput = {
       link('福利栏目（/deals）', '/deals', true),
       ' 领免费大模型 API 喂给编程工具更省心。',
     ),
-    h2('4. 三步启动并直连 Claude Code'),
+    h2('快速启动与接 Agent'),
     codeBlock(
       `# 1. Linux 解压即跑（Windows 直接双击 flyx-0.4.3-windows-x86_64-cuda13.exe）
 ./bin/flyx serve unsloth/Muse-Glimmer-1.5-30B-GGUF:UD-IQ2_M

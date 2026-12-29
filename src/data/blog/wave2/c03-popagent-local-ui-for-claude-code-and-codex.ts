@@ -200,7 +200,7 @@ export const c03PopAgent: EditorialBlogInput = {
   slug: '2026/popagent-local-ui-for-claude-code-and-codex',
   publishedAt: '2026-12-29T10:30:00+08:00',
   publishedUpdatedAt: '2026-12-29T10:30:00+08:00',
-  title: 'PopAgent 本地 Agent 总控台图解',
+  title: 'PopAgent 本地总控台',
   summary: '三张图拆解 MIT 开源项目 PopAgent（duzhenxun/pop-agent）：零数据库直读 Claude Code 与 Codex 原生会话、中途打断纠偏、@多引擎只读交叉复核与挑轮次跨引擎分叉。',
   tags: ['AI', 'Agent工程', 'macOS', '开源工具'],
   doc: doc(
@@ -220,20 +220,20 @@ export const c03PopAgent: EditorialBlogInput = {
       code('Pi'),
       ' 时，终端滚屏看不清推理与改文件全貌，怎么在不引入重型云端平台的前提下，给它们配一套透明、可随时插手纠偏的本地总控台。',
     ),
-    h2('1. 架构图解：零数据库直读原生会话'),
+    h2('零数据库挂载架构'),
     diagram(popagentArchSvg, '图 1：PopAgent 直接挂载各 CLI 引擎原生 JSONL 会话，不建私有库'),
-    h2('2. 多引擎协同：交叉挑刺与挑轮次分叉'),
+    h2('跨引擎挑刺与分叉'),
     diagram(popagentFlowSvg, '图 2：@多引擎硬只读复核与剔除废话轮次后的跨引擎无缝交接'),
     p(
       '把这套跨模型复核机制和 ',
-      link('OpenAI Codex 长任务白皮书', '/blog/2026/codex-maxxing-long-running-agent-workflows', true),
+      link('Codex 长任务白皮书', '/blog/2026/codex-maxxing-long-running-agent-workflows', true),
       ' 里的 ',
       code('GOAL.md'),
       ' 验收法结合起来，非常适合一人开发者做关键代码上线前的双盲自检。',
     ),
-    h2('3. 安全护栏：三条硬纪律'),
+    h2('三条安全硬纪律'),
     diagram(popagentRulesSvg, '图 3：不引数据库、无障碍树控屏拒填密码与物理本机前置设密规则'),
-    h2('4. 一键启动与安全核查'),
+    h2('启动与远程设密'),
     codeBlock(
       `# 方式 A：macOS 直接从 GitHub Releases 下载 v0.6.3 .dmg 拖入 Applications
 # 方式 B：命令行一键启动本地 Web 总控台（自动识别本机已装的 claude / codex / opencode / pi）

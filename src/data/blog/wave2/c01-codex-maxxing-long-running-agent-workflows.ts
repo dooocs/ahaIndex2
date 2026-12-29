@@ -211,7 +211,7 @@ export const c01CodexMaxxing: EditorialBlogInput = {
   slug: '2026/codex-maxxing-long-running-agent-workflows',
   publishedAt: '2026-12-29T10:00:00+08:00',
   publishedUpdatedAt: '2026-12-29T10:00:00+08:00',
-  title: 'OpenAI Codex 长任务白皮书图解',
+  title: 'Codex 长任务白皮书',
   summary: '三张图拆解 OpenAI 官方 27 页《Codex-maxxing for long-running work》白皮书与 Jason Liu 实战体系：置顶会话、Git 记忆库、Heartbeat 定时巡检、GOAL/PLAN/WORKLOG 三分离与五级授权边界。',
   tags: ['AI', 'Agent工程', 'Codex', '工作流'],
   doc: doc(
@@ -226,10 +226,10 @@ export const c01CodexMaxxing: EditorialBlogInput = {
       bold('《Codex-maxxing for long-running work》'),
       '。它解决的核心痛点很直接：当任务从 10 分钟改函数变成跨几天的重构或项目跟进时，怎样让 AI 不失忆、不瞎改、不假装完工。',
     ),
-    h2('1. 全局架构：六层长任务闭环'),
+    h2('六层长任务闭环'),
     diagram(codexLoopSvg, '图 1：Codex-maxxing 六层工作流——把聊天、记忆、定时心跳与验收彻底解耦'),
     quote('核心思路：代码放业务仓库，人物偏好、历史拍板与未闭环事项单独放进一个 Git 托管的 Markdown 记忆仓；每次唤醒同一置顶会话（Heartbeat），让工作在你离开电脑后继续推进。'),
-    h2('2. 防跑偏契约：三文件分离法'),
+    h2('三文件分离契约'),
     diagram(codexFilesSvg, '图 2：GOAL.md、PLAN.md 与 WORKLOG.md 三分离契约及三类执行面分工'),
     p(
       '如果你本机同时跑着 ',
@@ -242,9 +242,9 @@ export const c01CodexMaxxing: EditorialBlogInput = {
       link('Billion-Context', '/blog/2026/billion-context-llm-compression', true),
       ' 守住超长会话的前缀缓存命中率。',
     ),
-    h2('3. 安全边界：五级动作授权阶梯'),
+    h2('五级动作授权门禁'),
     diagram(codexGatesSvg, '图 3：把「准备决策材料」与「产生外部后果」严格切开的五级门禁'),
-    h2('4. 最小目录与 GOAL.md 模板'),
+    h2('最小目录与模板'),
     codeBlock(
       `# 1. 独立于代码仓的 Git 记忆库目录
 workspace-vault/
