@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-29T08:28:22.284121+08:00",
+  "checkedAt": "2026-12-29T19:28:33.180454+08:00",
   "collectedAt": "2026-12-29T07:18:36.351696+08:00",
   "offers": [
     {
@@ -24,8 +24,8 @@
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
         "score": 85
       },
-      "reviewedAt": "2026-12-29T08:28:22.284121+08:00",
-      "validUntil": "2027-01-05T08:28:22.284121+08:00",
+      "reviewedAt": "2026-12-29T19:28:33.180454+08:00",
+      "validUntil": "2027-01-05T19:28:33.180454+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -46,10 +46,10 @@
         ],
         "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 78
+        "score": 82
       },
-      "reviewedAt": "2026-12-29T08:28:22.284121+08:00",
-      "validUntil": "2027-01-05T08:28:22.284121+08:00",
+      "reviewedAt": "2026-12-29T19:28:33.180454+08:00",
+      "validUntil": "2027-01-05T19:28:33.180454+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     },
     {
@@ -72,8 +72,8 @@
         "alternative": "下单前和已有会员红包比较实付金额。",
         "score": 65
       },
-      "reviewedAt": "2026-12-29T08:28:22.284121+08:00",
-      "validUntil": "2026-12-30T08:28:22.284121+08:00",
+      "reviewedAt": "2026-12-29T19:28:33.180454+08:00",
+      "validUntil": "2026-12-30T19:28:33.180454+08:00",
       "origin": "2dbc523bd956deba719ce53b"
     }
   ],
@@ -471,6 +471,20 @@
       "until": 1798586316351
     },
     {
+      "id": "eb2925486646ff2b5f4ddb8b",
+      "group": "deal",
+      "name": "杭州市文化广电旅游局：杭州演艺券：购票5折最高减500",
+      "use": "出行优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4637.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-02-22 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
       "id": "dfd24389fcda22423b25572c",
       "group": "deal",
       "name": "农行信用卡支付宝首绑优惠（2027年1-4月）",
@@ -677,6 +691,34 @@
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "dfdc9bc0b48353215ec18092",
+      "group": "deal",
+      "name": "长白山管委会商务局：长白山消费券：满100减15元起",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4621.html",
+      "quota": "满100减15元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "a627953284ce2e20645a0a01",
+      "group": "deal",
+      "name": "长沙市商务局：长沙福满星城券：8折最高减50",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4625.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-02-14 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -1059,6 +1101,20 @@
       "until": 1798586316351
     },
     {
+      "id": "4240593fc103e2b04495d651",
+      "group": "deal",
+      "name": "东乌珠穆沁旗工业和信息化局：东乌消费券：满300减60元起",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4639.html",
+      "quota": "满300减60元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-02-05 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
       "id": "8679230f7379ce175af87c5a",
       "group": "deal",
       "name": "宿州野生动物园：车票立减20元",
@@ -1073,30 +1129,16 @@
       "until": 1798586316351
     },
     {
-      "id": "eb2925486646ff2b5f4ddb8b",
+      "id": "2cd26e6eaf505a40daba8a5a",
       "group": "deal",
-      "name": "杭州市文化广电旅游局：杭州演艺券：购票5折最高减500",
-      "use": "出行优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4637.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-22 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "a627953284ce2e20645a0a01",
-      "group": "deal",
-      "name": "长沙市商务局：长沙福满星城券：8折最高减50",
+      "name": "上海市杨浦区商务委员会：杨浦杨MALL券：满100减10元起",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4625.html",
-      "quota": "优惠待确认",
+      "url": "https://bank.vooqqqm.com/activities/4616.html",
+      "quota": "满100减10元",
       "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-14 00:00（北京时间）",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -1521,20 +1563,6 @@
       "until": 1798586316351
     },
     {
-      "id": "4238f2744490818580037962",
-      "group": "deal",
-      "name": "BriefFeed",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/d9YjemZkGXZnLP5Z",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
       "id": "c63612787c94f5d2852cecdd",
       "group": "deal",
       "name": "2027年1月至3月邮储信用卡“越刷越精彩，万元享好礼...",
@@ -1675,20 +1703,6 @@
       "until": 1798586316351
     },
     {
-      "id": "8ae914f3b28fbca56329ca4d",
-      "group": "deal",
-      "name": "中国银联：银联手机Pay：境外2%月减200元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4635.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
       "id": "77862ee35e3e7c92aa8af78c",
       "group": "deal",
       "name": "中山市紫马岭动物园：中山紫马岭：属羊姓杨0元免票",
@@ -1703,16 +1717,16 @@
       "until": 1798586316351
     },
     {
-      "id": "2d099218bdb547ac9c13ecd0",
+      "id": "8e0615afeba4bb39eaedb817",
       "group": "deal",
-      "name": "华夏借记卡：境外减1%月封顶100元",
+      "name": "中国银联：天津银联Pay：地铁5折最高减1元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4633.html",
+      "url": "https://bank.vooqqqm.com/activities/4617.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-10 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -1731,6 +1745,20 @@
       "until": 1798586316351
     },
     {
+      "id": "0ea60b7e2591c07bcb8e6845",
+      "group": "deal",
+      "name": "中共天水市委宣传部：天水电影券：满25减20元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4624.html",
+      "quota": "满25减20元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2026-12-31 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
       "id": "c8a7a62839c664a6710898f0",
       "group": "deal",
       "name": "民生银行借记卡：就医满50减10元",
@@ -1745,16 +1773,16 @@
       "until": 1798586316351
     },
     {
-      "id": "0f0315172d4be869018c3f36",
+      "id": "797d07295f03cf1dbf65835b",
       "group": "deal",
-      "name": "农业银行汽水音乐借记卡：满18元领月卡",
+      "name": "上海银行信用卡：上海公交地铁5折",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4610.html",
+      "url": "https://bank.vooqqqm.com/activities/4612.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2028-01-01 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -1773,6 +1801,20 @@
       "until": 1798586316351
     },
     {
+      "id": "3751f603cfcc4e020c2ffb1b",
+      "group": "deal",
+      "name": "椒江姜补市集：满20减10元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4630.html",
+      "quota": "满20减10元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
       "id": "52904e31ed73e31e2087e229",
       "group": "deal",
       "name": "九江借记卡：喜刷刷满28减8元",
@@ -1783,20 +1825,6 @@
       "cycle": "限时活动",
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "dfdc9bc0b48353215ec18092",
-      "group": "deal",
-      "name": "长白山管委会商务局：长白山消费券：满100减15元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4621.html",
-      "quota": "满100减15元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -2193,20 +2221,6 @@
       "until": 1798586316351
     },
     {
-      "id": "4f52bf2801033dad55606394",
-      "group": "deal",
-      "name": "My Tracker: Habit Calendar",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/BkQR6Wy63p1mrX1e",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
       "id": "e3eb3759d7aa00acb1af5f71",
       "group": "deal",
       "name": "TODO.md - Markdown Task List",
@@ -2227,20 +2241,6 @@
       "use": "应用优惠",
       "domain": "mergeek.com",
       "url": "https://mergeek.com/projects/BkQR6WyEYL6WrX1e",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "42c396a40dd6ea6e64be074d",
-      "group": "deal",
-      "name": "RemindMe: Personal Assistant",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/d9YjemZPk15ALP5Z",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2319,26 +2319,12 @@
       "until": 1798586316351
     },
     {
-      "id": "a0395713961724742bb888b4",
+      "id": "4238f2744490818580037962",
       "group": "deal",
-      "name": "健身任务日常例程",
+      "name": "BriefFeed",
       "use": "应用优惠",
       "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/yDOarnxlZJvnBj6Q",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "52545ead633ef91022d68161",
-      "group": "deal",
-      "name": "言历 DictlyCal",
-      "use": "应用优惠",
-      "domain": "mergeek.com",
-      "url": "https://mergeek.com/projects/ZG9o3n3xjBbAKMqg",
+      "url": "https://mergeek.com/projects/d9YjemZkGXZnLP5Z",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2357,6 +2343,20 @@
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "8ae914f3b28fbca56329ca4d",
+      "group": "deal",
+      "name": "中国银联：银联手机Pay：境外2%月减200元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4635.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -2389,44 +2389,30 @@
       "until": 1798586316351
     },
     {
-      "id": "8e0615afeba4bb39eaedb817",
+      "id": "2d099218bdb547ac9c13ecd0",
       "group": "deal",
-      "name": "中国银联：天津银联Pay：地铁5折最高减1元",
+      "name": "华夏借记卡：境外减1%月封顶100元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4617.html",
+      "url": "https://bank.vooqqqm.com/activities/4633.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-04-10 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
     {
-      "id": "3cbf7f9bb34fdbee8ecf19c2",
+      "id": "0f0315172d4be869018c3f36",
       "group": "deal",
-      "name": "中国银联：银联卡：阪急满20万减8000日元",
+      "name": "农业银行汽水音乐借记卡：满18元领月卡",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4636.html",
+      "url": "https://bank.vooqqqm.com/activities/4610.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-11 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "0ea60b7e2591c07bcb8e6845",
-      "group": "deal",
-      "name": "中共天水市委宣传部：天水电影券：满25减20元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4624.html",
-      "quota": "满25减20元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2026-12-31 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2028-01-01 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -2459,54 +2445,26 @@
       "until": 1798586316351
     },
     {
-      "id": "797d07295f03cf1dbf65835b",
-      "group": "deal",
-      "name": "上海银行信用卡：上海公交地铁5折",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4612.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "4240593fc103e2b04495d651",
-      "group": "deal",
-      "name": "东乌珠穆沁旗工业和信息化局：东乌消费券：满300减60元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4639.html",
-      "quota": "满300减60元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-02-05 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "2cd26e6eaf505a40daba8a5a",
-      "group": "deal",
-      "name": "上海市杨浦区商务委员会：杨浦杨MALL券：满100减10元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4616.html",
-      "quota": "满100减10元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
       "id": "722407a691232bb17cfef7dc",
       "group": "deal",
       "name": "佛教音乐：净化心灵，聆听天籁之音",
       "use": "应用限免",
       "domain": "zw.applecompare.com",
       "url": "https://zw.applecompare.com/free/app/942257403",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "4f52bf2801033dad55606394",
+      "group": "deal",
+      "name": "My Tracker: Habit Calendar",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/BkQR6Wy63p1mrX1e",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2529,12 +2487,54 @@
       "until": 1798586316351
     },
     {
+      "id": "42c396a40dd6ea6e64be074d",
+      "group": "deal",
+      "name": "RemindMe: Personal Assistant",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/d9YjemZPk15ALP5Z",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "a0395713961724742bb888b4",
+      "group": "deal",
+      "name": "健身任务日常例程",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/yDOarnxlZJvnBj6Q",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
       "id": "e774ea0e3cf62b090de596e1",
       "group": "deal",
       "name": "Interval Timer - OneTime",
       "use": "应用优惠",
       "domain": "mergeek.com",
       "url": "https://mergeek.com/projects/BkQR6WyEXy4WrX1e",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "52545ead633ef91022d68161",
+      "group": "deal",
+      "name": "言历 DictlyCal",
+      "use": "应用优惠",
+      "domain": "mergeek.com",
+      "url": "https://mergeek.com/projects/ZG9o3n3xjBbAKMqg",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
@@ -2553,6 +2553,20 @@
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798586316351
+    },
+    {
+      "id": "3cbf7f9bb34fdbee8ecf19c2",
+      "group": "deal",
+      "name": "中国银联：银联卡：阪急满20万减8000日元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4636.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-11 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
@@ -2581,20 +2595,6 @@
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798586316351
-    },
-    {
-      "id": "3751f603cfcc4e020c2ffb1b",
-      "group": "deal",
-      "name": "椒江姜补市集：满20减10元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4630.html",
-      "quota": "满20减10元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
       "source": "news",
       "until": 1798586316351
     },
