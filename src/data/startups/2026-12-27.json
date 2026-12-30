@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "liinks",
+    "name": "Liinks",
+    "url": "https://www.liinks.co/",
+    "founders": [
+      "Charlie Clark"
+    ],
+    "team": "独立开发",
+    "category": "网站服务",
+    "model": "订阅制",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-10-21",
+        "usd": 31500,
+        "source": "https://www.starterstory.com/stories/how-i-built-it-30k-month-micro-saas"
+      }
+    ],
+    "topics": [
+      "小而美的网站"
+    ],
+    "summary": "向创作者、专业人士和小企业销售个人主页与链接聚合工具，把社交账号、作品、产品和预约入口放进一个可定制的移动网页，替代零散的个人简介链接。",
+    "story": "软件工程师 Charlie Clark 把 Liinks 当作业余项目开发，给自己两周时间做一个更重视设计的 Linktree 替代品。产品不只列出社交链接，还支持多页面、内容区块和定制布局，服务希望把线上身份、作品与商业入口集中展示的个人和品牌。Starter Story 于 2026 年 10 月 21 日发布的访谈中，Charlie 展示了 Stripe 仪表盘，并自述月度经常性收入约为 31,500 美元；这属于创始人在访谈中的展示与自述，不代表本站独立核验支付账户。",
+    "takeaway": "低价工具不一定只能靠不断拉新增长。Liinks 把月价从 4 美元提高到 5 美元后，创始人称新增 MRR 接近 5,000 美元。可以在自己的轻量 SaaS 上做小幅分组提价，跟踪转化、退款、流失和每用户收入，验证用户是否愿意为更好的呈现与定制付费。"
+  },
+  {
+    "slug": "bazzly",
+    "name": "Bazzly",
+    "url": "https://www.bazzly.ai/",
+    "founders": [
+      "Filip Panoski"
+    ],
+    "team": "2 人",
+    "category": "营销工具",
+    "model": "订阅与用量",
+    "kind": "媒体访谈",
+    "metric": "MRR",
+    "history": [
+      {
+        "date": "2026-11-22",
+        "usd": 40000,
+        "qualifier": "超过",
+        "source": "https://www.starterstory.com/stories/this-micro-saas-grew-5k-per-week"
+      }
+    ],
+    "topics": [
+      "小而美的网站"
+    ],
+    "summary": "向 SaaS 创始人和小型营销团队销售 Reddit 获客工具，自动发现用户正在寻找相关产品的讨论并辅助回复，减少创始人手动蹲守社区、寻找潜在客户的时间。",
+    "story": "Filip Panoski 先后做过多个没有收入的副项目，后来把重心从写代码转向公开分享、访谈潜在客户和验证分发渠道，做出 Bazzly。它监测 Reddit 上与客户需求相关的帖子，起草并发布产品回复，也提供额外用量额度。产品官网列出每个项目每月 199 美元的订阅方案。Starter Story 于 2026 年 11 月 22 日发布的访谈中，创作者在录制后追加更新：Filip 自述 Bazzly 的 MRR 已超过 40,000 美元。该数字为创始人访谈自述，不是支付平台独立核验结果。",
+    "takeaway": "技术产品的增长瓶颈可能是分发，而不是功能。先找出客户已经聚集、且会主动描述购买需求的社区，再验证从需求帖子到有效线索、试用和付费的完整转化；不要只统计自动回复数量。"
+  },
+  {
+    "slug": "bustem",
+    "name": "Bustem",
+    "url": "https://bustem.com/",
+    "founders": [
+      "Oliver Brocato"
+    ],
+    "team": "10 人以上",
+    "category": "企业服务",
+    "model": "服务订阅",
+    "kind": "媒体访谈",
+    "metric": "月营收",
+    "history": [
+      {
+        "date": "2026-11-18",
+        "usd": 600000,
+        "qualifier": "约",
+        "source": "https://www.starterstory.com/stories/how-i-built-it-600k-month-saas"
+      }
+    ],
+    "summary": "向电商品牌收取品牌保护服务费用，利用自动化扫描发现仿冒商品、盗用图片、克隆网站和未经授权的卖家，再由人工团队推进投诉与下架，帮助品牌保护销售与声誉。",
+    "story": "Oliver Brocato 创办 Bustem，解决电商品牌在线上被复制商品图片、仿冒店铺和未经授权卖家侵害的问题。最初的自助工具只把侵权线索交给客户自行处理，约 30 个测试品牌几乎没有真正使用，因为后续举报和下架太费时间。团队因此转向交付结果：用 AI 与自动化扫描线索，再由分析师、执行人员和客户成功团队完成处理。Starter Story 于 2026 年 11 月 18 日发布的访谈中，Oliver 自述业务月营收约 600,000 美元，团队超过 50 人、服务 180 多个品牌；访谈描述的是软件与人工服务混合业务，因此这里记录为月营收，而不是 MRR 或利润。",
+    "takeaway": "企业客户未必愿意为一个发现问题的仪表盘付费，却可能愿意为问题真正解决买单。可以先选一个高频侵权渠道，测量从发现到下架的平均时间、客户节省的人工工时和追回的销售额，再判断哪些环节值得软件化、哪些仍需要人工服务。"
+  }
+]
