@@ -26,6 +26,7 @@ const EXPECTED_WAVE2_SLUGS = [
   '2026/opensky-cross-platform-desktop-voice-agent',
   '2026/popagent-local-ui-for-claude-code-and-codex',
   '2026/flyx-zero-dependency-local-llm-engine',
+  '2026/universal-epic-income-future-civilization',
 ];
 
 const EXPECTED_EDITORIAL_SLUGS = [
