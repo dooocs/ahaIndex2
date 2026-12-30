@@ -1,5 +1,5 @@
 import { bold, bookmark, diagram, doc, h2, h3, p, quote, table, ul } from '../doc-kit.ts';
-import { svgArrow, svgBox, svgCanvas, svgPanel, svgPathArrow, svgStep } from '../svg-kit.ts';
+import { svgArrow, svgBox, svgCanvas, svgPanel, svgPathArrow } from '../svg-kit.ts';
 import type { EditorialBlogInput } from '../types.ts';
 
 const ueiEquationSvg = svgCanvas({
@@ -92,14 +92,16 @@ const postMoneyTimelineSvg = svgCanvas({
   subtitle: '当调动他人汗水的「工资欠条」失去中介意义，能源（瓦特）与算力（FLOPs）接管经济底座',
   footer: '终极分化：99% 的工业品与专业服务像自来水一样按需取用；唯独绝版地段、历史真迹与真人在场愈发昂贵',
   body: [
-    svgStep({
+    svgBox({
       x: 24,
       y: 76,
       w: 176,
       h: 158,
-      num: '01',
+      badge: '第一幕 · 01',
       title: '2026–2028',
       tone: 'blue',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: [
         '认知智能率先廉价化',
         '长程 Agent 接管白领流',
@@ -108,14 +110,16 @@ const postMoneyTimelineSvg = svgCanvas({
       ],
     }),
     svgArrow({ prefix: 'c05-timeline', x1: 200, y1: 155, x2: 216, y2: 155, tone: 'blue' }),
-    svgStep({
+    svgBox({
       x: 216,
       y: 76,
       w: 176,
       h: 158,
-      num: '02',
+      badge: '第二幕 · 02',
       title: '2029–2032',
       tone: 'ochre',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: [
         '人形机器人自复制拐点',
         '整机成本跌破入门轿车',
@@ -124,14 +128,16 @@ const postMoneyTimelineSvg = svgCanvas({
       ],
     }),
     svgArrow({ prefix: 'c05-timeline', x1: 392, y1: 155, x2: 408, y2: 155, tone: 'ochre' }),
-    svgStep({
+    svgBox({
       x: 408,
       y: 76,
       w: 176,
       h: 158,
-      num: '03',
+      badge: '第三幕 · 03',
       title: '2033–2036',
       tone: 'accent',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: [
         '传统雇佣与时薪制瓦解',
         '为生存打卡的岗位退场',
@@ -140,14 +146,16 @@ const postMoneyTimelineSvg = svgCanvas({
       ],
     }),
     svgArrow({ prefix: 'c05-timeline', x1: 584, y1: 155, x2: 600, y2: 155, tone: 'teal' }),
-    svgStep({
+    svgBox({
       x: 600,
       y: 76,
       w: 176,
       h: 158,
-      num: '04',
+      badge: '第四幕 · 04',
       title: '2037–2040+',
       tone: 'teal',
+      titleSize: 12.5,
+      bodySize: 10.5,
       lines: [
         '焦耳本位与全民丰裕期',
         '衣食住医教纳入公共配额',
