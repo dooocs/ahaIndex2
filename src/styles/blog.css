@@ -273,6 +273,7 @@
 .blog-frame .story-tag[data-tone="project"] { background: #e6ebe6; color: #4a6352; }
 .blog-frame .story-tag[data-tone="ai"] { background: #f3e7e6; color: #9e3b3b; }
 .blog-frame .story-tag[data-tone="curated"] { background: #e8ece7; color: #3d5e52; }
+.blog-frame .story-tag[data-tone="forecast"] { background: #e5ecf4; color: #244766; }
 .blog-frame .empty-state { padding: 24px 0; color: var(--muted); }
 
 .blog-frame .reader-page { max-width: 760px; }

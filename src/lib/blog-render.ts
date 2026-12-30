@@ -16,6 +16,7 @@ export const BLOG_TAG_TONES = new Map<string, string>([
   ['AI', 'ai'],
   ['清单', 'curated'],
   ['藏宝图', 'curated'],
+  ['未来预测', 'forecast'],
 ]);
 
 const BLOG_DATE_FORMAT = new Intl.DateTimeFormat('zh-CN', {

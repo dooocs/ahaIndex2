@@ -81,7 +81,7 @@ function discoverBlogCoverContext(repoRoot) {
     if (!entry.isDirectory() || !/^wave\d+$/.test(entry.name)) continue;
     const wavePath = path.join(blogDir, entry.name);
     for (const file of readdirSync(wavePath)) {
-      if (!/^[ab]\d+-.*\.ts$/.test(file)) continue;
+      if (!/^[abc]\d+-.*\.ts$/.test(file)) continue;
       const src = readFileSync(path.join(wavePath, file), 'utf8');
       const slug = src.match(/^\s*slug:\s*'(\d{4}\/([^']+))'/m)?.[2];
       const title = src.match(/^\s*title:\s*'([^']+)'/m)?.[1];
