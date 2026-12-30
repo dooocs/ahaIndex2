@@ -1,30 +1,66 @@
 ---
 import DailyPage from '../components/DailyPage.astro';
 import { isFeedBuild } from '../lib/build-scope';
-import { getDailyArchiveByDate, getFeedOverview, getFeedProfiles, getItemsByDate, getLatestDailyArchive, getLatestDate } from '../lib/data';
+import { buildWeeklyBriefingStream, type WeeklyBriefingDayGroup } from '../lib/daily-items';
+import {
+  getAllDates,
+  getArticleItems,
+  getDailyArchiveByDate,
+  getFeedOverview,
+  getFeedProfiles,
+  getLatestDailyArchive,
+} from '../lib/data';
 import { buildHomeFeedPreview, type HomeFeedPreview } from '../lib/home-feed';
 import { HOME_TAB_TITLE, SITE_INTRO, SITE_NAME, SITE_SLOGAN, SITE_URL } from '../lib/site';
 import type { DailyArchive, ProcessedItem } from '../lib/types';
 
+const WEEKLY_EDITION_DAYS = 7;
+const WEEKLY_MAX_HN_PER_DAY = 8;
+
+// Stored metric labels can include emoji or plain star and triangle symbols.
+const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
+function sanitizeItemMetrics(item: ProcessedItem): ProcessedItem {
+  if (!item.display_metrics?.items?.length) return item;
+  const metrics = item.display_metrics.items
+    .map((metric) => ({ ...metric, label: metric.label.replace(metricIcons, '').trim() }))
+    .filter((metric) => metric.label !== '来源');
+  return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
+}
+
 let latestDate: string | null = null;
-let items: ProcessedItem[] = [];
+let homeItems: ProcessedItem[] = [];
+let dayGroups: WeeklyBriefingDayGroup[] = [];
 let dailyArchive: DailyArchive | null = null;
 let feedPreview: HomeFeedPreview | null = null;
 
 if (!isFeedBuild()) {
   try {
-    const [resolvedDate, feedData] = await Promise.all([
-      getLatestDate(),
+    const [allDates, feedData] = await Promise.all([
+      getAllDates(),
       Promise.all([getFeedOverview(), getFeedProfiles()]).catch((err) => {
         if (!import.meta.env.DEV) throw err;
         return null;
       }),
     ]);
-    latestDate = resolvedDate;
-    [items, dailyArchive] = await Promise.all([
-      latestDate ? getItemsByDate(latestDate) : Promise.resolve([]),
+    const weekDates = allDates.slice(0, WEEKLY_EDITION_DAYS);
+    latestDate = weekDates[0] ?? null;
+    const [rawEditions, archive] = await Promise.all([
+      Promise.all(
+        weekDates.map(async (d) => ({
+          date: d,
+          items: (await getArticleItems(d)).map(sanitizeItemMetrics),
+        })),
+      ),
       latestDate ? getDailyArchiveByDate(latestDate) : getLatestDailyArchive(),
     ]);
+    dailyArchive = archive;
+    const stream = buildWeeklyBriefingStream(rawEditions, {
+      maxDays: WEEKLY_EDITION_DAYS,
+      maxHackerNewsPerDay: WEEKLY_MAX_HN_PER_DAY,
+    });
+    homeItems = stream.allItems;
+    dayGroups = stream.groups;
+
     if (feedData) {
       const [overview, profiles] = feedData;
       feedPreview = buildHomeFeedPreview({
@@ -37,27 +73,17 @@ if (!isFeedBuild()) {
     if (!import.meta.env.DEV) throw error;
   }
 }
-
-// Stored metric labels can include emoji or plain star and triangle symbols.
-const metricIcons = /[\p{RGI_Emoji}\p{Extended_Pictographic}★☆▲][\uFE0E\uFE0F]?/gv;
-const homeItems = items.map(item => {
-  if (!item.display_metrics?.items?.length) return item;
-  const metrics = item.display_metrics.items
-    .map(metric => ({ ...metric, label: metric.label.replace(metricIcons, '').trim() }))
-    .filter(metric => metric.label !== '来源');
-  return { ...item, display_metrics: { ...item.display_metrics, items: metrics } };
-});
 ---
 
 <DailyPage
   items={homeItems}
+  dayGroups={dayGroups}
   dailyArchive={dailyArchive}
   date={latestDate ?? undefined}
   prevDate={null}
   showScore={false}
   showArchiveBanner={false}
   heading={SITE_NAME}
-  initialLimit={5}
   sidebarMode="intro"
   feedPreview={feedPreview}
   title={HOME_TAB_TITLE}

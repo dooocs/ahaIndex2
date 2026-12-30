@@ -530,6 +530,139 @@ a.article:hover { background: rgba(26, 23, 20, 0.02); }
   outline-offset: 2px;
 }
 
+/* ─── 7-DAY WEEKLY INTELLIGENCE NAV & DAY HEADERS ─── */
+.briefing-week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 22px;
+  padding: 10px 14px;
+  background: #f2ece0;
+  border: 1px solid rgba(26, 22, 18, 0.16);
+  border-radius: 4px;
+}
+
+.briefing-week-summary {
+  font: 500 12px/1.45 var(--fd);
+  color: #4a423a;
+}
+
+.briefing-week-summary strong {
+  font-weight: 700;
+  color: #1a1612;
+}
+
+.briefing-week-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.briefing-week-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border: 1px solid rgba(26, 22, 18, 0.22);
+  border-radius: 3px;
+  background: #fcfaf5;
+  color: #1a1612;
+  font: 600 11.5px/1.35 var(--fd);
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.briefing-week-pill.is-latest {
+  background: #9e2a1e;
+  border-color: #9e2a1e;
+  color: #faf7f0;
+}
+
+.briefing-week-pill:hover {
+  background: #1a1612;
+  border-color: #1a1612;
+  color: #faf7f0;
+}
+
+.briefing-week-pill:focus-visible {
+  outline: 2px solid #9e2a1e;
+  outline-offset: 2px;
+}
+
+.briefing-day-section {
+  scroll-margin-top: calc(var(--hdr-offset, 72px) + 16px);
+}
+
+.briefing-day-section + .briefing-day-section {
+  margin-top: 38px;
+}
+
+.briefing-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1.5px solid rgba(26, 22, 18, 0.2);
+}
+
+.briefing-day-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(26, 22, 18, 0.22);
+  background: #ebe4d5;
+  color: #1a1612;
+  font: 700 11px/1.35 var(--fd);
+  letter-spacing: 0.06em;
+}
+
+.briefing-day-badge.is-latest {
+  background: rgba(192, 57, 43, 0.09);
+  border-color: rgba(158, 42, 30, 0.3);
+  color: #9e2a1e;
+}
+
+.briefing-day-date {
+  font: 600 12px/1.4 var(--fd);
+  letter-spacing: 0.04em;
+  color: #4a423a;
+}
+
+.briefing-day-rule {
+  flex: 1 1 24px;
+  height: 1px;
+  background: rgba(26, 22, 18, 0.1);
+}
+
+.briefing-day-count {
+  font: 600 11.5px/1.4 var(--fd);
+  color: #595047;
+}
+
+.briefing-day-cards > .article:first-child {
+  padding-top: 14px;
+}
+
+@media (max-width: 540px) {
+  .briefing-week-nav {
+    padding: 9px 11px;
+  }
+
+  .briefing-day-rule {
+    display: none;
+  }
+
+  .briefing-day-count {
+    margin-left: auto;
+  }
+}
+
 /* ─── IN-PAGE BRIEFING DETAIL DIALOG (PLAN B) ─────── */
 html:has(.briefing-dialog[open]) {
   overflow: hidden;

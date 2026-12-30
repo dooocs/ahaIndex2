@@ -5,7 +5,7 @@ import type { ProcessedItem, DailyArchive } from '../lib/types';
 import HomeSidebar from './HomeSidebar.astro';
 import type { HomeFeedPreview } from '../lib/home-feed';
 import { SITE_INTRO, SITE_SLOGAN } from '../lib/site';
-import { selectDailyItems } from '../lib/daily-items';
+import { selectDailyItems, type WeeklyBriefingDayGroup } from '../lib/daily-items';
 import { buildBriefingModalPayload, serializeJsonForScript } from '../lib/briefing-modal';
 
 type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date' | 'showArchiveBanner'>;
@@ -13,12 +13,13 @@ type LayoutProps = Omit<Parameters<typeof TabLayout>[0], 'tab' | 'items' | 'date
 /** Single-page Weekly Intelligence listing (homepage); page metadata goes straight to TabLayout. */
 interface Props extends LayoutProps {
   items: ProcessedItem[];
+  dayGroups?: WeeklyBriefingDayGroup[];
   dailyArchive?: DailyArchive | null;
   date?: string;
   prevDate?: string | null;
   showArchiveBanner?: boolean;
   heading?: string;
-  /** When set, shows only the first N items initially with a "查看更多" button for the rest. */
+  /** Optional progressive cap; omitted on homepage so all weekly items render unfolded. */
   initialLimit?: number;
   sidebarMode?: 'score' | 'intro';
   feedPreview?: HomeFeedPreview | null;
@@ -26,6 +27,7 @@ interface Props extends LayoutProps {
 
 const {
   items,
+  dayGroups = [],
   date,
   heading,
   initialLimit,
@@ -35,25 +37,71 @@ const {
 } = Astro.props;
 
 const snapshotDate = date || (items.length > 0 ? items[0].snapshot_date : undefined);
-const displayItems = selectDailyItems(items);
+const hasMultiDayGroups = dayGroups.length > 0;
+const displayItems = hasMultiDayGroups ? items : selectDailyItems(items);
 const isHome = sidebarMode === 'intro';
 const visibleLimit = typeof initialLimit === 'number' && initialLimit > 0 ? initialLimit : displayItems.length;
-const capped = displayItems.length > visibleLimit;
+const capped = !hasMultiDayGroups && displayItems.length > visibleLimit;
 const remainingCount = capped ? displayItems.length - visibleLimit : 0;
 const modalPayloadJson = displayItems.length > 0
   ? serializeJsonForScript(buildBriefingModalPayload(displayItems))
   : '';
 ---
 
-<TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={items} date={snapshotDate} showArchiveBanner={false}>
+<TabLayout {...layout} tab="daily" sideClass={isHome ? 'home-side' : ''} items={displayItems} date={snapshotDate} showArchiveBanner={false}>
   {heading && <h1 class="sr-only">{heading}</h1>}
   {isHome && (
     <a href="/about" class="home-intro-mobile" slot="mobile-summary" data-astro-reload>
       <span>{SITE_INTRO.slice(0, -1)}</span><span class="mobile-motto"><span aria-hidden="true"> · </span>{SITE_SLOGAN}</span>
     </a>
   )}
+
+  {dayGroups.length > 1 && (
+    <nav class="briefing-week-nav" aria-label="近七日情报日期导航">
+      <div class="briefing-week-summary">
+        <span>近 {dayGroups.length} 期每周情报</span>
+        <span aria-hidden="true"> · </span>
+        <strong>共 {displayItems.length} 条精选</strong>
+      </div>
+      <div class="briefing-week-pills">
+        {dayGroups.map((group) => (
+          <a
+            href={`#edition-${group.date}`}
+            class={`briefing-week-pill${group.isLatest ? ' is-latest' : ''}`}
+          >{group.shortDate}{group.isLatest ? ' 最新' : ''}</a>
+        ))}
+      </div>
+    </nav>
+  )}
+
   <div class="article-list" id="article-list">
-    {displayItems.length > 0 ? (
+    {hasMultiDayGroups ? (
+      dayGroups.map((group) => (
+        <section
+          class={`briefing-day-section${group.isLatest ? ' is-latest' : ''}`}
+          id={`edition-${group.date}`}
+          aria-label={`${group.dateDot} 情报精选`}
+        >
+          <div class="briefing-day-header">
+            <span class={`briefing-day-badge${group.isLatest ? ' is-latest' : ''}`}>
+              {group.isLatest ? '最新一期' : group.shortDate}
+            </span>
+            <span class="briefing-day-date">
+              {group.isLatest
+                ? `${group.dateDot}${group.weekdayLabel ? ` · ${group.weekdayLabel}` : ''}`
+                : `${group.weekdayLabel ? `${group.weekdayLabel}精选 · ` : ''}${group.dateDot}`}
+            </span>
+            <span class="briefing-day-rule" aria-hidden="true"></span>
+            <span class="briefing-day-count">{group.entries.length} 条</span>
+          </div>
+          <div class="briefing-day-cards">
+            {group.entries.map(({ item, globalIndex }) => (
+              <BriefingCard item={item} index={globalIndex} date={group.date} />
+            ))}
+          </div>
+        </section>
+      ))
+    ) : displayItems.length > 0 ? (
       displayItems.map((item, index) => (
         <BriefingCard item={item} index={index} date={snapshotDate} hidden={capped && index >= visibleLimit} />
       ))

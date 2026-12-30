@@ -264,12 +264,13 @@ test('reference: full builds into empty buckets', async () => {
   assert.doesNotMatch(home, /class="briefing-title-link"|class="briefing-origin-link"/);
   assert.match(home, /<dialog[^>]*id="briefing-detail-dialog"/);
   assert.match(home, /data-briefing-payload/);
-  assert.match(home, /data-briefing-toggle/);
-  assert.match(home, /data-briefing-extra/);
+  assert.match(home, /class="briefing-week-nav"/);
+  assert.match(home, /class="briefing-day-header"/);
+  assert.doesNotMatch(home, /data-briefing-toggle|data-briefing-extra/);
   const totalHomeCards = (home.match(/<article class="article\b/g) ?? []).length;
-  const hiddenHomeCards = (home.match(/<article [^>]*data-briefing-extra\b/g) ?? []).length;
-  assert.ok(totalHomeCards > 5, 'expected more than 5 weekly briefing cards on mock homepage');
-  assert.equal(totalHomeCards - hiddenHomeCards, 5, 'homepage must initially reveal exactly 5 weekly briefing cards');
+  const hiddenHomeCards = (home.match(/<article [^>]*hidden\b/g) ?? []).length;
+  assert.ok(totalHomeCards >= 100, `expected 7-day weekly briefing cards on mock homepage, got ${totalHomeCards}`);
+  assert.equal(hiddenHomeCards, 0, 'homepage must reveal all weekly briefing cards without folding');
   const labHtml = read(reference['2026-02-18'], 'lab/index.html');
   assert.match(labHtml, /欢迎提交你的 Demo/);
   assert.match(labHtml, /mailto:hi@amazingindex\.com\?subject=/);

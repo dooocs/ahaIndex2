@@ -471,7 +471,7 @@ async function main() {
       // Interactive filter/tab transition re-audits on primary shelves
       await session.setViewport({ width: 1280, height: 800 });
       const shelfInteractions = [
-        { path: '/', selector: '[data-briefing-toggle]', label: 'expand-more' },
+        { path: '/', selector: '[data-briefing-open="0"]', label: 'modal-open' },
         { path: '/deals', selector: '[role="tab"]:nth-of-type(2)', label: 'tab-switch' },
         { path: '/people', selector: '.practice-filters button:nth-of-type(2)', label: 'filter' },
         { path: '/blog', selector: '#blog-tags button:nth-of-type(2)', label: 'tag-filter' },
