@@ -27,6 +27,7 @@ const EXPECTED_WAVE2_SLUGS = [
   '2026/popagent-local-ui-for-claude-code-and-codex',
   '2026/flyx-zero-dependency-local-llm-engine',
   '2026/universal-epic-income-future-civilization',
+  '2026/meta-muse-free-tokens-and-api-guide',
 ];
 
 const EXPECTED_EDITORIAL_SLUGS = [
@@ -169,7 +170,7 @@ test('mergePublishedBlogPosts gives Supabase DB posts precedence on slug collisi
     ...editorial[0],
     id: 'ffffffff-2026-4101-8000-000000000099',
     title: 'DB Override Version',
-    publishedUpdatedAt: '2026-12-30T00:00:00+08:00',
+    publishedUpdatedAt: new Date(Date.parse(editorial[0].publishedUpdatedAt) + 60_000).toISOString(),
     source: 'supabase',
   };
   const merged = mergePublishedBlogPosts([dbOverride], editorial);
