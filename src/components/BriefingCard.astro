@@ -1,5 +1,6 @@
 ---
 import type { ProcessedItem } from '../lib/types';
+import { extractBriefingNovelty } from '../lib/briefing-modal';
 
 interface Props {
   item: ProcessedItem;
@@ -12,6 +13,8 @@ interface Props {
 const { item, index, showDate, hidden = false } = Astro.props;
 
 const isFeatured = index === 0 && !showDate;
+const novelty = extractBriefingNovelty(item);
+const isNewThingSpotlight = Boolean(isFeatured && novelty?.isDailyNewThing);
 const numStr = String(index + 1).padStart(3, '0');
 
 let displayLeft = numStr;
@@ -35,16 +38,27 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
 
 {isFeatured ? (
   <article
-    class="article featured"
+    class:list={['article featured', isNewThingSpotlight && 'is-new-thing']}
     data-briefing-card={index}
     data-item-id={item.processed_item_id}
     data-snapshot-date={item.snapshot_date}
     data-category={item.category}
+    data-daily-new-thing={isNewThingSpotlight ? 'true' : undefined}
     data-track-impression="true"
     data-briefing-extra={hidden ? '' : undefined}
     hidden={hidden}
   >
-    <span class="article-num">NO. {numStr}</span>
+    <div class="featured-kicker-row">
+      <span class="article-num">NO. {numStr}</span>
+      {isNewThingSpotlight && novelty && (
+        <div class="new-thing-kicker">
+          <span class="new-thing-pill">今日新东西</span>
+          <span class="new-thing-kind">{novelty.kindLabel}</span>
+          <span class="new-thing-footprint">{novelty.footprintLabel}</span>
+          {novelty.repoAgeLabel && <span class="new-thing-footprint">{novelty.repoAgeLabel}</span>}
+        </div>
+      )}
+    </div>
     <div class="featured-accent" aria-hidden="true"></div>
     <h2 class="article-title">
       <button
@@ -54,6 +68,14 @@ const metrics = item.display_metrics?.items?.filter(m => m.label !== '📖 来�
         aria-haspopup="dialog"
       >{title}</button>{memberOnly && <small class="member-tag">会员</small>}
     </h2>
+    {isNewThingSpotlight && novelty && (
+      <p class="new-thing-term-bar">
+        <span class="new-thing-term-key">新词 / 标识</span>
+        <span class="new-thing-term-name">{novelty.term}</span>
+        <span class="new-thing-term-sep" aria-hidden="true">—</span>
+        <span class="new-thing-term-def">{novelty.oneLiner}</span>
+      </p>
+    )}
     <p class="article-desc">{description}</p>
     <div class="article-meta">
       <div class="flex items-center gap-2 flex-wrap">
