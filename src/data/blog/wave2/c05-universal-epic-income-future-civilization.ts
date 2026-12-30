@@ -276,7 +276,7 @@ export const c05UniversalEpicIncome: EditorialBlogInput = {
   slug: '2026/universal-epic-income-future-civilization',
   publishedAt: '2026-12-30T10:00:00+08:00',
   publishedUpdatedAt: '2026-12-30T10:00:00+08:00',
-  title: '全民史诗级收入：当超级智能与机器人终结工作与货币',
+  title: '那个全民不用工作的时代快来了',
   summary:
     '从马斯克「全民史诗级收入（Universal Epic Income）」命题出发，推演超级智能与数十亿台人形机器人普及后的后劳动文明：当比特与原子的劳动成本双双归零，普通人的一天如何超越今日亿万富翁，货币如何退化为焦耳与算力配额，以及工作消亡后人类凭什么重新定义尊严与意义。',
   tags: ['未来预测', 'AI', '超级智能', '人形机器人'],
