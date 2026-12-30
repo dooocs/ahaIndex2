@@ -51,7 +51,9 @@
     "3bca9e35d9254969ee7486ecd25e5fa8",
     "56d34f3b1985325e2b8939b1dca09297",
     "e494398838d43a195d3a0dfb97e2f512",
-    "3562fe88b5f5bee15350af4b5a939adf"
+    "3562fe88b5f5bee15350af4b5a939adf",
+    "112577ddff8874ec58395f6fcc0de1f6",
+    "8ad516137f14ee10b918173ab23ad42f"
   ],
   "redirects": {
     "f709bb149b4a19e10e90a8fe6e2f68fa": "/blog/2026/us-apple-gift-card-guide",
@@ -71,7 +73,9 @@
     "3bca9e35d9254969ee7486ecd25e5fa8": "/blog/2026/opensky-cross-platform-desktop-voice-agent",
     "56d34f3b1985325e2b8939b1dca09297": "/blog/2026/popagent-local-ui-for-claude-code-and-codex",
     "e494398838d43a195d3a0dfb97e2f512": "/blog/2026/flyx-zero-dependency-local-llm-engine",
-    "3562fe88b5f5bee15350af4b5a939adf": "/blog/2026/universal-epic-income-future-civilization"
+    "3562fe88b5f5bee15350af4b5a939adf": "/blog/2026/universal-epic-income-future-civilization",
+    "112577ddff8874ec58395f6fcc0de1f6": "/blog/2026/meta-muse-free-tokens-and-api-guide",
+    "8ad516137f14ee10b918173ab23ad42f": "/blog/2026/meta-muse-free-tokens-and-api-guide"
   },
   "path_redirects": {
     "/blog/2026/visa-ok-guide-ai-united": "/blog/2026/us-apple-gift-card-guide",
