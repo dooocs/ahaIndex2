@@ -272,6 +272,62 @@ function renderCommunitySection(community: NonNullable<BriefingModalItem['commun
   return sec;
 }
 
+function renderNoveltySection(
+  novelty: NonNullable<BriefingModalItem['novelty']>,
+  isLeadSpotlight: boolean,
+): HTMLElement {
+  const sec = makeEl('section', 'briefing-section briefing-novelty-section');
+  const head = makeEl('div', 'briefing-section-head');
+  head.appendChild(
+    makeEl(
+      'div',
+      'briefing-section-label',
+      isLeadSpotlight && novelty.isDailyNewThing ? '今日新东西 · 新物种核验' : '新物种足迹核验',
+    ),
+  );
+
+  const badges = makeEl('div', 'briefing-section-badges');
+  badges.appendChild(makeEl('span', 'briefing-tone-badge experimental', novelty.kindLabel));
+  const footprintParts = [novelty.footprintLabel, novelty.repoAgeLabel].filter(Boolean);
+  if (footprintParts.length > 0) {
+    badges.appendChild(makeEl('span', 'briefing-section-byline', footprintParts.join(' · ')));
+  }
+  head.appendChild(badges);
+  sec.appendChild(head);
+
+  const termBox = makeEl('p', 'briefing-debate-box');
+  termBox.appendChild(makeEl('strong', 'briefing-novelty-term', `新词 / 标识：${novelty.term}`));
+  const sep = makeEl('span', undefined, ' — ');
+  sep.setAttribute('aria-hidden', 'true');
+  termBox.appendChild(sep);
+  termBox.appendChild(makeEl('span', undefined, novelty.oneLiner));
+  sec.appendChild(termBox);
+
+  if (novelty.whyNew) {
+    const prose = makeEl('div', 'briefing-prose');
+    prose.appendChild(makeEl('p', undefined, novelty.whyNew));
+    sec.appendChild(prose);
+  }
+
+  const proofs = makeEl('div', 'briefing-alt-wrap');
+  proofs.appendChild(makeEl('span', 'briefing-alt-label', '检索证据：'));
+  proofs.appendChild(makeEl('span', 'briefing-alt-pill', `查询 ${novelty.searchQuery}`));
+  proofs.appendChild(
+    makeEl('span', 'briefing-alt-pill', `历史外部收录 ${novelty.priorExternalHits} 条`),
+  );
+  if (novelty.launchEchoHits > 0) {
+    proofs.appendChild(
+      makeEl('span', 'briefing-alt-pill', `同源首发共鸣 ${novelty.launchEchoHits} 条`),
+    );
+  }
+  if (novelty.repoAgeLabel) {
+    proofs.appendChild(makeEl('span', 'briefing-alt-pill', novelty.repoAgeLabel));
+  }
+  sec.appendChild(proofs);
+
+  return sec;
+}
+
 function initBriefingModal() {
   const dialog = document.getElementById('briefing-detail-dialog') as HTMLDialogElement | null;
   const payloadEl = document.querySelector<HTMLScriptElement>('script[data-briefing-payload]');
@@ -323,9 +379,13 @@ function initBriefingModal() {
     const clamped = Math.max(0, Math.min(items.length - 1, index));
     currentIndex = clamped;
     const item = items[clamped];
+    const isLeadSpotlight = clamped === 0 && Boolean(item.novelty?.isDailyNewThing);
 
     kickerEl.replaceChildren();
     kickerEl.appendChild(makeEl('span', 'briefing-dialog-rank', item.numLabel));
+    if (isLeadSpotlight) {
+      kickerEl.appendChild(makeEl('span', 'briefing-new-thing-badge', '今日新东西'));
+    }
     if (item.dateLabel) {
       kickerEl.appendChild(makeDivider());
       kickerEl.appendChild(makeEl('span', undefined, item.dateLabel));
@@ -359,6 +419,9 @@ function initBriefingModal() {
     }
 
     sectionsEl.replaceChildren();
+    if (item.novelty) {
+      sectionsEl.appendChild(renderNoveltySection(item.novelty, clamped === 0));
+    }
     sectionsEl.appendChild(renderDigestSection(item));
     if (item.editorial) {
       sectionsEl.appendChild(renderEditorialSection(item.editorial));

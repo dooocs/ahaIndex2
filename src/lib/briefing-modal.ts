@@ -70,6 +70,21 @@ export interface BriefingModalCommunitySection {
   rawComments: BriefingModalRawComment[];
 }
 
+export interface BriefingModalNoveltySection {
+  isDailyNewThing: boolean;
+  kind: 'new_concept' | 'new_product' | 'new_repo';
+  kindLabel: string;
+  term: string;
+  oneLiner: string;
+  whyNew: string;
+  scarcityLevel: 'zero_footprint' | 'sparse_footprint';
+  footprintLabel: string;
+  searchQuery: string;
+  priorExternalHits: number;
+  launchEchoHits: number;
+  repoAgeLabel: string;
+}
+
 export interface BriefingModalItem {
   index: number;
   id: string;
@@ -84,6 +99,7 @@ export interface BriefingModalItem {
   ahaScore: string;
   memberOnly: boolean;
   metrics: BriefingModalMetric[];
+  novelty: BriefingModalNoveltySection | null;
   digest: BriefingModalDigestSection;
   editorial: BriefingModalEditorialSection | null;
   community: BriefingModalCommunitySection | null;
@@ -364,11 +380,70 @@ function normalizeHnRawComments(raw: unknown, maxItems = 5): BriefingModalRawCom
   return out;
 }
 
+const NOVELTY_KIND_FALLBACK: Record<string, { kind: 'new_concept' | 'new_product' | 'new_repo'; label: string }> = {
+  new_concept: { kind: 'new_concept', label: '新概念' },
+  new_product: { kind: 'new_product', label: '新产品' },
+  new_repo: { kind: 'new_repo', label: '新仓库' },
+};
+
+export function extractBriefingNovelty(item: Pick<ProcessedItem, 'extra'>): BriefingModalNoveltySection | null {
+  const extra = parseRecord(item.extra);
+  const enrichment = parseRecord(extra.enrichment);
+  const rawNov = parseRecord(enrichment.novelty);
+  if (!rawNov.is_verified_new_thing && !rawNov.is_daily_new_thing && extra.daily_new_thing !== true) {
+    return null;
+  }
+
+  const term = cleanText(rawNov.term);
+  const oneLiner = cleanText(rawNov.one_liner);
+  if (!term || !oneLiner) {
+    return null;
+  }
+
+  const kindRaw = cleanText(rawNov.novelty_kind).toLowerCase();
+  const kindMeta = NOVELTY_KIND_FALLBACK[kindRaw] ?? NOVELTY_KIND_FALLBACK.new_product;
+  const kindLabel = cleanText(rawNov.kind_label) || kindMeta.label;
+  const whyNew = cleanText(rawNov.why_new);
+  const scarcityRaw = cleanText(rawNov.scarcity_level).toLowerCase();
+  const scarcityLevel: 'zero_footprint' | 'sparse_footprint' =
+    scarcityRaw === 'zero_footprint' ? 'zero_footprint' : 'sparse_footprint';
+  const priorExternalHits = Math.max(0, Number(rawNov.prior_external_hits ?? 0) || 0);
+  const launchEchoHits = Math.max(0, Number(rawNov.launch_echo_hits ?? 0) || 0);
+  const footprintLabel =
+    cleanText(rawNov.footprint_label) ||
+    (priorExternalHits === 0 ? '全网历史 0 收录' : `全网仅 ${priorExternalHits} 条早期记录`);
+  const searchQuery = cleanText(rawNov.search_query) || `"${term}"`;
+
+  let repoAgeLabel = '';
+  if (rawNov.repo_age_days !== undefined && rawNov.repo_age_days !== null && rawNov.repo_age_days !== '') {
+    const days = Number(rawNov.repo_age_days);
+    if (Number.isFinite(days) && days >= 0) {
+      repoAgeLabel = days === 0 ? '今日新建仓' : `建仓 ${Math.round(days)} 天`;
+    }
+  }
+
+  return {
+    isDailyNewThing: Boolean(rawNov.is_daily_new_thing === true || extra.daily_new_thing === true),
+    kind: kindMeta.kind,
+    kindLabel,
+    term,
+    oneLiner,
+    whyNew,
+    scarcityLevel,
+    footprintLabel,
+    searchQuery,
+    priorExternalHits,
+    launchEchoHits,
+    repoAgeLabel,
+  };
+}
+
 export function buildBriefingModalItem(item: ProcessedItem, index: number): BriefingModalItem {
   const extra = parseRecord(item.extra);
   const rawMetrics = parseRecord(item.raw_metrics);
   const enrichment = parseRecord(extra.enrichment);
   const contentDigest = parseRecord(enrichment.content_digest);
+  const novelty = extractBriefingNovelty(item);
   const v2ex = buildV2exViewModel(item);
   const externalSource = resolveModalExternalSource(item);
 
@@ -612,6 +687,7 @@ export function buildBriefingModalItem(item: ProcessedItem, index: number): Brie
     ahaScore,
     memberOnly,
     metrics,
+    novelty,
     digest,
     editorial,
     community,

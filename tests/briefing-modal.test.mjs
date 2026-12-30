@@ -197,3 +197,68 @@ test('serializeJsonForScript escapes HTML/script-breaking sequences losslessly',
   assert.ok(!encoded.includes('&'));
   assert.deepEqual(JSON.parse(encoded), payload);
 });
+
+test('extractBriefingNovelty and selectDailyItems pin 今日新东西 at index 0 with search-footprint proof', async () => {
+  const { extractBriefingNovelty } = await import('../src/lib/briefing-modal.ts');
+  const { isDailyNewThing, selectDailyItems } = await import('../src/lib/daily-items.ts');
+
+  const regularLead = makeBaseItem({
+    processed_item_id: 'regular-001',
+    rank: 1,
+    processed_title: '常规头条项目',
+    extra: {},
+  });
+  const paperHidden = makeBaseItem({
+    processed_item_id: 'paper-002',
+    rank: 2,
+    source_name: 'HuggingFace Papers',
+    content_type: 'hf_papers',
+  });
+  const newThingItem = makeBaseItem({
+    processed_item_id: 'novel-003',
+    rank: 3,
+    processed_title: '12MB 无容器沙箱代理内核 zeroclaw',
+    extra: {
+      daily_new_thing: true,
+      enrichment: {
+        novelty: {
+          is_verified_new_thing: true,
+          is_daily_new_thing: true,
+          novelty_kind: 'new_repo',
+          kind_label: '新仓库',
+          term: 'zeroclaw',
+          one_liner: '基于 seccomp-bpf 的 12MB 单文件无容器 Agent 安全沙箱内核',
+          why_new: '建仓仅 3 天且搜索引擎历史 0 收录，用内核态系统调用过滤替代容器虚拟化。',
+          scarcity_level: 'zero_footprint',
+          footprint_label: '全网历史 0 收录',
+          search_query: '"zeroclaw"',
+          prior_external_hits: 0,
+          launch_echo_hits: 2,
+          repo_age_days: 3,
+        },
+      },
+    },
+  });
+
+  assert.equal(isDailyNewThing(regularLead), false);
+  assert.equal(isDailyNewThing(newThingItem), true);
+  assert.equal(extractBriefingNovelty(regularLead), null);
+
+  const selected = selectDailyItems([regularLead, paperHidden, newThingItem]);
+  assert.deepEqual(
+    selected.map((it) => it.processed_item_id),
+    ['novel-003', 'regular-001'],
+  );
+
+  const leadModal = buildBriefingModalItem(selected[0], 0);
+  assert.ok(leadModal.novelty);
+  assert.equal(leadModal.novelty?.isDailyNewThing, true);
+  assert.equal(leadModal.novelty?.kind, 'new_repo');
+  assert.equal(leadModal.novelty?.kindLabel, '新仓库');
+  assert.equal(leadModal.novelty?.term, 'zeroclaw');
+  assert.equal(leadModal.novelty?.footprintLabel, '全网历史 0 收录');
+  assert.equal(leadModal.novelty?.repoAgeLabel, '建仓 3 天');
+  assert.equal(leadModal.novelty?.priorExternalHits, 0);
+  assert.equal(leadModal.novelty?.launchEchoHits, 2);
+});
+
