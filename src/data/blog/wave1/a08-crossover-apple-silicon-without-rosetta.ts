@@ -199,8 +199,11 @@ tar -czvf ~/Desktop/crossover_bottles_backup_$(date +%Y%m%d).tar.gz \\
       ],
       [
         bold('要跑网银 U 盾、财务报税软件或 CrossOver 暂不兼容的 DX12 应用'),
-        '：别硬磕 Wine 转译层，直接上虚拟机更省时间（16GB 以下内存慎入）：',
-        sponsoredLink('Parallels Desktop 官方 14 天免费试用与正版授权入口 ↗', AFFILIATE_LINKS.PARALLELS_IMPACT_URL),
+        '：别硬磕 Wine 转译层，直接上虚拟机更省时间（16GB 以下内存慎入）：国内支持支付宝的 ',
+        sponsoredLink('Parallels Desktop 正版授权特惠（数码荔枝）↗', AFFILIATE_LINKS.LIZHI_PARALLELS_AFFILIATE_URL),
+        '，也可先看 ',
+        sponsoredLink('Parallels 官网 14 天免费试用 ↗', AFFILIATE_LINKS.PARALLELS_IMPACT_URL),
+        '。',
       ],
       [
         bold('顺手配齐 Mac 散热监控与效率工具栈'),
