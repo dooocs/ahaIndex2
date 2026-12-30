@@ -30,6 +30,6 @@
 .tuning-field p { margin: 3px 0 0; font-size: 11px; color: #566269; }
 @media (max-height: 820px) and (min-width: 641px) { #tuning-panel { bottom: 80px; } #tuning-toggle { bottom: 18px; } }
 @media (max-width: 640px), (pointer: coarse) {
-  #tuning-toggle { top: calc(var(--inset-top) + 12px); bottom: auto; right: 12px; padding: 10px 12px; }
-  #tuning-panel { top: calc(var(--inset-top) + 66px); bottom: max(12px, env(safe-area-inset-bottom)); max-height: none; }
+  #tuning-toggle { top: calc(var(--hud-top, var(--inset-top)) + 8px); bottom: auto; right: 10px; padding: 10px 12px; }
+  #tuning-panel { top: calc(var(--hud-top, var(--inset-top)) + 60px); bottom: max(12px, env(safe-area-inset-bottom)); max-height: none; }
 }

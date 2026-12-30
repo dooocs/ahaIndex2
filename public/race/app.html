@@ -13,6 +13,7 @@
     --num: "Barlow Condensed", "DIN Alternate", "Arial Narrow", sans-serif;
     --body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     --inset-top: 0px;
+    --hud-top: max(var(--inset-top), env(safe-area-inset-top, 0px));
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd3d4; color: var(--ink); font: 14px/1.4 var(--body); -webkit-user-select: none; user-select: none; touch-action: none; }
@@ -194,22 +195,30 @@
   }
   #stats { position: fixed; left: 200px; bottom: 16px; z-index: 6; padding: 6px 10px; font: 12px/1.4 var(--num); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 
-  /* 触屏按钮 */
-  .pad { display: none; position: fixed; z-index: 7; bottom: 18px; gap: 12px; }
+  /* 触屏按钮与紧凑顶部 HUD */
+  .pad { display: none; position: fixed; z-index: 7; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); gap: 12px; }
   .touch .pad { display: flex; }
-  .pad.l { left: 16px; } .pad.r { right: 16px; flex-direction: column; align-items: flex-end; }
+  .pad.l { left: 14px; } .pad.r { right: 14px; flex-direction: column; align-items: flex-end; }
   .pad .row { display: flex; gap: 12px; }
   .pad button { width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--ink); background: rgba(251, 252, 247, 0.55); font: 700 16px/1 var(--body); color: var(--ink); touch-action: none; }
   .pad button.on { background: rgba(232, 100, 60, 0.75); color: #fff; }
-  .touch #mini { width: 128px; height: 120px; left: auto; right: 16px; top: calc(var(--inset-top) + 172px); bottom: auto; }
-  .touch .dial { width: 112px; height: 112px; top: calc(var(--inset-top) + 76px); }
-  .touch #nitro { bottom: auto; top: calc(var(--inset-top) + 64px); left: auto; right: 16px; transform: none; }
-  .touch #nitro .slots { gap: 8px; padding: 6px 10px 4px; }
-  .touch #nitro .slot { width: 26px; height: 42px; }
-  .touch #mute { bottom: auto; top: calc(var(--inset-top) + 12px); right: 140px; height: 50px; min-width: 50px; padding: 0 10px; }
-  .touch #quality { bottom: auto; top: calc(var(--inset-top) + 15px); right: 16px; }
+  .touch .tl { left: 10px; top: calc(var(--hud-top) + 8px); gap: 6px; }
+  .touch .tl .card { padding: 4px 10px 5px; border-radius: 10px; }
+  .touch .tl .big { font-size: 32px; }
+  .touch .tl .big small { font-size: 16px; }
+  .touch .tl .mid { font-size: 22px; }
+  .touch .dial { left: 10px; top: calc(var(--hud-top) + 74px); width: 100px; height: 100px; }
+  .touch .spot { top: calc(var(--hud-top) + 58px); font-size: 14px; letter-spacing: 0.12em; padding: 4px 12px; }
+  .touch .spot.small { font-size: 13px; letter-spacing: 0.1em; }
+  .touch #mute { bottom: auto; top: calc(var(--hud-top) + 8px); right: 110px; height: 44px; min-width: 44px; padding: 0 9px; }
+  .touch #quality { bottom: auto; top: calc(var(--hud-top) + 8px); right: 10px; min-height: 44px; padding: 0 11px; font-size: 13px; }
   .touch #mute .lbl { display: none; }
-  .touch #mute svg { width: 26px; height: 26px; }
+  .touch #mute svg { width: 22px; height: 22px; }
+  .touch #nitro { bottom: auto; top: calc(var(--hud-top) + 56px); left: auto; right: 10px; transform: none; gap: 4px; }
+  .touch #nitro .slots { gap: 6px; padding: 4px 8px 3px; border-radius: 14px; }
+  .touch #nitro .slot { width: 21px; height: 34px; }
+  .touch #nitro .nlabel { font-size: 11px; letter-spacing: 0.08em; padding: 3px 8px 4px; }
+  .touch #mini { width: 104px; height: 96px; padding: 4px; left: auto; right: 10px; top: calc(var(--hud-top) + 130px); bottom: auto; background: rgba(251, 252, 247, 0.78); }
   @media (max-width: 640px) { #board { display: none; } .tl .card:nth-child(3) { display: none; } }
 </style>
 </head>
@@ -316,7 +325,7 @@
   "three/addons/": "/dream/vendor/three-r170/addons/"
 } }
 </script>
-<script type="module" src="./js/main.js?v=race-guard-1"></script>
+<script type="module" src="./js/main.js?v=race-hud-2"></script>
 </body>
 </html>
 
