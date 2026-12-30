@@ -329,7 +329,8 @@ function updateHud() {
   $('nburn').style.width = player.nitroT > 0 ? `${Math.min(100, player.nitroT / TUNE.nitroTime * 100).toFixed(1)}%` : '0';
   $('nitro').classList.toggle('burn', player.nitroT > 0);
   $('nitro').classList.toggle('max', n >= 3);
-  $('nlabel').textContent = player.nitroT > 0 ? '氮气中！' : n >= 3 ? '氮气已满 · 按空格' : n > 0 ? `氮气 ×${n} · 按空格` : '漂移集气';
+  const nitroKeyHint = touch.on ? '' : ' · 按空格';
+  $('nlabel').textContent = player.nitroT > 0 ? '氮气中！' : n >= 3 ? `氮气已满${nitroKeyHint}` : n > 0 ? `氮气 ×${n}${nitroKeyHint}` : '漂移集气';
   $('wrong').hidden = !(player.wrongT > 1.2);
   $('board').innerHTML = rk.map((c, i) => `<li class="${c === player ? 'me' : ''}"><b>${i + 1}</b>${c.name}</li>`).join('');
 }
@@ -424,6 +425,15 @@ function updateCamera(dt) {
 let last = performance.now(), elapsed = 0, frames = 0, fpsT = 0, fps = 60, slow = 0;
 const stats = $('stats');
 const wheelL = new THREE.Vector3(), wheelR = new THREE.Vector3();
+let lastHostPlaying = false;
+function syncHostPlaying() {
+  const playing = (state === 'count' || state === 'race' || state === 'finish') && !paused && $('result').hidden && $('lb').hidden;
+  if (playing === lastHostPlaying) return;
+  lastHostPlaying = playing;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'race:playing', playing }, location.origin);
+  }
+}
 function frame() {
   requestAnimationFrame(frame);
   const now = performance.now();
@@ -431,6 +441,7 @@ function frame() {
   if (paused || state === 'loading') dt = state === 'loading' ? dt : 0;
   elapsed += dt;
   if (state !== 'loading') step(dt);
+  syncHostPlaying();
   pressed.clear();
   render(dt);
 }
