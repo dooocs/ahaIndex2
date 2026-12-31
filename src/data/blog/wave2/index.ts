@@ -5,6 +5,7 @@ import { c03PopAgent } from './c03-popagent-local-ui-for-claude-code-and-codex.t
 import { c04Flyx } from './c04-flyx-zero-dependency-local-llm-engine.ts';
 import { c05UniversalEpicIncome } from './c05-universal-epic-income-future-civilization.ts';
 import { c06MetaMuseFreeTokens } from './c06-meta-muse-free-tokens-and-api-guide.ts';
+import { c07AiJailbreakRedTeaming } from './c07-ai-jailbreak-prompts-red-teaming-and-defense.ts';
 
 export const WAVE2_EDITORIAL_POSTS: readonly EditorialBlogInput[] = [
   c01CodexMaxxing,
@@ -13,4 +14,5 @@ export const WAVE2_EDITORIAL_POSTS: readonly EditorialBlogInput[] = [
   c04Flyx,
   c05UniversalEpicIncome,
   c06MetaMuseFreeTokens,
+  c07AiJailbreakRedTeaming,
 ];

@@ -32,8 +32,8 @@ class DeployCdnEdgeScriptTests(unittest.TestCase):
         self.assertEqual(routes['version'], 1)
         self.assertTrue(routes['retire_unlisted_articles'])
         self.assertTrue(routes['retire_daily_archives'])
-        self.assertEqual(len(routes['keep_articles']), 51)
-        self.assertGreaterEqual(len(routes['redirects']), 20)
+        self.assertEqual(len(routes['keep_articles']), 55)
+        self.assertGreaterEqual(len(routes['redirects']), 24)
         self.assertGreaterEqual(len(routes['path_redirects']), 2)
         keep_set = set(routes['keep_articles'])
         for pid, target in routes['redirects'].items():

@@ -28,6 +28,7 @@ const EXPECTED_WAVE2_SLUGS = [
   '2026/flyx-zero-dependency-local-llm-engine',
   '2026/universal-epic-income-future-civilization',
   '2026/meta-muse-free-tokens-and-api-guide',
+  '2026/ai-jailbreak-prompts-red-teaming-and-defense',
 ];
 
 const EXPECTED_EDITORIAL_SLUGS = [
