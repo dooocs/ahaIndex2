@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-30T19:28:22.371855+08:00",
-  "collectedAt": "2026-12-30T07:18:42.395995+08:00",
+  "checkedAt": "2026-12-31T08:28:21.390779+08:00",
+  "collectedAt": "2026-12-31T07:18:50.014806+08:00",
   "offers": [
     {
       "title": "JetBrains 学生开发工具包",
@@ -22,10 +22,10 @@
         ],
         "caution": "仅限教育用途，不能用来接商业项目或完成公司的工作。",
         "alternative": "只需基础编辑和调试时，可先用免费的 VS Code。",
-        "score": 85
+        "score": 84
       },
-      "reviewedAt": "2026-12-30T19:28:22.371855+08:00",
-      "validUntil": "2027-01-06T19:28:22.371855+08:00",
+      "reviewedAt": "2026-12-31T08:28:21.390779+08:00",
+      "validUntil": "2027-01-07T08:28:21.390779+08:00",
       "origin": "b017afba7513614203e27b74"
     },
     {
@@ -46,10 +46,10 @@
         ],
         "caution": "额度不能转给其他订阅。用完后订阅停用，继续付费使用需主动升级。",
         "alternative": "只做静态页面可先用 GitHub Pages 等免费托管，留出额度给后端实验。",
-        "score": 79
+        "score": 75
       },
-      "reviewedAt": "2026-12-30T19:28:22.371855+08:00",
-      "validUntil": "2027-01-06T19:28:22.371855+08:00",
+      "reviewedAt": "2026-12-31T08:28:21.390779+08:00",
+      "validUntil": "2027-01-07T08:28:21.390779+08:00",
       "origin": "0c506cf8085df9644d47f6f7"
     },
     {
@@ -72,8 +72,8 @@
         "alternative": "下单前和已有会员红包比较实付金额。",
         "score": 72
       },
-      "reviewedAt": "2026-12-30T19:28:22.371855+08:00",
-      "validUntil": "2026-12-31T19:28:22.371855+08:00",
+      "reviewedAt": "2026-12-31T08:28:21.390779+08:00",
+      "validUntil": "2027-01-01T08:28:21.390779+08:00",
       "origin": "2dbc523bd956deba719ce53b"
     }
   ],
@@ -90,7 +90,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "12f32770e7374d340f57df5e",
@@ -104,7 +104,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "5950f7403c264e16a4344540",
@@ -118,7 +118,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d50dda9b0c638ee4a6c268f9",
@@ -132,7 +132,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "04632e96054551af1327bcb0",
@@ -146,7 +146,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "4394f50489486e055f0c0599",
@@ -160,7 +160,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a32740f774854f4dbc783b47",
@@ -174,7 +174,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d88c83e058e5d4cadc4c45a1",
@@ -188,7 +188,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "063c07cfeea2dd08904800bb",
@@ -202,7 +202,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "61d9aee2d37e8d59739b7bd9",
@@ -216,7 +216,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "babad580762a58a9aceae890",
@@ -230,7 +230,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d0c9063de1cf0749f55de34c",
@@ -244,7 +244,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "990d077d8e8cfe20baa3206a",
@@ -258,7 +258,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "8b1e643affd51851ff3bcaaf",
@@ -272,7 +272,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "8d700de7464e54fa2487968c",
@@ -286,7 +286,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "b0b666f5fb04ae4907560e34",
@@ -300,7 +300,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "2d4040790514f33ff9910858",
@@ -314,7 +314,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "58668f19f54a3ae8123ebc97",
@@ -328,7 +328,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a8d10afc4bd55884db036da3",
@@ -342,7 +342,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "fffbe8d20953dbea5ffde21f",
@@ -356,7 +356,35 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
+    },
+    {
+      "id": "bd2f7aeca94a7cb9ec68eaf3",
+      "group": "deal",
+      "name": "成都高新区商务文化旅游局：成都高新消费券：5折最高减500元",
+      "use": "出行优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4758.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-02 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "5dbd9b32ef839783b75c7b8d",
+      "group": "deal",
+      "name": "每日赛博领鸡蛋（2026 圣诞特别版）12月30日",
+      "use": "软件折扣",
+      "domain": "www.appinn.com",
+      "url": "https://www.appinn.com/eggs-christmas-2026/",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
     },
     {
       "id": "391447a20c2e2612fa6309b6",
@@ -370,7 +398,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "0aac27f29c96e2fa4e043084",
@@ -384,7 +412,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "5d3cbb94729c4c5da203bdea",
@@ -398,7 +426,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "e7d49144b1586d8b854ebb2d",
@@ -412,7 +440,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "8ded3babd37b8d1f04694dff",
@@ -426,7 +454,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "c16ff9fdfa65b04a364e4eac",
@@ -440,7 +468,21 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
+    },
+    {
+      "id": "6b02aa39860c3b2ea35f705f",
+      "group": "edu",
+      "name": "Visme",
+      "use": "开发工具",
+      "domain": "education.github.com",
+      "url": "https://education.github.com/pack#visme",
+      "quota": "学生包项目",
+      "cycle": "期限待查",
+      "check": "核对学校与地区资格",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "pack",
+      "until": 1798759130014
     },
     {
       "id": "78dfacd02e0e11b6bfcfa18e",
@@ -454,7 +496,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d63ef9020003fb74110cca3c",
@@ -468,7 +510,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "65ac1d25b45fc920459bca1c",
@@ -482,7 +524,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "9c37c5a70bef8a9e4cff5235",
@@ -496,21 +538,21 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "6edcdcafd78991a22abc1921",
+      "id": "9c68858ad9054033809190d7",
       "group": "deal",
-      "name": "京东plus年卡会员带12积分",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615365338.aspx",
-      "quota": "查看报价",
+      "name": "FrameSpace 视频压缩与格式转换",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/6852444564",
+      "quota": "核对国区售价",
       "cycle": "期限待查",
-      "check": "核对同款到手价",
+      "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "dd605384cfb65e79bf2f4b37",
@@ -524,63 +566,105 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "6d7c3d0b112a8966a206fefc",
+      "id": "d3f6594d2d9d43f6f312f5ef",
       "group": "deal",
-      "name": "青岛市文化和旅游局：青岛文旅券：酒店8折最高减500元",
-      "use": "出行优惠",
+      "name": "遂宁市商务局：遂宁元旦券：满100减40元起",
+      "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4693.html",
-      "quota": "优惠待确认",
+      "url": "https://bank.vooqqqm.com/activities/4761.html",
+      "quota": "满100减40元",
       "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "bf0ad3c98e0c4275b45884b1",
+      "id": "86c8dc09f6405f722d4870df",
       "group": "deal",
-      "name": "新能源车充电云闪付满30元至高返6元",
+      "name": "宜春市商务局：宜春消费券：满200减60元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4757.html",
+      "quota": "满200减60元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "6d3345be13faa89f4c41eb9e",
+      "group": "deal",
+      "name": "延吉市商务局：延吉超市券：满100减15元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4756.html",
+      "quota": "满100减15元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-07 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "38035cf47b1b7cff33e29df3",
+      "group": "deal",
+      "name": "亳州市商务局：亳州暖冬券：满100减20元起",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4759.html",
+      "quota": "满100减20元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "9cad9323e80a873c7188ccfa",
+      "group": "deal",
+      "name": "悦卡·悦享生活茶咖优惠券1分购活动（2027年1-3月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/xnyccdfx20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/yxshckyhq20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "83f4e87194c894b209f07f4c",
+      "id": "62c06b95f69fa060c6705162",
       "group": "deal",
-      "name": "中石化加油买单满200元立减15元",
+      "name": "农行信用卡2027年1月-2月淘宝分期满减活动",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/zshjymd20261229.htm",
-      "quota": "满200元立减15元",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/tbfqmjhd20261230.htm",
+      "quota": "优惠待确认",
       "cycle": "期限待查",
-      "check": "确认名额及适用范围",
+      "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "8c4cb0b6c90caa852b6a76cc",
+      "id": "9800756b5e9d582a28a4f319",
       "group": "deal",
-      "name": "中石油加油买单满200元立减15元",
+      "name": "农行信用卡京东商户分期满减活动（2027年1月-2月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/zsyjymd20261229.htm",
-      "quota": "满200元立减15元",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/jdshfqmj20261230.htm",
+      "quota": "优惠待确认",
       "cycle": "期限待查",
-      "check": "确认名额及适用范围",
+      "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "1d04112dd7fcad24e4128cfe",
@@ -594,7 +678,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "fe575782a396d9dc96df1508",
@@ -608,7 +692,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "83962374087446459d724307",
@@ -622,7 +706,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "09ac2cf0d0fb4d51f2357bf8",
@@ -636,7 +720,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "104cf52360187c5be641dcad",
@@ -650,7 +734,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "821c37dc2fc0521a859307fa",
@@ -664,7 +748,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "936d641e7ea6b18bebc6e474",
@@ -678,21 +762,77 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "4d7ce8b43b66361e141a425a",
+      "id": "f62122258f9bfec9a00f0c5a",
       "group": "deal",
-      "name": "羊毛福利：农行 省钱月卡共15元立减金",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614522012.aspx",
-      "quota": "查看报价",
+      "name": "Math Shot 乘法表",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/1161459771",
+      "quota": "核对国区售价",
       "cycle": "期限待查",
-      "check": "核对同款到手价",
+      "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
+    },
+    {
+      "id": "39e33e93c58d287a484cdcea",
+      "group": "deal",
+      "name": "Mathe 4. Klasse",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/1494042040",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "25697ab633a0d5e86db4d01d",
+      "group": "deal",
+      "name": "Gravity Math",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/1453330374",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "7121e9e1ef33d42e535eeba4",
+      "group": "deal",
+      "name": "计数至10日在德国",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/576823054",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "505fbd72ec0d7c6b88f36d3e",
+      "group": "deal",
+      "name": "Math Shot Adding Fractions",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/1205869944",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
     },
     {
       "id": "805fd1d8917c5de7ea46c53c",
@@ -706,7 +846,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "e401fb58559c5a61d11f6faf",
@@ -720,7 +860,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "758195a8e45546a57203cc77",
@@ -734,49 +874,63 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "4701b389c99804375d63b8e7",
+      "id": "c262419c3c66e399ff656975",
       "group": "deal",
-      "name": "梧州市商务局：梧州消费券：满50减10元起",
+      "name": "农业银行北京：0.02元购5天地铁券",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4694.html",
-      "quota": "满50减10元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "5ab29b896b4303d8454bb52e",
-      "group": "deal",
-      "name": "长沙市商务局：长沙汽后券：85折最高减2000",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4682.html",
+      "url": "https://bank.vooqqqm.com/activities/4743.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-01 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "988423f4dd8ab7161731f948",
+      "id": "97693616a178c73dd554c50c",
       "group": "deal",
-      "name": "杭州市文化广电旅游局：杭州演艺券：门票5折最高减500",
+      "name": "黑河市文化广电和旅游局：黑河文旅券：满100减20元起",
       "use": "出行优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4676.html",
+      "url": "https://bank.vooqqqm.com/activities/4760.html",
+      "quota": "满100减20元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-05 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "7b0bc94734cf628814fec4e9",
+      "group": "deal",
+      "name": "建设银行借记卡：云网满1.01减1元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4744.html",
+      "quota": "满1.01减1元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1798732800000
+    },
+    {
+      "id": "9d45d20ddf0b5d6f654ad1f8",
+      "group": "deal",
+      "name": "农业银行数币：0.01元购2元地铁券",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4733.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-22 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "1398bb244b781ebe980d0242",
@@ -790,63 +944,63 @@
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-12-10 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "d47632938f24d62de9062e83",
+      "id": "b0d2c636d8beef8bec326272",
       "group": "deal",
-      "name": "呼和浩特地铁：乘车券立减0.5元",
+      "name": "滴滴青桔：支付宝每周领5张1元立减券",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4698.html",
+      "url": "https://bank.vooqqqm.com/activities/4734.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-07 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-02-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "26a2cba5ee80d1af15ebea38",
+      "id": "7aeefc2365491c72a5875887",
       "group": "deal",
-      "name": "全国——唯品会支付首绑享立减（2027年1-3月）",
+      "name": "积分五倍赠（1月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/wphzfsb20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/jfwbz20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "30dc5564191569d64bbe9768",
+      "id": "51af4f1eac681d4fde1aa206",
       "group": "deal",
-      "name": "农行信用卡京东支付首绑优惠（2027年1-3月）",
+      "name": "惠农商圈分期享好礼（2027年1月-3月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/xykjdzfsbyh20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/hnsq20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "2302ee6c20d674482b255185",
+      "id": "501487eac4f3ced34174cf1b",
       "group": "deal",
-      "name": "石化钱包与加油卡满500元立减至高88元",
+      "name": "悦卡·悦享生活消费达标月月兑兑活动（2027年1月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/shqbyjyk20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/yxshxfdbyyd20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "5d4307e78661cfde1e651d63",
@@ -860,7 +1014,7 @@
       "check": "面额合计并非实省",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "dabf1889275d48d4fb9cb66f",
@@ -874,7 +1028,7 @@
       "check": "面额合计并非实省",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "03ac8221b96dec0edb15b34d",
@@ -888,7 +1042,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "2dd31032e3e620e90d888bb8",
@@ -902,21 +1056,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
-    },
-    {
-      "id": "8cc79fd03bd8b3b24d43892e",
-      "group": "edu",
-      "name": "Pageclip",
-      "use": "开发工具",
-      "domain": "education.github.com",
-      "url": "https://education.github.com/pack#pageclip",
-      "quota": "学生包项目",
-      "cycle": "期限待查",
-      "check": "核对学校与地区资格",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "10dba6f38a713a1fa9a9774a",
@@ -930,7 +1070,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "9723acfbe2f13a654b62d427",
@@ -944,49 +1084,35 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "316c279b924d7d82092d00c6",
+      "id": "e8c98fa879807b6d531c8bbc",
       "group": "deal",
-      "name": "Explore the Flags",
+      "name": "AI视频封面生成器",
       "use": "应用限免",
       "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6784823586",
+      "url": "https://zw.applecompare.com/free/app/6785309154",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "1fa3c5ef083b5fc83ea5a9ac",
+      "id": "95a1feca238f44e0deea4d6f",
       "group": "deal",
-      "name": "QR Code Studio",
+      "name": "Interview Organizer Planner",
       "use": "应用限免",
       "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6777342711",
+      "url": "https://zw.applecompare.com/free/app/6783964752",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "cba2d5583b327d9c217d555d",
-      "group": "deal",
-      "name": "学生价：微信小程序、PLUS：一加 15 16GB+512GB 绝对黑",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615314961.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "0a39b43539cbb4b44e49cf5d",
@@ -1000,7 +1126,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "99ec676cace8b73eb0d7e20d",
@@ -1014,7 +1140,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "4e505f51d033fdf671c626d0",
@@ -1028,161 +1154,105 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "25418563dbb93506b1d5c8f1",
+      "id": "e3a67f72df9b35c3578b8aae",
       "group": "deal",
-      "name": "2026年12月-2027年1月邮储银行信用卡支付宝积分抵现活动",
+      "name": "邮储信用卡绑定京东支付，信用卡积分当钱花",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202611/t20261126_488526.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499512.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "9408e42087515b00e015c066",
+      "id": "1bd263701f40385784d1a702",
       "group": "deal",
-      "name": "中国邮政储蓄银行信用卡中心 2027年1-3月新客开卡礼...",
-      "use": "支付优惠",
-      "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261228_499157.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1798672722395
-    },
-    {
-      "id": "10400add09f26c43833e6257",
-      "group": "deal",
-      "name": "2026年12月-2027年3月邮储银行信用卡支付宝积分抵现活动",
-      "use": "支付优惠",
-      "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499475.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1798672722395
-    },
-    {
-      "id": "6a9f457cc2bec6303758ee53",
-      "group": "deal",
-      "name": "20000单核销一空！别急，新一波消费券接力上新，最高立减1000元",
-      "use": "支付优惠",
-      "domain": "www.shanghai.gov.cn",
-      "url": "https://www.shanghai.gov.cn/nw17239/20261229/d19bc24a03dd4aae8413dd45925951bb.html",
-      "quota": "优惠待确认",
-      "cycle": "期限待查",
-      "check": "核对日期和参与条件",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1798672722395
-    },
-    {
-      "id": "f0954fad8ff6ee02fc74e377",
-      "group": "deal",
-      "name": "乐东黎族自治县商务招商局：乐东消费券：满额立减最高600元",
+      "name": "招商银行借记卡：受邀开卡领20元返现券",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4674.html",
+      "url": "https://bank.vooqqqm.com/activities/4740.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-06 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "afe3224246bb2878acfe51f7",
+      "id": "1a42fe0dedb71a6f1d53d9e6",
       "group": "deal",
-      "name": "南通市商务局：南通数币红包：满50减20元起",
+      "name": "上海浦东发展银行：浦发银行借记卡：华为首绑领5元立减券",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4696.html",
-      "quota": "满50减20元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-05 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e8c00a38114bf7d480d6bcf6",
-      "group": "deal",
-      "name": "中共泉州市委宣传部：泉州电影券：满30减10元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4687.html",
-      "quota": "满30减10元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "4a0bafba62d972e91c2b8180",
-      "group": "deal",
-      "name": "宿迁文旅集团：宿迁5景区：首道门票0元专属优惠活动",
-      "use": "出行优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4697.html",
+      "url": "https://bank.vooqqqm.com/activities/4745.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "8182de92ac69792ab43932dd",
+      "id": "0d165f525ed07b27bb032eac",
       "group": "deal",
-      "name": "长沙市商务局：长沙京东券：9折最高减100",
+      "name": "农业银行北京：新客绑卡领5元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4681.html",
+      "url": "https://bank.vooqqqm.com/activities/4741.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-02-14 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "92c95ca9a85248120e57d523",
+      "id": "64a81307ddc2fd8e34c094fd",
       "group": "deal",
-      "name": "首张高端附属卡年费减免活动（2027年1-3月）（全国）",
+      "name": "工商银行借记卡：拼多多首绑减5元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4732.html",
+      "quota": "优惠待确认",
+      "cycle": "限时活动",
+      "check": "核对日期和参与条件",
+      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1798732800000
+    },
+    {
+      "id": "03ebbb7c897b102345ffff41",
+      "group": "deal",
+      "name": "迎新线上内购惠 单笔满2000元返50元",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/gdfs20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/yxxsngh20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "cbf1ac77b1a48e904a2ddeda",
+      "id": "2c861d839276a96caa305519",
       "group": "deal",
-      "name": "石化农行日-周五消费赠双倍积分",
+      "name": "悦卡·悦享生活8积分月月兑活动（2027年1月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/shnhr20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/yxshbjfyyd20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "7f8b4f7604e087bc2aeff569",
@@ -1196,7 +1266,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a01a06dd18748de6f6460863",
@@ -1210,7 +1280,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "ffb6175cb14aedfdb062773d",
@@ -1224,7 +1294,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "972a921f174a9a26e656de9b",
@@ -1238,7 +1308,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "070ed9308890c61b2eae1ef4",
@@ -1252,7 +1322,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "9806943925784689d22ee968",
@@ -1266,7 +1336,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "4fa67515d89581338d32a3bd",
@@ -1280,7 +1350,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a08110997085c5adc136f6be",
@@ -1294,7 +1364,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a27ebb0f346a8488dec8353f",
@@ -1308,7 +1378,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "becb511401c0879f449e9695",
@@ -1322,7 +1392,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a9a3cd48086e570ae5cf3fc9",
@@ -1336,7 +1406,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "ad008467b4d3b777756bcd2a",
@@ -1350,7 +1420,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "9915396a6b4410075ce01725",
@@ -1364,7 +1434,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "6fb9e3796844af9b54788006",
@@ -1378,357 +1448,77 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "c4502a70ddc4be4bb0c72a1c",
+      "id": "ac3882b804dc4d962706e2c5",
       "group": "deal",
-      "name": "E-Calc USA 2026",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6502258186",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "02537e9ff8411e4b4738c3e6",
-      "group": "deal",
-      "name": "Baby Cry Detection AI-Powered",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6553956973",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "d7aca0f3d80e299030a345ad",
-      "group": "deal",
-      "name": "腿部塑形：私人教练通过瘦腿锻炼，帮您健康瘦身完美曲线",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/1147025456",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "4458d777dfd4f816e1476cdb",
-      "group": "deal",
-      "name": "瑜伽健身：瘦腹提臀瘦腿丰胸 提升女人的气质和魅力",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/1028316404",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "352e5df368e0a29e02f79687",
-      "group": "deal",
-      "name": "Passfoto: Photo Studio",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6831017439",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "897d1e648bdf3a63fbd584ee",
-      "group": "deal",
-      "name": "spur – Record & Scratch",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6832329130",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "458fcfbe39e7b7acb1491dba",
-      "group": "deal",
-      "name": "最生活 A类新疆棉毛巾 2条 80g 32*72cm 春风系列",
+      "name": "红米 K100 Pro Max 12+256GB",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615364820.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_615571174.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "d7a7cd6ededca2fffa52ac0f",
+      "id": "c716a63e560caca5a68ddf47",
       "group": "deal",
-      "name": "三萌 红颜99草莓 S+精选果 70-40枚 共15-8g/果",
+      "name": "美的晶钛0涂层电饭煲IH加热家用316不锈钢内胆智能小型电饭锅悦朝金",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615085425.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_615594263.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "dcc88a12c30c2369d51feeb8",
+      "id": "f28097fdd93ca2c1e4348327",
       "group": "deal",
-      "name": "再降价：京觅 天然矿泉水 211mL×24瓶",
+      "name": "米家IH电饭煲2-2L",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615180229.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_615594681.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "c4ce04e429dda6241afa9230",
+      "id": "6c4a86f9cdba5e456af4e26a",
       "group": "deal",
-      "name": "思念 水饺 猪肉白菜 455g（约27只）（多种品类任选10件）",
+      "name": "保联 60W可调温电烙铁套装 速热恒温 送烙铁架",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615099820.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_615595774.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "e3efd76bd25e1adfc748f4e2",
+      "id": "365ad6c01fc3d2446fa6fa7a",
       "group": "deal",
-      "name": "医用外科口罩 50只 成人款 每只独立灭菌包装",
+      "name": "30W氮化镓PD快充头+紫色1.0米双Type-C编织线",
       "use": "商品比价",
       "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614799098.aspx",
+      "url": "https://cu.manmanbuy.com/discuxiao_615389375.aspx",
       "quota": "查看报价",
       "cycle": "期限待查",
       "check": "核对同款到手价",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "7f18be356f1d1c9fcb93113e",
-      "group": "deal",
-      "name": "大红门 低温大颗粒午餐肉 340g（1袋）",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615365060.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "3b3563e3769740e0159b8e90",
-      "group": "deal",
-      "name": "洁成 点断式保鲜膜 30cm×30m（100张）",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615366669.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e3b78a2c261356a529998cf6",
-      "group": "deal",
-      "name": "渔樵问对 正版北宋邵雍国学经典",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615365646.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "7abee066ad59168a638e807c",
-      "group": "deal",
-      "name": "超大卷透明胶带 4.2cm×50m 本色 快递打包封箱家用",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614053314.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "126d00ad0f52b3039b7cf586",
-      "group": "deal",
-      "name": "限地区：蒙牛 低脂高钙牛奶 250mL×24盒 富含维生素D",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615136759.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "8c0c63c26539d44a0577123b",
-      "group": "deal",
-      "name": "Swisse 女士复合维生素片 120片/瓶",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615365820.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "669d1d0b5a3a1838d35624b5",
-      "group": "deal",
-      "name": "京东京造 PLUS联名款 4层加厚抽纸 100抽×20包",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615091390.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "d5cddf1692e8da2bc7720032",
-      "group": "deal",
-      "name": "限地区：蒙牛 纯牛奶 250mL×24包 原味",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615188842.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "cf5dd0fe7c0fe4a4269beb75",
-      "group": "deal",
-      "name": "限地区：蒙牛 特仑苏纯牛奶 250mL×16盒",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615217551.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "8737f1ab26fee6bfb0855638",
-      "group": "deal",
-      "name": "预售：海尔 山茶花2.0 501L 十字门冰箱 超薄零嵌 双系统 BCD-501WGHTDC4FBU1",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614904722.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "9236a955632ad06327362999",
-      "group": "deal",
-      "name": "再降价、预售：容声 方糖2.0机皇 510L 法式多门冰箱 双净双系统 零嵌入式 BCD-510Q60FZNBD",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614954790.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "8a30275b2114943891bb4f98",
-      "group": "deal",
-      "name": "plus会员：神丹 松花皮蛋 58g×10枚 家庭装",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615283641.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "08d8b829a04aceac2f94750c",
-      "group": "deal",
-      "name": "PLUS会员、需首购：月盛斋 酱香牛肉 100g*8袋 开袋即食",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_615366196.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e060bc2392a121f27709cb0a",
-      "group": "deal",
-      "name": "闭眼买、再降价、超级补贴、需首购：佳农 内蒙黄糯玉米棒 8棒共1760g",
-      "use": "商品比价",
-      "domain": "cu.manmanbuy.com",
-      "url": "https://cu.manmanbuy.com/discuxiao_614833798.aspx",
-      "quota": "查看报价",
-      "cycle": "期限待查",
-      "check": "核对同款到手价",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "ee8184e167c04dc28084822a",
@@ -1742,7 +1532,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "da7f7a89444efb8f14c7c996",
@@ -1756,7 +1546,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "bfbe0373c5b75a4d7b413ecc",
@@ -1770,7 +1560,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "4299300f5a3e522839ab1783",
@@ -1784,7 +1574,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "8420dba2687cbfbd4d086365",
@@ -1798,7 +1588,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "56106d5360d007fcf1861709",
@@ -1812,7 +1602,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "fa5d6ad1faea7718d0ca2afd",
@@ -1826,7 +1616,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "6b7482b708e24154ff96f859",
@@ -1840,7 +1630,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "f7f9c7ecfa87e2add45e0c69",
@@ -1854,7 +1644,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "617713d7c7c8249a20dfeb1a",
@@ -1868,7 +1658,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "20f14cb3edae717a2e748e11",
@@ -1882,7 +1672,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "63764a300bd2fa477afb95a7",
@@ -1896,7 +1686,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "e3eb3759d7aa00acb1af5f71",
@@ -1910,7 +1700,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d6ebf12bc4e86172bab0c3b9",
@@ -1924,7 +1714,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "abf70cd6485d2f0286689ede",
@@ -1938,7 +1728,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "c35cb7383c87416a74238b89",
@@ -1952,7 +1742,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "558105b97bb1f5cec92c0211",
@@ -1966,7 +1756,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "58d55165cf41418e6c70dcef",
@@ -1980,7 +1770,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "6eb2ac6ff8038b284335cf4b",
@@ -1994,7 +1784,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "ccc3caee22bc32ee81681d57",
@@ -2008,217 +1798,175 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "c63612787c94f5d2852cecdd",
+      "id": "cd08b3a0f5ee25ff65437e84",
       "group": "deal",
-      "name": "2027年1月至3月邮储信用卡“越刷越精彩，万元享好礼...",
+      "name": "2027年支付宝年货节 支付“天天减”",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261228_499155.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499489.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "06fd7a375c2329bb7b285134",
+      "id": "af52a91f02fe255e520c7bb0",
       "group": "deal",
-      "name": "邮储信用卡 周六5折——肯德基狂欢季，天天刷天天减！",
+      "name": "邮储信用卡 周六5折 ——麦当劳天天立减，喜欢您来！",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261201_490111.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499487.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "6016f319172cccb938c6ed63",
+      "id": "6efa5b762f897c369b725ed3",
       "group": "deal",
-      "name": "中国邮政储蓄银行信用卡中心2026年12月新客开卡礼营...",
+      "name": "邮储信用卡 周六5折——好想来零食嗨购季！",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261201_490108.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499516.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "76b9300b85a392eef09381d8",
+      "id": "45cc1f23d2abffb72649e613",
       "group": "deal",
-      "name": "携程冰雪季享限定优惠 出游最高立减50元",
+      "name": "邮储信用卡绑定抖音支付享优惠 首绑立减5元",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261217_495724.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499491.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "3af354e8a91acea2c22b0171",
+      "id": "cf29bb5603fe1c00a3f15526",
       "group": "deal",
-      "name": "邮储信用卡领支付宝碰一下6元券包",
+      "name": "邮储信用卡绑定拼多多享优惠 首绑立减5元",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261203_490849.html",
-      "quota": "组合券包",
-      "cycle": "期限待查",
-      "check": "面额合计并非实省",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "issuer",
-      "until": 1798672722395
-    },
-    {
-      "id": "cab94fcb5a9abd53ed04b5ee",
-      "group": "deal",
-      "name": "2026年支付宝双12大促 支付“天天减”",
-      "use": "支付优惠",
-      "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261201_490115.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499501.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "2018ffa1a2e070bceffc970e",
+      "id": "bb60ad9046329bbfe66b3292",
       "group": "deal",
-      "name": "邮储信用卡 周六5折 ——6.6元喝瑞幸！",
+      "name": "邮储信用卡绑定京东支付享福利",
       "use": "支付优惠",
       "domain": "www.psbc.com",
-      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202611/t20261118_485941.html",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499510.html",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "9f5b8b70d75be8a1beb0b353",
+      "id": "744e0a22b3bc623a7f46bf80",
       "group": "deal",
-      "name": "平安信用卡：全民券满800减30元",
+      "name": "邮储信用卡京东支付享大促满减优惠",
+      "use": "支付优惠",
+      "domain": "www.psbc.com",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499514.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1798759130014
+    },
+    {
+      "id": "a3b97bd8fbbdd33d32ea13e5",
+      "group": "deal",
+      "name": "邮储信用卡绑定抖音支付享优惠 最高立减50元",
+      "use": "支付优惠",
+      "domain": "www.psbc.com",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499493.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1798759130014
+    },
+    {
+      "id": "3c5775169d8cb18e9a70e85d",
+      "group": "deal",
+      "name": "支付宝：天天抢至高100元美食券",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4672.html",
-      "quota": "满800减30元",
+      "url": "https://bank.vooqqqm.com/activities/4736.html",
+      "quota": "优惠待确认",
       "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-11 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "830585f2feafd4df6c5c0269",
-      "group": "deal",
-      "name": "百联集团：随申GO票根：联华满58减6元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4704.html",
-      "quota": "满58减6元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
+      "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "ceb0010419db24b0fe57398c",
+      "id": "38a0baed9ac71c578509f99f",
       "group": "deal",
-      "name": "临汾市文化和旅游局：临汾文旅券：满150减25元起",
-      "use": "出行优惠",
+      "name": "四川银行借记卡：荥经充电减0.99",
+      "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4703.html",
-      "quota": "满150减25元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "2ba2c6acc75582cf1bb142f4",
-      "group": "deal",
-      "name": "西安秦岭野生动物园：秦岭野生动物园：马羊门票0元专属优惠活动",
-      "use": "出行优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4702.html",
+      "url": "https://bank.vooqqqm.com/activities/4752.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-21 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-07-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "7f1c6a826a0e1485b561379d",
+      "id": "ec23dcdbbcc10a2889fbcc6e",
       "group": "deal",
-      "name": "拉萨市商务局：拉萨文化券：满50减15元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4695.html",
-      "quota": "满50减15元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "83a457ef24a14f51d2f7980c",
-      "group": "deal",
-      "name": "玉溪市商务局：玉溪跨年券：满100减15元起",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4688.html",
-      "quota": "满100减15元",
-      "cycle": "限时活动",
-      "check": "确认名额及适用范围",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "85124a61bd4a3ab51ef610e1",
-      "group": "deal",
-      "name": "1月信用卡会员活动",
+      "name": "邀约专享，消费有礼（1月）",
       "use": "支付优惠",
       "domain": "www.abchina.com",
-      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/hyhd20261229.htm",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/yyzxxfyl20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "5dbd9b32ef839783b75c7b8d",
+      "id": "b222b115860d8b68fd3574e9",
       "group": "deal",
-      "name": "每日赛博领鸡蛋（2026 圣诞特别版）12月29日",
-      "use": "软件折扣",
-      "domain": "www.appinn.com",
-      "url": "https://www.appinn.com/eggs-christmas-2026/",
+      "name": "“喜闻乐荐”客户线上自助普通卡推荐办卡活动（2027年1月）（...",
+      "use": "支付优惠",
+      "domain": "www.abchina.com",
+      "url": "https://www.abchina.com/cn/personalservices/abcpromotion/National/xwlj20261230.htm",
       "quota": "优惠待确认",
       "cycle": "期限待查",
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
+      "source": "issuer",
+      "until": 1798759130014
     },
     {
       "id": "a923a58b3b487cfaddacab35",
@@ -2232,7 +1980,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "ae9fa27def666f4e195d3ba7",
@@ -2246,7 +1994,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "0755c570c686eec5834e899f",
@@ -2260,7 +2008,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "0749fe85c7fda73d9177c0a3",
@@ -2274,7 +2022,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "1cf11a3fb6088e2d0d1f6886",
@@ -2288,91 +2036,7 @@
       "check": "核对学校与地区资格",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "pack",
-      "until": 1798672722395
-    },
-    {
-      "id": "9702f634d987376c01a3bd73",
-      "group": "deal",
-      "name": "Marshmallow Emojis",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6473295989",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "a07da8c5dd9841c90792c9e8",
-      "group": "deal",
-      "name": "Pigskin Emojis",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6469519528",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "a0d58486ec54c848bb8d1477",
-      "group": "deal",
-      "name": "ShopSuggest",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6760823598",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "f6e3eea332f9389e743f4668",
-      "group": "deal",
-      "name": "汪汪汪：猫狗都怕你",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6779656040",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "55641e8d08bc50fddef3e098",
-      "group": "deal",
-      "name": "拍画片-手表拍卡&童年玩具",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6847223844",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "9d4770f40dcc77c4627e0589",
-      "group": "deal",
-      "name": "Winning Numbers Game",
-      "use": "应用限免",
-      "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/639073712",
-      "quota": "核对国区售价",
-      "cycle": "期限待查",
-      "check": "区分本体与内购",
-      "summary": "来源未明确截止时间，请查看当前领取页面。",
-      "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "d61f5431650043985c43c8c8",
@@ -2386,7 +2050,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "issuer",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "4eb159a0465e06f1f976ea4d",
@@ -2400,7 +2064,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "4238f2744490818580037962",
@@ -2414,35 +2078,63 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "465194f3fa6a567933947583",
+      "id": "d4b09396a4138a77e58717cb",
       "group": "deal",
-      "name": "银联国际：银联Makefolio：满5万减1万",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4692.html",
+      "name": "邮储银联信用卡 境外消费最高返500元",
+      "use": "支付优惠",
+      "domain": "www.psbc.com",
+      "url": "https://www.psbc.com/cn/grfw/xyk/tyhd/qgthhd/202612/t20261229_499506.html",
       "quota": "优惠待确认",
-      "cycle": "限时活动",
+      "cycle": "期限待查",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-03-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1798759130014
     },
     {
-      "id": "23fa45e0bdaa5896e498513c",
+      "id": "22e9d2ac4b2f8feb56372ac8",
       "group": "deal",
-      "name": "江苏农商卡：支付宝首绑10元支付宝立减活动",
+      "name": "领物通知！2027金山区元旦迎新跑赛前领物与免费停车攻略（12月30日起领包）",
+      "use": "支付优惠",
+      "domain": "www.shanghai.gov.cn",
+      "url": "https://www.shanghai.gov.cn/nw17239/20261230/a39de8e3b2a448b1a430374d5cbdeb94.html",
+      "quota": "优惠待确认",
+      "cycle": "期限待查",
+      "check": "核对日期和参与条件",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "issuer",
+      "until": 1798759130014
+    },
+    {
+      "id": "a2b8e21d6471d21e0b731ab9",
+      "group": "deal",
+      "name": "新罗网上免税店（韩国）：新罗网上免税：支付宝满700减20元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4707.html",
+      "url": "https://bank.vooqqqm.com/activities/4725.html",
+      "quota": "满700减20元",
+      "cycle": "限时活动",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-02-22 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "2a782fd36988414260638862",
+      "group": "deal",
+      "name": "支付宝：扫红包码天天领最高10元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4739.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "d092bdaf4427c8506ecbdb4e",
@@ -2456,35 +2148,21 @@
       "check": "确认名额及适用范围",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "a580646110683e8947911662",
+      "id": "4323e1cf09a2ced4c04bea70",
       "group": "deal",
-      "name": "江苏农商卡：微信首绑8.8元微信立减金活动",
+      "name": "中国银行广东：注册领1.88元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4706.html",
+      "url": "https://bank.vooqqqm.com/activities/4748.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e88e9e9cfd1c9593d29446c4",
-      "group": "deal",
-      "name": "银联国际：银联韩国星巴克：15%减5千韩元",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4684.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
       "id": "d1b8019783959a9c70232da9",
@@ -2498,21 +2176,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e7b3333013d89b304205f21e",
-      "group": "deal",
-      "name": "银联国际：银联法国春天百货：全店5%折扣",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4686.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "82911e35434e05dd72d66020",
@@ -2526,7 +2190,7 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-02-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "4f52bf2801033dad55606394",
@@ -2540,7 +2204,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "42c396a40dd6ea6e64be074d",
@@ -2554,7 +2218,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "a0395713961724742bb888b4",
@@ -2568,7 +2232,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "52545ead633ef91022d68161",
@@ -2582,7 +2246,7 @@
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
       "id": "619658a55a5fe0790adeb09d",
@@ -2596,35 +2260,35 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "eda1ebd993114ea134ae7556",
+      "id": "27ae578158a4a4ccfa366779",
       "group": "deal",
-      "name": "银联国际：银联乐天世界：门票减20%",
-      "use": "出行优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4685.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "84b3c6a38c7f994be8020118",
-      "group": "deal",
-      "name": "工商银行泰国：满100泰铢返50泰铢",
+      "name": "中国移动：周周翻牌抽最高198元券包",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4722.html",
+      "url": "https://bank.vooqqqm.com/activities/4735.html",
+      "quota": "组合券包",
+      "cycle": "限时活动",
+      "check": "面额合计并非实省",
+      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
+      "source": "news",
+      "until": 1798759130014
+    },
+    {
+      "id": "8e6cff62ae56cbdb0d3c72f0",
+      "group": "deal",
+      "name": "中国银行湖北：签到抽至高88元",
+      "use": "消费优惠",
+      "domain": "bank.vooqqqm.com",
+      "url": "https://bank.vooqqqm.com/activities/4753.html",
       "quota": "优惠待确认",
       "cycle": "限时活动",
       "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2026-12-31 00:00（北京时间）",
+      "summary": "来源标注的截止时间为 2027-01-04 00:00（北京时间）",
       "source": "news",
-      "until": 1798646400000
+      "until": 1798759130014
     },
     {
       "id": "5e47c03280310740a00ccf8f",
@@ -2638,77 +2302,63 @@
       "check": "核对日期和参与条件",
       "summary": "来源标注的截止时间为 2027-01-01 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798732800000
     },
     {
-      "id": "ffcd38a184ed3f103988a08a",
+      "id": "03c6df76e05ba8d53b2060e9",
       "group": "deal",
-      "name": "银联国际：银联名古屋机场：预约免税95折",
+      "name": "乐天网上免税店（韩国）：乐天网上免税：支付宝满700减20元",
       "use": "消费优惠",
       "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4669.html",
-      "quota": "优惠待确认",
+      "url": "https://bank.vooqqqm.com/activities/4724.html",
+      "quota": "满700减20元",
       "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-01-05 00:00（北京时间）",
+      "check": "确认名额及适用范围",
+      "summary": "来源标注的截止时间为 2027-03-15 00:00（北京时间）",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "cabb1f164c604be82c94ac38",
+      "id": "874ba28ab57d839e80954327",
       "group": "deal",
-      "name": "银联国际：银联马蒂富士岛：全房型85折",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4691.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-28 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "b7a32ae1f665049b28993c97",
-      "group": "deal",
-      "name": "日本永旺梦乐城：冲绳永旺梦乐城：9折最高减50",
-      "use": "消费优惠",
-      "domain": "bank.vooqqqm.com",
-      "url": "https://bank.vooqqqm.com/activities/4709.html",
-      "quota": "优惠待确认",
-      "cycle": "限时活动",
-      "check": "核对日期和参与条件",
-      "summary": "来源标注的截止时间为 2027-04-01 00:00（北京时间）",
-      "source": "news",
-      "until": 1798672722395
-    },
-    {
-      "id": "e2106eb9c0f46f1da47935b2",
-      "group": "deal",
-      "name": "Abo-Warner Pro: Subscriptions",
+      "name": "Credit Card Calculator",
       "use": "应用限免",
       "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6824655836",
+      "url": "https://zw.applecompare.com/free/app/6475016329",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
     },
     {
-      "id": "e13f0eea56fa7dd8635b599b",
+      "id": "573101f3b4440fc78166796f",
       "group": "deal",
-      "name": "AIRA: Tech Interview Coach",
+      "name": "Moonlit Verse",
       "use": "应用限免",
       "domain": "zw.applecompare.com",
-      "url": "https://zw.applecompare.com/free/app/6820391238",
+      "url": "https://zw.applecompare.com/free/app/6768858088",
       "quota": "核对国区售价",
       "cycle": "期限待查",
       "check": "区分本体与内购",
       "summary": "来源未明确截止时间，请查看当前领取页面。",
       "source": "news",
-      "until": 1798672722395
+      "until": 1798759130014
+    },
+    {
+      "id": "aae91085e328aff018fb8d5f",
+      "group": "deal",
+      "name": "BloopTags",
+      "use": "应用限免",
+      "domain": "zw.applecompare.com",
+      "url": "https://zw.applecompare.com/free/app/6793193113",
+      "quota": "核对国区售价",
+      "cycle": "期限待查",
+      "check": "区分本体与内购",
+      "summary": "来源未明确截止时间，请查看当前领取页面。",
+      "source": "news",
+      "until": 1798759130014
     }
   ]
 }
